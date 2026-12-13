@@ -2,6 +2,10 @@
 
 面向课堂演示与学生自学的单文件 HTML 互动物理课件展示与下载站点（现代渐变玻璃风，零外部 CDN 依赖）。
 
+- **在线访问（GitHub Pages）**：https://ryusei0618.github.io/physics-demos/
+- **源码仓库**：https://github.com/Ryusei0618/physics-demos
+- **原创署名与版权**：`Ryusei`（`© 2026 Ryusei 原创制作 · 仅供教学交流与学习使用`，相关常量配置在 `build_site.py` 顶部）
+
 ## 目录结构
 
 ```text
@@ -17,10 +21,10 @@ E:\DSH Data\物理课件网站\
 ## 构建与清洗逻辑说明
 
 1. **只读源目录**：`/E:/DSH%20Data/物理课件`（`build_site.py` 仅读取其中的 `*.html`，不改动任何源文件）。
-2. **调试注释双兼容剥离**：同步至 `demos/` 时，自动移除以下两类验收注释块并统一写入 UTF-8 无 BOM：
-   - `<!-- DSH-REPORT:START -->...<!-- DSH-REPORT:END -->`
-   - `<!-- AGY-REPORT:START -->...<!-- AGY-REPORT:END -->`
-3. **教材归类规则**：依据**鲁科版（2019 版，廖伯琴主编）**高中物理教材目录映射「必修一 / 必修二 / 必修三 / 选择性必修 / 通用专题」，例如《平抛运动》自动归入「必修二 · 第2章 抛体运动」。
+2. **调试注释双兼容剥离**：同步至 `demos/` 时，自动移除以下单/双标签形式的验收注释块并统一写入 UTF-8 无 BOM：
+   - `<!-- DSH-REPORT:START ... DSH-REPORT:END -->` 与 `<!-- DSH-REPORT:START -->...<!-- DSH-REPORT:END -->`
+   - `<!-- AGY-REPORT:START ... AGY-REPORT:END -->` 与 `<!-- AGY-REPORT:START -->...<!-- AGY-REPORT:END -->`
+3. **教材归类与展示特性**：依据**鲁科版（2019 版，廖伯琴主编）**高中物理教材目录映射「必修一 / 必修二 / 必修三 / 选择性必修 / 通用专题」（例如《平抛运动》归入「必修二 · 第2章 抛体运动」），并提供课型主题配色、一句话演示亮点、教材模块与二级章节联动筛选，以及顶栏/页脚原创署名与 GitHub 主页入口。
 4. **增量清理**：若源目录删除了旧课件，`build_site.py` 会自动清理 `demos/` 下对应的过期副本。
 
 ## 日常新增或更新课件流程（pwsh）
