@@ -14,6 +14,11 @@ DEMOS_DIR = SITE_DIR / "demos"
 CATALOG_PATH = SITE_DIR / "catalog.json"
 INDEX_PATH = SITE_DIR / "index.html"
 
+AUTHOR_NAME = "Ryusei"
+AUTHOR_GITHUB_USER = "Ryusei0618"
+AUTHOR_GITHUB_URL = "https://github.com/Ryusei0618"
+COPYRIGHT_NOTE = "© 2026 Ryusei 原创制作 · 仅供教学交流与学习使用"
+
 REPORT_COMMENT_RE = re.compile(
     r"\s*<!--\s*(?:DSH|AGY)-REPORT:START\b(?:\s*-->)?.*?(?:<!--\s*)?(?:DSH|AGY)-REPORT:END\s*-->\s*",
     re.IGNORECASE | re.DOTALL,
@@ -597,6 +602,10 @@ def build_catalog(items: list[dict[str, object]]) -> dict[str, object]:
             "title": "高中物理互动课件库",
             "subtitle": "鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载",
             "edition": "鲁科版（2019 版，廖伯琴主编）",
+            "author": AUTHOR_NAME,
+            "github_user": AUTHOR_GITHUB_USER,
+            "github_url": AUTHOR_GITHUB_URL,
+            "copyright": COPYRIGHT_NOTE,
             "total": len(items),
         },
         "modules": active_modules,
@@ -870,6 +879,40 @@ def build_index_html(catalog: dict[str, object]) -> None:
       color: var(--text-secondary);
     }}
 
+    .hero-meta-pills {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+    }}
+
+    .author-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9999px;
+      background: rgba(238, 242, 255, 0.86);
+      border: 1px solid rgba(199, 210, 254, 0.95);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      font-size: 13px;
+      font-weight: 700;
+      color: #3730a3;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }}
+
+    .author-pill:hover {{
+      background: rgba(224, 231, 255, 0.98);
+      border-color: #818cf8;
+      color: #312e81;
+      transform: translateY(-1px);
+    }}
+
     .stats-pill {{
       display: inline-flex;
       align-items: center;
@@ -1017,6 +1060,8 @@ def build_index_html(catalog: dict[str, object]) -> None:
     }}
 
     .clear-btn:focus-visible,
+    .author-pill:focus-visible,
+    .footer-link:focus-visible,
     .filter-pill:focus-visible,
     .chapter-pill:focus-visible,
     .btn:focus-visible,
@@ -1426,10 +1471,54 @@ def build_index_html(catalog: dict[str, object]) -> None:
 
     .site-footer {{
       margin-top: 26px;
-      padding: 13px 18px;
-      border-radius: 14px;
+      padding: 15px 20px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       text-align: center;
+    }}
+
+    .footer-primary {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }}
+
+    .footer-sep {{
+      color: #94a3b8;
+    }}
+
+    .footer-link {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(238, 242, 255, 0.78);
+      border: 1px solid rgba(199, 210, 254, 0.9);
+      color: #4338ca;
       font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }}
+
+    .footer-link:hover {{
+      background: #e0e7ff;
+      border-color: #818cf8;
+      color: #312e81;
+    }}
+
+    .footer-note {{
+      margin: 0;
+      font-size: 12.5px;
       color: var(--text-muted);
     }}
 
@@ -1447,6 +1536,20 @@ def build_index_html(catalog: dict[str, object]) -> None:
         width: 38px;
         height: 38px;
         border-radius: 11px;
+      }}
+
+      .author-pill,
+      .stats-pill {{
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }}
+
+      .footer-primary {{
+        font-size: 12.5px;
+      }}
+
+      .footer-sep {{
+        display: none;
       }}
 
       .course-card {{
@@ -1467,6 +1570,8 @@ def build_index_html(catalog: dict[str, object]) -> None:
     @media (prefers-reduced-motion: reduce) {{
       .course-card,
       .btn,
+      .author-pill,
+      .footer-link,
       .filter-pill,
       .chapter-pill,
       .search-input,
@@ -1474,7 +1579,8 @@ def build_index_html(catalog: dict[str, object]) -> None:
         transition: none;
       }}
 
-      .course-card:hover {{
+      .course-card:hover,
+      .author-pill:hover {{
         transform: none;
       }}
     }}
@@ -1503,13 +1609,27 @@ def build_index_html(catalog: dict[str, object]) -> None:
             <p class="hero-subtitle">鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载</p>
           </div>
         </div>
-        <div class="stats-pill" id="stats-pill" aria-live="polite">
-          <span class="stats-dot" aria-hidden="true"></span>
-          <span>显示</span>
-          <span class="stats-num" id="visible-count">{total}</span>
-          <span>/ 共</span>
-          <span class="stats-num" id="total-count">{total}</span>
-          <span>个课件</span>
+        <div class="hero-meta-pills">
+          <a class="author-pill" href="{html.escape(AUTHOR_GITHUB_URL)}" target="_blank" rel="noopener noreferrer" aria-label="查看作者 {html.escape(AUTHOR_NAME)} 的 GitHub 主页">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+              <path d="M2 2l7.586 7.586"/>
+              <circle cx="11" cy="11" r="2"/>
+            </svg>
+            <span>原创 · {html.escape(AUTHOR_NAME)}</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7"/><path d="M8 7h9v9"/>
+            </svg>
+          </a>
+          <div class="stats-pill" id="stats-pill" aria-live="polite">
+            <span class="stats-dot" aria-hidden="true"></span>
+            <span>显示</span>
+            <span class="stats-num" id="visible-count">{total}</span>
+            <span>/ 共</span>
+            <span class="stats-num" id="total-count">{total}</span>
+            <span>个课件</span>
+          </div>
         </div>
       </div>
 
@@ -1572,7 +1692,17 @@ def build_index_html(catalog: dict[str, object]) -> None:
     </main>
 
     <footer class="site-footer glass-surface">
-      离线说明：所有课件均为零外链单文件 HTML，支持下载后离线双击运行，或直接在本地通过浏览器打开本目录 index.html 使用。
+      <div class="footer-primary">
+        <span>{html.escape(COPYRIGHT_NOTE)}</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a class="footer-link" href="{html.escape(AUTHOR_GITHUB_URL)}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub @{html.escape(AUTHOR_GITHUB_USER)}</span>
+        </a>
+      </div>
+      <p class="footer-note">离线说明：所有课件均为零外链单文件 HTML，支持下载后离线双击运行，或直接在本地通过浏览器打开本目录 index.html 使用。</p>
     </footer>
   </div>
 
