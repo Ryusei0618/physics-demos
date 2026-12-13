@@ -16,7 +16,7 @@ CATALOG_PATH = SITE_DIR / "catalog.json"
 INDEX_PATH = SITE_DIR / "index.html"
 
 REPORT_COMMENT_RE = re.compile(
-    r"\s*<!--\s*(?:DSH|AGY)-REPORT:START\s*-->.*?<!--\s*(?:DSH|AGY)-REPORT:END\s*-->\s*",
+    r"\s*<!--\s*(?:DSH|AGY)-REPORT:START\b(?:\s*-->)?.*?(?:<!--\s*)?(?:DSH|AGY)-REPORT:END\s*-->\s*",
     re.IGNORECASE | re.DOTALL,
 )
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)

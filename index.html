@@ -1084,7 +1084,7 @@
   </script>
 </body>
 </html>
-<!-- AGY-REPORT:START -->
+<!-- AGY-REPORT:START
 [修改落实]
 1. 新建静态工程目录 E:\DSH Data\物理课件网站\，落盘 build_site.py、index.html、catalog.json、.nojekyll、README.md 与 demos\ 11 个干净副本，源目录 E:\DSH Data\物理课件\ 保持只读零改动。
 2. build_site.py 使用纯 Python 标准库实现源目录扫描、DSH-REPORT 与 AGY-REPORT 双向注释剥离、鲁科版（2019 版，廖伯琴主编）课程映射及增量过期副本清理。
@@ -1096,11 +1096,11 @@
 3. 教材归类：当前 11 个课件均精准映射至必修一（第1章至第5章排序），映射表已预置必修二（含《平抛运动》归入第2章抛体运动）、必修三与选择性必修关键词规则。
 
 [自动化与剧本验收]
-1. 静态检查：build_site.py 同步 11/11 个课件至 demos\，正则内存自测同时剥离 DSH-REPORT 与 AGY-REPORT 块；catalog.json 与 index.html 均无 BOM、无外链。
+1. 静态检查：build_site.py 同步 11/11 个课件至 demos\，正则内存自测同时剥离 DSH-REPORT 与 AGY-REPORT 单/双标签注释块；catalog.json 与 index.html 均无 BOM、无外链。
 2. 视觉看图：1920x1080 Edge 无头截图与 390x844 browser 真实移动端视口截图经 read_file 审图确认层次通透、按钮完整无截断、无横向滚动溢出。
-3. 交互与协议：browser 子代理实测 127.0.0.1 静态服务全程 0 console/page error；筛选胶囊、搜索“平衡”(4项)/“平抛”(空状态)/“不存在词”(空状态)、清空与重置筛选均正常；首卡演示页 HTTP 200 可达；Edge --dump-dom 验证 file:// 直开渲染 11 张卡片。
+3. 交互与协议：browser 子代理实测 127.0.0.1 静态服务全程 0 console/page error；筛选胶囊、搜索“平衡”(4项)/“平抛”(空状态)/“不存在词”(空状态)、清空与重置筛选均正常；首卡演示页 HTTP 200 可达；Edge 无头模式 DOM 导出验证 file:// 直开渲染 11 张卡片且无注释泄露。
 
 [执行端洞察与优化建议]
 1. 移动端搜索框 placeholder 在 390px 窄屏下尾部略被输入框裁切，后续可在 max-width: 640px 媒体查询中精简提示文案或通过 JS 切换短提示（如“搜索标题、章节或知识点…”）。
 2. 当前 11 个课件均属必修一，随着必修二（如《平抛运动》）等后续课件入库，筛选胶囊栏会自动动态出现对应模块；建议后续同步扩充“通用专题”与“选修”的章节排序细粒度字典以保持卡片有序排列。
-<!-- AGY-REPORT:END -->
+AGY-REPORT:END -->
