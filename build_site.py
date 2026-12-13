@@ -7,7 +7,6 @@ import html
 import json
 import pathlib
 import re
-import shutil
 
 SOURCE_DIR = pathlib.Path(r"E:\DSH Data\物理课件")
 SITE_DIR = pathlib.Path(__file__).resolve().parent
@@ -66,243 +65,321 @@ MODULES: dict[str, dict[str, object]] = {
 
 # Ordered curriculum mapping rules aligned with LuKe (2019, Liao Boqin).
 CURRICULUM_RULES: list[dict[str, object]] = [
-    # 必修一 (11 existing demos + general chapter keywords)
+    # 必修一
     {
         "keywords": ["打点计时器", "瞬时速度"],
         "module": "必修一",
+        "chapter_group": "第1章 运动的描述",
         "chapter": "第1章 运动的描述 · 第3节 速度",
         "sort_key": 103,
         "title": "打点计时器与瞬时速度",
+        "summary": "缩放时间间隔 Δt，动态体验平均速度逼近瞬时速度的极限过程",
         "tags": ["纸带测速", "极限思想", "Δx/Δt 逼近"],
         "icon": "motion",
+        "theme": "kinematics",
     },
     {
         "keywords": ["微元法", "位移变化规律"],
         "module": "必修一",
+        "chapter_group": "第2章 匀变速直线运动",
         "chapter": "第2章 匀变速直线运动 · 第2节 位移变化规律",
         "sort_key": 202,
         "title": "匀变速直线运动 · 微元法",
+        "summary": "逐步细分区间条形面积，直观推导匀变速直线运动位移公式",
         "tags": ["v-t 图像面积", "微元累加", "位移公式"],
         "icon": "graph",
+        "theme": "kinematics",
     },
     {
         "keywords": ["追及相遇"],
         "module": "必修一",
+        "chapter_group": "第2章 匀变速直线运动",
         "chapter": "第2章 匀变速直线运动 · 专题：追及与相遇",
         "sort_key": 206,
         "title": "追及相遇问题实验室",
+        "summary": "联动调节初速度与加速度，同步观测 v-t 图像与共速临界距离",
         "tags": ["v-t 图像", "临界共速", "相对位移"],
         "icon": "motion",
+        "theme": "kinematics",
     },
     {
         "keywords": ["自由落体"],
         "module": "必修一",
+        "chapter_group": "第2章 匀变速直线运动",
         "chapter": "第2章 匀变速直线运动 · 第5节 自由落体运动",
         "sort_key": 205,
         "title": "",
+        "summary": "动态对比不同物体自由下落过程，直观理解重力加速度与位移规律",
         "tags": ["重力加速度", "匀加速运动", "伽利略斜面"],
         "icon": "gravity",
+        "theme": "kinematics",
     },
     {
         "keywords": ["重心"],
         "module": "必修一",
+        "chapter_group": "第3章 相互作用",
         "chapter": "第3章 相互作用 · 第1节 重力与重心",
         "sort_key": 301,
         "title": "重力与重心探究",
+        "summary": "交互式盘子平衡、注水瓶重心升降与倾倒稳度直观探究",
         "tags": ["等效作用点", "悬挂法", "稳度分析"],
         "icon": "gravity",
+        "theme": "mechanics",
     },
     {
         "keywords": ["弹簧弹力", "伸长量", "胡克"],
         "module": "必修一",
+        "chapter_group": "第3章 相互作用",
         "chapter": "第3章 相互作用 · 实验：探究弹簧弹力与伸长量",
         "sort_key": 304,
         "title": "探究弹簧弹力与伸长量关系",
+        "summary": "挂钩码模拟测读与误差估读，自动绘制 F-x 散点及最小二乘拟合",
         "tags": ["胡克定律", "F-x 图像", "最小二乘拟合"],
         "icon": "spring",
+        "theme": "experiment",
     },
     {
         "keywords": ["摩擦力"],
         "module": "必修一",
+        "chapter_group": "第3章 相互作用",
         "chapter": "第3章 相互作用 · 第3节 摩擦力",
         "sort_key": 303,
         "title": "",
+        "summary": "动态调节拉力和接触面粗糙程度，实时观测静摩擦向滑动摩擦突变",
         "tags": ["静摩擦力", "滑动摩擦力", "动摩擦因数"],
         "icon": "balance",
+        "theme": "mechanics",
     },
     {
         "keywords": ["验证力的平行四边形定则"],
         "module": "必修一",
+        "chapter_group": "第4章 力与平衡",
         "chapter": "第4章 力与平衡 · 第1节 力的合成（实验探究）",
         "sort_key": 401,
         "title": "验证力的平行四边形定则",
+        "summary": "还原双弹簧测力计拉至 O 点等效替代过程与平行四边形作图检验",
         "tags": ["等效替代", "双弹簧测力计", "实验作图"],
         "icon": "lab",
+        "theme": "experiment",
     },
     {
         "keywords": ["力的合成"],
         "module": "必修一",
+        "chapter_group": "第4章 力与平衡",
         "chapter": "第4章 力与平衡 · 第1节 科学探究：力的合成",
         "sort_key": 402,
         "title": "力的合成 · 平行四边形定则",
+        "summary": "自由拖拽两分力大小与夹角，实时观察合力变化及定则几何关系",
         "tags": ["矢量合成", "合力与夹角", "等效替代"],
         "icon": "vector",
+        "theme": "mechanics",
     },
     {
         "keywords": ["力的分解"],
         "module": "必修一",
+        "chapter_group": "第4章 力与平衡",
         "chapter": "第4章 力与平衡 · 第2节 力的分解",
         "sort_key": 403,
         "title": "力的分解与按效果分解",
+        "summary": "对比按效果分解与正交分解，动态联动斜面模型与平行四边形变形",
         "tags": ["正交分解", "斜面效应", "平行四边形定则"],
         "icon": "vector",
+        "theme": "mechanics",
     },
     {
         "keywords": ["共点力的平衡"],
         "module": "必修一",
+        "chapter_group": "第4章 力与平衡",
         "chapter": "第4章 力与平衡 · 第3节 共点力的平衡",
         "sort_key": 404,
         "title": "共点力的平衡条件",
+        "summary": "支持斜面、悬绳、滑轮等多场景受力分析与动态平衡矢量三角形",
         "tags": ["受力分析", "动态平衡", "矢量三角形"],
         "icon": "balance",
+        "theme": "mechanics",
     },
     {
         "keywords": ["加速度与力", "牛顿第二"],
         "module": "必修一",
+        "chapter_group": "第5章 牛顿运动定律",
         "chapter": "第5章 牛顿运动定律 · 第2节 探究 a 与 F、m 的关系",
         "sort_key": 502,
         "title": "探究加速度与力、质量的关系",
+        "summary": "控制变量模拟补偿阻力与打点数据，生成 a-F 及 a-1/m 关系图线",
         "tags": ["控制变量法", "补偿阻力", "a-1/m 图像"],
         "icon": "lab",
+        "theme": "experiment",
     },
     {
         "keywords": ["超重与失重"],
         "module": "必修一",
+        "chapter_group": "第5章 牛顿运动定律",
         "chapter": "第5章 牛顿运动定律 · 第5节 超重与失重",
         "sort_key": 505,
         "title": "超重与失重课堂互动",
+        "summary": "电梯升降实时联动台秤视重表盘与 a-t 曲线，呈现超重与完全失重",
         "tags": ["视重与实重", "加速度方向", "完全失重"],
         "icon": "elevator",
+        "theme": "dynamics",
     },
-    # 必修二 (功和机械能 / 抛体运动 / 圆周运动 / 万有引力)
+    # 必修二
     {
         "keywords": ["功和功率", "动能定理", "机械能守恒", "重力势能", "弹性势能"],
         "module": "必修二",
+        "chapter_group": "第1章 功和机械能",
         "chapter": "第1章 功和机械能",
         "sort_key": 601,
         "title": "",
+        "summary": "追踪动能与势能实时转化条形图，定量验证做功与机械能守恒",
         "tags": ["功与能", "动能定理", "机械能守恒"],
         "icon": "graph",
+        "theme": "dynamics",
     },
     {
         "keywords": ["平抛", "斜抛", "抛体", "曲线运动", "小船过河", "运动的合成与分解"],
         "module": "必修二",
+        "chapter_group": "第2章 抛体运动",
         "chapter": "第2章 抛体运动",
         "sort_key": 602,
         "title": "",
+        "summary": "同步分解水平匀速与竖直自由落体轨迹，直观展示运动独立性原理",
         "tags": ["运动合成与分解", "平抛轨迹", "独立性原理"],
         "icon": "motion",
+        "theme": "kinematics",
     },
     {
         "keywords": ["圆周运动", "向心力", "向心加速度", "角速度", "线速度"],
         "module": "必修二",
+        "chapter_group": "第3章 圆周运动",
         "chapter": "第3章 圆周运动",
         "sort_key": 603,
         "title": "",
+        "summary": "动态调节转速与半径观察向心力矢量及临界脱轨条件变化",
         "tags": ["匀速圆周运动", "向心力", "离心现象"],
         "icon": "vector",
+        "theme": "mechanics",
     },
     {
         "keywords": ["万有引力", "开普勒", "天体", "航天", "宇宙速度", "双星"],
         "module": "必修二",
+        "chapter_group": "第4章 万有引力定律及航天",
         "chapter": "第4章 万有引力定律及航天",
         "sort_key": 604,
         "title": "",
+        "summary": "互动演示椭圆轨道扫过面积与卫星变轨前后机械能、速度变化",
         "tags": ["开普勒定律", "万有引力", "轨道与变轨"],
         "icon": "gravity",
+        "theme": "dynamics",
     },
-    # 必修三 (电场 / 恒定电流 / 闭合电路 / 电磁场)
+    # 必修三
     {
         "keywords": ["库仑", "电场强度", "电场线", "静电"],
         "module": "必修三",
+        "chapter_group": "第1章 静电力与电场强度",
         "chapter": "第1章 静电力与电场强度",
         "sort_key": 701,
         "title": "",
+        "summary": "拖拽点电荷位置与电量，实时渲染叠加电场线分布及检验电荷受力",
         "tags": ["库仑定律", "电场强度", "电场线"],
         "icon": "vector",
+        "theme": "mechanics",
     },
     {
         "keywords": ["电势能", "电势差", "等势面", "电容器", "带电粒子在电场"],
         "module": "必修三",
+        "chapter_group": "第2章 电势能与电势差",
         "chapter": "第2章 电势能与电势差",
         "sort_key": 702,
         "title": "",
+        "summary": "可视化等势面与带电粒子偏转轨迹，联动展示电势能与动能转化",
         "tags": ["电势差", "等势面", "类平抛偏转"],
         "icon": "graph",
+        "theme": "kinematics",
     },
     {
         "keywords": ["欧姆定律", "电阻", "伏安特性", "多用电表", "闭合电路", "电动势"],
         "module": "必修三",
+        "chapter_group": "第3–4章 恒定电流与闭合电路",
         "chapter": "第3–4章 恒定电流与闭合电路",
         "sort_key": 703,
         "title": "",
+        "summary": "调节滑动变阻器阻值，同步绘出路端电压与输出功率动态曲线",
         "tags": ["闭合电路", "路端电压", "电功率"],
         "icon": "lab",
+        "theme": "experiment",
     },
     {
         "keywords": ["磁场", "磁感应强度", "电磁波"],
         "module": "必修三",
+        "chapter_group": "第5章 初识电磁场与电磁波",
         "chapter": "第5章 初识电磁场与电磁波",
         "sort_key": 705,
         "title": "",
+        "summary": "立体呈现常见电流周围磁感线分布与电磁场相互激发传播过程",
         "tags": ["磁场", "磁感线", "电磁波"],
         "icon": "motion",
+        "theme": "dynamics",
     },
-    # 选择性必修 (选必1 / 选必2 / 选必3)
+    # 选择性必修
     {
         "keywords": ["动量", "冲量", "碰撞", "反冲"],
         "module": "选择性必修",
+        "chapter_group": "选必一 · 第1章 动量及其守恒定律",
         "chapter": "选择性必修第一册 · 第1章 动量及其守恒定律",
         "sort_key": 801,
         "title": "",
+        "summary": "调节恢复系数体验弹性与非弹性碰撞，验证碰撞前后总动量守恒",
         "tags": ["动量定理", "动量守恒", "碰撞模型"],
         "icon": "motion",
+        "theme": "dynamics",
     },
     {
         "keywords": ["简谐", "单摆", "机械振动", "共振", "机械波", "多普勒"],
         "module": "选择性必修",
+        "chapter_group": "选必一 · 第2–3章 机械振动与波",
         "chapter": "选择性必修第一册 · 第2–3章 机械振动与机械波",
         "sort_key": 802,
         "title": "",
+        "summary": "同步联动质点振动图与波形传播图，直观分辨振速与波速关系",
         "tags": ["简谐运动", "波的图像", "干涉与衍射"],
         "icon": "graph",
+        "theme": "kinematics",
     },
     {
         "keywords": ["折射", "全反射", "双缝干涉", "光的干涉", "衍射", "偏振"],
         "module": "选择性必修",
+        "chapter_group": "选必一 · 第4–5章 几何与物理光学",
         "chapter": "选择性必修第一册 · 第4–5章 几何与物理光学",
         "sort_key": 804,
         "title": "",
+        "summary": "改变入射角与介质折射率，实时观测全反射临界角及条纹间距变化",
         "tags": ["折射定律", "全反射", "波动光学"],
         "icon": "lab",
+        "theme": "experiment",
     },
     {
         "keywords": ["安培力", "洛伦兹力", "回旋加速器", "质谱仪", "电磁感应", "法拉第", "楞次", "交变电流", "变压器", "传感器"],
         "module": "选择性必修",
+        "chapter_group": "选必二 · 磁场与电磁感应",
         "chapter": "选择性必修第二册 · 磁场与电磁感应",
         "sort_key": 811,
         "title": "",
+        "summary": "动态追踪磁场中粒子偏转半径、磁通量变化与感应电流方向",
         "tags": ["洛伦兹力", "电磁感应", "交变电流"],
         "icon": "vector",
+        "theme": "mechanics",
     },
     {
         "keywords": ["分子动理论", "理想气体", "热力学", "原子结构", "原子核", "光电效应", "波粒二象性"],
         "module": "选择性必修",
+        "chapter_group": "选必三 · 热学与近代物理",
         "chapter": "选择性必修第三册 · 热学与近代物理",
         "sort_key": 821,
         "title": "",
+        "summary": "交互调节微观参数或入射光频率，直观呈现状态方程与量子规律",
         "tags": ["气体定律", "热力学定律", "波粒二象性"],
         "icon": "lab",
+        "theme": "experiment",
     },
 ]
 
@@ -358,7 +435,7 @@ SVG_ICONS: dict[str, str] = {
 
 
 def clean_demo_html(text: str) -> str:
-    """Strip DSH-REPORT and AGY-REPORT trailing/embedded inspection blocks."""
+    """Strip DSH-REPORT and AGY-REPORT inspection blocks (single or paired tags)."""
     cleaned = REPORT_COMMENT_RE.sub("\n", text)
     cleaned = cleaned.replace("\r\n", "\n").replace("\r", "\n").rstrip() + "\n"
     return cleaned
@@ -394,11 +471,14 @@ def classify_demo(filename: str, raw_title: str) -> dict[str, object]:
                 "module": module_name,
                 "module_id": mod_meta["id"],
                 "module_order": mod_meta["order"],
-                "chapter": rule["chapter"],
+                "chapter_group": str(rule["chapter_group"]),
+                "chapter": str(rule["chapter"]),
                 "sort_key": rule["sort_key"],
                 "title": display_title,
+                "summary": str(rule["summary"]),
                 "tags": list(rule["tags"]),
                 "icon": str(rule["icon"]),
+                "theme": str(rule["theme"]),
             }
 
     mod_meta = MODULES["通用专题"]
@@ -406,11 +486,14 @@ def classify_demo(filename: str, raw_title: str) -> dict[str, object]:
         "module": "通用专题",
         "module_id": mod_meta["id"],
         "module_order": mod_meta["order"],
+        "chapter_group": "物理专题与实验拓展",
         "chapter": "物理专题与实验拓展",
         "sort_key": 900,
         "title": polish_title(raw_title, stem),
+        "summary": "单文件交互物理演示课件，支持在线直连操作与离线保存使用",
         "tags": ["互动演示", "物理探究", "单文件 HTML"],
         "icon": "lab",
+        "theme": "dynamics",
     }
 
 
@@ -423,7 +506,6 @@ def sync_demos() -> list[dict[str, object]]:
     source_files = sorted(SOURCE_DIR.glob("*.html"), key=lambda p: p.name)
     source_names = {p.name for p in source_files}
 
-    # Remove stale files in demos/ that no longer exist in SOURCE_DIR
     for existing in DEMOS_DIR.glob("*.html"):
         if existing.name not in source_names:
             existing.unlink()
@@ -445,7 +527,9 @@ def sync_demos() -> list[dict[str, object]]:
             str(meta["title"]),
             raw_title,
             str(meta["module"]),
+            str(meta["chapter_group"]),
             str(meta["chapter"]),
+            str(meta["summary"]),
             src.stem,
             *tags,
         ]
@@ -454,13 +538,16 @@ def sync_demos() -> list[dict[str, object]]:
                 "filename": src.name,
                 "title": meta["title"],
                 "raw_title": raw_title,
+                "summary": meta["summary"],
                 "module": meta["module"],
                 "module_id": meta["module_id"],
                 "module_order": meta["module_order"],
+                "chapter_group": meta["chapter_group"],
                 "chapter": meta["chapter"],
                 "sort_key": meta["sort_key"],
                 "tags": tags,
                 "icon": meta["icon"],
+                "theme": meta["theme"],
                 "size_bytes": size_bytes,
                 "size_kb": size_kb,
                 "href": f"./demos/{src.name}",
@@ -475,9 +562,19 @@ def sync_demos() -> list[dict[str, object]]:
 def build_catalog(items: list[dict[str, object]]) -> dict[str, object]:
     """Assemble catalog metadata dictionary and write catalog.json."""
     module_counts: dict[str, int] = {}
+    chapter_groups_by_module: dict[str, list[dict[str, object]]] = {}
+
     for item in items:
         mod = str(item["module"])
+        ch_group = str(item["chapter_group"])
         module_counts[mod] = module_counts.get(mod, 0) + 1
+
+        mod_chapters = chapter_groups_by_module.setdefault(mod, [])
+        existing = next((c for c in mod_chapters if c["name"] == ch_group), None)
+        if existing is None:
+            mod_chapters.append({"name": ch_group, "count": 1})
+        else:
+            existing["count"] = int(existing["count"]) + 1
 
     active_modules = [
         {
@@ -489,6 +586,7 @@ def build_catalog(items: list[dict[str, object]]) -> dict[str, object]:
             "fg": meta["fg"],
             "border": meta["border"],
             "desc": meta["desc"],
+            "chapters": chapter_groups_by_module.get(name, []),
         }
         for name, meta in sorted(MODULES.items(), key=lambda kv: int(kv[1]["order"]))
         if name in module_counts
@@ -513,7 +611,7 @@ def build_catalog(items: list[dict[str, object]]) -> dict[str, object]:
 
 
 def render_module_pills(modules: list[dict[str, object]], total: int) -> str:
-    """Render filter capsule buttons for modules that actually contain demos."""
+    """Render module filter capsule buttons."""
     parts = [
         f'<button type="button" class="filter-pill is-active" data-module="ALL" aria-pressed="true">'
         f'<span>全部</span><span class="pill-count">{total}</span></button>'
@@ -525,17 +623,37 @@ def render_module_pills(modules: list[dict[str, object]], total: int) -> str:
             f'<button type="button" class="filter-pill" data-module="{name}" aria-pressed="false">'
             f'<span>{name}</span><span class="pill-count">{count}</span></button>'
         )
+    return "\n            ".join(parts)
+
+
+def render_chapter_pills(modules: list[dict[str, object]], total: int) -> str:
+    """Render initial chapter filter capsule buttons across all active modules."""
+    parts = [
+        f'<button type="button" class="chapter-pill is-active" data-chapter="ALL" aria-pressed="true">'
+        f'<span>全部章节</span><span class="chapter-count">{total}</span></button>'
+    ]
+    for mod in modules:
+        for ch in list(mod.get("chapters", [])):
+            ch_name = html.escape(str(ch["name"]))
+            ch_count = int(ch["count"])
+            parts.append(
+                f'<button type="button" class="chapter-pill" data-chapter="{ch_name}" aria-pressed="false">'
+                f'<span>{ch_name}</span><span class="chapter-count">{ch_count}</span></button>'
+            )
     return "\n          ".join(parts)
 
 
 def render_cards(items: list[dict[str, object]]) -> str:
-    """Render initial SSR card markup so page works cleanly even before/without JS."""
+    """Render initial SSR card markup so page works cleanly even without JS."""
     cards: list[str] = []
     for item in items:
         mod_name = str(item["module"])
         mod_id = str(item["module_id"])
+        ch_group = str(item["chapter_group"])
+        theme = str(item["theme"])
         title = html.escape(str(item["title"]))
         chapter = html.escape(str(item["chapter"]))
+        summary = html.escape(str(item["summary"]))
         filename = html.escape(str(item["filename"]))
         href = html.escape(str(item["href"]))
         size_kb = f'{float(item["size_kb"]):.1f} KB'
@@ -545,19 +663,21 @@ def render_cards(items: list[dict[str, object]]) -> str:
             for tag in list(item["tags"])[:3]
         )
         cards.append(
-            f"""      <article class="course-card glass-surface" data-module="{html.escape(mod_name)}" data-filename="{filename}">
+            f"""      <article class="course-card glass-surface theme-{html.escape(theme)}" data-module="{html.escape(mod_name)}" data-chapter="{html.escape(ch_group)}" data-filename="{filename}">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-{html.escape(mod_id)}">{html.escape(mod_name)}</span>
             <span class="size-badge">{size_kb}</span>
           </div>
-          <span class="icon-box badge-{html.escape(mod_id)}" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             {icon_svg}
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">{chapter}</p>
           <h2 class="card-title">{title}</h2>
+          <p class="card-summary">{summary}</p>
           <div class="tag-row">{tags_html}</div>
         </div>
         <div class="card-actions">
@@ -576,13 +696,14 @@ def render_cards(items: list[dict[str, object]]) -> str:
 
 
 def build_index_html(catalog: dict[str, object]) -> None:
-    """Generate responsive glassmorphism index.html with embedded catalog JSON."""
+    """Generate polished glassmorphism index.html with embedded catalog JSON."""
     items: list[dict[str, object]] = list(catalog["items"])  # type: ignore[arg-type]
     modules: list[dict[str, object]] = list(catalog["modules"])  # type: ignore[arg-type]
     total = len(items)
 
     safe_json = json.dumps(catalog, ensure_ascii=False).replace("</", "<\\/")
-    pills_html = render_module_pills(modules, total)
+    module_pills_html = render_module_pills(modules, total)
+    chapter_pills_html = render_chapter_pills(modules, total)
     cards_html = render_cards(items)
 
     html_doc = f"""<!DOCTYPE html>
@@ -598,12 +719,12 @@ def build_index_html(catalog: dict[str, object]) -> None:
       --text-main: #0f172a;
       --text-secondary: #334155;
       --text-muted: #475569;
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-bg-strong: rgba(255, 255, 255, 0.86);
-      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.88);
       --glass-border-hover: rgba(255, 255, 255, 0.98);
-      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.06);
-      --glass-shadow-hover: 0 16px 40px rgba(31, 38, 135, 0.12);
+      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      --glass-shadow-hover: 0 18px 42px rgba(31, 38, 135, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
       --primary-grad: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
       --focus-ring: #4f46e5;
       --radius-lg: 20px;
@@ -625,7 +746,11 @@ def build_index_html(catalog: dict[str, object]) -> None:
     body {{
       font-family: var(--font-sans);
       color: var(--text-main);
-      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+      background-color: #eef2ff;
+      background-image:
+        radial-gradient(rgba(79, 70, 229, 0.085) 1px, transparent 1px),
+        linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+      background-size: 24px 24px, 100% 100%;
       background-attachment: fixed;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -644,31 +769,31 @@ def build_index_html(catalog: dict[str, object]) -> None:
       border-radius: 9999px;
       filter: blur(80px);
       pointer-events: none;
-      opacity: 0.48;
+      opacity: 0.62;
     }}
 
     .blob-1 {{
-      width: 420px;
-      height: 420px;
-      top: -110px;
-      left: -80px;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.42) 0%, rgba(99, 102, 241, 0) 70%);
+      width: 520px;
+      height: 520px;
+      top: -150px;
+      left: -60px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, rgba(168, 85, 247, 0.16) 48%, rgba(99, 102, 241, 0) 72%);
     }}
 
     .blob-2 {{
-      width: 460px;
-      height: 460px;
-      top: 16%;
-      right: -130px;
-      background: radial-gradient(circle, rgba(14, 165, 233, 0.36) 0%, rgba(14, 165, 233, 0) 70%);
+      width: 540px;
+      height: 540px;
+      top: 14%;
+      right: -110px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.40) 0%, rgba(56, 189, 248, 0.14) 50%, rgba(14, 165, 233, 0) 74%);
     }}
 
     .blob-3 {{
-      width: 400px;
-      height: 400px;
-      bottom: -120px;
-      left: 28%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.30) 0%, rgba(16, 185, 129, 0) 70%);
+      width: 480px;
+      height: 480px;
+      bottom: -110px;
+      left: 24%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.34) 0%, rgba(139, 92, 246, 0.14) 52%, rgba(16, 185, 129, 0) 74%);
     }}
 
     .page-shell {{
@@ -676,79 +801,97 @@ def build_index_html(catalog: dict[str, object]) -> None:
       z-index: 1;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 28px 24px 40px;
+      padding: 24px 24px 36px;
     }}
 
     .glass-surface {{
       background: var(--glass-bg);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
     }}
 
     .hero-panel {{
       border-radius: var(--radius-lg);
-      padding: 26px 28px;
-      margin-bottom: 24px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
     }}
 
     .hero-top {{
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 16px;
     }}
 
-    .hero-title-wrap {{
+    .hero-brand {{
+      display: flex;
+      align-items: center;
+      gap: 14px;
       min-width: 0;
       flex: 1 1 320px;
     }}
 
-    .hero-kicker {{
+    .brand-emblem {{
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--primary-grad);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #4338ca;
-      background: rgba(238, 242, 255, 0.88);
-      border: 1px solid rgba(199, 210, 254, 0.9);
-      padding: 4px 12px;
-      border-radius: 9999px;
-      margin-bottom: 10px;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }}
+
+    .hero-title-wrap {{
+      min-width: 0;
     }}
 
     h1 {{
       margin: 0;
-      font-size: clamp(24px, 3vw, 32px);
+      font-size: clamp(22px, 2.6vw, 29px);
       font-weight: 800;
-      line-height: 1.25;
-      color: #0f172a;
-      letter-spacing: -0.01em;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }}
 
     .hero-subtitle {{
-      margin: 6px 0 0;
-      font-size: 14px;
+      margin: 4px 0 0;
+      font-size: 13.5px;
       color: var(--text-secondary);
     }}
 
     .stats-pill {{
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 15px;
+      gap: 7px;
+      padding: 8px 14px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
       font-size: 13px;
       font-weight: 600;
       color: #1e293b;
       white-space: nowrap;
+      flex-shrink: 0;
+    }}
+
+    .stats-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
       flex-shrink: 0;
     }}
 
@@ -761,19 +904,27 @@ def build_index_html(catalog: dict[str, object]) -> None:
     .toolbar {{
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }}
 
-    .search-row {{
+    .toolbar-primary {{
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
-      flex-wrap: wrap;
+    }}
+
+    @media (min-width: 860px) {{
+      .toolbar-primary {{
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }}
     }}
 
     .search-box {{
       position: relative;
-      flex: 1 1 320px;
+      flex: 1 1 auto;
       min-width: 0;
     }}
 
@@ -789,11 +940,11 @@ def build_index_html(catalog: dict[str, object]) -> None:
 
     .search-input {{
       width: 100%;
-      height: 44px;
-      padding: 0 42px 0 42px;
+      height: 42px;
+      padding: 0 42px 0 40px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(203, 213, 225, 0.9);
-      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(203, 213, 225, 0.88);
+      background: rgba(255, 255, 255, 0.86);
       color: var(--text-main);
       font-family: var(--font-sans);
       font-size: 14px;
@@ -811,6 +962,33 @@ def build_index_html(catalog: dict[str, object]) -> None:
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
     }}
 
+    .kbd-hint {{
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      background: rgba(241, 245, 249, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      border-radius: 6px;
+      padding: 1px 7px;
+      pointer-events: none;
+      user-select: none;
+    }}
+
+    .kbd-hint[hidden] {{
+      display: none;
+    }}
+
+    @media (max-width: 859px) {{
+      .kbd-hint {{
+        display: none;
+      }}
+    }}
+
     .clear-btn {{
       position: absolute;
       right: 8px;
@@ -820,7 +998,7 @@ def build_index_html(catalog: dict[str, object]) -> None:
       height: 28px;
       border: none;
       border-radius: 8px;
-      background: rgba(226, 232, 240, 0.7);
+      background: rgba(226, 232, 240, 0.78);
       color: #334155;
       display: inline-flex;
       align-items: center;
@@ -834,12 +1012,13 @@ def build_index_html(catalog: dict[str, object]) -> None:
     }}
 
     .clear-btn:hover {{
-      background: rgba(203, 213, 225, 0.95);
+      background: rgba(203, 213, 225, 0.96);
       color: #0f172a;
     }}
 
     .clear-btn:focus-visible,
     .filter-pill:focus-visible,
+    .chapter-pill:focus-visible,
     .btn:focus-visible,
     .reset-btn:focus-visible {{
       outline: 2px solid var(--focus-ring);
@@ -851,17 +1030,18 @@ def build_index_html(catalog: dict[str, object]) -> None:
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }}
 
     .filter-pill {{
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 34px;
+      height: 36px;
       padding: 0 13px;
       border-radius: 9999px;
       border: 1px solid rgba(203, 213, 225, 0.85);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.74);
       color: #334155;
       font-family: var(--font-sans);
       font-size: 13px;
@@ -896,6 +1076,68 @@ def build_index_html(catalog: dict[str, object]) -> None:
       background: rgba(255, 255, 255, 0.22);
     }}
 
+    .chapter-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+    }}
+
+    .chapter-label {{
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+      white-space: nowrap;
+    }}
+
+    .chapter-pills {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }}
+
+    .chapter-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      background: rgba(255, 255, 255, 0.62);
+      color: #334155;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }}
+
+    .chapter-pill:hover {{
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(129, 140, 248, 0.7);
+      color: #312e81;
+    }}
+
+    .chapter-pill.is-active {{
+      background: #e0e7ff;
+      border-color: #818cf8;
+      color: #3730a3;
+    }}
+
+    .chapter-count {{
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: inherit;
+      opacity: 0.78;
+    }}
+
     .card-grid {{
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
@@ -904,12 +1146,14 @@ def build_index_html(catalog: dict[str, object]) -> None:
     }}
 
     .course-card {{
+      position: relative;
+      overflow: hidden;
       border-radius: var(--radius-md);
-      padding: 20px;
+      padding: 21px 20px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       min-width: 0;
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
     }}
@@ -923,6 +1167,51 @@ def build_index_html(catalog: dict[str, object]) -> None:
 
     .course-card[hidden] {{
       display: none;
+    }}
+
+    .card-accent {{
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0.9;
+    }}
+
+    .theme-kinematics .card-accent {{
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }}
+    .theme-kinematics .icon-box {{
+      background: rgba(224, 242, 254, 0.92);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }}
+
+    .theme-mechanics .card-accent {{
+      background: linear-gradient(90deg, #4f46e5, #818cf8);
+    }}
+    .theme-mechanics .icon-box {{
+      background: rgba(238, 242, 255, 0.92);
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }}
+
+    .theme-experiment .card-accent {{
+      background: linear-gradient(90deg, #059669, #34d399);
+    }}
+    .theme-experiment .icon-box {{
+      background: rgba(209, 250, 229, 0.92);
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }}
+
+    .theme-dynamics .card-accent {{
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }}
+    .theme-dynamics .icon-box {{
+      background: rgba(254, 243, 199, 0.92);
+      color: #b45309;
+      border: 1px solid #fde68a;
     }}
 
     .card-head {{
@@ -962,7 +1251,7 @@ def build_index_html(catalog: dict[str, object]) -> None:
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      background: rgba(241, 245, 249, 0.85);
+      background: rgba(241, 245, 249, 0.88);
       border: 1px solid rgba(226, 232, 240, 0.9);
       padding: 3px 8px;
       border-radius: 8px;
@@ -977,12 +1266,13 @@ def build_index_html(catalog: dict[str, object]) -> None:
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }}
 
     .card-body {{
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
       min-width: 0;
     }}
@@ -1005,6 +1295,14 @@ def build_index_html(catalog: dict[str, object]) -> None:
       overflow-wrap: anywhere;
     }}
 
+    .card-summary {{
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }}
+
     .tag-row {{
       display: flex;
       flex-wrap: wrap;
@@ -1016,7 +1314,7 @@ def build_index_html(catalog: dict[str, object]) -> None:
       font-size: 12px;
       color: #334155;
       background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(203, 213, 225, 0.75);
+      border: 1px solid rgba(203, 213, 225, 0.78);
       padding: 3px 9px;
       border-radius: 8px;
       line-height: 1.35;
@@ -1026,7 +1324,8 @@ def build_index_html(catalog: dict[str, object]) -> None:
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding-top: 2px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
     }}
 
     .btn {{
@@ -1051,16 +1350,16 @@ def build_index_html(catalog: dict[str, object]) -> None:
       background: var(--primary-grad);
       color: #ffffff;
       border: 1px solid transparent;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }}
 
     .btn-primary:hover {{
-      filter: brightness(1.06);
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+      filter: brightness(1.07);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }}
 
     .btn-secondary {{
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       color: #1e293b;
       border: 1px solid rgba(203, 213, 225, 0.92);
     }}
@@ -1126,8 +1425,8 @@ def build_index_html(catalog: dict[str, object]) -> None:
     }}
 
     .site-footer {{
-      margin-top: 28px;
-      padding: 14px 18px;
+      margin-top: 26px;
+      padding: 13px 18px;
       border-radius: 14px;
       text-align: center;
       font-size: 13px;
@@ -1136,16 +1435,22 @@ def build_index_html(catalog: dict[str, object]) -> None:
 
     @media (max-width: 640px) {{
       .page-shell {{
-        padding: 16px 14px 28px;
+        padding: 14px 14px 26px;
       }}
 
       .hero-panel {{
-        padding: 18px 16px;
+        padding: 16px;
         border-radius: 16px;
       }}
 
+      .brand-emblem {{
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+      }}
+
       .course-card {{
-        padding: 16px;
+        padding: 18px 16px 16px;
         border-radius: 16px;
       }}
 
@@ -1163,6 +1468,7 @@ def build_index_html(catalog: dict[str, object]) -> None:
       .course-card,
       .btn,
       .filter-pill,
+      .chapter-pill,
       .search-input,
       .clear-btn {{
         transition: none;
@@ -1184,19 +1490,21 @@ def build_index_html(catalog: dict[str, object]) -> None:
   <div class="page-shell">
     <header class="hero-panel glass-surface">
       <div class="hero-top">
-        <div class="hero-title-wrap">
-          <div class="hero-kicker">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="2.2"/>
-              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
-              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+        <div class="hero-brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(32 12 12)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-32 12 12)"/>
             </svg>
-            <span>高中物理互动演示资源站</span>
           </div>
-          <h1>高中物理互动课件库</h1>
-          <p class="hero-subtitle">鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载</p>
+          <div class="hero-title-wrap">
+            <h1>高中物理互动课件库</h1>
+            <p class="hero-subtitle">鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载</p>
+          </div>
         </div>
         <div class="stats-pill" id="stats-pill" aria-live="polite">
+          <span class="stats-dot" aria-hidden="true"></span>
           <span>显示</span>
           <span class="stats-num" id="visible-count">{total}</span>
           <span>/ 共</span>
@@ -1206,10 +1514,10 @@ def build_index_html(catalog: dict[str, object]) -> None:
       </div>
 
       <div class="toolbar">
-        <div class="search-row">
+        <div class="toolbar-primary">
           <div class="search-box">
             <span class="search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7"/>
                 <path d="M20 20l-3.5-3.5"/>
               </svg>
@@ -1218,21 +1526,29 @@ def build_index_html(catalog: dict[str, object]) -> None:
               id="search-input"
               class="search-input"
               type="search"
-              placeholder="搜索课件标题、章节或知识点（如：平抛、平衡、超重、弹簧）…"
+              placeholder="搜索标题、章节或知识点…"
               aria-label="搜索课件标题、章节或知识点"
               autocomplete="off"
             >
+            <span class="kbd-hint" id="kbd-hint" aria-hidden="true">/</span>
             <button id="clear-search" class="clear-btn" type="button" aria-label="清空搜索关键词" hidden>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
               </svg>
             </button>
           </div>
+
+          <nav class="filter-pills" id="filter-pills" aria-label="按鲁科版教材模块筛选">
+            {module_pills_html}
+          </nav>
         </div>
 
-        <nav class="filter-pills" id="filter-pills" aria-label="按鲁科版教材模块筛选">
-          {pills_html}
-        </nav>
+        <div class="chapter-bar" id="chapter-bar">
+          <span class="chapter-label">按章筛选：</span>
+          <nav class="chapter-pills" id="chapter-pills" aria-label="按章节筛选">
+          {chapter_pills_html}
+          </nav>
+        </div>
       </div>
     </header>
 
@@ -1276,14 +1592,18 @@ def build_index_html(catalog: dict[str, object]) -> None:
       }}
 
       var items = Array.isArray(catalog.items) ? catalog.items : [];
+      var modules = Array.isArray(catalog.modules) ? catalog.modules : [];
       var itemByFilename = Object.create(null);
       for (var i = 0; i < items.length; i += 1) {{
         itemByFilename[items[i].filename] = items[i];
       }}
 
       var searchInput = document.getElementById("search-input");
+      var kbdHint = document.getElementById("kbd-hint");
       var clearBtn = document.getElementById("clear-search");
       var filterPillsEl = document.getElementById("filter-pills");
+      var chapterBarEl = document.getElementById("chapter-bar");
+      var chapterPillsEl = document.getElementById("chapter-pills");
       var cardGrid = document.getElementById("card-grid");
       var emptyState = document.getElementById("empty-state");
       var resetBtn = document.getElementById("reset-filters");
@@ -1292,10 +1612,84 @@ def build_index_html(catalog: dict[str, object]) -> None:
 
       var cards = cardGrid ? Array.prototype.slice.call(cardGrid.querySelectorAll(".course-card")) : [];
       var activeModule = "ALL";
+      var activeChapter = "ALL";
       var searchQuery = "";
 
       if (totalCountEl) {{
         totalCountEl.textContent = String(items.length || cards.length);
+      }}
+
+      function getChaptersForModule(modName) {{
+        var list = [];
+        var totalInMod = 0;
+        for (var m = 0; m < modules.length; m += 1) {{
+          if (modName === "ALL" || modules[m].name === modName) {{
+            totalInMod += Number(modules[m].count || 0);
+            var chs = Array.isArray(modules[m].chapters) ? modules[m].chapters : [];
+            for (var c = 0; c < chs.length; c += 1) {{
+              list.push(chs[c]);
+            }}
+          }}
+        }}
+        return {{ total: totalInMod, chapters: list }};
+      }}
+
+      function rebuildChapterPills() {{
+        if (!chapterPillsEl || !chapterBarEl) return;
+        var info = getChaptersForModule(activeModule);
+        if (info.chapters.length <= 1) {{
+          chapterBarEl.hidden = true;
+          activeChapter = "ALL";
+          return;
+        }}
+        chapterBarEl.hidden = false;
+        chapterPillsEl.textContent = "";
+
+        function createChapterPill(label, count, value, isActive) {{
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chapter-pill" + (isActive ? " is-active" : "");
+          btn.setAttribute("data-chapter", value);
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+
+          var textSpan = document.createElement("span");
+          textSpan.textContent = label;
+          var countSpan = document.createElement("span");
+          countSpan.className = "chapter-count";
+          countSpan.textContent = String(count);
+
+          btn.appendChild(textSpan);
+          btn.appendChild(countSpan);
+          return btn;
+        }}
+
+        chapterPillsEl.appendChild(createChapterPill("全部章节", info.total, "ALL", activeChapter === "ALL"));
+        for (var c = 0; c < info.chapters.length; c += 1) {{
+          var ch = info.chapters[c];
+          chapterPillsEl.appendChild(
+            createChapterPill(ch.name, ch.count, ch.name, activeChapter === ch.name)
+          );
+        }}
+      }}
+
+      function syncModulePillsUI() {{
+        if (!filterPillsEl) return;
+        var allPills = filterPillsEl.querySelectorAll(".filter-pill");
+        for (var k = 0; k < allPills.length; k += 1) {{
+          var isCurrent = (allPills[k].getAttribute("data-module") || "ALL") === activeModule;
+          allPills[k].classList.toggle("is-active", isCurrent);
+          allPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        }}
+      }}
+
+      function syncChapterPillsUI() {{
+        if (!chapterPillsEl) return;
+        var chPills = chapterPillsEl.querySelectorAll(".chapter-pill");
+        for (var k = 0; k < chPills.length; k += 1) {{
+          var isCurrent = (chPills[k].getAttribute("data-chapter") || "ALL") === activeChapter;
+          chPills[k].classList.toggle("is-active", isCurrent);
+          chPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        }}
       }}
 
       function applyFilter() {{
@@ -1306,12 +1700,14 @@ def build_index_html(catalog: dict[str, object]) -> None:
           var card = cards[j];
           var filename = card.getAttribute("data-filename") || "";
           var mod = card.getAttribute("data-module") || "";
+          var ch = card.getAttribute("data-chapter") || "";
           var meta = itemByFilename[filename];
           var haystack = meta && meta.search_text ? meta.search_text : (card.textContent || "").toLowerCase();
 
           var matchModule = activeModule === "ALL" || mod === activeModule;
+          var matchChapter = activeChapter === "ALL" || ch === activeChapter;
           var matchQuery = !q || haystack.indexOf(q) !== -1;
-          var visible = matchModule && matchQuery;
+          var visible = matchModule && matchChapter && matchQuery;
 
           card.hidden = !visible;
           if (visible) visibleCount += 1;
@@ -1326,6 +1722,9 @@ def build_index_html(catalog: dict[str, object]) -> None:
         if (clearBtn) {{
           clearBtn.hidden = searchQuery.length === 0;
         }}
+        if (kbdHint) {{
+          kbdHint.hidden = searchQuery.length > 0;
+        }}
       }}
 
       if (filterPillsEl) {{
@@ -1335,12 +1734,21 @@ def build_index_html(catalog: dict[str, object]) -> None:
           if (!pill) return;
 
           activeModule = pill.getAttribute("data-module") || "ALL";
-          var allPills = filterPillsEl.querySelectorAll(".filter-pill");
-          for (var k = 0; k < allPills.length; k += 1) {{
-            var isCurrent = allPills[k] === pill;
-            allPills[k].classList.toggle("is-active", isCurrent);
-            allPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
-          }}
+          activeChapter = "ALL";
+          syncModulePillsUI();
+          rebuildChapterPills();
+          applyFilter();
+        }});
+      }}
+
+      if (chapterPillsEl) {{
+        chapterPillsEl.addEventListener("click", function (event) {{
+          var target = event.target;
+          var pill = target && target.closest ? target.closest(".chapter-pill") : null;
+          if (!pill) return;
+
+          activeChapter = pill.getAttribute("data-chapter") || "ALL";
+          syncChapterPillsUI();
           applyFilter();
         }});
       }}
@@ -1366,20 +1774,30 @@ def build_index_html(catalog: dict[str, object]) -> None:
       if (resetBtn) {{
         resetBtn.addEventListener("click", function () {{
           activeModule = "ALL";
+          activeChapter = "ALL";
           searchQuery = "";
           if (searchInput) searchInput.value = "";
-          if (filterPillsEl) {{
-            var allPills = filterPillsEl.querySelectorAll(".filter-pill");
-            for (var k = 0; k < allPills.length; k += 1) {{
-              var isAll = allPills[k].getAttribute("data-module") === "ALL";
-              allPills[k].classList.toggle("is-active", isAll);
-              allPills[k].setAttribute("aria-pressed", isAll ? "true" : "false");
-            }}
-          }}
+          syncModulePillsUI();
+          rebuildChapterPills();
           applyFilter();
         }});
       }}
 
+      document.addEventListener("keydown", function (event) {{
+        if (event.key === "/" && document.activeElement !== searchInput && !event.ctrlKey && !event.metaKey && !event.altKey) {{
+          var tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {{
+            event.preventDefault();
+            if (searchInput) searchInput.focus();
+          }}
+        }} else if (event.key === "Escape" && document.activeElement === searchInput && searchQuery) {{
+          searchQuery = "";
+          searchInput.value = "";
+          applyFilter();
+        }}
+      }});
+
+      rebuildChapterPills();
       applyFilter();
     }})();
   </script>

@@ -11,12 +11,12 @@
       --text-main: #0f172a;
       --text-secondary: #334155;
       --text-muted: #475569;
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-bg-strong: rgba(255, 255, 255, 0.86);
-      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.88);
       --glass-border-hover: rgba(255, 255, 255, 0.98);
-      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.06);
-      --glass-shadow-hover: 0 16px 40px rgba(31, 38, 135, 0.12);
+      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      --glass-shadow-hover: 0 18px 42px rgba(31, 38, 135, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
       --primary-grad: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
       --focus-ring: #4f46e5;
       --radius-lg: 20px;
@@ -38,7 +38,11 @@
     body {
       font-family: var(--font-sans);
       color: var(--text-main);
-      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+      background-color: #eef2ff;
+      background-image:
+        radial-gradient(rgba(79, 70, 229, 0.085) 1px, transparent 1px),
+        linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+      background-size: 24px 24px, 100% 100%;
       background-attachment: fixed;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -57,31 +61,31 @@
       border-radius: 9999px;
       filter: blur(80px);
       pointer-events: none;
-      opacity: 0.48;
+      opacity: 0.62;
     }
 
     .blob-1 {
-      width: 420px;
-      height: 420px;
-      top: -110px;
-      left: -80px;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.42) 0%, rgba(99, 102, 241, 0) 70%);
+      width: 520px;
+      height: 520px;
+      top: -150px;
+      left: -60px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, rgba(168, 85, 247, 0.16) 48%, rgba(99, 102, 241, 0) 72%);
     }
 
     .blob-2 {
-      width: 460px;
-      height: 460px;
-      top: 16%;
-      right: -130px;
-      background: radial-gradient(circle, rgba(14, 165, 233, 0.36) 0%, rgba(14, 165, 233, 0) 70%);
+      width: 540px;
+      height: 540px;
+      top: 14%;
+      right: -110px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.40) 0%, rgba(56, 189, 248, 0.14) 50%, rgba(14, 165, 233, 0) 74%);
     }
 
     .blob-3 {
-      width: 400px;
-      height: 400px;
-      bottom: -120px;
-      left: 28%;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.30) 0%, rgba(16, 185, 129, 0) 70%);
+      width: 480px;
+      height: 480px;
+      bottom: -110px;
+      left: 24%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.34) 0%, rgba(139, 92, 246, 0.14) 52%, rgba(16, 185, 129, 0) 74%);
     }
 
     .page-shell {
@@ -89,79 +93,97 @@
       z-index: 1;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 28px 24px 40px;
+      padding: 24px 24px 36px;
     }
 
     .glass-surface {
       background: var(--glass-bg);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
     }
 
     .hero-panel {
       border-radius: var(--radius-lg);
-      padding: 26px 28px;
-      margin-bottom: 24px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
     }
 
     .hero-top {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 16px;
     }
 
-    .hero-title-wrap {
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       min-width: 0;
       flex: 1 1 320px;
     }
 
-    .hero-kicker {
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--primary-grad);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #4338ca;
-      background: rgba(238, 242, 255, 0.88);
-      border: 1px solid rgba(199, 210, 254, 0.9);
-      padding: 4px 12px;
-      border-radius: 9999px;
-      margin-bottom: 10px;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .hero-title-wrap {
+      min-width: 0;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(24px, 3vw, 32px);
+      font-size: clamp(22px, 2.6vw, 29px);
       font-weight: 800;
-      line-height: 1.25;
-      color: #0f172a;
-      letter-spacing: -0.01em;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .hero-subtitle {
-      margin: 6px 0 0;
-      font-size: 14px;
+      margin: 4px 0 0;
+      font-size: 13.5px;
       color: var(--text-secondary);
     }
 
     .stats-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 15px;
+      gap: 7px;
+      padding: 8px 14px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
       font-size: 13px;
       font-weight: 600;
       color: #1e293b;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stats-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
       flex-shrink: 0;
     }
 
@@ -174,19 +196,27 @@
     .toolbar {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .search-row {
+    .toolbar-primary {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
-      flex-wrap: wrap;
+    }
+
+    @media (min-width: 860px) {
+      .toolbar-primary {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
     }
 
     .search-box {
       position: relative;
-      flex: 1 1 320px;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
@@ -202,11 +232,11 @@
 
     .search-input {
       width: 100%;
-      height: 44px;
-      padding: 0 42px 0 42px;
+      height: 42px;
+      padding: 0 42px 0 40px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(203, 213, 225, 0.9);
-      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(203, 213, 225, 0.88);
+      background: rgba(255, 255, 255, 0.86);
       color: var(--text-main);
       font-family: var(--font-sans);
       font-size: 14px;
@@ -224,6 +254,33 @@
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
     }
 
+    .kbd-hint {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      background: rgba(241, 245, 249, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      border-radius: 6px;
+      padding: 1px 7px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .kbd-hint[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 859px) {
+      .kbd-hint {
+        display: none;
+      }
+    }
+
     .clear-btn {
       position: absolute;
       right: 8px;
@@ -233,7 +290,7 @@
       height: 28px;
       border: none;
       border-radius: 8px;
-      background: rgba(226, 232, 240, 0.7);
+      background: rgba(226, 232, 240, 0.78);
       color: #334155;
       display: inline-flex;
       align-items: center;
@@ -247,12 +304,13 @@
     }
 
     .clear-btn:hover {
-      background: rgba(203, 213, 225, 0.95);
+      background: rgba(203, 213, 225, 0.96);
       color: #0f172a;
     }
 
     .clear-btn:focus-visible,
     .filter-pill:focus-visible,
+    .chapter-pill:focus-visible,
     .btn:focus-visible,
     .reset-btn:focus-visible {
       outline: 2px solid var(--focus-ring);
@@ -264,17 +322,18 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .filter-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      height: 34px;
+      height: 36px;
       padding: 0 13px;
       border-radius: 9999px;
       border: 1px solid rgba(203, 213, 225, 0.85);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.74);
       color: #334155;
       font-family: var(--font-sans);
       font-size: 13px;
@@ -309,6 +368,68 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
+    .chapter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .chapter-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    .chapter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      background: rgba(255, 255, 255, 0.62);
+      color: #334155;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .chapter-pill:hover {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(129, 140, 248, 0.7);
+      color: #312e81;
+    }
+
+    .chapter-pill.is-active {
+      background: #e0e7ff;
+      border-color: #818cf8;
+      color: #3730a3;
+    }
+
+    .chapter-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: inherit;
+      opacity: 0.78;
+    }
+
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
@@ -317,12 +438,14 @@
     }
 
     .course-card {
+      position: relative;
+      overflow: hidden;
       border-radius: var(--radius-md);
-      padding: 20px;
+      padding: 21px 20px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       min-width: 0;
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
     }
@@ -336,6 +459,51 @@
 
     .course-card[hidden] {
       display: none;
+    }
+
+    .card-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0.9;
+    }
+
+    .theme-kinematics .card-accent {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+    .theme-kinematics .icon-box {
+      background: rgba(224, 242, 254, 0.92);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .theme-mechanics .card-accent {
+      background: linear-gradient(90deg, #4f46e5, #818cf8);
+    }
+    .theme-mechanics .icon-box {
+      background: rgba(238, 242, 255, 0.92);
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+
+    .theme-experiment .card-accent {
+      background: linear-gradient(90deg, #059669, #34d399);
+    }
+    .theme-experiment .icon-box {
+      background: rgba(209, 250, 229, 0.92);
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .theme-dynamics .card-accent {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+    .theme-dynamics .icon-box {
+      background: rgba(254, 243, 199, 0.92);
+      color: #b45309;
+      border: 1px solid #fde68a;
     }
 
     .card-head {
@@ -375,7 +543,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      background: rgba(241, 245, 249, 0.85);
+      background: rgba(241, 245, 249, 0.88);
       border: 1px solid rgba(226, 232, 240, 0.9);
       padding: 3px 8px;
       border-radius: 8px;
@@ -390,12 +558,13 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     .card-body {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
       min-width: 0;
     }
@@ -418,6 +587,14 @@
       overflow-wrap: anywhere;
     }
 
+    .card-summary {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
     .tag-row {
       display: flex;
       flex-wrap: wrap;
@@ -429,7 +606,7 @@
       font-size: 12px;
       color: #334155;
       background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(203, 213, 225, 0.75);
+      border: 1px solid rgba(203, 213, 225, 0.78);
       padding: 3px 9px;
       border-radius: 8px;
       line-height: 1.35;
@@ -439,7 +616,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding-top: 2px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
     }
 
     .btn {
@@ -464,16 +642,16 @@
       background: var(--primary-grad);
       color: #ffffff;
       border: 1px solid transparent;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .btn-primary:hover {
-      filter: brightness(1.06);
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+      filter: brightness(1.07);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       color: #1e293b;
       border: 1px solid rgba(203, 213, 225, 0.92);
     }
@@ -539,8 +717,8 @@
     }
 
     .site-footer {
-      margin-top: 28px;
-      padding: 14px 18px;
+      margin-top: 26px;
+      padding: 13px 18px;
       border-radius: 14px;
       text-align: center;
       font-size: 13px;
@@ -549,16 +727,22 @@
 
     @media (max-width: 640px) {
       .page-shell {
-        padding: 16px 14px 28px;
+        padding: 14px 14px 26px;
       }
 
       .hero-panel {
-        padding: 18px 16px;
+        padding: 16px;
         border-radius: 16px;
       }
 
+      .brand-emblem {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+      }
+
       .course-card {
-        padding: 16px;
+        padding: 18px 16px 16px;
         border-radius: 16px;
       }
 
@@ -576,6 +760,7 @@
       .course-card,
       .btn,
       .filter-pill,
+      .chapter-pill,
       .search-input,
       .clear-btn {
         transition: none;
@@ -597,19 +782,21 @@
   <div class="page-shell">
     <header class="hero-panel glass-surface">
       <div class="hero-top">
-        <div class="hero-title-wrap">
-          <div class="hero-kicker">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="2.2"/>
-              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
-              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+        <div class="hero-brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(32 12 12)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-32 12 12)"/>
             </svg>
-            <span>高中物理互动演示资源站</span>
           </div>
-          <h1>高中物理互动课件库</h1>
-          <p class="hero-subtitle">鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载</p>
+          <div class="hero-title-wrap">
+            <h1>高中物理互动课件库</h1>
+            <p class="hero-subtitle">鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载</p>
+          </div>
         </div>
         <div class="stats-pill" id="stats-pill" aria-live="polite">
+          <span class="stats-dot" aria-hidden="true"></span>
           <span>显示</span>
           <span class="stats-num" id="visible-count">11</span>
           <span>/ 共</span>
@@ -619,10 +806,10 @@
       </div>
 
       <div class="toolbar">
-        <div class="search-row">
+        <div class="toolbar-primary">
           <div class="search-box">
             <span class="search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="7"/>
                 <path d="M20 20l-3.5-3.5"/>
               </svg>
@@ -631,40 +818,55 @@
               id="search-input"
               class="search-input"
               type="search"
-              placeholder="搜索课件标题、章节或知识点（如：平抛、平衡、超重、弹簧）…"
+              placeholder="搜索标题、章节或知识点…"
               aria-label="搜索课件标题、章节或知识点"
               autocomplete="off"
             >
+            <span class="kbd-hint" id="kbd-hint" aria-hidden="true">/</span>
             <button id="clear-search" class="clear-btn" type="button" aria-label="清空搜索关键词" hidden>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
               </svg>
             </button>
           </div>
+
+          <nav class="filter-pills" id="filter-pills" aria-label="按鲁科版教材模块筛选">
+            <button type="button" class="filter-pill is-active" data-module="ALL" aria-pressed="true"><span>全部</span><span class="pill-count">11</span></button>
+            <button type="button" class="filter-pill" data-module="必修一" aria-pressed="false"><span>必修一</span><span class="pill-count">11</span></button>
+          </nav>
         </div>
 
-        <nav class="filter-pills" id="filter-pills" aria-label="按鲁科版教材模块筛选">
-          <button type="button" class="filter-pill is-active" data-module="ALL" aria-pressed="true"><span>全部</span><span class="pill-count">11</span></button>
-          <button type="button" class="filter-pill" data-module="必修一" aria-pressed="false"><span>必修一</span><span class="pill-count">11</span></button>
-        </nav>
+        <div class="chapter-bar" id="chapter-bar">
+          <span class="chapter-label">按章筛选：</span>
+          <nav class="chapter-pills" id="chapter-pills" aria-label="按章节筛选">
+          <button type="button" class="chapter-pill is-active" data-chapter="ALL" aria-pressed="true"><span>全部章节</span><span class="chapter-count">11</span></button>
+          <button type="button" class="chapter-pill" data-chapter="第1章 运动的描述" aria-pressed="false"><span>第1章 运动的描述</span><span class="chapter-count">1</span></button>
+          <button type="button" class="chapter-pill" data-chapter="第2章 匀变速直线运动" aria-pressed="false"><span>第2章 匀变速直线运动</span><span class="chapter-count">2</span></button>
+          <button type="button" class="chapter-pill" data-chapter="第3章 相互作用" aria-pressed="false"><span>第3章 相互作用</span><span class="chapter-count">2</span></button>
+          <button type="button" class="chapter-pill" data-chapter="第4章 力与平衡" aria-pressed="false"><span>第4章 力与平衡</span><span class="chapter-count">4</span></button>
+          <button type="button" class="chapter-pill" data-chapter="第5章 牛顿运动定律" aria-pressed="false"><span>第5章 牛顿运动定律</span><span class="chapter-count">2</span></button>
+          </nav>
+        </div>
       </div>
     </header>
 
     <main>
       <section class="card-grid" id="card-grid" aria-label="物理互动课件列表">
-      <article class="course-card glass-surface" data-module="必修一" data-filename="打点计时器瞬时速度演示.html">
+      <article class="course-card glass-surface theme-kinematics" data-module="必修一" data-chapter="第1章 运动的描述" data-filename="打点计时器瞬时速度演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">72.8 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h13"/><path d="M13 13l4 4-4 4"/><circle cx="7" cy="9" r="3"/><path d="M12 9h8"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第1章 运动的描述 · 第3节 速度</p>
           <h2 class="card-title">打点计时器与瞬时速度</h2>
+          <p class="card-summary">缩放时间间隔 Δt，动态体验平均速度逼近瞬时速度的极限过程</p>
           <div class="tag-row"><span class="tag-chip">纸带测速</span><span class="tag-chip">极限思想</span><span class="tag-chip">Δx/Δt 逼近</span></div>
         </div>
         <div class="card-actions">
@@ -678,19 +880,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="微元法演示.html">
+      <article class="course-card glass-surface theme-kinematics" data-module="必修一" data-chapter="第2章 匀变速直线运动" data-filename="微元法演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">31.2 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16l5-6 4 3 5-7"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第2章 匀变速直线运动 · 第2节 位移变化规律</p>
           <h2 class="card-title">匀变速直线运动 · 微元法</h2>
+          <p class="card-summary">逐步细分区间条形面积，直观推导匀变速直线运动位移公式</p>
           <div class="tag-row"><span class="tag-chip">v-t 图像面积</span><span class="tag-chip">微元累加</span><span class="tag-chip">位移公式</span></div>
         </div>
         <div class="card-actions">
@@ -704,19 +908,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="追及相遇问题演示.html">
+      <article class="course-card glass-surface theme-kinematics" data-module="必修一" data-chapter="第2章 匀变速直线运动" data-filename="追及相遇问题演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">80.5 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h13"/><path d="M13 13l4 4-4 4"/><circle cx="7" cy="9" r="3"/><path d="M12 9h8"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第2章 匀变速直线运动 · 专题：追及与相遇</p>
           <h2 class="card-title">追及相遇问题实验室</h2>
+          <p class="card-summary">联动调节初速度与加速度，同步观测 v-t 图像与共速临界距离</p>
           <div class="tag-row"><span class="tag-chip">v-t 图像</span><span class="tag-chip">临界共速</span><span class="tag-chip">相对位移</span></div>
         </div>
         <div class="card-actions">
@@ -730,19 +936,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="重心演示.html">
+      <article class="course-card glass-surface theme-mechanics" data-module="必修一" data-chapter="第3章 相互作用" data-filename="重心演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">108.7 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M12 12v8"/><path d="M9 17l3 3 3-3"/><path d="M4 21h16"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第3章 相互作用 · 第1节 重力与重心</p>
           <h2 class="card-title">重力与重心探究</h2>
+          <p class="card-summary">交互式盘子平衡、注水瓶重心升降与倾倒稳度直观探究</p>
           <div class="tag-row"><span class="tag-chip">等效作用点</span><span class="tag-chip">悬挂法</span><span class="tag-chip">稳度分析</span></div>
         </div>
         <div class="card-actions">
@@ -756,19 +964,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="弹簧弹力与伸长量关系演示.html">
+      <article class="course-card glass-surface theme-experiment" data-module="必修一" data-chapter="第3章 相互作用" data-filename="弹簧弹力与伸长量关系演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">59.0 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12"/><path d="M12 3v3l-4 2.5 8 3-8 3 8 3-4 2.5V21"/><rect x="8" y="19" width="8" height="3" rx="1"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第3章 相互作用 · 实验：探究弹簧弹力与伸长量</p>
           <h2 class="card-title">探究弹簧弹力与伸长量关系</h2>
+          <p class="card-summary">挂钩码模拟测读与误差估读，自动绘制 F-x 散点及最小二乘拟合</p>
           <div class="tag-row"><span class="tag-chip">胡克定律</span><span class="tag-chip">F-x 图像</span><span class="tag-chip">最小二乘拟合</span></div>
         </div>
         <div class="card-actions">
@@ -782,19 +992,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="验证力的平行四边形定则.html">
+      <article class="course-card glass-surface theme-experiment" data-module="必修一" data-chapter="第4章 力与平衡" data-filename="验证力的平行四边形定则.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">41.7 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 14h9"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第4章 力与平衡 · 第1节 力的合成（实验探究）</p>
           <h2 class="card-title">验证力的平行四边形定则</h2>
+          <p class="card-summary">还原双弹簧测力计拉至 O 点等效替代过程与平行四边形作图检验</p>
           <div class="tag-row"><span class="tag-chip">等效替代</span><span class="tag-chip">双弹簧测力计</span><span class="tag-chip">实验作图</span></div>
         </div>
         <div class="card-actions">
@@ -808,19 +1020,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="力的合成演示.html">
+      <article class="course-card glass-surface theme-mechanics" data-module="必修一" data-chapter="第4章 力与平衡" data-filename="力的合成演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">50.4 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L19 5"/><path d="M13 5h6v6"/><path d="M4 19h13"/><path d="M4 19V7" stroke-dasharray="2.5 2.5"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第4章 力与平衡 · 第1节 科学探究：力的合成</p>
           <h2 class="card-title">力的合成 · 平行四边形定则</h2>
+          <p class="card-summary">自由拖拽两分力大小与夹角，实时观察合力变化及定则几何关系</p>
           <div class="tag-row"><span class="tag-chip">矢量合成</span><span class="tag-chip">合力与夹角</span><span class="tag-chip">等效替代</span></div>
         </div>
         <div class="card-actions">
@@ -834,19 +1048,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="力的分解演示.html">
+      <article class="course-card glass-surface theme-mechanics" data-module="必修一" data-chapter="第4章 力与平衡" data-filename="力的分解演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">59.5 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19L19 5"/><path d="M13 5h6v6"/><path d="M4 19h13"/><path d="M4 19V7" stroke-dasharray="2.5 2.5"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第4章 力与平衡 · 第2节 力的分解</p>
           <h2 class="card-title">力的分解与按效果分解</h2>
+          <p class="card-summary">对比按效果分解与正交分解，动态联动斜面模型与平行四边形变形</p>
           <div class="tag-row"><span class="tag-chip">正交分解</span><span class="tag-chip">斜面效应</span><span class="tag-chip">平行四边形定则</span></div>
         </div>
         <div class="card-actions">
@@ -860,19 +1076,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="共点力的平衡演示.html">
+      <article class="course-card glass-surface theme-mechanics" data-module="必修一" data-chapter="第4章 力与平衡" data-filename="共点力的平衡演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">143.7 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M5 8h14"/><path d="M5 8l-2 6h4z"/><path d="M19 8l-2 6h4z"/><path d="M8 20h8"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第4章 力与平衡 · 第3节 共点力的平衡</p>
           <h2 class="card-title">共点力的平衡条件</h2>
+          <p class="card-summary">支持斜面、悬绳、滑轮等多场景受力分析与动态平衡矢量三角形</p>
           <div class="tag-row"><span class="tag-chip">受力分析</span><span class="tag-chip">动态平衡</span><span class="tag-chip">矢量三角形</span></div>
         </div>
         <div class="card-actions">
@@ -886,19 +1104,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="加速度与力质量的关系演示.html">
+      <article class="course-card glass-surface theme-experiment" data-module="必修一" data-chapter="第5章 牛顿运动定律" data-filename="加速度与力质量的关系演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">76.4 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 14h9"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第5章 牛顿运动定律 · 第2节 探究 a 与 F、m 的关系</p>
           <h2 class="card-title">探究加速度与力、质量的关系</h2>
+          <p class="card-summary">控制变量模拟补偿阻力与打点数据，生成 a-F 及 a-1/m 关系图线</p>
           <div class="tag-row"><span class="tag-chip">控制变量法</span><span class="tag-chip">补偿阻力</span><span class="tag-chip">a-1/m 图像</span></div>
         </div>
         <div class="card-actions">
@@ -912,19 +1132,21 @@
           </a>
         </div>
       </article>
-      <article class="course-card glass-surface" data-module="必修一" data-filename="超重与失重课堂互动演示.html">
+      <article class="course-card glass-surface theme-dynamics" data-module="必修一" data-chapter="第5章 牛顿运动定律" data-filename="超重与失重课堂互动演示.html">
+        <span class="card-accent" aria-hidden="true"></span>
         <div class="card-head">
           <div class="card-meta">
             <span class="module-badge badge-bx1">必修一</span>
             <span class="size-badge">115.6 KB</span>
           </div>
-          <span class="icon-box badge-bx1" aria-hidden="true">
+          <span class="icon-box" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M12 8v8"/><path d="M9 11l3-3 3 3"/></svg>
           </span>
         </div>
         <div class="card-body">
           <p class="card-chapter">第5章 牛顿运动定律 · 第5节 超重与失重</p>
           <h2 class="card-title">超重与失重课堂互动</h2>
+          <p class="card-summary">电梯升降实时联动台秤视重表盘与 a-t 曲线，呈现超重与完全失重</p>
           <div class="tag-row"><span class="tag-chip">视重与实重</span><span class="tag-chip">加速度方向</span><span class="tag-chip">完全失重</span></div>
         </div>
         <div class="card-actions">
@@ -959,7 +1181,7 @@
     </footer>
   </div>
 
-  <script id="catalog-data" type="application/json">{"site": {"title": "高中物理互动课件库", "subtitle": "鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载", "edition": "鲁科版（2019 版，廖伯琴主编）", "total": 11}, "modules": [{"name": "必修一", "id": "bx1", "order": 1, "count": 11, "bg": "#eef2ff", "fg": "#4338ca", "border": "#c7d2fe", "desc": "运动的描述、匀变速直线运动、相互作用、力与平衡、牛顿运动定律"}], "items": [{"filename": "打点计时器瞬时速度演示.html", "title": "打点计时器与瞬时速度", "raw_title": "瞬时速度 · 课堂演示", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第1章 运动的描述 · 第3节 速度", "sort_key": 103, "tags": ["纸带测速", "极限思想", "Δx/Δt 逼近"], "icon": "motion", "size_bytes": 74536, "size_kb": 72.8, "href": "./demos/打点计时器瞬时速度演示.html", "search_text": "打点计时器与瞬时速度 瞬时速度 · 课堂演示 必修一 第1章 运动的描述 · 第3节 速度 打点计时器瞬时速度演示 纸带测速 极限思想 δx/δt 逼近"}, {"filename": "微元法演示.html", "title": "匀变速直线运动 · 微元法", "raw_title": "位移变化规律 · 微元法演示", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第2章 匀变速直线运动 · 第2节 位移变化规律", "sort_key": 202, "tags": ["v-t 图像面积", "微元累加", "位移公式"], "icon": "graph", "size_bytes": 31970, "size_kb": 31.2, "href": "./demos/微元法演示.html", "search_text": "匀变速直线运动 · 微元法 位移变化规律 · 微元法演示 必修一 第2章 匀变速直线运动 · 第2节 位移变化规律 微元法演示 v-t 图像面积 微元累加 位移公式"}, {"filename": "追及相遇问题演示.html", "title": "追及相遇问题实验室", "raw_title": "追及相遇实验室 · 课堂投影版", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第2章 匀变速直线运动 · 专题：追及与相遇", "sort_key": 206, "tags": ["v-t 图像", "临界共速", "相对位移"], "icon": "motion", "size_bytes": 82401, "size_kb": 80.5, "href": "./demos/追及相遇问题演示.html", "search_text": "追及相遇问题实验室 追及相遇实验室 · 课堂投影版 必修一 第2章 匀变速直线运动 · 专题：追及与相遇 追及相遇问题演示 v-t 图像 临界共速 相对位移"}, {"filename": "重心演示.html", "title": "重力与重心探究", "raw_title": "重心 · 高中物理必修一", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第3章 相互作用 · 第1节 重力与重心", "sort_key": 301, "tags": ["等效作用点", "悬挂法", "稳度分析"], "icon": "gravity", "size_bytes": 111320, "size_kb": 108.7, "href": "./demos/重心演示.html", "search_text": "重力与重心探究 重心 · 高中物理必修一 必修一 第3章 相互作用 · 第1节 重力与重心 重心演示 等效作用点 悬挂法 稳度分析"}, {"filename": "弹簧弹力与伸长量关系演示.html", "title": "探究弹簧弹力与伸长量关系", "raw_title": "探究弹簧弹力的大小与伸长量的关系 · 课堂演示", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第3章 相互作用 · 实验：探究弹簧弹力与伸长量", "sort_key": 304, "tags": ["胡克定律", "F-x 图像", "最小二乘拟合"], "icon": "spring", "size_bytes": 60454, "size_kb": 59.0, "href": "./demos/弹簧弹力与伸长量关系演示.html", "search_text": "探究弹簧弹力与伸长量关系 探究弹簧弹力的大小与伸长量的关系 · 课堂演示 必修一 第3章 相互作用 · 实验：探究弹簧弹力与伸长量 弹簧弹力与伸长量关系演示 胡克定律 f-x 图像 最小二乘拟合"}, {"filename": "验证力的平行四边形定则.html", "title": "验证力的平行四边形定则", "raw_title": "验证力的平行四边形定则｜高中物理实验", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第4章 力与平衡 · 第1节 力的合成（实验探究）", "sort_key": 401, "tags": ["等效替代", "双弹簧测力计", "实验作图"], "icon": "lab", "size_bytes": 42701, "size_kb": 41.7, "href": "./demos/验证力的平行四边形定则.html", "search_text": "验证力的平行四边形定则 验证力的平行四边形定则｜高中物理实验 必修一 第4章 力与平衡 · 第1节 力的合成（实验探究） 验证力的平行四边形定则 等效替代 双弹簧测力计 实验作图"}, {"filename": "力的合成演示.html", "title": "力的合成 · 平行四边形定则", "raw_title": "力的合成 · 平行四边形定则交互演示", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第4章 力与平衡 · 第1节 科学探究：力的合成", "sort_key": 402, "tags": ["矢量合成", "合力与夹角", "等效替代"], "icon": "vector", "size_bytes": 51604, "size_kb": 50.4, "href": "./demos/力的合成演示.html", "search_text": "力的合成 · 平行四边形定则 力的合成 · 平行四边形定则交互演示 必修一 第4章 力与平衡 · 第1节 科学探究：力的合成 力的合成演示 矢量合成 合力与夹角 等效替代"}, {"filename": "力的分解演示.html", "title": "力的分解与按效果分解", "raw_title": "力的分解 · 高中物理必修第一册", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第4章 力与平衡 · 第2节 力的分解", "sort_key": 403, "tags": ["正交分解", "斜面效应", "平行四边形定则"], "icon": "vector", "size_bytes": 60903, "size_kb": 59.5, "href": "./demos/力的分解演示.html", "search_text": "力的分解与按效果分解 力的分解 · 高中物理必修第一册 必修一 第4章 力与平衡 · 第2节 力的分解 力的分解演示 正交分解 斜面效应 平行四边形定则"}, {"filename": "共点力的平衡演示.html", "title": "共点力的平衡条件", "raw_title": "共点力的平衡 · 交互演示", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第4章 力与平衡 · 第3节 共点力的平衡", "sort_key": 404, "tags": ["受力分析", "动态平衡", "矢量三角形"], "icon": "balance", "size_bytes": 147115, "size_kb": 143.7, "href": "./demos/共点力的平衡演示.html", "search_text": "共点力的平衡条件 共点力的平衡 · 交互演示 必修一 第4章 力与平衡 · 第3节 共点力的平衡 共点力的平衡演示 受力分析 动态平衡 矢量三角形"}, {"filename": "加速度与力质量的关系演示.html", "title": "探究加速度与力、质量的关系", "raw_title": "加速度与力、质量的关系｜高中物理实验", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第5章 牛顿运动定律 · 第2节 探究 a 与 F、m 的关系", "sort_key": 502, "tags": ["控制变量法", "补偿阻力", "a-1/m 图像"], "icon": "lab", "size_bytes": 78269, "size_kb": 76.4, "href": "./demos/加速度与力质量的关系演示.html", "search_text": "探究加速度与力、质量的关系 加速度与力、质量的关系｜高中物理实验 必修一 第5章 牛顿运动定律 · 第2节 探究 a 与 f、m 的关系 加速度与力质量的关系演示 控制变量法 补偿阻力 a-1/m 图像"}, {"filename": "超重与失重课堂互动演示.html", "title": "超重与失重课堂互动", "raw_title": "超重与失重 · 课堂互动演示", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter": "第5章 牛顿运动定律 · 第5节 超重与失重", "sort_key": 505, "tags": ["视重与实重", "加速度方向", "完全失重"], "icon": "elevator", "size_bytes": 118360, "size_kb": 115.6, "href": "./demos/超重与失重课堂互动演示.html", "search_text": "超重与失重课堂互动 超重与失重 · 课堂互动演示 必修一 第5章 牛顿运动定律 · 第5节 超重与失重 超重与失重课堂互动演示 视重与实重 加速度方向 完全失重"}]}</script>
+  <script id="catalog-data" type="application/json">{"site": {"title": "高中物理互动课件库", "subtitle": "鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载", "edition": "鲁科版（2019 版，廖伯琴主编）", "total": 11}, "modules": [{"name": "必修一", "id": "bx1", "order": 1, "count": 11, "bg": "#eef2ff", "fg": "#4338ca", "border": "#c7d2fe", "desc": "运动的描述、匀变速直线运动、相互作用、力与平衡、牛顿运动定律", "chapters": [{"name": "第1章 运动的描述", "count": 1}, {"name": "第2章 匀变速直线运动", "count": 2}, {"name": "第3章 相互作用", "count": 2}, {"name": "第4章 力与平衡", "count": 4}, {"name": "第5章 牛顿运动定律", "count": 2}]}], "items": [{"filename": "打点计时器瞬时速度演示.html", "title": "打点计时器与瞬时速度", "raw_title": "瞬时速度 · 课堂演示", "summary": "缩放时间间隔 Δt，动态体验平均速度逼近瞬时速度的极限过程", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第1章 运动的描述", "chapter": "第1章 运动的描述 · 第3节 速度", "sort_key": 103, "tags": ["纸带测速", "极限思想", "Δx/Δt 逼近"], "icon": "motion", "theme": "kinematics", "size_bytes": 74536, "size_kb": 72.8, "href": "./demos/打点计时器瞬时速度演示.html", "search_text": "打点计时器与瞬时速度 瞬时速度 · 课堂演示 必修一 第1章 运动的描述 第1章 运动的描述 · 第3节 速度 缩放时间间隔 δt，动态体验平均速度逼近瞬时速度的极限过程 打点计时器瞬时速度演示 纸带测速 极限思想 δx/δt 逼近"}, {"filename": "微元法演示.html", "title": "匀变速直线运动 · 微元法", "raw_title": "位移变化规律 · 微元法演示", "summary": "逐步细分区间条形面积，直观推导匀变速直线运动位移公式", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第2章 匀变速直线运动", "chapter": "第2章 匀变速直线运动 · 第2节 位移变化规律", "sort_key": 202, "tags": ["v-t 图像面积", "微元累加", "位移公式"], "icon": "graph", "theme": "kinematics", "size_bytes": 31970, "size_kb": 31.2, "href": "./demos/微元法演示.html", "search_text": "匀变速直线运动 · 微元法 位移变化规律 · 微元法演示 必修一 第2章 匀变速直线运动 第2章 匀变速直线运动 · 第2节 位移变化规律 逐步细分区间条形面积，直观推导匀变速直线运动位移公式 微元法演示 v-t 图像面积 微元累加 位移公式"}, {"filename": "追及相遇问题演示.html", "title": "追及相遇问题实验室", "raw_title": "追及相遇实验室 · 课堂投影版", "summary": "联动调节初速度与加速度，同步观测 v-t 图像与共速临界距离", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第2章 匀变速直线运动", "chapter": "第2章 匀变速直线运动 · 专题：追及与相遇", "sort_key": 206, "tags": ["v-t 图像", "临界共速", "相对位移"], "icon": "motion", "theme": "kinematics", "size_bytes": 82401, "size_kb": 80.5, "href": "./demos/追及相遇问题演示.html", "search_text": "追及相遇问题实验室 追及相遇实验室 · 课堂投影版 必修一 第2章 匀变速直线运动 第2章 匀变速直线运动 · 专题：追及与相遇 联动调节初速度与加速度，同步观测 v-t 图像与共速临界距离 追及相遇问题演示 v-t 图像 临界共速 相对位移"}, {"filename": "重心演示.html", "title": "重力与重心探究", "raw_title": "重心 · 高中物理必修一", "summary": "交互式盘子平衡、注水瓶重心升降与倾倒稳度直观探究", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第3章 相互作用", "chapter": "第3章 相互作用 · 第1节 重力与重心", "sort_key": 301, "tags": ["等效作用点", "悬挂法", "稳度分析"], "icon": "gravity", "theme": "mechanics", "size_bytes": 111320, "size_kb": 108.7, "href": "./demos/重心演示.html", "search_text": "重力与重心探究 重心 · 高中物理必修一 必修一 第3章 相互作用 第3章 相互作用 · 第1节 重力与重心 交互式盘子平衡、注水瓶重心升降与倾倒稳度直观探究 重心演示 等效作用点 悬挂法 稳度分析"}, {"filename": "弹簧弹力与伸长量关系演示.html", "title": "探究弹簧弹力与伸长量关系", "raw_title": "探究弹簧弹力的大小与伸长量的关系 · 课堂演示", "summary": "挂钩码模拟测读与误差估读，自动绘制 F-x 散点及最小二乘拟合", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第3章 相互作用", "chapter": "第3章 相互作用 · 实验：探究弹簧弹力与伸长量", "sort_key": 304, "tags": ["胡克定律", "F-x 图像", "最小二乘拟合"], "icon": "spring", "theme": "experiment", "size_bytes": 60454, "size_kb": 59.0, "href": "./demos/弹簧弹力与伸长量关系演示.html", "search_text": "探究弹簧弹力与伸长量关系 探究弹簧弹力的大小与伸长量的关系 · 课堂演示 必修一 第3章 相互作用 第3章 相互作用 · 实验：探究弹簧弹力与伸长量 挂钩码模拟测读与误差估读，自动绘制 f-x 散点及最小二乘拟合 弹簧弹力与伸长量关系演示 胡克定律 f-x 图像 最小二乘拟合"}, {"filename": "验证力的平行四边形定则.html", "title": "验证力的平行四边形定则", "raw_title": "验证力的平行四边形定则｜高中物理实验", "summary": "还原双弹簧测力计拉至 O 点等效替代过程与平行四边形作图检验", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第4章 力与平衡", "chapter": "第4章 力与平衡 · 第1节 力的合成（实验探究）", "sort_key": 401, "tags": ["等效替代", "双弹簧测力计", "实验作图"], "icon": "lab", "theme": "experiment", "size_bytes": 42701, "size_kb": 41.7, "href": "./demos/验证力的平行四边形定则.html", "search_text": "验证力的平行四边形定则 验证力的平行四边形定则｜高中物理实验 必修一 第4章 力与平衡 第4章 力与平衡 · 第1节 力的合成（实验探究） 还原双弹簧测力计拉至 o 点等效替代过程与平行四边形作图检验 验证力的平行四边形定则 等效替代 双弹簧测力计 实验作图"}, {"filename": "力的合成演示.html", "title": "力的合成 · 平行四边形定则", "raw_title": "力的合成 · 平行四边形定则交互演示", "summary": "自由拖拽两分力大小与夹角，实时观察合力变化及定则几何关系", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第4章 力与平衡", "chapter": "第4章 力与平衡 · 第1节 科学探究：力的合成", "sort_key": 402, "tags": ["矢量合成", "合力与夹角", "等效替代"], "icon": "vector", "theme": "mechanics", "size_bytes": 51604, "size_kb": 50.4, "href": "./demos/力的合成演示.html", "search_text": "力的合成 · 平行四边形定则 力的合成 · 平行四边形定则交互演示 必修一 第4章 力与平衡 第4章 力与平衡 · 第1节 科学探究：力的合成 自由拖拽两分力大小与夹角，实时观察合力变化及定则几何关系 力的合成演示 矢量合成 合力与夹角 等效替代"}, {"filename": "力的分解演示.html", "title": "力的分解与按效果分解", "raw_title": "力的分解 · 高中物理必修第一册", "summary": "对比按效果分解与正交分解，动态联动斜面模型与平行四边形变形", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第4章 力与平衡", "chapter": "第4章 力与平衡 · 第2节 力的分解", "sort_key": 403, "tags": ["正交分解", "斜面效应", "平行四边形定则"], "icon": "vector", "theme": "mechanics", "size_bytes": 60903, "size_kb": 59.5, "href": "./demos/力的分解演示.html", "search_text": "力的分解与按效果分解 力的分解 · 高中物理必修第一册 必修一 第4章 力与平衡 第4章 力与平衡 · 第2节 力的分解 对比按效果分解与正交分解，动态联动斜面模型与平行四边形变形 力的分解演示 正交分解 斜面效应 平行四边形定则"}, {"filename": "共点力的平衡演示.html", "title": "共点力的平衡条件", "raw_title": "共点力的平衡 · 交互演示", "summary": "支持斜面、悬绳、滑轮等多场景受力分析与动态平衡矢量三角形", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第4章 力与平衡", "chapter": "第4章 力与平衡 · 第3节 共点力的平衡", "sort_key": 404, "tags": ["受力分析", "动态平衡", "矢量三角形"], "icon": "balance", "theme": "mechanics", "size_bytes": 147115, "size_kb": 143.7, "href": "./demos/共点力的平衡演示.html", "search_text": "共点力的平衡条件 共点力的平衡 · 交互演示 必修一 第4章 力与平衡 第4章 力与平衡 · 第3节 共点力的平衡 支持斜面、悬绳、滑轮等多场景受力分析与动态平衡矢量三角形 共点力的平衡演示 受力分析 动态平衡 矢量三角形"}, {"filename": "加速度与力质量的关系演示.html", "title": "探究加速度与力、质量的关系", "raw_title": "加速度与力、质量的关系｜高中物理实验", "summary": "控制变量模拟补偿阻力与打点数据，生成 a-F 及 a-1/m 关系图线", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第5章 牛顿运动定律", "chapter": "第5章 牛顿运动定律 · 第2节 探究 a 与 F、m 的关系", "sort_key": 502, "tags": ["控制变量法", "补偿阻力", "a-1/m 图像"], "icon": "lab", "theme": "experiment", "size_bytes": 78269, "size_kb": 76.4, "href": "./demos/加速度与力质量的关系演示.html", "search_text": "探究加速度与力、质量的关系 加速度与力、质量的关系｜高中物理实验 必修一 第5章 牛顿运动定律 第5章 牛顿运动定律 · 第2节 探究 a 与 f、m 的关系 控制变量模拟补偿阻力与打点数据，生成 a-f 及 a-1/m 关系图线 加速度与力质量的关系演示 控制变量法 补偿阻力 a-1/m 图像"}, {"filename": "超重与失重课堂互动演示.html", "title": "超重与失重课堂互动", "raw_title": "超重与失重 · 课堂互动演示", "summary": "电梯升降实时联动台秤视重表盘与 a-t 曲线，呈现超重与完全失重", "module": "必修一", "module_id": "bx1", "module_order": 1, "chapter_group": "第5章 牛顿运动定律", "chapter": "第5章 牛顿运动定律 · 第5节 超重与失重", "sort_key": 505, "tags": ["视重与实重", "加速度方向", "完全失重"], "icon": "elevator", "theme": "dynamics", "size_bytes": 118360, "size_kb": 115.6, "href": "./demos/超重与失重课堂互动演示.html", "search_text": "超重与失重课堂互动 超重与失重 · 课堂互动演示 必修一 第5章 牛顿运动定律 第5章 牛顿运动定律 · 第5节 超重与失重 电梯升降实时联动台秤视重表盘与 a-t 曲线，呈现超重与完全失重 超重与失重课堂互动演示 视重与实重 加速度方向 完全失重"}]}</script>
   <script>
     (function () {
       "use strict";
@@ -975,14 +1197,18 @@
       }
 
       var items = Array.isArray(catalog.items) ? catalog.items : [];
+      var modules = Array.isArray(catalog.modules) ? catalog.modules : [];
       var itemByFilename = Object.create(null);
       for (var i = 0; i < items.length; i += 1) {
         itemByFilename[items[i].filename] = items[i];
       }
 
       var searchInput = document.getElementById("search-input");
+      var kbdHint = document.getElementById("kbd-hint");
       var clearBtn = document.getElementById("clear-search");
       var filterPillsEl = document.getElementById("filter-pills");
+      var chapterBarEl = document.getElementById("chapter-bar");
+      var chapterPillsEl = document.getElementById("chapter-pills");
       var cardGrid = document.getElementById("card-grid");
       var emptyState = document.getElementById("empty-state");
       var resetBtn = document.getElementById("reset-filters");
@@ -991,10 +1217,84 @@
 
       var cards = cardGrid ? Array.prototype.slice.call(cardGrid.querySelectorAll(".course-card")) : [];
       var activeModule = "ALL";
+      var activeChapter = "ALL";
       var searchQuery = "";
 
       if (totalCountEl) {
         totalCountEl.textContent = String(items.length || cards.length);
+      }
+
+      function getChaptersForModule(modName) {
+        var list = [];
+        var totalInMod = 0;
+        for (var m = 0; m < modules.length; m += 1) {
+          if (modName === "ALL" || modules[m].name === modName) {
+            totalInMod += Number(modules[m].count || 0);
+            var chs = Array.isArray(modules[m].chapters) ? modules[m].chapters : [];
+            for (var c = 0; c < chs.length; c += 1) {
+              list.push(chs[c]);
+            }
+          }
+        }
+        return { total: totalInMod, chapters: list };
+      }
+
+      function rebuildChapterPills() {
+        if (!chapterPillsEl || !chapterBarEl) return;
+        var info = getChaptersForModule(activeModule);
+        if (info.chapters.length <= 1) {
+          chapterBarEl.hidden = true;
+          activeChapter = "ALL";
+          return;
+        }
+        chapterBarEl.hidden = false;
+        chapterPillsEl.textContent = "";
+
+        function createChapterPill(label, count, value, isActive) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chapter-pill" + (isActive ? " is-active" : "");
+          btn.setAttribute("data-chapter", value);
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+
+          var textSpan = document.createElement("span");
+          textSpan.textContent = label;
+          var countSpan = document.createElement("span");
+          countSpan.className = "chapter-count";
+          countSpan.textContent = String(count);
+
+          btn.appendChild(textSpan);
+          btn.appendChild(countSpan);
+          return btn;
+        }
+
+        chapterPillsEl.appendChild(createChapterPill("全部章节", info.total, "ALL", activeChapter === "ALL"));
+        for (var c = 0; c < info.chapters.length; c += 1) {
+          var ch = info.chapters[c];
+          chapterPillsEl.appendChild(
+            createChapterPill(ch.name, ch.count, ch.name, activeChapter === ch.name)
+          );
+        }
+      }
+
+      function syncModulePillsUI() {
+        if (!filterPillsEl) return;
+        var allPills = filterPillsEl.querySelectorAll(".filter-pill");
+        for (var k = 0; k < allPills.length; k += 1) {
+          var isCurrent = (allPills[k].getAttribute("data-module") || "ALL") === activeModule;
+          allPills[k].classList.toggle("is-active", isCurrent);
+          allPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        }
+      }
+
+      function syncChapterPillsUI() {
+        if (!chapterPillsEl) return;
+        var chPills = chapterPillsEl.querySelectorAll(".chapter-pill");
+        for (var k = 0; k < chPills.length; k += 1) {
+          var isCurrent = (chPills[k].getAttribute("data-chapter") || "ALL") === activeChapter;
+          chPills[k].classList.toggle("is-active", isCurrent);
+          chPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
+        }
       }
 
       function applyFilter() {
@@ -1005,12 +1305,14 @@
           var card = cards[j];
           var filename = card.getAttribute("data-filename") || "";
           var mod = card.getAttribute("data-module") || "";
+          var ch = card.getAttribute("data-chapter") || "";
           var meta = itemByFilename[filename];
           var haystack = meta && meta.search_text ? meta.search_text : (card.textContent || "").toLowerCase();
 
           var matchModule = activeModule === "ALL" || mod === activeModule;
+          var matchChapter = activeChapter === "ALL" || ch === activeChapter;
           var matchQuery = !q || haystack.indexOf(q) !== -1;
-          var visible = matchModule && matchQuery;
+          var visible = matchModule && matchChapter && matchQuery;
 
           card.hidden = !visible;
           if (visible) visibleCount += 1;
@@ -1025,6 +1327,9 @@
         if (clearBtn) {
           clearBtn.hidden = searchQuery.length === 0;
         }
+        if (kbdHint) {
+          kbdHint.hidden = searchQuery.length > 0;
+        }
       }
 
       if (filterPillsEl) {
@@ -1034,12 +1339,21 @@
           if (!pill) return;
 
           activeModule = pill.getAttribute("data-module") || "ALL";
-          var allPills = filterPillsEl.querySelectorAll(".filter-pill");
-          for (var k = 0; k < allPills.length; k += 1) {
-            var isCurrent = allPills[k] === pill;
-            allPills[k].classList.toggle("is-active", isCurrent);
-            allPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
-          }
+          activeChapter = "ALL";
+          syncModulePillsUI();
+          rebuildChapterPills();
+          applyFilter();
+        });
+      }
+
+      if (chapterPillsEl) {
+        chapterPillsEl.addEventListener("click", function (event) {
+          var target = event.target;
+          var pill = target && target.closest ? target.closest(".chapter-pill") : null;
+          if (!pill) return;
+
+          activeChapter = pill.getAttribute("data-chapter") || "ALL";
+          syncChapterPillsUI();
           applyFilter();
         });
       }
@@ -1065,20 +1379,30 @@
       if (resetBtn) {
         resetBtn.addEventListener("click", function () {
           activeModule = "ALL";
+          activeChapter = "ALL";
           searchQuery = "";
           if (searchInput) searchInput.value = "";
-          if (filterPillsEl) {
-            var allPills = filterPillsEl.querySelectorAll(".filter-pill");
-            for (var k = 0; k < allPills.length; k += 1) {
-              var isAll = allPills[k].getAttribute("data-module") === "ALL";
-              allPills[k].classList.toggle("is-active", isAll);
-              allPills[k].setAttribute("aria-pressed", isAll ? "true" : "false");
-            }
-          }
+          syncModulePillsUI();
+          rebuildChapterPills();
           applyFilter();
         });
       }
 
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "/" && document.activeElement !== searchInput && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          var tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            event.preventDefault();
+            if (searchInput) searchInput.focus();
+          }
+        } else if (event.key === "Escape" && document.activeElement === searchInput && searchQuery) {
+          searchQuery = "";
+          searchInput.value = "";
+          applyFilter();
+        }
+      });
+
+      rebuildChapterPills();
       applyFilter();
     })();
   </script>
@@ -1086,21 +1410,22 @@
 </html>
 <!-- AGY-REPORT:START
 [修改落实]
-1. 新建静态工程目录 E:\DSH Data\物理课件网站\，落盘 build_site.py、index.html、catalog.json、.nojekyll、README.md 与 demos\ 11 个干净副本，源目录 E:\DSH Data\物理课件\ 保持只读零改动。
-2. build_site.py 使用纯 Python 标准库实现源目录扫描、DSH-REPORT 与 AGY-REPORT 双向注释剥离、鲁科版（2019 版，廖伯琴主编）课程映射及增量过期副本清理。
-3. index.html 采用现代渐变玻璃风与零外链设计，内置 3 个模糊光斑、系统中文/等宽字体栈、内嵌 <script id="catalog-data"> JSON、关键词实时检索、模块筛选胶囊及双按钮在线演示/离线下载。
+1. 强化玻璃透光质感：叠加 24px 物理坐标点阵底纹与高饱和极光模糊光斑，卡片与顶栏升级至 blur(18px) saturate(175%) 及顶部 1px 内高光边缘。
+2. 压缩顶栏并提升辨识度：新增 44px 渐变轨道徽标与渐变主标题，桌面端（>=860px）搜索框与模块筛选同行，新增 / 快捷键聚焦与 Escape 清空，精简移动端搜索占位文本。
+3. 增强卡片区分度：按课型分配 kinematics/mechanics/experiment/dynamics 四套顶部 3px 高光条与图标盒配色，补充一句话演示亮点 summary 并同步写入 catalog.json。
+4. 新增二级按章筛选：在工具栏新增动态章节胶囊行（#chapter-pills），支持必修一第1至5章精准过滤，并与模块切换、关键词搜索及重置筛选三向联动。
 
 [关键参数与边界]
-1. 编码与外链：全站 UTF-8 无 BOM，index.html 全文零外部链接（内联 SVG 省略 xmlns），所有课件链接均为 ./demos/<文件名> 相对路径，file:// 双击无 CORS 报错。
-2. 响应布局：网格采用 repeat(auto-fill, minmax(min(320px, 100%), 1fr)) 与 20px 间距；桌面 1920x1080 呈三列卡片，手机 390x844 自动折叠为单列，双按钮等宽 40px 无挤压。
-3. 教材归类：当前 11 个课件均精准映射至必修一（第1章至第5章排序），映射表已预置必修二（含《平抛运动》归入第2章抛体运动）、必修三与选择性必修关键词规则。
+1. 编码与外链：全站 UTF-8 无 BOM，index.html 全文零外部链接，末尾验收摘要采用单个完整 HTML 注释块且内部无双连字符。
+2. 响应断点：桌面 1920x1080 首屏完整呈现 3 行 9 张卡片；手机 390x844 下章节胶囊自然折行、搜索提示无裁切、双按钮等宽 40px 无横向溢出。
+3. 源目录边界：E:\DSH Data\物理课件\ 保持只读零改动，所有构建更新仅作用于 E:\DSH Data\物理课件网站\。
 
 [自动化与剧本验收]
-1. 静态检查：build_site.py 同步 11/11 个课件至 demos\，正则内存自测同时剥离 DSH-REPORT 与 AGY-REPORT 单/双标签注释块；catalog.json 与 index.html 均无 BOM、无外链。
-2. 视觉看图：1920x1080 Edge 无头截图与 390x844 browser 真实移动端视口截图经 read_file 审图确认层次通透、按钮完整无截断、无横向滚动溢出。
-3. 交互与协议：browser 子代理实测 127.0.0.1 静态服务全程 0 console/page error；筛选胶囊、搜索“平衡”(4项)/“平抛”(空状态)/“不存在词”(空状态)、清空与重置筛选均正常；首卡演示页 HTTP 200 可达；Edge 无头模式 DOM 导出验证 file:// 直开渲染 11 张卡片且无注释泄露。
+1. 静态检查：build_site.py 同步 11/11 课件且清洗正则 4 种单/双标签组合测试通过，catalog.json 含 5 个 chapter_group 及全部 theme/summary 字段。
+2. 视觉看图：1920x1080 桌面截图与 390x844 真实移动端视口截图经 read_file 审图确认层次通透、卡片区分清晰、窄屏布局零挤压。
+3. 交互与协议：browser 子代理实测 127.0.0.1 服务 0 console/page error，第4章/第5章筛选、章+词组合过滤、平抛空状态及重置筛选全通过；Edge 无头模式 DOM 导出核验 file:// 直开渲染 11 张卡片且无注释泄露。
 
 [执行端洞察与优化建议]
-1. 移动端搜索框 placeholder 在 390px 窄屏下尾部略被输入框裁切，后续可在 max-width: 640px 媒体查询中精简提示文案或通过 JS 切换短提示（如“搜索标题、章节或知识点…”）。
-2. 当前 11 个课件均属必修一，随着必修二（如《平抛运动》）等后续课件入库，筛选胶囊栏会自动动态出现对应模块；建议后续同步扩充“通用专题”与“选修”的章节排序细粒度字典以保持卡片有序排列。
+1. 桌面端搜索框与模块筛选同行后，当后续接入必修二/必修三/选必模块导致模块胶囊增至 5 个时，可留意 860px 至 1024px 窄桌面宽度下搜索框最小宽度（建议届时为 .search-box 设 min-width: 240px 或微调换行断点）。
+2. 当前 11 个课件的 summary 均已沉淀在 build_site.py 的 CURRICULUM_RULES 字典中，后续 DSH 新增其他册别课件时可按同结构补充一句亮点描述以保持卡片视觉平衡。
 AGY-REPORT:END -->
