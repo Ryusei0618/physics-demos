@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>位移变化规律 · 微元法演示</title>
+<style>
+  :root{
+    --bg:#f3f1ea; --panel:#fffdf9; --line:#ddd6c8; --txt:#2b2a24; --sub:#8a8272;
+    --accent:#b45309; --blue:#2062d4; --orange:#e07709; --red:#dd2c2c; --green:#0c9d61;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--txt);overflow:hidden;
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    display:flex;flex-direction:column;
+  }
+  /* ===== 顶栏 ===== */
+  header{
+    display:flex;align-items:center;gap:10px;padding:6px 14px;
+    border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap;
+  }
+  header h1{font-size:18px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+  header h1 small{color:var(--sub);font-weight:400;font-size:13px;margin-left:6px}
+  .phases{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+  .phases button{
+    background:#f3f1ea;color:var(--sub);border:1px solid var(--line);
+    padding:5px 11px;border-radius:7px;cursor:pointer;font-size:15px;transition:.18s;white-space:nowrap;
+  }
+  .phases button:hover{color:var(--txt);border-color:#c8bfa9}
+  .phases button.on{background:#3d3a30;color:#fff;border-color:#b45309;box-shadow:0 0 0 1px #3d3a3055}
+  #btnExt{
+    background:#f3f1ea;color:var(--sub);border:1px solid var(--line);padding:5px 11px;
+    border-radius:7px;cursor:pointer;font-size:15px;white-space:nowrap;
+  }
+  #btnExt:hover{color:var(--txt);border-color:#c8bfa9}
+  /* ===== 引导语 ===== */
+  #guide{
+    min-height:44px;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(17px,1.8vw,23px);color:var(--accent);padding:2px 20px;text-align:center;
+  }
+  /* ===== 画布区 ===== */
+  #stage{position:relative;flex:1;min-height:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  /* 覆盖卡片(不挡鼠标；显示由 JS 控制，不依赖 CSS 动画——避免投屏环境动画被冻结在半途) */
+  .overlayCard{
+    position:absolute;left:50%;top:6%;transform:translateX(-50%);
+    background:rgba(255,253,249,.93);border:1px solid #d8cfb9;border-radius:14px;
+    padding:16px 34px;pointer-events:none;opacity:0;
+    box-shadow:0 8px 30px rgba(80,70,50,.25);
+  }
+  .overlayCard.show{opacity:1}
+  #qCard{font-size:24px;text-align:center;line-height:1.7}
+  #qCard span{font-size:18px;color:var(--sub)}
+  .formulaCard{font-size:25px;line-height:2.05;text-align:center;white-space:nowrap;left:31%}
+  .formulaCard .frow{opacity:0}
+  .formulaCard .head{font-size:17px;color:var(--accent);font-family:"Microsoft YaHei",sans-serif}
+  .formulaCard .note{font-size:13px;color:var(--sub);margin-left:16px;font-family:"Microsoft YaHei",sans-serif}
+  .formulaCard .big{color:var(--accent);font-size:29px}
+  i{font-style:italic;font-family:Georgia,"Times New Roman",serif}
+  sub,sup{font-size:.62em}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 5px;line-height:1.25;font-size:.8em}
+  .frac b{padding:0 7px;font-weight:600}
+  .frac b:first-child{border-bottom:2px solid currentColor}
+  /* ===== 底部控制 ===== */
+  footer{
+    display:flex;align-items:center;gap:14px;padding:8px 16px;
+    border-top:1px solid var(--line);background:var(--panel);flex-wrap:wrap;
+  }
+  #btnPlay{
+    background:#2f6f4f;color:#fff;border:none;padding:8px 20px;border-radius:8px;
+    font-size:17px;cursor:pointer;transition:.15s;min-width:104px;
+  }
+  #btnPlay:hover{background:#3a8560}
+  .nctrl{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px}
+  .nctrl b{color:var(--txt);font-size:18px;min-width:28px;text-align:center}
+  input[type=range]{accent-color:#b45309;width:clamp(110px,14vw,180px);cursor:pointer}
+  input[type=range]:disabled{opacity:.35;cursor:default}
+  #grpCut{display:flex;gap:8px;align-items:center}
+  #btnCutC{
+    background:#2f6f4f;color:#fff;border:none;padding:8px 20px;border-radius:8px;
+    font-size:17px;cursor:pointer;
+  }
+  #btnCutC:hover{background:#3a8560}
+  .stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .stats .cell{
+    background:#efece2;border:1px solid var(--line);border-radius:8px;
+    padding:4px 10px;font-size:13px;color:var(--sub);min-width:92px;text-align:center;
+  }
+  .stats .cell b{display:block;font-size:17px;color:var(--txt);margin-top:1px;font-variant-numeric:tabular-nums}
+  .stats .cell b.zero{color:var(--green)}
+  /* ===== 拓展抽屉 ===== */
+  #ext{
+    position:fixed;top:0;right:-350px;width:330px;height:100%;z-index:60;
+    background:#faf8f2;border-left:1px solid var(--line);
+    transition:right .3s;padding:18px 20px;overflow-y:auto;
+  }
+  #ext.open{right:0;box-shadow:-12px 0 40px rgba(80,70,50,.3)}
+  #ext h2{font-size:17px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  #ext h2 button{background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer}
+  #ext section{border-top:1px solid var(--line);padding:14px 0;font-size:15px}
+  #ext section h3{font-size:15px;color:var(--accent);margin-bottom:10px;font-weight:600}
+  #ext label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;color:var(--sub)}
+  #ext label:hover{color:var(--txt)}
+  #ext .tip{font-size:13px;color:#a29884;margin:4px 0 8px;line-height:1.6}
+  #ext input[type=radio],#ext input[type=checkbox]{accent-color:#b45309;cursor:pointer}
+  .prow{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--sub);font-size:15px}
+  .prow b{color:var(--txt);min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
+  .prow input[type=range]{flex:1;width:auto}
+  #ext .foot{font-size:13px;color:#b0a793;line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>位移变化规律 · 微元法<small>鲁科版 必修第一册 §2.2</small></h1>
+  <nav class="phases" id="phaseNav"></nav>
+  <button id="btnExt">拓展探索 ▾</button>
+</header>
+
+<div id="guide"></div>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="qCard" class="overlayCard">
+    斜线下的面积 = 位移？<br>
+    <span>匀速时我们会算矩形面积；匀变速的这块"斜坡面积"……怎么求？</span>
+  </div>
+  <div id="fCard" class="overlayCard formulaCard">
+    <div class="frow head">无限细分：矩形面积之和 → 梯形 OAPQ 的面积</div>
+    <div class="frow"><i>s</i> = <span class="frac"><b>1</b><b>2</b></span>(<i>v</i><sub>0</sub> + <i>v</i><sub>t</sub>) · <i>t</i><span class="note">梯形面积 =（上底 + 下底）× 高 ÷ 2</span></div>
+    <div class="frow">代入 <i>v</i><sub>t</sub> = <i>v</i><sub>0</sub> + <i>at</i> ，得</div>
+    <div class="frow big"><i>s</i> = <i>v</i><sub>0</sub><i>t</i> + <span class="frac"><b>1</b><b>2</b></span><i>at</i><sup>2</sup></div>
+  </div>
+</div>
+
+<footer>
+  <button id="btnPlay">▶ 播放</button>
+  <span id="grpCut" style="display:none">
+    <button id="btnCutC" class="primary">✂ 割一次</button>
+    <button id="btnResetC">↺ 重置</button>
+  </span>
+  <div class="nctrl">分段数 n <input type="range" id="slN" min="1" max="64" step="1" value="4"><b id="nVal">4</b></div>
+  <div class="stats">
+    <div class="cell"><span id="lbDt">每段时长 Δt</span><b id="stDt">—</b></div>
+    <div class="cell"><span id="lbAp">设想位移（矩形和）</span><b id="stAp">—</b></div>
+    <div class="cell"><span id="lbEx">真实位移</span><b id="stEx">—</b></div>
+    <div class="cell"><span id="lbEr">相对误差</span><b id="stEr">—</b></div>
+  </div>
+</footer>
+
+<aside id="ext">
+  <h2>拓展探索 <button id="extClose" title="关闭">×</button></h2>
+  <section>
+    <h3>取速位置</h3>
+    <div class="tip">每小段"以恒代变"时，用哪个速度代表这一段？</div>
+    <label><input type="radio" name="mode" value="start" checked> 段首速度（默认，偏小）</label>
+    <label><input type="radio" name="mode" value="end"> 段末速度（偏大）</label>
+    <label><input type="radio" name="mode" value="mid"> 中间时刻速度（匀变速下恰好精确！）</label>
+  </section>
+  <section>
+    <h3>运动参数</h3>
+    <div class="prow">初速度 v₀ <input type="range" id="slV0" min="1" max="5" step="0.1" value="2"><b id="v0Val">2.0 m/s</b></div>
+    <div class="prow">加速度 a <input type="range" id="slA" min="-0.25" max="2" step="0.05" value="1"><b id="aVal">1.00 m/s²</b></div>
+    <div class="tip">a 取负值即匀减速（斜线向下，面积公式照样成立）。</div>
+  </section>
+  <section>
+    <h3>联动图像</h3>
+    <label><input type="checkbox" id="ckST"> 显示 s-t 图（位移—时间图像）</label>
+    <div class="tip">蓝色曲线是真实的 s-t 图（抛物线），橙色折线是"设想运动"的 s-t 图。</div>
+  </section>
+  <div class="foot">对应教材：鲁科版必修第一册 第 2 章第 2 节"位移变化规律"（图 2-7 的动态化）。<br>操作：顶部按钮切换阶段；播放中也可拖动 n 滑块。</div>
+</aside>
+
+<script>
+'use strict';
+/* ================= 参数与状态 ================= */
+const T = 4;                 // 运动总时间(s)，固定
+const DUR = 4800;            // 一轮播放时长(ms)
+const P = { v0:2, a:1, n:4, mode:'start' };              // 物理参数
+const S = { phase:0, t:0, playing:false, finished:false, // 播放状态
+            t0:0, uniform:false, showST:false,
+            cn:6, cTimes:0, cAnim:null };                 // 割圆术场景
+
+/* ================= 运动学 ================= */
+const vAt    = t => P.v0 + P.a*t;
+const xReal  = t => P.v0*t + .5*P.a*t*t;
+const sExact = () => xReal(T);
+const dtN    = () => T/P.n;
+const ease   = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+const cPolyArea = n => n/2*Math.sin(2*Math.PI/n);   // 单位圆内接正 n 边形面积
+// 第 i 段(i 从 0 起)"以恒代变"所用的恒定速度
+function segV(i){
+  const d = dtN();
+  if (P.mode==='end') return vAt((i+1)*d);
+  if (P.mode==='mid') return vAt((i+.5)*d);
+  return vAt(i*d);
+}
+// 设想运动(每段匀速)的位移
+function xApprox(t){
+  const d = dtN();
+  let i = Math.floor(t/d - 1e-9); i = Math.max(0, Math.min(i, P.n-1));
+  let s = 0;
+  for (let j=0; j<i; j++) s += segV(j)*d;
+  s += segV(i)*(t - i*d);
+  return s;
+}
+// 相对误差
+function errPct(){
+  const e = Math.abs(sExact()-xApprox(T))/sExact();
+  return e < 1e-9 ? 0 : e;
+}
+/* ================= 阶段配置 ================= */
+const PHASES = [
+  {name:'① 割圆术', guide:''},
+  {name:'② 匀速 → 匀变速', guide:'像割圆一样"割"时间：匀速时，位移 = v-t 图线下的矩形面积；那么匀变速——斜线下的面积，怎么求？'},
+  {name:'③ 以恒代变',      guide:'把 0 ~ 4 s 分成 4 小段，每段"以恒代变"当作匀速：位移 ≈ 各矩形面积之和。误差有多大？'},
+  {name:'④ 越分越细',      guide:'分得越细，阶梯越贴合斜线，误差越来越小 —— 拖动下方 n 滑块试试！'},
+  {name:'⑤ 极限 → 位移公式', guide:'无限细分：矩形面积之和 → 梯形 OAPQ 的面积 —— 位移公式随之而来。'},
+];
+/* ================= DOM ================= */
+const $ = id => document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'), guide=$('guide');
+const btnPlay=$('btnPlay'), slN=$('slN'), nVal=$('nVal');
+const stDt=$('stDt'), stAp=$('stAp'), stEx=$('stEx'), stEr=$('stEr');
+const lbDt=$('lbDt'), lbAp=$('lbAp'), lbEx=$('lbEx'), lbEr=$('lbEr');
+const grpCut=$('grpCut'), btnCutC=$('btnCutC'), btnResetC=$('btnResetC');
+const qCard=$('qCard'), fCard=$('fCard');
+let W=0,H=0,dpr=1;
+function resize(){
+  const r = stage.getBoundingClientRect();
+  W=r.width; H=r.height; dpr=window.devicePixelRatio||1;
+  cv.width=Math.max(2,W*dpr); cv.height=Math.max(2,H*dpr);
+}
+window.addEventListener('resize', resize);
+
+/* ================= 颜色 ================= */
+const C = {
+  grid:'#dcd5c4', axis:'#9a9182', txt:'#2b2a24', sub:'#8a8272',
+  slope:'#b45309', fillReal:'rgba(32,98,212,0.16)',
+  rect:'rgba(224,119,9,0.24)', rectEdge:'rgba(224,119,9,0.9)',
+  err:'rgba(221,44,44,0.55)', err2:'rgba(77,171,247,0.45)', scan:'#6f6650',
+  car1:'#2062d4', car2:'#e07709', uni:'#0c9d61', stLine:'#0c9d61'
+};
+
+/* ================= 布局 ================= */
+let plot={}, track={};
+function layout(){
+  const ML=70, MR=34;
+  plot.x=ML; plot.y=14; plot.w=W-ML-MR;
+  plot.h=Math.max(150,(H-138)*0.80);
+  track.y=plot.y+plot.h+64; track.x=ML; track.w=plot.w; track.h=56;
+}
+// v 轴上限(阶段⑤/开s-t图时抬高，给公式卡和 inset 留位)
+function yTopV(){ return Math.max(P.v0, vAt(T))*((S.phase===4||S.showST)?1.52:1.16)+0.2; }
+const XMAX = T*1.12;
+const px = t => plot.x + t/XMAX*plot.w;
+const py = v => plot.y + plot.h*(1-v/yTopV());
+
+function niceStep(x){
+  const p = Math.pow(10, Math.floor(Math.log10(x||1)));
+  const f = x/p;
+  return (f<1.5?1: f<3.5?2: f<7.5?5:10)*p;
+}
+
+/* ================= 绘制：v-t 图 ================= */
+function drawGrid(){
+  const yT=yTopV();
+  ctx.font='15px "Microsoft YaHei"'; ctx.fillStyle=C.sub; ctx.strokeStyle=C.grid;
+  ctx.lineWidth=1; ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let t=0;t<=T;t++){                       // 竖网格 + t 刻度
+    const x=px(t);
+    ctx.beginPath(); ctx.moveTo(x,plot.y); ctx.lineTo(x,plot.y+plot.h); ctx.stroke();
+    ctx.fillText(t+'', x, plot.y+plot.h+8);
+  }
+  const ys=niceStep(yT/5); ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=ys; v<=yT+1e-9; v+=ys){            // 横网格 + v 刻度(0 刻度略去,留 O 标注)
+    const y=py(v);
+    ctx.beginPath(); ctx.moveTo(plot.x,y); ctx.lineTo(plot.x+plot.w,y); ctx.stroke();
+    ctx.fillText((+v.toFixed(2))+'', plot.x-8, y);
+  }
+  // 坐标轴 + 箭头 + 标签
+  ctx.strokeStyle=C.axis; ctx.fillStyle=C.axis; ctx.lineWidth=1.5;
+  const ax=plot.x, ay=py(0);
+  ctx.beginPath(); ctx.moveTo(ax,plot.y-6); ctx.lineTo(ax,ay); ctx.lineTo(ax+plot.w+18,ay); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,plot.y-6); ctx.lineTo(ax-4,plot.y+2); ctx.lineTo(ax+4,plot.y+2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ax+plot.w+18,ay); ctx.lineTo(ax+plot.w+10,ay-4); ctx.lineTo(ax+plot.w+10,ay+4); ctx.closePath(); ctx.fill();
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('t/s', ax+plot.w+12, ay+10);
+  ctx.fillText('v/(m·s⁻¹)', ax-58, plot.y-8);
+  // O
+  ctx.textAlign='right'; ctx.textBaseline='top'; ctx.fillText('O', ax-6, ay+6);
+}
+// 真实运动扫过部分：斜线下面积
+function drawSlopeFill(tp){
+  ctx.beginPath();
+  ctx.moveTo(px(0),py(0)); ctx.lineTo(px(0),py(vAt(0)));
+  ctx.lineTo(px(tp),py(vAt(tp))); ctx.lineTo(px(tp),py(0));
+  ctx.closePath(); ctx.fillStyle=C.fillReal; ctx.fill();
+}
+// 斜线：已扫部分亮实线，未扫部分暗虚线
+function drawSlope(tp){
+  ctx.lineWidth=2.5;
+  ctx.strokeStyle=C.slope;
+  ctx.beginPath(); ctx.moveTo(px(0),py(vAt(0))); ctx.lineTo(px(tp),py(vAt(tp))); ctx.stroke();
+  if(tp<T-1e-6){
+    ctx.strokeStyle='rgba(180,83,9,0.3)'; ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(px(tp),py(vAt(tp))); ctx.lineTo(px(T),py(vAt(T))); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+// 阶梯矩形(扫过部分；当前段随扫描生长)
+function drawRects(tp,alpha){
+  const d=dtN(), mFull=Math.floor(tp/d+1e-9);
+  ctx.fillStyle=`rgba(224,119,9,${0.24*alpha})`;
+  ctx.strokeStyle=`rgba(224,119,9,${0.85*alpha})`;
+  ctx.lineWidth=1.5;
+  const rect=(a,b,h)=>{
+    const x0=px(a),x1=px(b),y1=py(h);
+    ctx.fillRect(x0,py(0),x1-x0,y1-py(0));
+    ctx.strokeRect(x0,y1,x1-x0,py(0)-y1);
+  };
+  for(let i=0;i<mFull && i<P.n;i++) rect(i*d,(i+1)*d,segV(i));
+  if(mFull<P.n && tp>mFull*d) rect(mFull*d,tp,segV(mFull));
+}
+// 误差锯齿(完整段；当前段扫完即出现)。红=少算(矩形缺口)，蓝=多算(矩形突出)
+function drawErr(tp){
+  const d=dtN(), m=Math.floor(tp/d+1e-9);
+  const tri=(p1,p2,p3,under)=>{
+    ctx.fillStyle = under? C.err : C.err2;
+    ctx.beginPath();
+    ctx.moveTo(px(p1[0]),py(p1[1])); ctx.lineTo(px(p2[0]),py(p2[1])); ctx.lineTo(px(p3[0]),py(p3[1]));
+    ctx.closePath(); ctx.fill();
+  };
+  for(let i=0;i<m && i<P.n;i++){
+    const t0=i*d,t1=t0+d,h=segV(i),v0=vAt(t0),v1=vAt(t1);
+    if(P.mode==='start') tri([t0,h],[t1,h],[t1,v1], v1>h);       // 缺口在矩形上方→少算(红)
+    else if(P.mode==='end') tri([t0,h],[t1,h],[t0,v0], v0>h);    // 突出在矩形上方→多算(蓝)
+    else { tri([t0,h],[t0+d/2,h],[t0,v0], v0>h);                 // 左半
+           tri([t0+d/2,h],[t1,h],[t1,v1], v1>h); }               // 右半
+  }
+}
+// 阶段④：梯形描边 + 教材顶点 OAPQ
+function drawTrapezoid(){
+  ctx.strokeStyle='rgba(32,98,212,0.9)'; ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(px(0),py(0)); ctx.lineTo(px(0),py(vAt(0)));
+  ctx.lineTo(px(T),py(vAt(T))); ctx.lineTo(px(T),py(0)); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle=C.txt; ctx.font='17px Georgia'; ctx.textAlign='center';
+  const lab=(t,v,s,dx=0,dy=-12)=>ctx.fillText(s,px(t)+dx,py(v)+dy);
+  lab(0,0,'O',-12,6); lab(0,vAt(0),'A',-12,0); lab(T,vAt(T),'P',10,-4); lab(T,0,'Q',8,8);
+}
+// 阶段①：匀速对比(v=v₀ 的水平线与矩形)
+function drawUniform(){
+  const v=P.v0;
+  ctx.fillStyle='rgba(12,157,97,0.16)'; ctx.strokeStyle=C.uni; ctx.lineWidth=1.5; ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.moveTo(px(0),py(v)); ctx.lineTo(px(T),py(v)); ctx.lineTo(px(T),py(0)); ctx.lineTo(px(0),py(0)); ctx.closePath();
+  ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.uni; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='right'; ctx.textBaseline='bottom';
+  ctx.fillText(`若以 v₀ = ${P.v0.toFixed(1)} m/s 匀速：s = v₀t = ${(P.v0*T).toFixed(1)} m`, px(T)-6, py(v)-6);
+}
+// 扫描线 + 当前速度标签
+function drawScan(tp){
+  if(tp<=0) return;
+  const x=px(tp);
+  ctx.strokeStyle=C.scan; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(x,plot.y); ctx.lineTo(x,py(0)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.scan; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(`v = ${vAt(tp).toFixed(1)} m/s`, Math.min(x+6,px(XMAX)-110), plot.y+6);
+}
+// 图例
+function drawLegend(){
+  const y=plot.y+plot.h+28;
+  const items=[
+    [C.slope,'v-t 图线'],
+    ['rgba(32,98,212,0.55)','真实面积(位移)'],
+    [C.rectEdge,'设想面积(以恒代变)'],
+    [C.err,'少算'],
+    [C.err2,'多算'],
+  ];
+  let x=plot.x+6;
+  ctx.font='15px "Microsoft YaHei"'; ctx.textBaseline='middle'; ctx.textAlign='left';
+  for(const [col,txt] of items){
+    ctx.fillStyle=col;
+    if(col===C.slope){ ctx.fillRect(x,y-2,22,3); }
+    else ctx.fillRect(x,y-6,22,12);
+    ctx.fillStyle=C.sub; ctx.fillText(txt,x+28,y);
+    x+=28+ctx.measureText(txt).width+34;
+  }
+}
+
+/* ================= 绘制：轨道(双车) ================= */
+function drawCar(x,y,col,label){
+  const w=46,h=15,r=4;
+  ctx.save();
+  ctx.fillStyle=col;
+  ctx.beginPath(); ctx.roundRect(x-w/2,y-h-8,w,h,r); ctx.fill();      // 车身
+  ctx.beginPath(); ctx.roundRect(x-w/4,y-h-15,w/2,h*0.62,r); ctx.fill(); // 车顶
+  ctx.fillStyle='#3d3a30';
+  ctx.beginPath(); ctx.arc(x-w/4,y-8,5.5,0,7); ctx.arc(x+w/4,y-8,5.5,0,7); ctx.fill(); // 轮
+  ctx.fillStyle='#f3f1ea';
+  ctx.beginPath(); ctx.arc(x-w/4,y-8,2.5,0,7); ctx.arc(x+w/4,y-8,2.5,0,7); ctx.fill();
+  if(label){ ctx.fillStyle=col; ctx.font='14px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(label, x, y-h-20); }
+  ctx.restore();
+}
+function drawTrack(tp){
+  const y=track.y+track.h-14;                      // 轨道线
+  const sMax=Math.max(sExact(), xApprox(T), 1e-6); // 段末取速时设想位移会超过真实位移
+  const X=t=>track.x + t/sMax*track.w;
+  // 轨道与标尺
+  ctx.strokeStyle=C.axis; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(track.x,y); ctx.lineTo(track.x+track.w,y); ctx.stroke();
+  const step=niceStep(sMax/4);
+  ctx.font='14px "Microsoft YaHei"'; ctx.fillStyle=C.sub; ctx.textAlign='center'; ctx.textBaseline='top';
+  const marks=[];
+  for(let s=0;s<=sMax+1e-9;s+=step) marks.push(s);
+  if(sMax-marks[marks.length-1]>step*0.15) marks.push(sMax);   // 终点补一个刻度
+  for(const s of marks){
+    const x=X(s);
+    ctx.strokeStyle=C.axis; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+6); ctx.stroke();
+    ctx.fillText((+s.toFixed(2))+'', x, y+9);
+  }
+  ctx.textAlign='left'; ctx.textBaseline='bottom';
+  ctx.fillText('m', track.x+track.w+8, y+2);
+  // 图例
+  ctx.font='15px "Microsoft YaHei"'; ctx.textBaseline='bottom'; ctx.textAlign='left';
+  ctx.fillStyle=C.car1; ctx.fillRect(track.x,y-58,14,10); ctx.fillStyle=C.sub; ctx.fillText('真实运动', track.x+20, y-48);
+  const show2=(S.phase===2||S.phase===3);
+  if(show2){ ctx.fillStyle=C.car2; ctx.fillRect(track.x+104,y-58,14,10); ctx.fillStyle=C.sub; ctx.fillText('设想运动(以恒代变)', track.x+124, y-48); }
+  // 车
+  if(S.phase===4){
+    drawCar(X(xReal(tp)),y,C.car1,'');
+    ctx.fillStyle=C.sub; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('无限细分 → 设想运动与真实运动重合', track.x+track.w/2-130, y-52);
+  } else {
+    const xr=xReal(tp);
+    drawCar(X(xr),y,C.car1,'');
+    if(show2){
+      const xa=xApprox(tp);
+      const gap0=Math.abs(xr-xa);
+      drawCar(X(xa),y,C.car2, gap0>1.5?'设想运动':'');   // 两车贴近时省略标签,避免与差值文字重叠
+      if(!S.playing && tp>=T-1e-6){                // 播放结束：标出位移差
+        const gap=gap0;
+        if(gap>0.15){
+          const x1=X(Math.min(xr,xa)), x2=X(Math.max(xr,xa));
+          const ym=y-30;
+          ctx.strokeStyle=C.err; ctx.fillStyle=C.err; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(x1,ym); ctx.lineTo(x2,ym); ctx.stroke();
+          for(const [xx,dir] of [[x1,1],[x2,-1]]){
+            ctx.beginPath(); ctx.moveTo(xx,ym); ctx.lineTo(xx+9*dir,ym-4); ctx.lineTo(xx+9*dir,ym+4); ctx.closePath(); ctx.fill();
+          }
+          ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+          ctx.fillText(`差 ${gap.toFixed(2)} m`, (x1+x2)/2, ym-6);
+        }
+      }
+    }
+  }
+}
+
+/* ================= 绘制：s-t inset ================= */
+function drawST(tp){
+  const w=190,h=150, x0=W-w-40, y0=24;
+  const sM=sExact();
+  const X=t=>x0+18+t/T*(w-34), Y=s=>y0+h-30 - s/sM*(h-46);
+  ctx.fillStyle='rgba(255,253,249,0.88)'; ctx.strokeStyle='#d8cfb9'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.roundRect(x0,y0,w,h,10); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle=C.grid;
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(0),Y(sM)-6); ctx.lineTo(X(T)+8,Y(sM)-6); ctx.stroke();
+  ctx.fillStyle=C.sub; ctx.font='14px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('s-t 图', x0+12, y0+8);
+  ctx.textAlign='center'; ctx.fillText('t/s', X(T)+2, Y(0)+6);
+  ctx.textAlign='right'; ctx.fillText('s/m', X(0)-4, Y(sM)-18);
+  // 真实曲线(抛物线)
+  ctx.strokeStyle=C.car1; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<=60;i++){ const t=tp/T*i; const p=[X(t),Y(xReal(t))]; i?ctx.lineTo(...p):ctx.moveTo(...p); }
+  ctx.stroke();
+  // 设想运动折线
+  const d=dtN(), mFull=Math.floor(tp/d+1e-9);
+  ctx.strokeStyle=C.car2; ctx.lineWidth=1.6; ctx.beginPath();
+  ctx.moveTo(X(0),Y(0));
+  let acc=0;
+  for(let i=0;i<mFull && i<P.n;i++){ acc+=segV(i)*d; ctx.lineTo(X((i+1)*d),Y(acc)); }
+  if(mFull<P.n && tp>mFull*d) ctx.lineTo(X(tp),Y(acc+segV(mFull)*(tp-mFull*d)));
+  ctx.stroke();
+  // 图例
+  ctx.font='13px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+  ctx.fillStyle=C.car1; ctx.fillText('— 真实', x0+w-64, y0+16);
+  ctx.fillStyle=C.car2; ctx.fillText('— 设想', x0+w-64, y0+30);
+}
+
+/* ================= 统计面板 ================= */
+function syncStats(){
+  const p=S.phase;
+  if(p===0) return;                       // 割圆场景由 updateStatsC 管理
+  if(p===1){ stDt.textContent=stAp.textContent=stEr.textContent='—'; }
+  else{
+    stDt.textContent=(T/P.n).toFixed(2)+' s';
+    stAp.textContent=(p===4? sExact():xApprox(T)).toFixed(2)+' m';
+    const e=errPct();
+    stEr.textContent = p===4? '→ 0 %' : (e===0? '0 %(恰好精确)' : (e*100).toFixed(1)+' %');
+    stEr.classList.toggle('zero', p!==4 && e===0);
+  }
+  stEx.textContent=sExact().toFixed(2)+' m';
+}
+
+/* ================= 绘制：阶段① 割圆术场景 ================= */
+function drawCircleScene(){
+  const R=Math.min(plot.w,plot.h)/2-14;
+  const cx=plot.x+plot.w/2, cy=plot.y+plot.h/2;
+  const n=S.cn, pts=[];
+  for(let j=0;j<n;j++){
+    const th=j*2*Math.PI/n-Math.PI/2;
+    let r=1;
+    if(S.cAnim && j%2===1) r=S.cAnim.r0+(1-S.cAnim.r0)*S.cAnim.k;
+    pts.push([cx+Math.cos(th)*r*R, cy+Math.sin(th)*r*R]);
+  }
+  // 圆面(目标) + 圆周
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI);
+  ctx.fillStyle='rgba(32,98,212,0.10)'; ctx.fill();
+  ctx.strokeStyle=C.slope; ctx.lineWidth=2; ctx.stroke();
+  // 所失(弓形=圆-多边形, evenodd)
+  ctx.beginPath();
+  ctx.arc(cx,cy,R,0,2*Math.PI);
+  ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let j=1;j<n;j++) ctx.lineTo(pts[j][0],pts[j][1]);
+  ctx.closePath();
+  ctx.fillStyle=C.err; ctx.fill('evenodd');
+  // 余径：边中点 → 圆弧
+  ctx.strokeStyle=C.stLine; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  for(let j=0;j<n;j++){
+    const a=pts[j], b=pts[(j+1)%n];
+    const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+    const dx=mx-cx, dy=my-cy, d=Math.hypot(dx,dy);
+    const ex=cx+dx/d*R, ey=cy+dy/d*R;
+    if(Math.hypot(ex-mx,ey-my)>1.5){
+      ctx.globalAlpha=Math.min(1,Math.hypot(ex-mx,ey-my)/14);
+      ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(ex,ey); ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]); ctx.globalAlpha=1;
+  // 内接正多边形
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let j=1;j<n;j++) ctx.lineTo(pts[j][0],pts[j][1]);
+  ctx.closePath();
+  ctx.fillStyle=C.rect; ctx.fill();
+  ctx.strokeStyle=C.rectEdge; ctx.lineWidth=2; ctx.stroke();
+  // 顶点
+  ctx.fillStyle='#b45309';
+  for(const q of pts){ ctx.beginPath(); ctx.arc(q[0],q[1],2.6,0,2*Math.PI); ctx.fill(); }
+  // 图例
+  ctx.font='14px "Microsoft YaHei"'; ctx.textBaseline='middle'; ctx.textAlign='left';
+  let lx=plot.x+4;
+  const leg=[['rgba(32,98,212,0.5)','圆（目标）'],['rgba(221,44,44,0.4)','所失（误差）'],[C.rectEdge,'内接正多边形'],[C.stLine,'余径']];
+  for(const [col,txt] of leg){
+    ctx.fillStyle=col; ctx.fillRect(lx,plot.y+6,18,10);
+    ctx.fillStyle=C.sub; ctx.fillText(txt,lx+23,plot.y+11);
+    lx+=23+ctx.measureText(txt).width+18;
+  }
+}
+
+/* ================= 总渲染 ================= */
+function render(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  layout();
+  const tp=S.t;
+  if(S.phase===0){ drawCircleScene(); syncStats(); return; }
+  drawGrid();
+  if(S.phase===1 && S.uniform) drawUniform();
+  drawSlopeFill(tp);
+  if(S.phase>=2){
+    const a=(S.phase===4)?0.3:1;
+    drawRects(tp,a);
+    if(S.phase===2||S.phase===3) drawErr(tp);
+  }
+  drawSlope(tp);
+  if(S.phase===4) drawTrapezoid();
+  drawScan(tp);
+  if(S.phase===2||S.phase===3) drawLegend();
+  drawTrack(tp);
+  if(S.showST) drawST(tp);
+  syncStats();
+}
+
+/* ================= 播放控制 ================= */
+function startPlay(){
+  S.playing=true; S.finished=false; S.t=0;
+  S.t0=performance.now();
+  btnPlay.textContent='⏸ 暂停';
+  qCard.classList.remove('show');
+}
+function loop(now){
+  if(S.cAnim){
+    const t=Math.min(1,(now-S.cAnim.t0)/420);
+    S.cAnim.k=ease(t);
+    if(t>=1) S.cAnim=null;
+  }
+  if(S.playing){
+    let k=(now-S.t0)/DUR;
+    if(k>=1){ k=1; S.playing=false; S.finished=true; btnPlay.textContent='↺ 重播';
+      if(S.phase===1) qCard.classList.add('show'); }
+    S.t=k*T;
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+btnPlay.addEventListener('click',()=>{
+  if(S.playing){ S.playing=false; btnPlay.textContent='▶ 继续'; }
+  else if(S.finished){ startPlay(); }
+  else { S.t0=performance.now()-S.t/T*DUR; S.playing=true; btnPlay.textContent='⏸ 暂停'; }
+});
+
+/* ================= 阶段切换 ================= */
+const nav=$('phaseNav');
+const fTimers=[];   // 公式卡逐行显示的定时器(切阶段时清理)
+PHASES.forEach((ph,i)=>{
+  const b=document.createElement('button');
+  b.textContent=ph.name;
+  b.addEventListener('click',()=>setPhase(i));
+  nav.appendChild(b);
+});
+function setPhase(i){
+  S.phase=i;
+  [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  qCard.classList.remove('show'); fCard.classList.remove('show');
+  fTimers.forEach(clearTimeout); fTimers.length=0;
+  fCard.querySelectorAll('.frow').forEach(r=>r.style.opacity='');
+  S.cAnim=null;
+  if(i===0){
+    btnPlay.style.display='none'; grpCut.style.display='flex';
+    slN.disabled=true;
+    resetCut();                           // guide 由 updateGuideC 设置
+  } else {
+    btnPlay.style.display=''; grpCut.style.display='none';
+    guide.textContent=PHASES[i].guide;
+  }
+  if(i===2){ P.n=4; slN.value=4; slN.disabled=true; }
+  else if(i===4){
+    P.n=64; slN.value=64; slN.disabled=true;
+    fTimers.push(setTimeout(()=>{
+      fCard.classList.add('show');
+      fCard.querySelectorAll('.frow').forEach((r,k)=>fTimers.push(setTimeout(()=>{ r.style.opacity='1'; }, k*650)));
+    },600));
+  }
+  else if(i>=1){ slN.disabled=(i===1); }
+  if(i>=1){
+    nVal.textContent=P.n;
+    lbDt.textContent='每段时长 Δt'; lbAp.textContent='设想位移（矩形和）';
+    lbEx.textContent='真实位移'; lbEr.textContent='相对误差';
+    startPlay();
+  }
+}
+/* ===== 阶段① 割圆术逻辑(手动) ===== */
+function updateGuideC(){
+  const n=S.cn;
+  guide.textContent = n===6
+    ? '刘徽从圆内接正六边形割圆。多边形与圆周之间的红色空隙，就是"所失"。点击左下「割一次」。'
+    : n<192
+    ? `已割 ${Math.log2(n/6)} 次，得正 ${n} 边形 —— 割之弥细，所失弥少。`
+    : `正 ${n} 边形：割之又割，以至于不可割，则与圆周合体而无所失矣。—— 刘徽《九章算术注》`;
+}
+function updateStatsC(){
+  const s=cPolyArea(S.cn), e=(Math.PI-s)/Math.PI*100;
+  lbDt.textContent='边数 n';      stDt.textContent=S.cn;
+  lbAp.textContent='多边形面积';  stAp.textContent=s.toFixed(4);
+  lbEx.textContent='圆面积 π';    stEx.textContent='3.14159';
+  lbEr.textContent='所失';        stEr.textContent=e.toFixed(2)+' %';
+  stEr.classList.remove('zero');
+}
+function cutOnce(){
+  if(S.cAnim||S.cn>=768) return;
+  S.cAnim={r0:Math.cos(Math.PI/S.cn), t0:performance.now()};
+  S.cn*=2; S.cTimes++;
+  updateGuideC(); updateStatsC();
+}
+function resetCut(){
+  S.cn=6; S.cTimes=0; S.cAnim=null;
+  updateGuideC(); updateStatsC();
+}
+btnCutC.addEventListener('click',cutOnce);
+btnResetC.addEventListener('click',resetCut);
+
+/* ================= n 滑块 ================= */
+slN.addEventListener('input',()=>{
+  P.n=+slN.value; nVal.textContent=P.n;
+});
+/* ================= 拓展抽屉 ================= */
+$('btnExt').addEventListener('click',()=>$('ext').classList.toggle('open'));
+$('extClose').addEventListener('click',()=>$('ext').classList.remove('open'));
+document.querySelectorAll('input[name=mode]').forEach(r=>{
+  r.addEventListener('change',()=>{ P.mode=r.value; });
+});
+$('slV0').addEventListener('input',e=>{ P.v0=+e.target.value; $('v0Val').textContent=P.v0.toFixed(1)+' m/s'; });
+$('slA').addEventListener('input',e=>{ P.a=+e.target.value; $('aVal').textContent=P.a.toFixed(2)+' m/s²'; });
+$('ckST').addEventListener('change',e=>{ S.showST=e.target.checked; });
+/* 阶段② 的匀速对比：点引导语触发 */
+guide.addEventListener('click',()=>{ if(S.phase===1){ S.uniform=!S.uniform; } });
+guide.title='阶段②：点击本行可叠加"以 v₀ 匀速"对比';
+
+/* ================= 启动 ================= */
+resize();
+setPhase(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

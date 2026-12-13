@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探究弹簧弹力的大小与伸长量的关系 · 课堂演示</title>
+<style>
+:root{
+  --ink:#0B1B33;
+  --ink2:#1E3355;
+  --muted:#44546A;
+  --dim:#5F7089;
+  --blue:#1D4ED8;
+  --blue-deep:#163FA8;
+  --blue-soft:#E9F0FD;
+  --cyan:#0E7490;
+  --cyan-soft:#E6F4F7;
+  --amber:#B45309;
+  --amber-soft:#FFF4E5;
+  --green:#15803D;
+  --green-soft:#EAF7EF;
+  --red:#B42318;
+  --red-soft:#FDECEA;
+  --bg:#F6F9FE;
+  --card:#FFFFFF;
+  --line:#D3DFF0;
+  --line-strong:#AFC4E0;
+  --shadow:0 26px 70px rgba(13,32,64,.17);
+  --shadow-sm:0 8px 22px rgba(13,32,64,.07);
+  --font:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --mono:"Consolas","Cascadia Mono","JetBrains Mono",monospace;
+  --ease:cubic-bezier(.22,.8,.26,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 10% 8%,rgba(29,78,216,.10),transparent 32%),
+    radial-gradient(circle at 92% 90%,rgba(180,83,9,.07),transparent 28%),
+    linear-gradient(150deg,#f8fbff 0%,#eef4fc 52%,#f7fbff 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.scene:focus-visible,a:focus-visible{
+  outline:3px solid rgba(29,78,216,.55);
+  outline-offset:3px;
+}
+svg{display:block}
+
+/* ============ 画布 ============ */
+.deck{
+  position:relative;
+  width:1440px;
+  height:810px;
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--bg);
+  border:1px solid rgba(29,78,216,.16);
+  border-radius:24px;
+  box-shadow:var(--shadow);
+  transform:scale(var(--s,1));
+  transform-origin:center center;
+}
+.deck::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(29,78,216,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(29,78,216,.045) 1px,transparent 1px);
+  background-size:32px 32px;
+  opacity:.7;
+}
+.deck::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 42%,transparent 55%,rgba(255,255,255,.55) 100%);
+}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:relative;
+  z-index:5;
+  flex:0 0 62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:0 36px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(250,253,255,.9));
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--blue),var(--cyan));
+  box-shadow:0 6px 14px rgba(29,78,216,.28);
+  flex:0 0 auto;
+}
+.brand-mark svg{width:22px;height:22px}
+.brand-copy{display:flex;flex-direction:column;line-height:1.16;min-width:0}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.brand-title{
+  font-size:18px;font-weight:800;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.topbar-right{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.chapter{
+  font-size:14px;font-weight:600;color:var(--muted);
+  padding:7px 12px;border-radius:8px;background:var(--blue-soft);
+  white-space:nowrap;
+}
+.pagecount{font:700 15px/1 var(--mono);color:var(--dim);letter-spacing:.06em;white-space:nowrap}
+.pagecount b{color:var(--blue);font-size:19px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;
+  border:1px solid var(--line-strong);
+  background:#fff;
+  display:grid;place-items:center;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.icon-btn:hover{background:var(--blue-soft);border-color:#8FB0E8;transform:translateY(-1px)}
+.icon-btn svg{width:18px;height:18px}
+
+/* ============ 舞台与场景 ============ */
+.stage{position:relative;z-index:2;flex:1 1 auto;min-height:0}
+.scene{
+  position:absolute;inset:0;
+  padding:22px 42px 14px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(12px);
+  transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s;
+  overflow:hidden;
+}
+.scene.is-active{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.scene-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:14px}
+.head-left{display:flex;align-items:baseline;gap:13px;min-width:0}
+.scene-no{
+  font:800 13px/1 var(--mono);letter-spacing:.16em;color:var(--blue);
+  background:var(--blue-soft);padding:8px 10px;border-radius:7px;flex:0 0 auto;
+}
+.scene-title{font-size:33px;font-weight:800;letter-spacing:.005em;line-height:1.1;margin:0}
+.scene-sub{font-size:15px;font-weight:600;color:var(--muted);text-align:right;max-width:520px;line-height:1.5}
+
+/* ============ 通用组件 ============ */
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow-sm);
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:46px;padding:0 22px;
+  border-radius:11px;border:1.5px solid var(--line-strong);
+  background:#fff;color:var(--ink);
+  font-size:17px;font-weight:700;
+  transition:background .18s,border-color .18s,transform .12s,box-shadow .18s;
+}
+.btn:hover{background:var(--blue-soft);border-color:#8FB0E8}
+.btn:active{transform:translateY(1px)}
+.btn.primary{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+  box-shadow:0 8px 20px rgba(29,78,216,.26);
+}
+.btn.primary:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+.btn .kbd{
+  font:600 13px/1 var(--mono);color:var(--dim);
+  border:1px solid var(--line);border-radius:5px;padding:3px 7px;
+}
+.btn.primary .kbd{color:rgba(255,255,255,.82);border-color:rgba(255,255,255,.35)}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  font-size:13px;font-weight:700;letter-spacing:.04em;
+  color:var(--blue-deep);background:var(--blue-soft);
+}
+.chip.amber{color:var(--amber);background:var(--amber-soft)}
+.chip.green{color:var(--green);background:var(--green-soft)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ============ 底栏 ============ */
+.navbar{
+  position:relative;z-index:5;
+  flex:0 0 54px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;padding:0 36px;
+  border-top:1px solid var(--line);
+  background:linear-gradient(0deg,rgba(255,255,255,.97),rgba(250,253,255,.9));
+}
+.dots{display:flex;align-items:center;gap:9px}
+.dot{
+  width:12px;height:12px;padding:0;border-radius:50%;
+  border:2px solid #93A8C6;background:transparent;
+  transition:.2s var(--ease);
+}
+.dot:hover{border-color:var(--blue);transform:scale(1.18)}
+.dot.on{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,78,216,.15)}
+.nav-label{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin-right:4px}
+.nav-hint{font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.02em}
+.nav-actions{display:flex;align-items:center;gap:9px}
+.nav-btn{
+  height:36px;padding:0 15px;border-radius:8px;
+  border:1px solid var(--line-strong);background:#fff;
+  font-size:14px;font-weight:700;color:var(--muted);
+  display:inline-flex;align-items:center;gap:7px;
+}
+.nav-btn:hover{background:var(--blue-soft);border-color:#8FB0E8;color:var(--blue-deep)}
+.nav-btn svg{width:15px;height:15px}
+
+/* ============ 屏 1 封面 ============ */
+.cover-grid{display:grid;grid-template-columns:1fr 500px;gap:28px;height:100%;align-items:center;padding:6px 6px 0}
+.cover-left{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.cover-kicker{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:15px;font-weight:800;letter-spacing:.13em;color:var(--blue-deep);
+  margin-bottom:16px;
+}
+.cover-kicker::before{content:"";width:34px;height:3px;border-radius:2px;background:var(--blue)}
+.cover-title{
+  margin:0;
+  font-size:57px;font-weight:800;line-height:1.18;letter-spacing:-.005em;
+  color:var(--ink);
+}
+.cover-title em{font-style:normal;color:var(--blue)}
+.cover-sub{margin:16px 0 0;font-size:20px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.cover-question{
+  margin-top:26px;padding:18px 22px;border-radius:14px;
+  background:linear-gradient(90deg,var(--blue-soft),rgba(233,240,253,.4));
+  border-left:5px solid var(--blue);
+  max-width:660px;
+}
+.cover-question b{display:block;font-size:14px;letter-spacing:.12em;color:var(--blue-deep);margin-bottom:6px}
+.cover-question p{margin:0;font-size:22px;font-weight:700;line-height:1.55;color:var(--ink)}
+.cover-goals{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.goal{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 16px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);
+  font-size:16px;font-weight:700;color:var(--ink2);
+  box-shadow:var(--shadow-sm);
+}
+.goal i{
+  font:800 13px/1 var(--mono);font-style:normal;
+  color:#fff;background:var(--blue);
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+}
+.cover-start{margin-top:26px;display:flex;align-items:center;gap:16px}
+.cover-hint{font-size:14px;font-weight:600;color:var(--dim)}
+.cover-right{position:relative;height:650px;display:flex;align-items:center;justify-content:center}
+.cover-art{
+  width:470px;height:610px;border-radius:24px;
+  background:linear-gradient(165deg,#ffffff,#f2f7ff);
+  border:1px solid var(--line);
+  box-shadow:0 22px 50px rgba(13,32,64,.10);
+  position:relative;overflow:hidden;
+}
+.cover-art::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(29,78,216,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(29,78,216,.06) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.cover-art svg{position:relative;width:100%;height:100%}
+.cover-note{
+  position:absolute;left:22px;bottom:18px;
+  font-size:13px;font-weight:700;color:var(--dim);letter-spacing:.03em;
+}
+
+/* ============ 屏 2 目的与器材 ============ */
+.scene2-grid{display:grid;grid-template-columns:520px 1fr;gap:24px;height:calc(100% - 66px)}
+.purpose-col{display:flex;flex-direction:column;gap:16px;height:100%}
+.purpose-card{
+  display:flex;gap:18px;align-items:center;flex:1 1 0;
+  padding:24px 26px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.purpose-num{
+  flex:0 0 52px;height:52px;border-radius:14px;
+  display:grid;place-items:center;
+  font:800 22px/1 var(--mono);color:#fff;
+  background:linear-gradient(145deg,var(--blue),var(--cyan));
+  box-shadow:0 6px 14px rgba(29,78,216,.24);
+}
+.purpose-card h3{margin:0 0 6px;font-size:23px;font-weight:800;line-height:1.3}
+.purpose-card p{margin:0;font-size:17px;line-height:1.6;color:var(--muted);font-weight:600}
+.purpose-tip{
+  margin-top:2px;padding:20px 24px;border-radius:14px;
+  background:var(--amber-soft);border:1px solid rgba(180,83,9,.24);
+}
+.purpose-tip b{display:block;font-size:16px;color:var(--amber);letter-spacing:.04em;margin-bottom:5px}
+.purpose-tip p{margin:0;font-size:17px;font-weight:700;line-height:1.55;color:#7C2D12}
+.gear-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;height:100%}
+.gear-card{
+  position:relative;padding:22px 24px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+}
+.gear-card:hover{border-color:#9CB8E4;transform:translateY(-2px);box-shadow:0 14px 30px rgba(13,32,64,.10)}
+.gear-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gear-icon{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:86px;height:78px;flex:0 0 auto}
+.gear-name{font-size:24px;font-weight:800;line-height:1.2}
+.gear-use{margin:12px 0 0;max-width:calc(100% - 120px);font-size:16px;font-weight:600;line-height:1.55;color:var(--muted)}
+.gear-use b{color:var(--ink);font-weight:800}
+.gear-badge{
+  position:absolute;top:16px;right:16px;
+  font:800 11px/1 var(--mono);letter-spacing:.1em;color:var(--dim);
+  background:var(--bg);padding:5px 7px;border-radius:6px;
+}
+
+/* ============ 屏 3 原理 ============ */
+.principle-wrap{display:flex;flex-direction:column;gap:16px;height:calc(100% - 66px)}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1 1 auto;min-height:0}
+.principle-card{
+  position:relative;padding:22px 24px 20px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:8px;
+}
+.principle-no{
+  position:absolute;top:-13px;left:22px;
+  font:800 14px/1 var(--mono);color:#fff;
+  background:var(--blue);padding:8px 12px;border-radius:8px;
+  box-shadow:0 6px 14px rgba(29,78,216,.22);
+}
+.principle-card h3{margin:10px 0 0;font-size:22px;font-weight:800;line-height:1.35}
+.principle-card .p-desc{margin:0;font-size:17px;font-weight:600;color:var(--muted);line-height:1.55}
+.principle-visual{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.principle-visual svg{width:100%;height:100%;max-height:210px}
+.formula-bar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:26px;
+  padding:16px 24px;border-radius:14px;
+  background:linear-gradient(90deg,#0f2d6b,#1D4ED8 55%,#0E7490);
+  color:#fff;box-shadow:0 14px 32px rgba(15,45,107,.25);
+}
+.formula-bar .f-label{font-size:15px;font-weight:700;letter-spacing:.14em;opacity:.82}
+.formula-bar .f-item{display:flex;align-items:baseline;gap:8px}
+.formula-bar .f-item b{font:700 28px/1 var(--mono);letter-spacing:.02em}
+.formula-bar .f-item span{font-size:14px;font-weight:600;opacity:.78}
+.formula-bar .f-div{width:1px;height:26px;background:rgba(255,255,255,.28)}
+
+/* ============ 屏 4 步骤总览 ============ */
+.steps4-wrap{display:flex;flex-direction:column;gap:14px;height:calc(100% - 66px)}
+.steps4-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,180px);gap:13px;flex:0 0 auto}
+.step4-card{
+  position:relative;text-align:left;
+  padding:16px 18px;border-radius:14px;
+  background:#fff;border:1.5px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;gap:9px;
+  transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;
+}
+.step4-card:hover{border-color:#9CB8E4;transform:translateY(-1px)}
+.step4-card.is-active{
+  border-color:var(--blue);background:var(--blue-soft);
+  box-shadow:0 0 0 3px rgba(29,78,216,.12);
+}
+.step4-top{display:flex;align-items:center;gap:10px}
+.step4-no{
+  font:800 20px/1 var(--mono);color:var(--blue);
+  background:var(--blue-soft);width:36px;height:36px;border-radius:10px;
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.step4-card.is-active .step4-no{background:var(--blue);color:#fff}
+.step4-title{font-size:19px;font-weight:800;line-height:1.25}
+.step4-key{font-size:14.5px;font-weight:600;color:var(--muted);line-height:1.45}
+.step4-detail{
+  flex:1 1 auto;display:flex;gap:26px;align-items:center;
+  padding:18px 24px;border-radius:14px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  min-height:0;
+}
+.step4-detail .d-col{flex:1 1 0}
+.step4-detail .d-col h4{margin:0 0 4px;font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--dim)}
+.step4-detail .d-col p{margin:0;font-size:16.5px;font-weight:600;line-height:1.55;color:var(--ink2)}
+.step4-detail .d-col.warn h4{color:var(--amber)}
+.step4-detail .d-col.warn p{color:#7C2D12}
+
+/* ============ 屏 5 分步操作 ============ */
+.op-wrap{display:grid;grid-template-columns:366px 1fr;gap:20px;height:calc(100% - 66px)}
+.op-left{display:flex;flex-direction:column;gap:12px;min-height:0}
+.step-list{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.step-item{
+  display:flex;align-items:center;gap:11px;
+  width:100%;height:40px;padding:0 13px;
+  border-radius:10px;border:1.5px solid transparent;
+  background:transparent;text-align:left;
+  transition:.16s var(--ease);
+}
+.step-item:hover{background:#fff;border-color:var(--line)}
+.step-item .s-no{
+  font:800 13px/1 var(--mono);color:var(--dim);
+  width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  background:var(--bg);flex:0 0 auto;
+}
+.step-item .s-name{font-size:16.5px;font-weight:700;color:var(--muted);line-height:1.2}
+.step-item.is-done .s-no{color:var(--green);background:var(--green-soft)}
+.step-item.is-done .s-name{color:var(--ink2)}
+.step-item.is-active{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+.step-item.is-active .s-no{background:var(--blue);color:#fff}
+.step-item.is-active .s-name{color:var(--blue-deep);font-weight:800}
+.step-note{
+  flex:1 1 auto;min-height:0;padding:18px 20px;border-radius:14px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:8px;overflow:hidden;
+}
+.step-note h4{margin:0;font-size:20px;font-weight:800;line-height:1.3;color:var(--ink)}
+.step-note .n-row{display:flex;gap:9px;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink2)}
+.step-note .n-row .tag{
+  flex:0 0 auto;font-size:12.5px;font-weight:800;letter-spacing:.06em;
+  color:var(--blue-deep);background:var(--blue-soft);border-radius:5px;padding:3px 6px;height:22px;
+}
+.step-note .n-row.warn .tag{color:var(--amber);background:var(--amber-soft)}
+.step-note .n-row.warn{color:#7C2D12}
+.op-stage{
+  position:relative;border-radius:18px;background:#fff;
+  border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.op-stage svg{width:100%;flex:1 1 auto;min-height:0}
+.op-nav{display:flex;justify-content:flex-end;gap:10px;padding:0 18px 14px;flex:0 0 auto;z-index:3}
+.op-readout{
+  position:absolute;top:18px;right:18px;z-index:2;
+  padding:12px 18px;border-radius:12px;
+  background:rgba(255,255,255,.96);border:2px solid var(--blue);
+  box-shadow:0 10px 26px rgba(13,32,64,.13);
+  opacity:0;transform:translateY(-6px);transition:.25s var(--ease);
+}
+.op-readout.show{opacity:1;transform:none}
+.op-readout b{display:block;font:800 32px/1 var(--mono);color:var(--blue-deep);letter-spacing:.01em}
+.op-readout span{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--dim);letter-spacing:.06em}
+.op-float{
+  position:absolute;left:22px;bottom:18px;max-width:620px;
+  padding:14px 18px;border-radius:12px;
+  background:rgba(255,255,255,.97);border:1.5px solid var(--line-strong);
+  box-shadow:0 14px 34px rgba(13,32,64,.14);
+  opacity:0;transform:translateY(8px);transition:.22s var(--ease);pointer-events:none;
+}
+.op-float.show{opacity:1;transform:none}
+.op-float h5{margin:0 0 7px;font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--dim)}
+.op-float .fx{font:700 20px/1.4 var(--mono);color:var(--blue-deep)}
+.op-float .sub{margin-top:4px;font-size:14px;font-weight:600;color:var(--muted);line-height:1.45}
+.op-float-table{border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+.op-float-table th,.op-float-table td{border:1px solid var(--line);padding:3px 8px;text-align:center}
+.op-float-table th{background:var(--blue-soft);color:var(--blue-deep);font-family:var(--font);font-weight:700}
+
+/* ============ 屏 6 模拟实验 ============ */
+.sim-wrap{display:grid;grid-template-columns:470px 1fr;gap:20px;height:calc(100% - 66px)}
+.sim-left{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sim-stage{
+  position:relative;flex:0 0 auto;height:424px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.sim-stage svg{width:100%;height:100%}
+.sim-readout{
+  position:absolute;bottom:12px;left:14px;
+  display:flex;align-items:center;gap:14px;
+  padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.95);
+  border:1px solid var(--line);
+}
+.sim-readout .r-item{display:flex;align-items:center;gap:8px}
+.sim-readout .r-sep{width:1px;height:28px;background:var(--line)}
+.sim-readout .r-k{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--dim)}
+.sim-readout .r-v{font:800 23px/1 var(--mono);color:var(--blue-deep)}
+.sim-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:0 0 auto}
+.sim-buttons .btn{height:46px;padding:0 12px;font-size:16px}
+.sim-buttons .btn.wide{grid-column:1 / -1}
+.sim-status{
+  flex:0 0 auto;min-height:42px;padding:9px 14px;border-radius:9px;
+  background:var(--blue-soft);border:1px solid rgba(29,78,216,.16);
+  font-size:15px;font-weight:700;color:var(--blue-deep);line-height:1.5;
+}
+.sim-status.warn{background:var(--amber-soft);border-color:rgba(180,83,9,.2);color:#7C2D12}
+.sim-status.ok{background:var(--green-soft);border-color:rgba(21,128,61,.18);color:#14532D}
+.sim-right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.data-table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.data-table th{
+  padding:8px 6px;text-align:center;font:700 14px/1.3 var(--font);
+  color:var(--blue-deep);background:var(--blue-soft);
+  border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
+}
+.data-table th:first-child{border-left:1.5px solid var(--line);border-radius:9px 0 0 0}
+.data-table th:last-child{border-right:1.5px solid var(--line);border-radius:0 9px 0 0}
+.data-table td{
+  padding:7px 6px;text-align:center;font-size:16px;font-weight:700;color:var(--ink);
+  border-bottom:1px solid var(--line);background:#fff;height:36px;
+}
+.data-table td:first-child{border-left:1.5px solid var(--line);color:var(--dim);font-family:var(--font)}
+.data-table td:last-child{border-right:1.5px solid var(--line)}
+.data-table tr:last-child td:first-child{border-radius:0 0 0 9px}
+.data-table tr:last-child td:last-child{border-radius:0 0 9px 0}
+.data-table tr.is-filled td{background:#FBFDFF}
+.data-table tr.is-new td{animation:rowIn .32s var(--ease)}
+@keyframes rowIn{from{background:var(--amber-soft)}to{background:#FBFDFF}}
+.sim-chart{flex:1 1 auto;min-height:0;padding:8px 12px 4px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.sim-chart svg{width:100%;height:100%}
+
+/* ============ 屏 7 数据处理 ============ */
+.dp-wrap{display:grid;grid-template-columns:620px 1fr;gap:22px;height:calc(100% - 66px)}
+.dp-left{display:flex;flex-direction:column;gap:14px;min-height:0}
+.dp-table-wrap{padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.dp-table-wrap h4{margin:0 0 10px;font-size:15px;font-weight:800;letter-spacing:.08em;color:var(--dim)}
+.dp-table tbody tr{cursor:pointer;transition:background .15s}
+.dp-table tbody tr:hover td{background:var(--blue-soft)}
+.dp-table tbody tr.is-hot td{background:var(--amber-soft)}
+.dp-formula{
+  padding:18px 22px;border-radius:14px;
+  background:linear-gradient(90deg,#0f2d6b,#1D4ED8 60%,#0E7490);
+  color:#fff;box-shadow:0 12px 28px rgba(15,45,107,.22);
+}
+.dp-formula .lbl{font-size:13px;font-weight:800;letter-spacing:.14em;opacity:.78;margin-bottom:5px}
+.dp-formula .val{font:700 27px/1.25 var(--mono);letter-spacing:.01em}
+.dp-formula .val small{font-size:15px;opacity:.8}
+#dpFormulaVal{opacity:.35;transition:opacity .2s}
+.dp-right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.dp-chart{flex:1 1 auto;min-height:0;padding:12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.dp-chart svg{width:100%;height:100%}
+.dp-actions{display:flex;align-items:center;gap:12px}
+.dp-hint{font-size:15px;font-weight:600;color:var(--dim)}
+
+/* ============ 屏 8 结论 ============ */
+.concl-wrap{display:flex;flex-direction:column;gap:16px;height:calc(100% - 66px)}
+.concl-top{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:22px;
+  padding:16px 30px;border-radius:18px;
+  background:linear-gradient(100deg,#0f2d6b,#1D4ED8 52%,#0E7490);
+  color:#fff;box-shadow:0 16px 38px rgba(15,45,107,.28);
+}
+.concl-top .eq{font:700 56px/1 var(--mono);letter-spacing:.04em}
+.concl-top .eq i{font-family:Georgia,serif;font-style:italic}
+.concl-top .cond{
+  font-size:16px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.24);padding:7px 12px;border-radius:8px;
+}
+.concl-body{flex:1 1 auto;display:grid;grid-template-columns:540px 1fr;gap:22px;min-height:0}
+.concl-chart{padding:12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.concl-chart svg{width:100%;height:100%}
+.concl-cards{display:flex;flex-direction:column;gap:11px;min-height:0}
+.concl-card{
+  display:flex;gap:16px;align-items:flex-start;
+  padding:16px 20px;border-radius:14px;background:#fff;border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+}
+.concl-card .c-no{
+  flex:0 0 38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  font:800 17px/1 var(--mono);color:#fff;background:var(--amber);
+}
+.concl-card h4{margin:0 0 3px;font-size:20px;font-weight:800;line-height:1.3}
+.concl-card p{margin:0;font-size:16px;font-weight:600;color:var(--muted);line-height:1.5}
+.concl-card.blue .c-no{background:var(--blue)}
+.concl-card.cyan .c-no{background:var(--cyan)}
+.concl-tip{
+  flex:0 0 auto;display:flex;align-items:center;gap:14px;
+  padding:13px 20px;border-radius:12px;background:var(--green-soft);
+  border:1px solid rgba(21,128,61,.18);
+}
+.concl-tip b{font-size:16px;font-weight:800;color:#14532D;white-space:nowrap}
+.concl-tip span{font-size:16px;font-weight:600;color:#166534;line-height:1.5}
+
+/* ============ 屏 9 误差与检测 ============ */
+.err-wrap{display:flex;flex-direction:column;gap:14px;height:calc(100% - 66px)}
+.err-top{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1 1 auto;min-height:0}
+.err-col{display:flex;flex-direction:column;gap:14px;min-height:0;justify-content:flex-start}
+.err-card{padding:18px 22px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.err-card h4{margin:0 0 6px;font-size:21px;font-weight:800;display:flex;align-items:center;gap:9px}
+.err-card h4 .dotmark{width:12px;height:12px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.err-card p{margin:0;font-size:17px;font-weight:600;line-height:1.58;color:var(--muted)}
+.err-card p b{color:var(--ink);font-weight:800}
+.notes-card{padding:20px 24px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.notes-card h4{margin:0 0 10px;font-size:21px;font-weight:800}
+.notes-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.notes-list li{display:flex;gap:10px;font-size:17px;font-weight:600;line-height:1.5;color:var(--ink2)}
+.notes-list .n{
+  flex:0 0 22px;height:22px;border-radius:6px;background:var(--amber-soft);
+  color:var(--amber);font:800 12.5px/1 var(--mono);display:grid;place-items:center;margin-top:1px;
+}
+.limit-bar{
+  flex:0 0 auto;display:flex;align-items:center;gap:12px;
+  padding:11px 18px;border-radius:10px;background:var(--red-soft);
+  border-left:4px solid var(--red);
+}
+.limit-bar b{font-size:15px;font-weight:800;color:var(--red);white-space:nowrap}
+.limit-bar span{font-size:15px;font-weight:600;color:#7F1D1D;line-height:1.45}
+.quiz-area{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:auto}
+.quiz-card{
+  text-align:left;padding:16px 18px;border-radius:12px;
+  background:#fff;border:1.5px solid var(--line);
+  transition:border-color .18s,background .18s;
+}
+.quiz-card:hover{border-color:#9CB8E4}
+.quiz-card.is-open{border-color:var(--blue);background:var(--blue-soft)}
+.quiz-q{display:flex;gap:10px;font-size:17px;font-weight:800;line-height:1.5;color:var(--ink)}
+.quiz-q .qn{color:var(--blue);font-family:var(--mono);flex:0 0 auto}
+.quiz-a{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-strong);font-size:16px;font-weight:600;line-height:1.55;color:var(--muted)}
+
+/* 屏 4：低密度大字号版 */
+.err-wrap{display:flex;flex-direction:column;gap:16px;height:calc(100% - 66px)}
+.err-top{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1 1 auto;min-height:0}
+.err-col{display:flex;flex-direction:column;gap:16px;min-height:0}
+.err-card{
+  flex:1 1 0;padding:26px 30px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.err-card h4{margin:0 0 10px;font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px}
+.err-card h4 .dotmark{width:14px;height:14px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.err-card p{margin:0;font-size:20px;font-weight:600;line-height:1.65;color:var(--muted)}
+.err-card p b{color:var(--ink);font-weight:800}
+.notes-card{
+  flex:1 1 auto;padding:28px 34px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.notes-card h4{margin:0 0 18px;font-size:24px;font-weight:800}
+.notes-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:18px}
+.notes-list li{display:flex;gap:12px;font-size:20px;font-weight:600;line-height:1.6;color:var(--ink2)}
+.notes-list .n{
+  flex:0 0 28px;height:28px;border-radius:7px;background:var(--amber-soft);
+  color:var(--amber);font:800 15px/1 var(--mono);display:grid;place-items:center;margin-top:2px;
+}
+.limit-bar{padding:14px 22px;border-radius:12px}
+.limit-bar b{font-size:18px}
+.limit-bar span{font-size:18px}
+.think-card{
+  flex:0 0 auto;padding:16px 24px;border-radius:12px;
+  background:var(--blue-soft);border-left:5px solid var(--blue);
+  font-size:19px;font-weight:600;line-height:1.55;color:var(--ink2);
+}
+.think-card b{color:var(--blue-deep);margin-right:8px}
+.quiz-card.is-open .quiz-a{display:block}
+
+/* ============ 通用动画 ============ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M12 3v3"/><path d="M12 6c-2 0-2 2 0 2s2 2 0 2-2 2 0 2 2 2 0 2-2 2 0 2"/>
+          <path d="M9 18h6"/><path d="M10 18v2h4v-2"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <span class="kicker">高中物理 · 必修第一册</span>
+        <span class="brand-title">探究弹簧弹力的大小与伸长量的关系</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="chapter">第3章 相互作用 · 第2节 科学探究：弹力</span>
+      <span class="pagecount"><b id="pageNow">01</b> / 04</span>
+      <button class="icon-btn" id="fsBtn" aria-label="全屏播放" title="全屏（F）">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- ================= 屏 1 模拟实验 ================= -->
+    <section class="scene is-active" id="scene-1" aria-label="模拟实验">
+      <div class="scene-head">
+        <div class="head-left"><span class="scene-no">01</span><h2 class="scene-title">模拟实验：你来动手</h2></div>
+        <p class="scene-sub">按顺序操作；读数有估读误差，点不会完美落在直线上</p>
+      </div>
+      <div class="sim-wrap">
+        <div class="sim-left">
+          <div class="sim-stage" id="simStage">
+            <svg id="simSvg" viewBox="0 0 440 440" aria-label="模拟实验装置"></svg>
+            <div class="sim-readout">
+              <div class="r-item"><span class="r-k">原长 l₀</span><span class="r-v" id="simL0">—</span></div>
+              <div class="r-sep"></div>
+              <div class="r-item"><span class="r-k">当前长度 l</span><span class="r-v" id="simLength">—</span></div>
+            </div>
+          </div>
+          <div class="sim-buttons">
+            <button class="btn primary" id="measureBtn">① 测弹簧原长</button>
+            <button class="btn" id="addBtn">② 挂一个钩码</button>
+            <button class="btn" id="fitBtn">③ 作出 F-x 图线</button>
+            <button class="btn" id="resetBtn">↺ 重新实验</button>
+          </div>
+          <div class="sim-status" id="simStatus">点击「测弹簧原长」开始实验</div>
+        </div>
+        <div class="sim-right">
+          <div class="panel" style="padding:10px 14px">
+            <table class="data-table" id="simTable">
+              <thead>
+                <tr><th>次数</th><th>钩码质量 m/g</th><th>弹力 F/N</th><th>弹簧长度 l/cm</th><th>伸长量 x/cm</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><td>2</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><td>3</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><td>4</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><td>5</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sim-chart"><svg id="simChart" viewBox="0 0 760 300" aria-label="F-x 数据图"></svg></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 屏 2 数据处理与图像 ================= -->
+    <section class="scene" id="scene-2" aria-label="数据处理与图像">
+      <div class="scene-head">
+        <div class="head-left"><span class="scene-no">02</span><h2 class="scene-title">数据处理与图像</h2></div>
+        <p class="scene-sub">横轴是伸长量 x，不是弹簧总长 l</p>
+      </div>
+      <div class="dp-wrap">
+        <div class="dp-left">
+          <div class="dp-table-wrap">
+            <h4>表 3-1　弹簧弹力的大小与伸长量的关系　（l₀ = 10.00 cm · 实测数据）</h4>
+            <table class="data-table dp-table" id="dpTable">
+              <thead>
+                <tr><th>次数</th><th>钩码质量 m/g</th><th>弹力 F/N</th><th>弹簧长度 l/cm</th><th>伸长量 x/cm</th></tr>
+              </thead>
+              <tbody>
+                <tr data-row="0"><td>1</td><td>50</td><td>0.49</td><td>12.16</td><td>2.16</td></tr>
+                <tr data-row="1"><td>2</td><td>100</td><td>0.98</td><td>13.68</td><td>3.68</td></tr>
+                <tr data-row="2"><td>3</td><td>150</td><td>1.47</td><td>15.94</td><td>5.94</td></tr>
+                <tr data-row="3"><td>4</td><td>200</td><td>1.96</td><td>17.66</td><td>7.66</td></tr>
+                <tr data-row="4"><td>5</td><td>250</td><td>2.45</td><td>19.70</td><td>9.70</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dp-formula">
+            <div class="lbl">斜率 = 劲度系数</div>
+            <div class="val" id="dpFormulaVal">k = ΔF / Δx ≈ 25.3 N/m<br><small>取拟合直线上相距较远的点：Δx = 7.00 cm，ΔF ≈ 1.77 N</small></div>
+          </div>
+        </div>
+        <div class="dp-right">
+          <div class="dp-chart"><svg id="dpChart" viewBox="0 0 760 500" aria-label="F-x 图像"></svg></div>
+          <div class="dp-actions">
+            <button class="btn" id="dpSlopeBtn">显示斜率计算</button>
+            <span class="dp-hint">点略偏离直线是读数误差，属正常现象；点击表格行可高亮点位</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 屏 3 实验结论 ================= -->
+    <section class="scene" id="scene-3" aria-label="实验结论与胡克定律">
+      <div class="scene-head">
+        <div class="head-left"><span class="scene-no">03</span><h2 class="scene-title">实验结论与胡克定律</h2></div>
+        <p class="scene-sub">拟合直线是一条过原点的直线</p>
+      </div>
+      <div class="concl-wrap">
+        <div class="concl-top">
+          <span class="eq">F = <i>k</i>x</span>
+          <span class="cond">在弹性限度内</span>
+        </div>
+        <div class="concl-body">
+          <div class="concl-chart"><svg id="conclChart" viewBox="0 0 540 400" aria-label="F-x 拟合图像"></svg></div>
+          <div class="concl-cards">
+            <div class="concl-card blue">
+              <span class="c-no">1</span>
+              <div><h4>弹力随伸长量增大而增大</h4><p>所挂钩码越多，弹簧伸长越长，弹力也越大。</p></div>
+            </div>
+            <div class="concl-card">
+              <span class="c-no">2</span>
+              <div><h4>弹力大小与伸长量成正比</h4><p>在误差允许范围内，F-x 图线是一条过原点的直线。</p></div>
+            </div>
+            <div class="concl-card cyan">
+              <span class="c-no">3</span>
+              <div><h4>图线斜率等于劲度系数 k</h4><p>k 反映弹簧的“软硬”，单位是 N/m（本实验拟合 k ≈ 25.3 N/m）。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="concl-tip">
+          <b>想一想</b>
+          <span>弹簧测力计的刻度为什么是均匀的？——因为 F 与 x 成正比，伸长量相同，弹力变化也相同。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 屏 4 误差与注意事项 ================= -->
+    <section class="scene" id="scene-4" aria-label="误差分析与注意事项">
+      <div class="scene-head">
+        <div class="head-left"><span class="scene-no">04</span><h2 class="scene-title">误差分析与注意事项</h2></div>
+        <p class="scene-sub">会做实验，也要会分析数据</p>
+      </div>
+      <div class="err-wrap">
+        <div class="err-top">
+          <div class="err-col">
+            <div class="err-card">
+              <h4><span class="dotmark"></span>系统误差：弹簧自重</h4>
+              <p>弹簧自身有重力，竖直悬挂时已经有微小伸长。<b>对策</b>：选轻质弹簧；以竖直悬挂、不挂钩码时的长度作为原长。</p>
+            </div>
+            <div class="err-card">
+              <h4><span class="dotmark" style="background:var(--blue)"></span>偶然误差：读数与作图</h4>
+              <p><b>读数</b>：视线与刻度线平齐，估读到 0.01 cm。<b>作图</b>：让不在直线上的点均匀分布在直线两侧。</p>
+            </div>
+          </div>
+          <div class="err-col">
+            <div class="notes-card">
+              <h4>四条操作要点</h4>
+              <ul class="notes-list">
+                <li><span class="n">1</span><span>所挂钩码不要过重，不能超过弹簧的弹性限度。</span></li>
+                <li><span class="n">2</span><span>弹簧竖直悬挂且稳定时再读数。</span></li>
+                <li><span class="n">3</span><span>刻度尺竖直并靠近弹簧，减小读数误差。</span></li>
+                <li><span class="n">4</span><span>钩码质量差大一些，描点间距更大、图线更准。</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="limit-bar">
+          <b>弹性限度</b>
+          <span>超过弹性限度后，F-x 图线会弯曲，胡克定律不再适用。</span>
+        </div>
+        <div class="think-card"><b>想一想</b>弹簧测力计的刻度为什么是均匀的？——因为 F 与 x 成正比。</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= 底栏 ================= -->
+  <footer class="navbar">
+    <div class="dots" id="dots" role="tablist" aria-label="场景导航"></div>
+    <div class="nav-hint">← → 翻页 · 空格 下一步 · F 全屏</div>
+    <div class="nav-actions">
+      <button class="nav-btn" id="prevBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>上一屏
+      </button>
+      <button class="nav-btn" id="nextBtn">下一屏
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </footer>
+</div>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   0. 基础工具与常量
+   ============================================================ */
+const qs = (sel, root = document) => root.querySelector(sel);
+const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const fmt = (v, d = 2) => Number(v).toFixed(d);
+const NS = "http://www.w3.org/2000/svg";
+
+const L0 = 10.00;          // 弹簧原长 cm
+const K_NPM = 25;          // 劲度系数 N/m
+const K_NPCM = 0.25;       // 劲度系数 N/cm
+const G = 9.8;             // N/kg
+const M_KG = 0.05;         // 每只钩码 kg
+
+const DATA = [1, 2, 3, 4, 5].map(n => {
+  const F = M_KG * n * G;
+  const x = F / K_NPM * 100;
+  return { n, m: 50 * n, F, l: L0 + x, x };
+});
+
+/* 屏 2/3 展示用的实测数据：在真值上叠加读数误差 */
+const DEMO_DEV = [0.20, -0.24, 0.06, -0.18, -0.10];
+const DEMO_DATA = DATA.map((d, i) => {
+  const x = +(d.x + DEMO_DEV[i]).toFixed(2);
+  return { ...d, x, l: +(L0 + x).toFixed(2) };
+});
+const DEMO_SLOPE = DEMO_DATA.reduce((s, d) => s + d.x * d.F, 0) /
+                   DEMO_DATA.reduce((s, d) => s + d.x * d.x, 0); // N/cm
+
+function fitThroughOrigin(points){
+  const den = points.reduce((s, p) => s + p.x * p.x, 0);
+  return den ? points.reduce((s, p) => s + p.x * p.F, 0) / den : 0; // N/cm
+}
+
+/* ============================================================
+   1. 画布缩放
+   ============================================================ */
+const deck = qs("#deck");
+function fitDeck(){
+  const s = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+  deck.style.setProperty("--s", String(s));
+}
+window.addEventListener("resize", fitDeck);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", fitDeck);
+fitDeck();
+
+/* ============================================================
+   2. 场景切换与导航
+   ============================================================ */
+const scenes = qsa(".scene");
+let current = 0;
+const dotsBox = qs("#dots");
+
+scenes.forEach((_, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "dot" + (i === 0 ? " on" : "");
+  b.setAttribute("role", "tab");
+  b.setAttribute("aria-label", `第 ${i + 1} 屏`);
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.addEventListener("click", () => goTo(i));
+  dotsBox.appendChild(b);
+});
+
+function goTo(index, opts = {}){
+  const i = Math.max(0, Math.min(scenes.length - 1, index));
+  current = i;
+  scenes.forEach((s, k) => s.classList.toggle("is-active", k === i));
+  qs("#pageNow").textContent = String(i + 1).padStart(2, "0");
+  qsa("#dots .dot").forEach((d, k) => {
+    d.classList.toggle("on", k === i);
+    d.setAttribute("aria-selected", k === i ? "true" : "false");
+  });
+  qs("#prevBtn").disabled = i === 0;
+  qs("#nextBtn").disabled = i === scenes.length - 1;
+  if (!opts.noHash) {
+    try { history.replaceState(null, "", "#scene-" + (i + 1)); } catch(e) {}
+  }
+  if (i === 0) sim.render();
+}
+
+qs("#prevBtn").addEventListener("click", () => goTo(current - 1));
+qs("#nextBtn").addEventListener("click", () => goTo(current + 1));
+
+function toggleFullscreen(){
+  if (!document.fullscreenElement) {
+    const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  } else {
+    document.exitFullscreen && document.exitFullscreen();
+  }
+}
+qs("#fsBtn").addEventListener("click", toggleFullscreen);
+
+document.addEventListener("keydown", e => {
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === "ArrowLeft" || e.key === "PageUp") {
+    goTo(current - 1); e.preventDefault(); return;
+  }
+  if (e.key === "ArrowRight" || e.key === "PageDown") {
+    goTo(current + 1); e.preventDefault(); return;
+  }
+  if (e.key === " ") {
+    goTo(current + 1);
+    e.preventDefault(); return;
+  }
+  if (e.key === "Home") { goTo(0); e.preventDefault(); return; }
+  if (e.key === "End") { goTo(scenes.length - 1); e.preventDefault(); return; }
+  if (e.key === "f" || e.key === "F") { toggleFullscreen(); e.preventDefault(); return; }
+  const num = Number(e.key);
+  if (num >= 1 && num <= scenes.length) { goTo(num - 1); e.preventDefault(); }
+});
+
+window.addEventListener("hashchange", () => {
+  const m = (location.hash || "").match(/scene-?(\d+)/i);
+  if (m) goTo(Number(m[1]) - 1, { noHash: true });
+});
+
+function initialScene(){
+  const m = (location.hash || "").match(/scene-?(\d+)/i);
+  if (m) return Math.min(scenes.length - 1, Math.max(0, Number(m[1]) - 1));
+  const q = new URLSearchParams(location.search).get("scene");
+  if (q) return Math.min(scenes.length - 1, Math.max(0, Number(q) - 1));
+  return 0;
+}
+
+/* ============================================================
+   3. SVG 基础绘制
+   ============================================================ */
+function springPath(cx, topY, length, coils = 9, radius = 16){
+  const pts = [];
+  const N = 120;
+  for (let i = 0; i <= N; i++){
+    const t = i / N;
+    const y = topY + length * t;
+    const x = cx + radius * Math.sin(2 * Math.PI * coils * t);
+    pts.push((i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2));
+  }
+  return pts.join(" ");
+}
+
+/* 金属圆柱钩码：吊环 + 圆柱体 + 凹槽 + 底钩 */
+function weightMarkup(cx, topY, w = 46, h = 26, labelSize = 10){
+  const x = cx - w / 2;
+  const rx = w / 2;
+  const ry = Math.max(2.6, w * 0.09);
+  const bodyTop = topY + 6;
+  const bodyBottom = bodyTop + h;
+  return `<g>
+    <path d="M${cx - 4} ${topY + 6} V${topY + 1} a4 4 0 0 1 8 0 V${topY + 6}" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="${cx}" cy="${bodyTop + ry}" rx="${rx}" ry="${ry}" fill="#D5DCE6" stroke="#64748B" stroke-width="1.8"/>
+    <path d="M${x} ${bodyTop + ry} V${bodyBottom - ry} A${rx} ${ry} 0 0 0 ${x + w} ${bodyBottom - ry} V${bodyTop + ry}" fill="#B7C1CF" stroke="#64748B" stroke-width="1.8"/>
+    <path d="M${x + 3} ${bodyTop + ry * 2.3} A${rx - 3} ${ry * .8} 0 0 0 ${x + w - 3} ${bodyTop + ry * 2.3}" fill="none" stroke="#8A97A8" stroke-width="1.5"/>
+    <path d="M${x + 3} ${bodyTop + h * 0.62} A${rx - 3} ${ry * .8} 0 0 0 ${x + w - 3} ${bodyTop + h * 0.62}" fill="none" stroke="#8A97A8" stroke-width="1.5"/>
+    <text x="${cx}" y="${bodyTop + h * 0.43}" text-anchor="middle" fill="#475569" font-family="Consolas" font-size="${labelSize}" font-weight="700">50</text>
+    <path d="M${cx} ${bodyBottom + ry} v2 a3.4 3.4 0 0 0 6.8 0" fill="none" stroke="#64748B" stroke-width="2.1"/>
+  </g>`;
+}
+
+function rulerMarkup(x, y, w, h, pxPerCm, opts = {}){
+  const showEvery = opts.showEvery || 2;
+  let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#FFFFFF" stroke="#AFC4E0" stroke-width="2"/>`;
+  out += `<g stroke="#93A8C6" stroke-width="1.5">`;
+  const maxCm = Math.floor(h / pxPerCm);
+  for (let cm = 0; cm <= maxCm; cm++){
+    const yy = y + cm * pxPerCm;
+    const long = cm % 5 === 0;
+    out += `<line x1="${x}" y1="${yy}" x2="${x + (long ? w * 0.42 : w * 0.26)}" y2="${yy}"/>`;
+  }
+  out += `</g>`;
+  out += `<g fill="#5F7089" font-family="Consolas" font-size="11" font-weight="700">`;
+  for (let cm = 0; cm <= maxCm; cm++){
+    if (cm % showEvery === 0) out += `<text x="${x + w * 0.46}" y="${y + cm * pxPerCm + 4}">${cm}</text>`;
+  }
+  out += `</g>`;
+  return out;
+}
+
+/* ============================================================
+   4. 模拟实验
+   ============================================================ */
+const sim = (function(){
+  const svg = qs("#simSvg");
+  const status = qs("#simStatus");
+  const lengthEl = qs("#simLength");
+  const l0El = qs("#simL0");
+  const measureBtn = qs("#measureBtn");
+  const addBtn = qs("#addBtn");
+  const fitBtn = qs("#fitBtn");
+  const tbody = qs("#simTable tbody");
+  let measured = false;
+  let n = 0;
+  let fitted = false;
+  let rows = [];
+  let simSlope = 0;
+
+  function build(){
+    svg.innerHTML = `
+      <defs>
+        <pattern id="simGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M28 0H0V28" fill="none" stroke="#E9F0FB" stroke-width="1"/>
+        </pattern>
+        <linearGradient id="simSpringGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#0E7490"/>
+        </linearGradient>
+      </defs>
+      <rect width="440" height="440" fill="#FBFCFF"/>
+      <rect width="440" height="440" fill="url(#simGrid)" opacity=".75"/>
+      <rect x="20" y="404" width="400" height="13" rx="6" fill="#E8EEF9"/>
+      <rect x="40" y="386" width="160" height="16" rx="6" fill="#20345A"/>
+      <rect x="62" y="38" width="12" height="348" rx="5" fill="#33496F"/>
+      <rect x="62" y="38" width="240" height="10" rx="5" fill="#33496F"/>
+      <path id="simSpringPath" d="" fill="none" stroke="url(#simSpringGrad)" stroke-width="5" stroke-linecap="round"/>
+      <line id="simPointer" x1="210" y1="138" x2="300" y2="138" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>
+      ${rulerMarkup(300, 46, 48, 358, 9, { showEvery: 5 })}
+      <g id="simWeights"></g>
+    `;
+  }
+
+  function drawApparatus(lengthCm){
+    const top = 48, px = 9;
+    const len = lengthCm * px;
+    const bottom = top + len;
+    qs("#simSpringPath").setAttribute("d", springPath(210, top, len, 7, 12));
+    qs("#simPointer").setAttribute("y1", bottom);
+    qs("#simPointer").setAttribute("y2", bottom);
+    let g = "";
+    const count = measured ? n : 0;
+    for (let i = 0; i < count; i++){
+      g += weightMarkup(210, bottom + 6 + i * 31, 46, 20, 8);
+    }
+    qs("#simWeights").innerHTML = g;
+  }
+
+  function setStatus(text, tone){
+    status.textContent = text;
+    status.className = "sim-status" + (tone ? " " + tone : "");
+  }
+
+  function clearTable(){
+    Array.from(tbody.children).forEach(tr => {
+      Array.from(tr.children).forEach((td, i) => {
+        td.textContent = i === 0 ? String(Array.from(tbody.children).indexOf(tr) + 1) : "—";
+      });
+      tr.classList.remove("is-filled", "is-new");
+    });
+  }
+
+  function render(){
+    const last = rows.length ? rows[rows.length - 1] : null;
+    l0El.textContent = measured ? fmt(L0) + " cm" : "—";
+    lengthEl.textContent = measured ? (last ? fmt(last.l) + " cm" : fmt(L0) + " cm") : "—";
+    measureBtn.setAttribute("aria-disabled", measured ? "true" : "false");
+    addBtn.setAttribute("aria-disabled", (!measured || n >= 5) ? "true" : "false");
+    fitBtn.setAttribute("aria-disabled", (n < 5 || fitted) ? "true" : "false");
+    drawApparatus(measured ? (last ? last.l : L0) : L0);
+    drawSimChart();
+  }
+
+  function drawSimChart(){
+    const pts = rows.map(d => ({ x: d.x, F: d.F }));
+    drawFxChart(qs("#simChart"), {
+      points: pts,
+      showFit: fitted,
+      showSlope: false,
+      slope: simSlope || 0.25,
+      emptyHint: n === 0 ? "等待数据点…" : ""
+    });
+  }
+
+  function reset(){
+    measured = false; n = 0; fitted = false; rows = []; simSlope = 0;
+    clearTable();
+    setStatus("点击「测弹簧原长」开始实验");
+    render();
+  }
+
+  function measure(){
+    if (measured) return;
+    measured = true;
+    setStatus("原长已记录：l₀ = 10.00 cm。现在可以挂第一个钩码。", "ok");
+    render();
+  }
+
+  function add(){
+    if (!measured){
+      setStatus("请先测量弹簧原长，再挂钩码。", "warn");
+      return;
+    }
+    if (n >= 5){
+      setStatus("已达到本实验的弹性限度范围（5 组）。", "warn");
+      return;
+    }
+    n++;
+    const base = DATA[n - 1];
+    // 模拟估读误差：±0.30 cm，读数保留两位小数（课堂演示放大误差）
+    const readError = Math.random() * 0.60 - 0.30;
+    const x = Math.max(0.20, Math.round((base.x + readError) * 100) / 100);
+    const l = Math.round((L0 + x) * 100) / 100;
+    const d = { n, m: base.m, F: base.F, l, x };
+    rows.push(d);
+    const tr = tbody.children[n - 1];
+    const cells = Array.from(tr.children);
+    cells[0].textContent = String(n);
+    cells[1].textContent = String(d.m);
+    cells[2].textContent = d.F.toFixed(2);
+    cells[3].textContent = d.l.toFixed(2);
+    cells[4].textContent = d.x.toFixed(2);
+    tr.classList.add("is-filled", "is-new");
+    setTimeout(() => tr.classList.remove("is-new"), 700);
+    setStatus(`第 ${n} 次：m = ${d.m} g，F = ${d.F.toFixed(2)} N，l = ${d.l.toFixed(2)} cm，x = ${d.x.toFixed(2)} cm（含估读误差）`, "");
+    if (n === 5) setStatus("5 组数据记录完成，点击「作出 F-x 图线」。", "ok");
+    render();
+  }
+
+  function fit(){
+    if (n < 5){
+      setStatus("先记录 5 组数据，再作 F-x 图线。", "warn");
+      return;
+    }
+    if (fitted) return;
+    fitted = true;
+    simSlope = fitThroughOrigin(rows);
+    setStatus(`拟合完成：点均匀分布在直线两侧，斜率 k ≈ ${(simSlope * 100).toFixed(1)} N/m。`, "ok");
+    render();
+  }
+
+  build();
+  measureBtn.addEventListener("click", measure);
+  addBtn.addEventListener("click", add);
+  fitBtn.addEventListener("click", fit);
+  qs("#resetBtn").addEventListener("click", reset);
+  return { render, reset };
+})();
+
+/* ============================================================
+   6. F-x 图表绘制
+   ============================================================ */
+function drawFxChart(svg, opts = {}){
+  const vb = svg.viewBox.baseVal;
+  const W = vb && vb.width ? vb.width : 760;
+  const H = vb && vb.height ? vb.height : 300;
+  const pad = { l: Math.max(48, W * 0.082), r: 26, t: 24, b: 44 };
+  const xMax = 10, fMax = 2.5;
+  const px = x => pad.l + (x / xMax) * (W - pad.l - pad.r);
+  const py = f => H - pad.b - (f / fMax) * (H - pad.t - pad.b);
+  const fs = W >= 620 ? 16 : 14;
+  const tickFs = W >= 620 ? 15 : 13;
+
+  let s = "";
+
+  // 网格
+  for (let x = 0; x <= xMax; x++){
+    const major = x % 2 === 0;
+    s += `<line x1="${px(x)}" y1="${py(0)}" x2="${px(x)}" y2="${py(fMax)}" stroke="${major ? "#D5E1F1" : "#E9F0FB"}" stroke-width="${major ? 1.4 : 1}"/>`;
+  }
+  for (let f = 0; f <= fMax + 1e-9; f += 0.25){
+    const major = Math.abs(f * 4 - Math.round(f * 4)) < 1e-6 && Math.round(f * 4) % 2 === 0;
+    s += `<line x1="${px(0)}" y1="${py(f)}" x2="${px(xMax)}" y2="${py(f)}" stroke="${major ? "#D5E1F1" : "#E9F0FB"}" stroke-width="${major ? 1.4 : 1}"/>`;
+  }
+
+  // 坐标轴
+  s += `<line x1="${px(0)}" y1="${py(0)}" x2="${px(xMax)}" y2="${py(0)}" stroke="#33496F" stroke-width="2.6"/>`;
+  s += `<line x1="${px(0)}" y1="${py(0)}" x2="${px(0)}" y2="${py(fMax)}" stroke="#33496F" stroke-width="2.6"/>`;
+
+  // 刻度
+  s += `<g fill="#44546A" font-family="Consolas" font-size="${tickFs}" font-weight="600">`;
+  for (let x = 0; x <= xMax; x += 2){
+    s += `<text x="${px(x)}" y="${py(0) + 20}" text-anchor="middle">${x}</text>`;
+  }
+  for (let f = 0; f <= fMax + 1e-9; f += 0.5){
+    s += `<text x="${px(0) - 10}" y="${py(f) + 5}" text-anchor="end">${f.toFixed(1)}</text>`;
+  }
+  s += `</g>`;
+
+  // 轴标题
+  s += `<text x="${px(xMax) + 2}" y="${py(0) + 38}" text-anchor="end" fill="#1E3355" font-family="Consolas" font-size="${fs}" font-weight="700">x / cm</text>`;
+  s += `<text x="${px(0) + 4}" y="${py(fMax) - 8}" fill="#1E3355" font-family="Consolas" font-size="${fs}" font-weight="700">F / N</text>`;
+
+  // 拟合线（过原点，斜率由数据最小二乘拟合）
+  const fitSlope = opts.slope || 0.25;
+  if (opts.showFit){
+    const xEnd = Math.min(xMax, fMax / fitSlope);
+    s += `<line x1="${px(0)}" y1="${py(0)}" x2="${px(xEnd)}" y2="${py(fitSlope * xEnd)}" stroke="#1D4ED8" stroke-width="3.2" stroke-linecap="round"/>`;
+  }
+
+  // 斜率三角：在拟合直线上取尽量远的两点，减小读数与作图误差
+  if (opts.showSlope){
+    const x1 = 2.0, x2 = 9.0;
+    const f1 = fitSlope * x1, f2 = fitSlope * x2;
+    s += `<path d="M ${px(x1)} ${py(f1)} L ${px(x2)} ${py(f1)} L ${px(x2)} ${py(f2)}" fill="none" stroke="#15803D" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+    s += `<text x="${(px(x1) + px(x2)) / 2}" y="${py(f1) + 26}" text-anchor="middle" fill="#15803D" font-family="Consolas" font-size="${tickFs}" font-weight="700">Δx = ${(x2 - x1).toFixed(2)} cm</text>`;
+    s += `<text x="${px(x2) - 10}" y="${(py(f1) + py(f2)) / 2 + 5}" text-anchor="end" fill="#15803D" font-family="Consolas" font-size="${tickFs}" font-weight="700">ΔF = ${(fitSlope * (x2 - x1)).toFixed(2)} N</text>`;
+  }
+
+  // 数据点
+  (opts.points || []).forEach((p, i) => {
+    const hi = opts.highlight === i;
+    if (hi){
+      s += `<circle cx="${px(p.x)}" cy="${py(p.F)}" r="14" fill="rgba(180,83,9,.18)"/>`;
+    }
+    s += `<circle cx="${px(p.x)}" cy="${py(p.F)}" r="${hi ? 9 : 7}" fill="#B45309" stroke="#FFFFFF" stroke-width="2.5"/>`;
+    if (hi){
+      s += `<text x="${px(p.x) + 16}" y="${py(p.F) - 12}" fill="#7C2D12" font-family="Consolas" font-size="${tickFs}" font-weight="700">(${p.x.toFixed(2)}, ${p.F.toFixed(2)})</text>`;
+    }
+  });
+
+  if (opts.emptyHint){
+    s += `<text x="${(px(0) + px(xMax)) / 2}" y="${(py(0) + py(fMax)) / 2}" text-anchor="middle" fill="#93A3B8" font-family="Microsoft YaHei" font-size="${fs}" font-weight="600">${opts.emptyHint}</text>`;
+  }
+
+  svg.innerHTML = s;
+}
+
+/* ============================================================
+   5. 数据处理
+   ============================================================ */
+let slopeShown = false;
+let hotRow = -1;
+let hoverRow = -1;
+
+function drawDp(){
+  const highlight = hoverRow >= 0 ? hoverRow : hotRow;
+  drawFxChart(qs("#dpChart"), {
+    points: DEMO_DATA.map(d => ({ x: d.x, F: d.F })),
+    showFit: true,
+    showSlope: slopeShown,
+    slope: DEMO_SLOPE,
+    highlight: highlight >= 0 ? highlight : undefined
+  });
+}
+
+(function initDp(){
+  qs("#dpFormulaVal").innerHTML = `k = ΔF / Δx ≈ ${(DEMO_SLOPE * 100).toFixed(1)} N/m<br><small>取拟合直线上相距较远的点：Δx = 7.00 cm，ΔF ≈ ${(DEMO_SLOPE * 7).toFixed(2)} N</small>`;
+  qsa("#dpTable tbody tr").forEach((tr, i) => {
+    tr.addEventListener("mouseenter", () => { hoverRow = i; drawDp(); });
+    tr.addEventListener("mouseleave", () => { hoverRow = -1; drawDp(); });
+    tr.addEventListener("click", () => {
+      hotRow = (hotRow === i) ? -1 : i;
+      qsa("#dpTable tbody tr").forEach((r, k) => r.classList.toggle("is-hot", k === hotRow));
+      drawDp();
+    });
+  });
+  qs("#dpSlopeBtn").addEventListener("click", () => {
+    slopeShown = !slopeShown;
+    qs("#dpSlopeBtn").textContent = slopeShown ? "隐藏斜率计算" : "显示斜率计算";
+    qs("#dpFormulaVal").style.opacity = slopeShown ? "1" : ".35";
+    drawDp();
+  });
+  drawDp();
+})();
+
+/* ============================================================
+   6. 结论图
+   ============================================================ */
+drawFxChart(qs("#conclChart"), {
+  points: DEMO_DATA.map(d => ({ x: d.x, F: d.F })),
+  showFit: true,
+  showSlope: true,
+  slope: DEMO_SLOPE
+});
+
+/* ============================================================
+   7. 思考题
+   ============================================================ */
+qsa(".quiz-card").forEach(card => {
+  card.addEventListener("click", () => card.classList.toggle("is-open"));
+});
+
+/* ============================================================
+   8. 初始化
+   ============================================================ */
+sim.render();
+fitDeck();
+goTo(initialScene(), { noHash: true });
+
+})();
+</script>
+</body>
+</html>

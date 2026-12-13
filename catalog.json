@@ -1,0 +1,242 @@
+{
+  "site": {
+    "title": "高中物理互动课件库",
+    "subtitle": "鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载",
+    "edition": "鲁科版（2019 版，廖伯琴主编）",
+    "total": 11
+  },
+  "modules": [
+    {
+      "name": "必修一",
+      "id": "bx1",
+      "order": 1,
+      "count": 11,
+      "bg": "#eef2ff",
+      "fg": "#4338ca",
+      "border": "#c7d2fe",
+      "desc": "运动的描述、匀变速直线运动、相互作用、力与平衡、牛顿运动定律"
+    }
+  ],
+  "items": [
+    {
+      "filename": "打点计时器瞬时速度演示.html",
+      "title": "打点计时器与瞬时速度",
+      "raw_title": "瞬时速度 · 课堂演示",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第1章 运动的描述 · 第3节 速度",
+      "sort_key": 103,
+      "tags": [
+        "纸带测速",
+        "极限思想",
+        "Δx/Δt 逼近"
+      ],
+      "icon": "motion",
+      "size_bytes": 74536,
+      "size_kb": 72.8,
+      "href": "./demos/打点计时器瞬时速度演示.html",
+      "search_text": "打点计时器与瞬时速度 瞬时速度 · 课堂演示 必修一 第1章 运动的描述 · 第3节 速度 打点计时器瞬时速度演示 纸带测速 极限思想 δx/δt 逼近"
+    },
+    {
+      "filename": "微元法演示.html",
+      "title": "匀变速直线运动 · 微元法",
+      "raw_title": "位移变化规律 · 微元法演示",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第2章 匀变速直线运动 · 第2节 位移变化规律",
+      "sort_key": 202,
+      "tags": [
+        "v-t 图像面积",
+        "微元累加",
+        "位移公式"
+      ],
+      "icon": "graph",
+      "size_bytes": 31970,
+      "size_kb": 31.2,
+      "href": "./demos/微元法演示.html",
+      "search_text": "匀变速直线运动 · 微元法 位移变化规律 · 微元法演示 必修一 第2章 匀变速直线运动 · 第2节 位移变化规律 微元法演示 v-t 图像面积 微元累加 位移公式"
+    },
+    {
+      "filename": "追及相遇问题演示.html",
+      "title": "追及相遇问题实验室",
+      "raw_title": "追及相遇实验室 · 课堂投影版",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第2章 匀变速直线运动 · 专题：追及与相遇",
+      "sort_key": 206,
+      "tags": [
+        "v-t 图像",
+        "临界共速",
+        "相对位移"
+      ],
+      "icon": "motion",
+      "size_bytes": 82401,
+      "size_kb": 80.5,
+      "href": "./demos/追及相遇问题演示.html",
+      "search_text": "追及相遇问题实验室 追及相遇实验室 · 课堂投影版 必修一 第2章 匀变速直线运动 · 专题：追及与相遇 追及相遇问题演示 v-t 图像 临界共速 相对位移"
+    },
+    {
+      "filename": "重心演示.html",
+      "title": "重力与重心探究",
+      "raw_title": "重心 · 高中物理必修一",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第3章 相互作用 · 第1节 重力与重心",
+      "sort_key": 301,
+      "tags": [
+        "等效作用点",
+        "悬挂法",
+        "稳度分析"
+      ],
+      "icon": "gravity",
+      "size_bytes": 111320,
+      "size_kb": 108.7,
+      "href": "./demos/重心演示.html",
+      "search_text": "重力与重心探究 重心 · 高中物理必修一 必修一 第3章 相互作用 · 第1节 重力与重心 重心演示 等效作用点 悬挂法 稳度分析"
+    },
+    {
+      "filename": "弹簧弹力与伸长量关系演示.html",
+      "title": "探究弹簧弹力与伸长量关系",
+      "raw_title": "探究弹簧弹力的大小与伸长量的关系 · 课堂演示",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第3章 相互作用 · 实验：探究弹簧弹力与伸长量",
+      "sort_key": 304,
+      "tags": [
+        "胡克定律",
+        "F-x 图像",
+        "最小二乘拟合"
+      ],
+      "icon": "spring",
+      "size_bytes": 60454,
+      "size_kb": 59.0,
+      "href": "./demos/弹簧弹力与伸长量关系演示.html",
+      "search_text": "探究弹簧弹力与伸长量关系 探究弹簧弹力的大小与伸长量的关系 · 课堂演示 必修一 第3章 相互作用 · 实验：探究弹簧弹力与伸长量 弹簧弹力与伸长量关系演示 胡克定律 f-x 图像 最小二乘拟合"
+    },
+    {
+      "filename": "验证力的平行四边形定则.html",
+      "title": "验证力的平行四边形定则",
+      "raw_title": "验证力的平行四边形定则｜高中物理实验",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第4章 力与平衡 · 第1节 力的合成（实验探究）",
+      "sort_key": 401,
+      "tags": [
+        "等效替代",
+        "双弹簧测力计",
+        "实验作图"
+      ],
+      "icon": "lab",
+      "size_bytes": 42701,
+      "size_kb": 41.7,
+      "href": "./demos/验证力的平行四边形定则.html",
+      "search_text": "验证力的平行四边形定则 验证力的平行四边形定则｜高中物理实验 必修一 第4章 力与平衡 · 第1节 力的合成（实验探究） 验证力的平行四边形定则 等效替代 双弹簧测力计 实验作图"
+    },
+    {
+      "filename": "力的合成演示.html",
+      "title": "力的合成 · 平行四边形定则",
+      "raw_title": "力的合成 · 平行四边形定则交互演示",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第4章 力与平衡 · 第1节 科学探究：力的合成",
+      "sort_key": 402,
+      "tags": [
+        "矢量合成",
+        "合力与夹角",
+        "等效替代"
+      ],
+      "icon": "vector",
+      "size_bytes": 51604,
+      "size_kb": 50.4,
+      "href": "./demos/力的合成演示.html",
+      "search_text": "力的合成 · 平行四边形定则 力的合成 · 平行四边形定则交互演示 必修一 第4章 力与平衡 · 第1节 科学探究：力的合成 力的合成演示 矢量合成 合力与夹角 等效替代"
+    },
+    {
+      "filename": "力的分解演示.html",
+      "title": "力的分解与按效果分解",
+      "raw_title": "力的分解 · 高中物理必修第一册",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第4章 力与平衡 · 第2节 力的分解",
+      "sort_key": 403,
+      "tags": [
+        "正交分解",
+        "斜面效应",
+        "平行四边形定则"
+      ],
+      "icon": "vector",
+      "size_bytes": 60903,
+      "size_kb": 59.5,
+      "href": "./demos/力的分解演示.html",
+      "search_text": "力的分解与按效果分解 力的分解 · 高中物理必修第一册 必修一 第4章 力与平衡 · 第2节 力的分解 力的分解演示 正交分解 斜面效应 平行四边形定则"
+    },
+    {
+      "filename": "共点力的平衡演示.html",
+      "title": "共点力的平衡条件",
+      "raw_title": "共点力的平衡 · 交互演示",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第4章 力与平衡 · 第3节 共点力的平衡",
+      "sort_key": 404,
+      "tags": [
+        "受力分析",
+        "动态平衡",
+        "矢量三角形"
+      ],
+      "icon": "balance",
+      "size_bytes": 147115,
+      "size_kb": 143.7,
+      "href": "./demos/共点力的平衡演示.html",
+      "search_text": "共点力的平衡条件 共点力的平衡 · 交互演示 必修一 第4章 力与平衡 · 第3节 共点力的平衡 共点力的平衡演示 受力分析 动态平衡 矢量三角形"
+    },
+    {
+      "filename": "加速度与力质量的关系演示.html",
+      "title": "探究加速度与力、质量的关系",
+      "raw_title": "加速度与力、质量的关系｜高中物理实验",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第5章 牛顿运动定律 · 第2节 探究 a 与 F、m 的关系",
+      "sort_key": 502,
+      "tags": [
+        "控制变量法",
+        "补偿阻力",
+        "a-1/m 图像"
+      ],
+      "icon": "lab",
+      "size_bytes": 78269,
+      "size_kb": 76.4,
+      "href": "./demos/加速度与力质量的关系演示.html",
+      "search_text": "探究加速度与力、质量的关系 加速度与力、质量的关系｜高中物理实验 必修一 第5章 牛顿运动定律 · 第2节 探究 a 与 f、m 的关系 加速度与力质量的关系演示 控制变量法 补偿阻力 a-1/m 图像"
+    },
+    {
+      "filename": "超重与失重课堂互动演示.html",
+      "title": "超重与失重课堂互动",
+      "raw_title": "超重与失重 · 课堂互动演示",
+      "module": "必修一",
+      "module_id": "bx1",
+      "module_order": 1,
+      "chapter": "第5章 牛顿运动定律 · 第5节 超重与失重",
+      "sort_key": 505,
+      "tags": [
+        "视重与实重",
+        "加速度方向",
+        "完全失重"
+      ],
+      "icon": "elevator",
+      "size_bytes": 118360,
+      "size_kb": 115.6,
+      "href": "./demos/超重与失重课堂互动演示.html",
+      "search_text": "超重与失重课堂互动 超重与失重 · 课堂互动演示 必修一 第5章 牛顿运动定律 · 第5节 超重与失重 超重与失重课堂互动演示 视重与实重 加速度方向 完全失重"
+    }
+  ]
+}

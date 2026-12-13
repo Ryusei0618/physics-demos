@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>力的分解 · 高中物理必修第一册</title>
+<style>
+:root{
+  --paper:#F7F4EC; --white:#FFFFFF; --ink:#2A333E; --indigo:#0F4C81;
+  --deep:#0E3D66; --cyan:#2E86B8; --cyan-l:#8FC5E8; --cyan-t:#E6F0F7;
+  --red:#E02020; --red-d:#C5391F; --red-t:#F9E7E2; --gray:#59636F;
+  --line:#E5E0D3; --grid:rgba(15,76,129,.055);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0B3557}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+i,em,.var{font-style:italic;font-family:"Times New Roman",Georgia,serif}
+sub,sup{font-size:.62em;line-height:0}
+#stage{position:absolute;left:50%;top:50%;width:1440px;height:810px;background:var(--paper);transform-origin:center center;overflow:hidden;box-shadow:0 20px 90px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;display:none}
+.slide.active{display:block}
+
+/* ---------- 页眉 ---------- */
+.slide-head{position:absolute;left:56px;right:56px;top:0;height:112px;padding-top:22px}
+.eyebrow{font-size:18px;color:var(--gray);letter-spacing:.2px}
+.eyebrow b{color:var(--indigo);font-weight:700}
+.title{font-size:46px;line-height:1.1;color:var(--indigo);font-weight:800;letter-spacing:.5px;margin-top:8px;white-space:nowrap}
+.stage-tag{position:absolute;right:0;top:26px;height:40px;padding:0 18px;border-radius:20px;background:var(--deep);color:#F2F6FA;font-size:19px;font-weight:700;display:flex;align-items:center;letter-spacing:1px}
+.rule{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(to bottom,var(--indigo) 0 3px,var(--cyan-l) 3px 5px)}
+
+/* ---------- 主区 ---------- */
+.slide-main{position:absolute;left:56px;right:56px;top:128px;height:596px}
+.layout-fig-side{display:grid;grid-template-columns:820px 1fr;gap:20px}
+.s06-main,.s07-main{display:grid;grid-template-columns:820px 1fr;gap:20px}
+.s09-main{display:grid;grid-template-columns:780px 1fr;gap:20px}
+.s03-main,.s04-main{display:grid;grid-template-columns:900px 1fr;gap:20px}
+
+/* ---------- 方法对比 ---------- */
+.s08-main{display:flex;flex-direction:column;gap:18px}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;min-height:0}
+.method-card{background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:22px 26px 20px;box-shadow:0 6px 18px rgba(14,61,102,.06);display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.method-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.method-name{font-size:29px;font-weight:800;color:var(--indigo);letter-spacing:.5px}
+.method-badge{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:17px;font-size:19px;font-weight:700;white-space:nowrap}
+.method-badge.effect{background:var(--red-t);color:var(--red-d)}
+.method-badge.ortho{background:var(--cyan-t);color:#1B6FA3}
+.method-figure{flex:1;min-height:140px;background:#FBF9F3;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.method-figure svg{display:block;width:100%;height:100%}
+.method-points{list-style:none;display:flex;flex-direction:column;gap:9px}
+.method-points li{position:relative;padding-left:18px;font-size:21px;line-height:1.42;color:#3E4854}
+.method-points li::before{content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+.method-points b{color:var(--red-d)}
+
+.figure{position:relative;height:100%;background:var(--white);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(14,61,102,.06)}
+.figure .grid{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;opacity:.9}
+.figure svg{position:relative;display:block;width:100%;height:100%}
+
+.side-card{height:100%;background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:30px 32px;box-shadow:0 6px 18px rgba(14,61,102,.06);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.side-card h3{font-size:28px;color:var(--indigo);font-weight:700}
+.side-card p{font-size:24px;line-height:1.5;color:#3E4854}
+.side-card strong{color:var(--red-d)}
+.qmark{font-family:"Times New Roman",serif;font-size:132px;line-height:.82;color:var(--cyan);font-weight:700}
+.big-q{font-size:35px;line-height:1.45;color:var(--ink);font-weight:700}
+.hint{font-size:21px;line-height:1.5;color:var(--gray)}
+
+.conclusion{background:var(--deep);color:#F2F6FA;border-radius:14px;padding:16px 26px;font-size:26px;line-height:1.4;display:flex;align-items:center;gap:14px}
+.conclusion b{color:#FFD08A}
+.conclusion.small{font-size:22px;line-height:1.4;padding:14px 20px;display:block}
+.conclusion.small b{display:block;font-size:23px;margin-bottom:4px}
+.pill{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:17px;background:var(--red-t);color:var(--red-d);font-size:20px;font-weight:700;white-space:nowrap}
+
+/* ---------- 控制卡 ---------- */
+.control-card{height:100%;background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:22px 26px;box-shadow:0 6px 18px rgba(14,61,102,.06);display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.ctrl-title{font-size:27px;font-weight:700;color:var(--indigo);line-height:1.2}
+.angle-line{display:flex;align-items:baseline;gap:10px}
+.angle-big{font-family:"Times New Roman",serif;font-size:66px;font-weight:700;color:var(--indigo);line-height:1}
+.angle-unit{font-size:26px;color:var(--gray)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:#DCE8F0;outline:none;margin:2px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;border-radius:50%;background:var(--indigo);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer}
+input[type=range]:focus-visible{outline:4px solid #D97706;outline-offset:4px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.chip{height:44px;padding:0 15px;border-radius:10px;border:2px solid #C9D6E0;background:#fff;font-size:20px;font-family:inherit;color:var(--indigo);cursor:pointer;transition:.15s;font-weight:600}
+.chip:hover{background:var(--cyan-t);border-color:var(--cyan)}
+.chip:focus-visible{outline:4px solid #D97706;outline-offset:2px}
+.chip.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.readout-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.readout{background:#FBF9F3;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.rlabel{font-size:19px;color:var(--gray);display:block;line-height:1.2}
+.rnum{font-family:"Times New Roman",serif;font-size:40px;font-weight:700;color:var(--red-d);font-variant-numeric:tabular-nums;line-height:1.15}
+.runit{font-size:21px;color:var(--gray);margin-left:5px}
+.big-btn{height:64px;border-radius:12px;border:none;background:var(--indigo);color:#fff;font-size:25px;font-weight:700;font-family:inherit;cursor:pointer;transition:.15s}
+.big-btn:hover{background:#0d4270}
+.big-btn:focus-visible{outline:4px solid #D97706;outline-offset:3px}
+.big-btn.ghost{background:#fff;color:var(--indigo);border:2px solid var(--indigo)}
+.big-btn.ghost:hover{background:var(--cyan-t)}
+.formula-box{background:var(--deep);color:#F2F6FA;border-radius:12px;padding:12px 16px;font-family:"Times New Roman",serif;font-size:31px;line-height:1.45;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.formula-box.on{opacity:1;transform:none}
+.formula-box i{color:#FFD08A}
+.cond-tag{display:inline-block;background:var(--cyan-t);color:#1B6FA3;border-radius:9px;padding:7px 14px;font-size:19px;font-weight:700;line-height:1.25}
+
+/* ---------- 步骤列表 ---------- */
+.steps{list-style:none;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:21px;line-height:1.35;color:#7A8490;padding:8px 10px;border-radius:10px;transition:.25s}
+.steps li .n{flex:none;width:30px;height:30px;border-radius:50%;background:#E6EEF4;color:var(--indigo);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:17px}
+.steps li.on{background:var(--cyan-t);color:var(--ink)}
+.steps li.on .n{background:var(--indigo);color:#fff}
+
+/* ---------- 揭示 ---------- */
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.reveal.on{opacity:1;transform:none}
+
+/* ---------- 分步与过渡动画 ---------- */
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes softIn{from{opacity:0}to{opacity:1}}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.draw-line{stroke-dashoffset:1;animation:drawLine .72s cubic-bezier(.25,.8,.35,1) forwards}
+.soft-in{opacity:0;animation:softIn .4s ease forwards}
+.rise-in{opacity:0;animation:riseIn .48s cubic-bezier(.2,.7,.3,1) forwards}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:56px;right:56px;bottom:16px;height:54px;display:flex;align-items:center;gap:12px}
+#dots{display:flex;gap:7px;align-items:center;flex:1}
+#dots button{width:12px;height:12px;border-radius:50%;border:none;background:#C9D6E0;cursor:pointer;padding:0;transition:.2s}
+#dots button.on{width:30px;border-radius:7px;background:var(--indigo)}
+#dots button:focus-visible{outline:3px solid #D97706;outline-offset:3px}
+#pageinfo{font-family:"Times New Roman",serif;font-size:20px;color:var(--gray);min-width:96px;text-align:center}
+.hud-btn{height:48px;padding:0 17px;border-radius:10px;border:2px solid #C9D6E0;background:#fff;color:var(--indigo);font-size:19px;font-family:inherit;font-weight:700;cursor:pointer;transition:.15s}
+.hud-btn:hover{background:var(--cyan-t);border-color:var(--cyan)}
+.hud-btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff;min-width:146px}
+.hud-btn.primary:hover{background:#0d4270}
+.hud-btn:focus-visible{outline:4px solid #D97706;outline-offset:3px}
+.hud-btn:disabled{opacity:.35;cursor:default;background:#fff;color:var(--gray);border-color:#DDE4EA}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ================= S03 ================= -->
+<section class="slide" data-slide="s03" data-steps="4">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">分解遵循什么规律</h2>
+    <div class="stage-tag">规律探究</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main s03-main">
+    <div class="figure"><div class="grid"></div><svg id="svg-s03" viewBox="0 0 900 596"></svg></div>
+    <aside class="side-card">
+      <h3>作图四步</h3>
+      <ol class="steps" id="s03-steps">
+        <li><span class="n">1</span><span>画出已知力，作为对角线</span></li>
+        <li><span class="n">2</span><span>过端点作两条方向线的平行线</span></li>
+        <li><span class="n">3</span><span>用虚线补全平行四边形</span></li>
+        <li><span class="n">4</span><span>两条邻边即为两个分力</span></li>
+      </ol>
+      <div class="conclusion small reveal" data-step="4"><b>力的分解遵循平行四边形定则</b>它是力的合成的逆运算。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S04 ================= -->
+<section class="slide" data-slide="s04" data-steps="1">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">一个力只有一对分力吗</h2>
+    <div class="stage-tag">规律探究</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main s04-main">
+    <div class="figure"><div class="grid"></div><svg id="svg-s04" viewBox="0 0 900 596"></svg></div>
+    <aside class="control-card">
+      <div class="ctrl-title">同一对角线，三种画法</div>
+      <div class="btn-row" id="s04-btns">
+        <button class="chip on" data-s04="0">方案 A</button>
+        <button class="chip" data-s04="1">方案 B</button>
+        <button class="chip" data-s04="2">方案 C</button>
+      </div>
+      <p class="hint">切换时只改变分力方向，原力 F 的位置、长度、方向完全不动。</p>
+      <button class="big-btn ghost" id="s04-cycle">再看一种</button>
+      <div class="conclusion small reveal" data-step="1"><b>不附加条件时，一个力的分解不唯一</b>同一条对角线可以作出无数个平行四边形。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S05 ================= -->
+<section class="slide" data-slide="s05" data-steps="3">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">按力的作用效果分解</h2>
+    <div class="stage-tag">方法一</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main layout-fig-side">
+    <div class="figure"><div class="grid"></div><svg id="svg-s05" viewBox="0 0 820 596"></svg></div>
+    <aside class="side-card">
+      <h3>按效果分解四步</h3>
+      <ol class="steps" id="s05-steps">
+        <li><span class="n">1</span><span>明确研究对象，画出已知力 F</span></li>
+        <li><span class="n">2</span><span>分析 F 产生的实际效果，确定两个分力方向</span></li>
+        <li><span class="n">3</span><span>以 F 为对角线作平行四边形</span></li>
+        <li><span class="n">4</span><span>两条邻边就是分力 F₁、F₂</span></li>
+      </ol>
+      <div class="conclusion small reveal" data-step="3"><b>分力方向由作用效果决定</b>先看“力在干什么”，再定分力方向。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S05B ================= -->
+<section class="slide" data-slide="s05b" data-steps="0">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">按作用效果分解：挡板夹球</h2>
+    <div class="stage-tag">方法应用</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main layout-fig-side">
+    <div class="figure"><div class="grid"></div><svg id="svg-s05b" viewBox="0 0 820 596" style="touch-action:none"></svg></div>
+    <aside class="control-card">
+      <div class="ctrl-title">拖动挡板改变夹角</div>
+      <div class="angle-line"><span class="angle-big" id="s05b-ang">74</span><span class="angle-unit">°</span></div>
+      <p class="hint">按住挡板拖动，球始终与挡板和斜面接触。</p>
+      <div class="readout-grid">
+        <div class="readout"><span class="rlabel">压挡板的分力 <i>F</i><sub>1</sub></span><div><span class="rnum" id="s05b-f1">36.7</span><span class="runit">N</span></div></div>
+        <div class="readout"><span class="rlabel">压斜面的分力 <i>F</i><sub>2</sub></span><div><span class="rnum" id="s05b-f2">103.4</span><span class="runit">N</span></div></div>
+      </div>
+      <div class="cond-tag">G = 100 N · 分力方向垂直于挡板 / 斜面</div>
+      <div class="conclusion small" style="margin-top:auto"><b>分力方向由接触面决定</b>F₁ 垂直挡板，F₂ 垂直斜面。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S06 ================= -->
+<section class="slide" data-slide="s06" data-steps="1">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">正交分解：斜拉行李箱</h2>
+    <div class="stage-tag">方法应用</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main s06-main">
+    <div class="figure"><div class="grid"></div><svg id="svg-s06" viewBox="0 0 820 596"></svg></div>
+    <aside class="control-card">
+      <div class="ctrl-title">改变拉力方向</div>
+      <div class="angle-line"><span class="angle-big" id="s06-ang">30</span><span class="angle-unit">°</span></div>
+      <input type="range" id="s06-range" min="0" max="90" step="1" value="30" aria-label="拉力与水平方向的夹角">
+      <div class="btn-row">
+        <button class="chip" data-s06="-1">−1°</button>
+        <button class="chip on" data-s06="30">30°</button>
+        <button class="chip" data-s06="45">45°</button>
+        <button class="chip" data-s06="60">60°</button>
+        <button class="chip" data-s06="1">+1°</button>
+      </div>
+      <div class="readout-grid">
+        <div class="readout"><span class="rlabel">水平分力 <i>F</i><sub>x</sub></span><div><span class="rnum" id="s06-fx">86.6</span><span class="runit">N</span></div></div>
+        <div class="readout"><span class="rlabel">竖直分力 <i>F</i><sub>y</sub></span><div><span class="rnum" id="s06-fy">50.0</span><span class="runit">N</span></div></div>
+      </div>
+      <button class="big-btn" id="s06-formula-btn">显示关系式</button>
+      <div class="formula-box" id="s06-formulas">
+        <div><i>F</i><sub>x</sub> = <i>F</i> cos <i>θ</i>　　<i>F</i><sub>y</sub> = <i>F</i> sin <i>θ</i></div>
+        <div style="font-size:20px;font-family:'Microsoft YaHei';color:#A8BDD0;margin-top:2px">F = 100 N，θ 为拉力与水平方向的夹角</div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S07 ================= -->
+<section class="slide" data-slide="s07" data-steps="1">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">正交分解：斜面上的重力</h2>
+    <div class="stage-tag">方法应用</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main s07-main">
+    <div class="figure"><div class="grid"></div><svg id="svg-s07" viewBox="0 0 820 596"></svg></div>
+    <aside class="control-card">
+      <div class="ctrl-title">改变斜面倾角</div>
+      <div class="angle-line"><span class="angle-big" id="s07-ang">30</span><span class="angle-unit">°</span></div>
+      <input type="range" id="s07-range" min="10" max="60" step="1" value="30" aria-label="斜面倾角">
+      <div class="btn-row">
+        <button class="chip" data-s07="20">20°</button>
+        <button class="chip on" data-s07="30">30°</button>
+        <button class="chip" data-s07="40">40°</button>
+        <button class="chip" data-s07="45">45°</button>
+      </div>
+      <div class="readout-grid">
+        <div class="readout"><span class="rlabel">沿斜面分力 <i>G</i><sub>1</sub></span><div><span class="rnum" id="s07-g1">50.0</span><span class="runit">N</span></div></div>
+        <div class="readout"><span class="rlabel">垂直斜面分力 <i>G</i><sub>2</sub></span><div><span class="rnum" id="s07-g2">86.6</span><span class="runit">N</span></div></div>
+      </div>
+      <button class="big-btn" id="s07-formula-btn">显示关系式</button>
+      <div class="formula-box" id="s07-formulas">
+        <div><i>G</i><sub>1</sub> = <i>G</i> sin <i>θ</i>　　<i>G</i><sub>2</sub> = <i>G</i> cos <i>θ</i></div>
+        <div style="font-size:20px;font-family:'Microsoft YaHei';color:#A8BDD0;margin-top:2px">G = 100 N，θ 为斜面倾角</div>
+      </div>
+      <div class="cond-tag">G₁、G₂ 是重力的分力，不是额外出现的力</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= S08 ================= -->
+<section class="slide" data-slide="s08" data-steps="1">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">两种分解方法怎么选</h2>
+    <div class="stage-tag">方法小结</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main s08-main">
+    <div class="method-grid">
+      <article class="method-card">
+        <div class="method-head"><span class="method-name">按力的作用效果分解</span><span class="method-badge effect">看效果 定方向</span></div>
+        <div class="method-figure">
+          <svg viewBox="0 0 360 148" aria-label="按作用效果分解示意图">
+            <line x1="20" y1="126" x2="340" y2="126" stroke="#D8D2C4" stroke-width="2"/>
+            <rect x="120" y="82" width="110" height="44" rx="6" fill="#E6F0F7" stroke="#0F4C81" stroke-width="3"/>
+            <path d="M155 82 C155 62 195 62 195 82" fill="none" stroke="#2A333E" stroke-width="5"/>
+            <polygon points="175,68 175,18 95,18 95,68" fill="rgba(46,134,184,.08)" stroke="#8FC5E8" stroke-width="2" stroke-dasharray="6 5"/>
+            <line x1="175" y1="68" x2="99" y2="21" stroke="#0F4C81" stroke-width="5"/>
+            <polygon points="95,18 106,24 102,30" fill="#0F4C81"/>
+            <line x1="175" y1="68" x2="175" y2="24" stroke="#E02020" stroke-width="4"/>
+            <polygon points="175,18 169,28 181,28" fill="#E02020"/>
+            <line x1="175" y1="68" x2="101" y2="68" stroke="#E02020" stroke-width="4"/>
+            <polygon points="95,68 105,62 105,74" fill="#E02020"/>
+            <text x="188" y="14" font-size="17" font-style="italic" font-weight="700" fill="#0F4C81" font-family="Times New Roman">F</text>
+            <text x="181" y="44" font-size="16" font-style="italic" font-weight="700" fill="#C5391F" font-family="Times New Roman">F1</text>
+            <text x="118" y="61" font-size="16" font-style="italic" font-weight="700" fill="#C5391F" font-family="Times New Roman">F2</text>
+          </svg>
+        </div>
+        <ul class="method-points">
+          <li><b>方向</b>：由实际作用效果决定，两个分力不一定垂直</li>
+          <li><b>先问</b>：这个力在“干什么”——提箱子、拉汽车、拉紧绳子</li>
+          <li><b>做法</b>：找效果方向 → 作平行四边形 → 得两分力</li>
+        </ul>
+      </article>
+      <article class="method-card">
+        <div class="method-head"><span class="method-name">正交分解</span><span class="method-badge ortho">建坐标 算分量</span></div>
+        <div class="method-figure">
+          <svg viewBox="0 0 360 148" aria-label="正交分解示意图">
+            <line x1="46" y1="118" x2="330" y2="118" stroke="#C9D6E0" stroke-width="2.5"/>
+            <line x1="70" y1="118" x2="70" y2="16" stroke="#C9D6E0" stroke-width="2.5"/>
+            <polygon points="336,118 324,112 324,124" fill="#8FA3B5"/>
+            <polygon points="70,10 64,22 76,22" fill="#8FA3B5"/>
+            <text x="340" y="123" font-size="17" fill="#59636F" font-family="Times New Roman">x</text>
+            <text x="80" y="18" font-size="17" fill="#59636F" font-family="Times New Roman">y</text>
+            <line x1="240" y1="118" x2="240" y2="32" stroke="#8A97A6" stroke-width="2" stroke-dasharray="6 5"/>
+            <line x1="70" y1="32" x2="240" y2="32" stroke="#8A97A6" stroke-width="2" stroke-dasharray="6 5"/>
+            <line x1="70" y1="118" x2="240" y2="118" stroke="#E02020" stroke-width="4"/>
+            <polygon points="240,118 228,112 228,124" fill="#E02020"/>
+            <line x1="70" y1="118" x2="70" y2="32" stroke="#E02020" stroke-width="4"/>
+            <polygon points="70,32 64,44 76,44" fill="#E02020"/>
+            <line x1="70" y1="118" x2="236" y2="37" stroke="#0F4C81" stroke-width="5"/>
+            <polygon points="240,32 230,38 226,30" fill="#0F4C81"/>
+            <path d="M 116 118 A 46 46 0 0 0 111.1 97.3" fill="none" stroke="#2E86B8" stroke-width="2"/>
+            <text x="122" y="110" font-size="16" fill="#2E86B8" font-family="Times New Roman">θ</text>
+            <text x="246" y="26" font-size="17" font-style="italic" font-weight="700" fill="#0F4C81" font-family="Times New Roman">F</text>
+            <text x="214" y="138" font-size="16" font-style="italic" font-weight="700" fill="#C5391F" font-family="Times New Roman">Fx</text>
+            <text x="46" y="44" font-size="16" font-style="italic" font-weight="700" fill="#C5391F" font-family="Times New Roman" text-anchor="end">Fy</text>
+          </svg>
+        </div>
+        <ul class="method-points">
+          <li><b>方向</b>：沿两个互相垂直的坐标轴，便于列式计算</li>
+          <li><b>先问</b>：坐标怎么建——让尽量多的力落在坐标轴上</li>
+          <li><b>做法</b>：建立坐标系 → 各力投影 → 求分量</li>
+        </ul>
+      </article>
+    </div>
+    <div class="conclusion small reveal" data-step="1"><b>方向怎么定，是两种方法的分水岭</b>按效果分解由“效果”定方向，正交分解由“坐标轴”定方向；两者都遵循平行四边形定则。</div>
+  </div>
+</section>
+
+<!-- ================= S09 ================= -->
+<section class="slide" data-slide="s09" data-steps="1">
+  <div class="slide-head">
+    <div class="eyebrow"><b>高中物理 · 必修第一册</b>　第四章 力与平衡 · 4.2 力的分解</div>
+    <h2 class="title">合力一定，夹角怎样影响分力</h2>
+    <div class="stage-tag">拓展探究</div>
+    <div class="rule"></div>
+  </div>
+  <div class="slide-main s09-main">
+    <div class="figure"><div class="grid"></div><svg id="svg-s09" viewBox="0 0 780 596"></svg></div>
+    <aside class="control-card">
+      <div class="ctrl-title">两个等大分力的夹角</div>
+      <div class="btn-row" id="s09-btns">
+        <button class="chip" data-s09="60">60°</button>
+        <button class="chip" data-s09="90">90°</button>
+        <button class="chip" data-s09="120">120°</button>
+        <button class="chip" data-s09="150">150°</button>
+      </div>
+      <div class="cond-tag">合力 F = 100 N 固定 · 两分力等大</div>
+      <div class="readout-grid">
+        <div class="readout" style="grid-column:1/-1"><span class="rlabel">每个分力的大小 <i>F</i><sub>1</sub> = <i>F</i><sub>2</sub></span><div><span class="rnum" id="s09-f">57.7</span><span class="runit">N</span></div></div>
+      </div>
+      <div class="formula-box on" style="font-size:28px"><i>F</i><sub>1</sub> = <i>F</i><sub>2</sub> = <i>F</i> / (2 cos(<i>θ</i>/2))</div>
+      <div class="conclusion small reveal" data-step="1"><b>夹角越大，分力越大</b>前提是合力一定、两个分力大小相等。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= HUD ================= -->
+<div id="hud">
+  <div id="dots" role="tablist" aria-label="演示屏导航"></div>
+  <div id="pageinfo">S01 / 5</div>
+  <button class="hud-btn" id="btnPrev">上一屏</button>
+  <button class="hud-btn" id="btnReset">重播</button>
+  <button class="hud-btn" id="btnFull">全屏</button>
+  <button class="hud-btn primary" id="btnNext">显示拉力</button>
+</div>
+
+</div>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage');
+function fit(){
+  const k=Math.min(innerWidth/1440,innerHeight/810);
+  stage.style.transform='translate(-50%,-50%) scale('+k+')';
+}
+addEventListener('resize',fit);fit();
+
+/* ---------- SVG 基础工具 ---------- */
+function arrow(x1,y1,x2,y2,o){
+  o=o||{};
+  const color=o.color||'#E02020',w=o.w||6,head=o.head||20,hw=o.hw||16,op=(o.opacity==null?1:o.opacity);
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<2)return '';
+  const ux=dx/L,uy=dy/L;
+  const bx=x2-ux*head,by=y2-uy*head;
+  const px=-uy*hw/2,py=ux*hw/2;
+  return '<g opacity="'+op+'">'
+    +'<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"/>'
+    +'<polygon points="'+x2+','+y2+' '+(bx+px)+','+(by+py)+' '+(bx-px)+','+(by-py)+'" fill="'+color+'"/>'
+    +'</g>';
+}
+function dash(x1,y1,x2,y2,o){
+  o=o||{};
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(o.color||'#8A97A6')+'" stroke-width="'+(o.w||2.5)+'" stroke-dasharray="9 8" stroke-linecap="round"/>';
+}
+function arrowDraw(x1,y1,x2,y2,o){
+  o=o||{};
+  const color=o.color||'#E02020',w=o.w||6,head=o.head||20,hw=o.hw||16,delay=o.delay||0;
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  if(L<2)return '';
+  const ux=dx/L,uy=dy/L;
+  const bx=x2-ux*head,by=y2-uy*head;
+  const px=-uy*hw/2,py=ux*hw/2;
+  return '<g>'
+    +'<line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" style="stroke-dasharray:'+L+';stroke-dashoffset:'+L+';animation:drawLine .72s cubic-bezier(.25,.8,.35,1) '+delay+'s forwards"/>'
+    +'<polygon points="'+x2+','+y2+' '+(bx+px)+','+(by+py)+' '+(bx-px)+','+(by-py)+'" fill="'+color+'" class="soft-in" style="animation-delay:'+(delay+.5)+'s"/>'
+    +'</g>';
+}
+function dashFade(x1,y1,x2,y2,o,delay){
+  o=o||{};
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(o.color||'#8A97A6')+'" stroke-width="'+(o.w||2.5)+'" stroke-dasharray="9 8" stroke-linecap="round" class="soft-in" style="animation-delay:'+(delay||0)+'s"/>';
+}
+function softLabel(html,delay){
+  return html.replace('<text ','<text class="soft-in" style="animation-delay:'+(delay||0)+'s" ');
+}
+function easeInOut(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
+function cnLabel(x,y,txt,o){
+  o=o||{};
+  const size=o.size||24,color=o.color||'#3E4854',anchor=o.anchor||'middle';
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-family="\'Microsoft YaHei\',sans-serif" font-weight="'+(o.bold?700:600)+'" fill="'+color+'" text-anchor="'+anchor+'" paint-order="stroke" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">'+txt+'</text>';
+}
+function symLabel(x,y,base,sub,o){
+  o=o||{};
+  const size=o.size||28,color=o.color||'#C5391F',anchor=o.anchor||'middle',op=(o.opacity==null?1:o.opacity);
+  const subHtml=(sub==null?'':'<tspan font-size="'+Math.round(size*0.62)+'" dy="'+Math.round(size*0.30)+'">'+sub+'</tspan>');
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-family="\'Times New Roman\',Georgia,serif" font-style="italic" font-weight="700" fill="'+color+'" text-anchor="'+anchor+'" opacity="'+op+'" paint-order="stroke" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">'+base+subHtml+'</text>';
+}
+function chipLabel(x,y,w,h,txt,o){
+  o=o||{};
+  return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(h/2)+'" fill="'+(o.bg||'#F9E7E2')+'" stroke="'+(o.border||'#C5391F')+'" stroke-width="2"/>'
+    +'<text x="'+(x+w/2)+'" y="'+(y+h/2+8)+'" font-size="'+(o.size||24)+'" font-family="\'Microsoft YaHei\',sans-serif" font-weight="700" fill="'+(o.color||'#C5391F')+'" text-anchor="middle">'+txt+'</text></g>';
+}
+function parallelogram(O,A,a1,a2){
+  const Fx=A.x-O.x,Fy=A.y-O.y;
+  const u1={x:Math.cos(a1),y:Math.sin(a1)},u2={x:Math.cos(a2),y:Math.sin(a2)};
+  const det=u1.x*u2.y-u2.x*u1.y;
+  const a=(Fx*u2.y-u2.x*Fy)/det;
+  const b=(u1.x*Fy-Fx*u1.y)/det;
+  return {a:a,b:b,u1:u1,u2:u2,P1:{x:O.x+a*u1.x,y:O.y+a*u1.y},P2:{x:O.x+b*u2.x,y:O.y+b*u2.y}};
+}
+function boxScene(y){
+  let g='';
+  g+='<line x1="80" y1="'+(y+124)+'" x2="790" y2="'+(y+124)+'" stroke="#D8D2C4" stroke-width="3"/>';
+  g+='<rect x="180" y="'+y+'" width="240" height="110" rx="14" fill="#0F4C81"/>';
+  g+='<rect x="196" y="'+(y+16)+'" width="208" height="16" rx="6" fill="#2E86B8" opacity=".55"/>';
+  g+='<path d="M260 '+y+' L260 '+(y-28)+' L340 '+(y-28)+' L340 '+y+'" fill="none" stroke="#2A333E" stroke-width="9" stroke-linejoin="round"/>';
+  g+='<circle cx="210" cy="'+(y+124)+'" r="13" fill="#2A333E"/><circle cx="390" cy="'+(y+124)+'" r="13" fill="#2A333E"/>';
+  return g;
+}
+
+/* ---------- 场景注册 ---------- */
+const SCENES={};
+
+/* ================= S03 ================= */
+SCENES.s03={
+  max:4,labels:['显示已知力','作平行线','补全平行四边形','画出分力'],
+  render:function(s){
+    const st=s.step;
+    const O={x:160,y:500},A={x:720,y:160};
+    const q=parallelogram(O,A,-15*Math.PI/180,-62*Math.PI/180);
+    let g='';
+    if(st>=3){
+      if(st===3){
+        g+='<polygon points="'+O.x+','+O.y+' '+q.P1.x+','+q.P1.y+' '+A.x+','+A.y+' '+q.P2.x+','+q.P2.y+'" fill="rgba(46,134,184,.10)" stroke="none" class="soft-in" style="animation-delay:.12s"/>';
+        g+=dashFade(O.x,O.y,q.P1.x,q.P1.y,{color:'#8A97A6',w:2.5},.02);
+        g+=dashFade(O.x,O.y,q.P2.x,q.P2.y,{color:'#8A97A6',w:2.5},.24);
+      }else{
+        g+='<polygon points="'+O.x+','+O.y+' '+q.P1.x+','+q.P1.y+' '+A.x+','+A.y+' '+q.P2.x+','+q.P2.y+'" fill="rgba(46,134,184,.10)" stroke="none"/>';
+        g+=dash(O.x,O.y,q.P1.x,q.P1.y,{color:'#8A97A6',w:2.5});
+        g+=dash(O.x,O.y,q.P2.x,q.P2.y,{color:'#8A97A6',w:2.5});
+      }
+    }
+    const d1={x:O.x+690*q.u1.x,y:O.y+690*q.u1.y};
+    const t2=Math.min(430,(O.y-28)/Math.abs(q.u2.y));
+    const d2={x:O.x+t2*q.u2.x,y:O.y+t2*q.u2.y};
+    if(st===0){
+      g+=dash(O.x,O.y,d1.x,d1.y,{color:'#8FC5E8',w:3});
+      g+=dash(O.x,O.y,d2.x,d2.y,{color:'#8FC5E8',w:3});
+      g+=cnLabel(d1.x-8,d1.y+30,'方向 1',{size:21,color:'#1B6FA3',anchor:'end'});
+      g+=cnLabel(d2.x+14,d2.y+8,'方向 2',{size:21,color:'#2E86B8',anchor:'start'});
+      g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="7" fill="#0F4C81"/>';
+      g+=symLabel(O.x-14,O.y+34,'O',null,{color:'#0F4C81',size:26,anchor:'end'});
+    }else{
+      g+=dash(O.x,O.y,d1.x,d1.y,{color:'#8FC5E8',w:3});
+      g+=dash(O.x,O.y,d2.x,d2.y,{color:'#8FC5E8',w:3});
+      g+=cnLabel(d1.x-8,d1.y+30,'方向 1',{size:21,color:'#1B6FA3',anchor:'end'});
+      g+=cnLabel(d2.x+14,d2.y+8,'方向 2',{size:21,color:'#2E86B8',anchor:'start'});
+      g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="7" fill="#0F4C81"/>';
+      g+=symLabel(O.x-14,O.y+34,'O',null,{color:'#0F4C81',size:26,anchor:'end'});
+    }
+    if(st>=1){
+      if(st===1){
+        g+=arrowDraw(O.x,O.y,A.x,A.y,{color:'#0F4C81',w:8,head:24,hw:19});
+        g+=softLabel(symLabel(A.x+14,A.y-10,'F',null,{color:'#0F4C81',size:34,anchor:'start'}),.55);
+      }else{
+        g+=arrow(O.x,O.y,A.x,A.y,{color:'#0F4C81',w:8,head:24,hw:19});
+        g+=symLabel(A.x+14,A.y-10,'F',null,{color:'#0F4C81',size:34,anchor:'start'});
+      }
+    }
+    if(st>=2){
+      if(st===2){
+        g+=dashFade(A.x,A.y,q.P2.x,q.P2.y,{color:'#8A97A6',w:2.5},.05);
+        g+=dashFade(A.x,A.y,q.P1.x,q.P1.y,{color:'#8A97A6',w:2.5},.35);
+        g+='<circle cx="'+q.P1.x+'" cy="'+q.P1.y+'" r="6" fill="#2E86B8" class="soft-in" style="animation-delay:.5s"/><circle cx="'+q.P2.x+'" cy="'+q.P2.y+'" r="6" fill="#2E86B8" class="soft-in" style="animation-delay:.2s"/>';
+        g+=softLabel(symLabel(q.P1.x+10,q.P1.y+30,'B',null,{color:'#2E86B8',size:24,anchor:'start'}),.55);
+        g+=softLabel(symLabel(q.P2.x-10,q.P2.y-12,'C',null,{color:'#2E86B8',size:24,anchor:'end'}),.3);
+      }else{
+        g+=dash(A.x,A.y,q.P2.x,q.P2.y,{color:'#8A97A6',w:2.5});
+        g+=dash(A.x,A.y,q.P1.x,q.P1.y,{color:'#8A97A6',w:2.5});
+        g+='<circle cx="'+q.P1.x+'" cy="'+q.P1.y+'" r="6" fill="#2E86B8"/><circle cx="'+q.P2.x+'" cy="'+q.P2.y+'" r="6" fill="#2E86B8"/>';
+        g+=symLabel(q.P1.x+10,q.P1.y+30,'B',null,{color:'#2E86B8',size:24,anchor:'start'});
+        g+=symLabel(q.P2.x-10,q.P2.y-12,'C',null,{color:'#2E86B8',size:24,anchor:'end'});
+      }
+    }
+    if(st>=4){
+      if(st===4){
+        g+=arrowDraw(O.x,O.y,q.P1.x,q.P1.y,{color:'#E02020',w:7,head:22,hw:18});
+        g+=arrowDraw(O.x,O.y,q.P2.x,q.P2.y,{color:'#E02020',w:7,head:22,hw:18,delay:.12});
+        g+=softLabel(symLabel((q.P1.x+O.x)/2+14,(q.P1.y+O.y)/2+36,'F',1,{color:'#C5391F',size:30,anchor:'middle'}),.55);
+        g+=softLabel(symLabel((q.P2.x+O.x)/2-14,(q.P2.y+O.y)/2,'F',2,{color:'#C5391F',size:30,anchor:'end'}),.65);
+      }else{
+        g+=arrow(O.x,O.y,q.P1.x,q.P1.y,{color:'#E02020',w:7,head:22,hw:18});
+        g+=arrow(O.x,O.y,q.P2.x,q.P2.y,{color:'#E02020',w:7,head:22,hw:18});
+        g+=symLabel((q.P1.x+O.x)/2+14,(q.P1.y+O.y)/2+36,'F',1,{color:'#C5391F',size:30,anchor:'middle'});
+        g+=symLabel((q.P2.x+O.x)/2-14,(q.P2.y+O.y)/2,'F',2,{color:'#C5391F',size:30,anchor:'end'});
+      }
+    }
+    $('#svg-s03').innerHTML=g;
+    $$('#s03-steps li').forEach(function(li,i){li.classList.toggle('on',i<st);});
+  }
+};
+
+/* ================= S04 ================= */
+const S04_SCHEMES=[
+  {a1:0,a2:-Math.PI/2},
+  {a1:-20*Math.PI/180,a2:-70*Math.PI/180},
+  {a1:-10*Math.PI/180,a2:-45*Math.PI/180}
+];
+SCENES.s04={
+  max:1,labels:['得出规律'],
+  render:function(s){
+    const idx=s.state.scheme||0;
+    const O={x:200,y:470},A={x:720,y:190};
+    let p1=s.state.p1,p2=s.state.p2;
+    if(!p1||!p2){const q0=parallelogram(O,A,S04_SCHEMES[0].a1,S04_SCHEMES[0].a2);p1=q0.P1;p2=q0.P2;}
+    let g='';
+    g+='<polygon points="'+O.x+','+O.y+' '+p1.x+','+p1.y+' '+A.x+','+A.y+' '+p2.x+','+p2.y+'" fill="rgba(46,134,184,.08)" stroke="#8FC5E8" stroke-width="3"/>';
+    g+=dash(A.x,A.y,p1.x,p1.y,{color:'#8A97A6',w:2.5});
+    g+=dash(A.x,A.y,p2.x,p2.y,{color:'#8A97A6',w:2.5});
+    g+=arrow(O.x,O.y,p1.x,p1.y,{color:'#E02020',w:7,head:22,hw:18});
+    g+=arrow(O.x,O.y,p2.x,p2.y,{color:'#E02020',w:7,head:22,hw:18});
+    g+=arrow(O.x,O.y,A.x,A.y,{color:'#0F4C81',w:9,head:26,hw:20});
+    g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="7" fill="#0F4C81"/>';
+    g+='<circle cx="'+A.x+'" cy="'+A.y+'" r="18" fill="none" stroke="#C5391F" stroke-width="2" opacity=".35"/>';
+    g+=symLabel(O.x-14,O.y+36,'O',null,{color:'#0F4C81',size:26,anchor:'end'});
+    g+=symLabel(A.x+16,A.y-12,'F',null,{color:'#0F4C81',size:36,anchor:'start'});
+    g+=symLabel(p1.x+10,(p1.y+O.y)/2,'F',1,{color:'#C5391F',size:30,anchor:'start'});
+    g+=symLabel((p2.x+O.x)/2-14,(p2.y+O.y)/2,'F',2,{color:'#C5391F',size:30,anchor:'end'});
+    g+=cnLabel(A.x+8,A.y+34,'端点是同一个 A',{size:19,color:'#C5391F',anchor:'start'});
+    $('#svg-s04').innerHTML=g;
+    $$('#s04-btns .chip').forEach(function(b,i){b.classList.toggle('on',i===idx);});
+  },
+  init:function(s){
+    const O={x:200,y:470},A={x:720,y:190};
+    const q0=parallelogram(O,A,S04_SCHEMES[0].a1,S04_SCHEMES[0].a2);
+    s.state.p1=q0.P1;s.state.p2=q0.P2;
+    $$('#s04-btns .chip').forEach(function(b){
+      b.addEventListener('click',function(){goScheme(s,+b.dataset.s04);});
+    });
+    $('#s04-cycle').addEventListener('click',function(){goScheme(s,((s.state.scheme||0)+1)%3);});
+  },
+  reset:function(s){
+    const O={x:200,y:470},A={x:720,y:190};
+    const q0=parallelogram(O,A,S04_SCHEMES[0].a1,S04_SCHEMES[0].a2);
+    s.state.scheme=0;s.state.p1=q0.P1;s.state.p2=q0.P2;s.state.animating=false;
+  }
+};
+function goScheme(s,idx){
+  if(s.state.animating)return;
+  const O={x:200,y:470},A={x:720,y:190};
+  const q=parallelogram(O,A,S04_SCHEMES[idx].a1,S04_SCHEMES[idx].a2);
+  const from1={x:s.state.p1.x,y:s.state.p1.y},from2={x:s.state.p2.x,y:s.state.p2.y};
+  s.state.scheme=idx;s.state.animating=true;
+  const t0=performance.now(),dur=520;
+  function frame(){
+    if(!s.state.animating)return;
+    const k=Math.min(1,(performance.now()-t0)/dur),e=easeInOut(k);
+    s.state.p1={x:from1.x+(q.P1.x-from1.x)*e,y:from1.y+(q.P1.y-from1.y)*e};
+    s.state.p2={x:from2.x+(q.P2.x-from2.x)*e,y:from2.y+(q.P2.y-from2.y)*e};
+    SCENES.s04.render(s);
+    if(k<1)setTimeout(frame,16);else s.state.animating=false;
+  }
+  setTimeout(frame,16);
+}
+
+/* ================= S05 按作用效果分解 ================= */
+SCENES.s05={
+  max:3,labels:['显示拉力 F','分析两个效果','补全平行四边形'],
+  render:function(s){
+    const st=s.step;
+    const O={x:445,y:308},P1={x:445,y:58},P2={x:190,y:308},Fp={x:190,y:58};
+    let g='';
+    // 地面与箱子（箱底离地，处于提起状态）
+    g+='<line x1="60" y1="510" x2="760" y2="510" stroke="#D8D2C4" stroke-width="3"/>';
+    g+='<rect x="310" y="340" width="270" height="150" rx="12" fill="#E6F0F7" stroke="#0F4C81" stroke-width="4"/>';
+    g+='<rect x="338" y="358" width="214" height="16" rx="6" fill="#8FC5E8" opacity=".45"/>';
+    g+='<path d="M370 340 C370 296 520 296 520 340" fill="none" stroke="#2A333E" stroke-width="6"/>';
+    g+='<circle cx="350" cy="497" r="13" fill="#2A333E"/>';
+    g+='<circle cx="540" cy="497" r="13" fill="#2A333E"/>';
+    g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="7" fill="#0F4C81"/>';
+    // 已知力 F
+    if(st===0){
+      g+=arrowDraw(O.x,O.y,Fp.x,Fp.y,{color:'#0F4C81',w:9,head:26,hw:20});
+      g+=softLabel(symLabel((O.x+Fp.x)/2-20,(O.y+Fp.y)/2-16,'F',null,{color:'#0F4C81',size:36,anchor:'middle'}),.6);
+    }else{
+      g+=arrow(O.x,O.y,Fp.x,Fp.y,{color:'#0F4C81',w:9,head:26,hw:20});
+      g+=symLabel((O.x+Fp.x)/2-20,(O.y+Fp.y)/2-16,'F',null,{color:'#0F4C81',size:36,anchor:'middle'});
+    }
+    // 两个效果方向（仅进入本步时播放，后续步骤静态保留）
+    if(st>=1){
+      if(st===1){
+        g+=dashFade(O.x,O.y,P1.x,P1.y,{color:'#2E86B8',w:3},.05);
+        g+=dashFade(O.x,O.y,P2.x,P2.y,{color:'#2E86B8',w:3},.28);
+        g+=softLabel(cnLabel(P1.x+20,P1.y-16,'效果① 提起箱子',{size:22,color:'#1B6FA3',anchor:'start'}),.3);
+        g+=softLabel(cnLabel(P2.x+20,P2.y+32,'效果② 把箱子向左拖',{size:22,color:'#1B6FA3',anchor:'end'}),.55);
+      }else{
+        g+=dash(O.x,O.y,P1.x,P1.y,{color:'#2E86B8',w:3});
+        g+=dash(O.x,O.y,P2.x,P2.y,{color:'#2E86B8',w:3});
+        g+=cnLabel(P1.x+20,P1.y-16,'效果① 提起箱子',{size:22,color:'#1B6FA3',anchor:'start'});
+        g+=cnLabel(P2.x+20,P2.y+32,'效果② 把箱子向左拖',{size:22,color:'#1B6FA3',anchor:'end'});
+      }
+    }
+    // 平行四边形（辅助线用虚线，只保留浅色填充）
+    if(st>=2){
+      if(st===2){
+        g+='<polygon points="'+O.x+','+O.y+' '+P1.x+','+P1.y+' '+Fp.x+','+Fp.y+' '+P2.x+','+P2.y+'" fill="rgba(46,134,184,.10)" stroke="none" class="soft-in" style="animation-delay:.12s"/>';
+        g+=dashFade(P1.x,P1.y,Fp.x,Fp.y,{color:'#8A97A6',w:2.5},.02);
+        g+=dashFade(P2.x,P2.y,Fp.x,Fp.y,{color:'#8A97A6',w:2.5},.26);
+      }else{
+        g+='<polygon points="'+O.x+','+O.y+' '+P1.x+','+P1.y+' '+Fp.x+','+Fp.y+' '+P2.x+','+P2.y+'" fill="rgba(46,134,184,.10)" stroke="none"/>';
+        g+=dash(P1.x,P1.y,Fp.x,Fp.y,{color:'#8A97A6',w:2.5});
+        g+=dash(P2.x,P2.y,Fp.x,Fp.y,{color:'#8A97A6',w:2.5});
+      }
+    }
+    // 分力（仅进入本步时播放）
+    if(st>=3){
+      if(st===3){
+        g+=arrowDraw(O.x,O.y,P1.x,P1.y,{color:'#E02020',w:8,head:24,hw:19});
+        g+=arrowDraw(O.x,O.y,P2.x,P2.y,{color:'#E02020',w:8,head:24,hw:19,delay:.14});
+        g+=softLabel(symLabel(P1.x-18,(O.y+P1.y)/2,'F',1,{color:'#C5391F',size:31,anchor:'end'}),.5);
+        g+=softLabel(symLabel((O.x+P2.x)/2,P2.y-18,'F',2,{color:'#C5391F',size:31,anchor:'middle'}),.62);
+      }else{
+        g+=arrow(O.x,O.y,P1.x,P1.y,{color:'#E02020',w:8,head:24,hw:19});
+        g+=arrow(O.x,O.y,P2.x,P2.y,{color:'#E02020',w:8,head:24,hw:19});
+        g+=symLabel(P1.x-18,(O.y+P1.y)/2,'F',1,{color:'#C5391F',size:31,anchor:'end'});
+        g+=symLabel((O.x+P2.x)/2,P2.y-18,'F',2,{color:'#C5391F',size:31,anchor:'middle'});
+      }
+    }
+    g+=cnLabel(760,562,'手提箱子：竖直分力提起箱子，水平分力把箱子向左拖',{size:20,color:'#1B6FA3',anchor:'end'});
+    $('#svg-s05').innerHTML=g;
+    $$('#s05-steps li').forEach(function(li,i){li.classList.toggle('on',i<=st);});
+  }
+};
+
+/* ================= S05B 挡板夹球 ================= */
+SCENES.s05b={
+  max:0,labels:[],
+  render:function(s){
+    const th=(s.state.theta5b==null?-95:s.state.theta5b),rad=th*Math.PI/180;
+    const A={x:110,y:560},B={x:700,y:220},P={x:370,y:410},L=330,R=90,Gs=100,scale=1.9;
+    const dx=B.x-A.x,dy=B.y-A.y,L0=Math.hypot(dx,dy);
+    const d={x:dx/L0,y:dy/L0};
+    const n={x:d.y,y:-d.x};
+    const u={x:Math.cos(rad),y:Math.sin(rad)};
+    const m={x:-Math.sin(rad),y:Math.cos(rad)};
+    const sDist=(R*(1-(n.x*m.x+n.y*m.y))+9)/(d.x*m.x+d.y*m.y);
+    const O={x:P.x+sDist*d.x+n.x*R,y:P.y+sDist*d.y+n.y*R};
+    const p1={x:-m.x,y:-m.y},p2={x:-n.x,y:-n.y};
+    const det=p1.x*p2.y-p2.x*p1.y;
+    const F1=(-p2.x*Gs)/det,F2=(p1.x*Gs)/det;
+    let g='';
+    // 斜面与地面
+    g+='<polygon points="'+A.x+','+A.y+' '+B.x+','+B.y+' '+B.x+','+A.y+'" fill="#E6F0F7" stroke="#8FC5E8" stroke-width="3"/>';
+    g+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+A.y+'" stroke="#D8D2C4" stroke-width="3"/>';
+    // 挡板
+    const Lx=P.x+u.x*L,Ly=P.y+u.y*L;
+    g+='<line x1="'+P.x+'" y1="'+P.y+'" x2="'+Lx+'" y2="'+Ly+'" stroke="#B5824C" stroke-width="18" stroke-linecap="round" data-s05b-handle="1" style="cursor:grab"/>';
+    // 球
+    g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="'+R+'" fill="#E6F0F7" stroke="#0F4C81" stroke-width="4"/>';
+    g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="4" fill="#0F4C81"/>';
+    // 接触点
+    const c1={x:O.x-m.x*R,y:O.y-m.y*R},c2={x:O.x-n.x*R,y:O.y-n.y*R};
+    g+='<circle cx="'+c1.x+'" cy="'+c1.y+'" r="5" fill="#B5824C"/>';
+    g+='<circle cx="'+c2.x+'" cy="'+c2.y+'" r="5" fill="#2E86B8"/>';
+    // 重力
+    const Ge={x:O.x,y:O.y+Gs*scale};
+    g+=arrow(O.x,O.y,Ge.x,Ge.y,{color:'#2A333E',w:13,head:34,hw:26});
+    g+=symLabel(O.x+14,Ge.y+6,'G',null,{color:'#2A333E',size:36,anchor:'start'});
+    // 分力与平行四边形
+    const E1={x:O.x+p1.x*F1*scale,y:O.y+p1.y*F1*scale};
+    const E2={x:O.x+p2.x*F2*scale,y:O.y+p2.y*F2*scale};
+    g+='<polygon points="'+O.x+','+O.y+' '+E1.x+','+E1.y+' '+Ge.x+','+Ge.y+' '+E2.x+','+E2.y+'" fill="rgba(46,134,184,.07)"/>';
+    g+=dash(E1.x,E1.y,Ge.x,Ge.y,{color:'#8A97A6',w:3.5});
+    g+=dash(E2.x,E2.y,Ge.x,Ge.y,{color:'#8A97A6',w:3.5});
+    g+=arrow(O.x,O.y,E1.x,E1.y,{color:'#E02020',w:12,head:32,hw:25});
+    g+=arrow(O.x,O.y,E2.x,E2.y,{color:'#E02020',w:12,head:32,hw:25});
+    g+=symLabel((O.x+E1.x)/2-16,(O.y+E1.y)/2+30,'F',1,{color:'#C5391F',size:32,anchor:'end'});
+    g+=symLabel((O.x+E2.x)/2+12,(O.y+E2.y)/2+4,'F',2,{color:'#C5391F',size:32,anchor:'start'});
+    g+=cnLabel(760,584,'拖动挡板：夹角改变，两个分力的大小随之变化',{size:20,color:'#1B6FA3',anchor:'end'});
+    // 拖拽命中层
+    g+='<line x1="'+P.x+'" y1="'+P.y+'" x2="'+Lx+'" y2="'+Ly+'" stroke="rgba(0,0,0,0.01)" stroke-width="40" pointer-events="all" style="cursor:grab" data-s05b-handle="1"/>';
+    $('#svg-s05b').innerHTML=g;
+    let phi=Math.abs(th-Math.atan2(d.y,d.x)*180/Math.PI);
+    if(phi>90)phi=180-phi;
+    $('#s05b-ang').textContent=Math.round(phi);
+    $('#s05b-f1').textContent=fmt(F1);
+    $('#s05b-f2').textContent=fmt(F2);
+  },
+  init:function(s){
+    s.state.theta5b=-95;
+    const svg=$('#svg-s05b');
+    let dragging=false;
+    function toSvg(e){
+      const p=svg.createSVGPoint();
+      p.x=e.clientX;p.y=e.clientY;
+      return p.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    svg.addEventListener('pointerdown',function(e){
+      if(!e.target.closest('[data-s05b-handle]'))return;
+      dragging=true;
+      try{svg.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!dragging)return;
+      const p=toSvg(e);
+      let ang=Math.atan2(p.y-410,p.x-370)*180/Math.PI;
+      if(ang>0)ang-=360;
+      ang=Math.max(-150,Math.min(-75,ang));
+      s.state.theta5b=ang;
+      SCENES.s05b.render(s);
+    });
+    function stop(){dragging=false;}
+    svg.addEventListener('pointerup',stop);
+    svg.addEventListener('pointercancel',stop);
+  }
+};
+
+/* ================= S06 斜拉行李箱 ================= */
+SCENES.s06={
+  max:0,labels:[],
+  render:function(s){
+    const th=s.state.t6,rad=th*Math.PI/180;
+    const O={x:300,y:382},scale=3,F=100;
+    const P={x:O.x+F*scale*Math.cos(rad),y:O.y-F*scale*Math.sin(rad)};
+    const Fx=F*Math.cos(rad),Fy=F*Math.sin(rad);
+    let g=boxScene(410);
+    // 坐标轴
+    g+='<line x1="'+O.x+'" y1="'+O.y+'" x2="780" y2="'+O.y+'" stroke="#C9D6E0" stroke-width="2.5"/>';
+    g+='<line x1="'+O.x+'" y1="'+O.y+'" x2="'+O.x+'" y2="70" stroke="#C9D6E0" stroke-width="2.5"/>';
+    g+=arrow(760,O.y,782,O.y,{color:'#8FA3B5',w:2.5,head:12,hw:10});
+    g+=arrow(O.x,90,O.x,66,{color:'#8FA3B5',w:2.5,head:12,hw:10});
+    g+=cnLabel(772,O.y+30,'x',{size:24,color:'#59636F',anchor:'middle'});
+    g+=cnLabel(O.x-18,82,'y',{size:24,color:'#59636F',anchor:'middle'});
+    // 角度弧
+    const r=100;
+    const ax=O.x+r*Math.cos(rad),ay=O.y-r*Math.sin(rad);
+    if(th>1.5){
+      g+='<path d="M '+(O.x+r)+' '+O.y+' A '+r+' '+r+' 0 0 0 '+ax+' '+ay+'" fill="none" stroke="#0F4C81" stroke-width="3"/>';
+      const mr=r+30,ma=rad/2;
+      g+=cnLabel(O.x+mr*Math.cos(ma)+6,O.y-mr*Math.sin(ma)+6,'θ = '+th+'°',{size:23,color:'#0F4C81',anchor:'start',bold:true});
+    }else{
+      g+=cnLabel(O.x+r+10,O.y-14,'θ = '+th+'°',{size:23,color:'#0F4C81',anchor:'start',bold:true});
+    }
+    // 平行四边形：F 为对角线，Fx/Fy 为邻边
+    if(Fx>1) g+=dash(O.x,O.y,O.x+Fx*scale,O.y,{color:'#1B6FA3',w:2.8});
+    if(Fx>1&&Fy>1){
+      g+=dash(O.x+Fx*scale,O.y,P.x,P.y,{color:'#1B6FA3',w:2.8});
+      g+=dash(O.x,O.y-Fy*scale,P.x,P.y,{color:'#1B6FA3',w:2.8});
+    }
+    // 分力
+    if(Fx>1){
+      g+=arrow(O.x,O.y,O.x+Fx*scale,O.y,{color:'#E02020',w:6,head:20,hw:17});
+      if(Fx*scale>40) g+=symLabel(O.x+Fx*scale+14,O.y+30,'F',1,{color:'#C5391F',size:28,anchor:'start'});
+    }
+    if(Fy>1){
+      g+=arrow(O.x,O.y,O.x,O.y-Fy*scale,{color:'#E02020',w:6,head:20,hw:17});
+      if(Fy*scale>40) g+=symLabel(O.x-14,O.y-Fy*scale/2,'F',2,{color:'#C5391F',size:28,anchor:'end'});
+    }
+    // 合力
+    g+=arrow(O.x,O.y,P.x,P.y,{color:'#0F4C81',w:9,head:26,hw:20});
+    g+=symLabel(P.x+16,P.y-10,'F',null,{color:'#0F4C81',size:34,anchor:'start'});
+    g+='<circle cx="'+P.x+'" cy="'+P.y+'" r="7" fill="#0F4C81"/>';
+    g+=cnLabel(780,562,'F 是对角线，Fx、Fy 是邻边',{size:20,color:'#1B6FA3',anchor:'end'});
+    g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="7" fill="#0F4C81"/>';
+    $('#svg-s06').innerHTML=g;
+    $('#s06-ang').textContent=th;
+    $('#s06-range').value=th;
+    $('#s06-fx').textContent=fmt(Fx);
+    $('#s06-fy').textContent=fmt(Fy);
+    $$('[data-s06]').forEach(function(b){const v=+b.dataset.s06;b.classList.toggle('on',v===th);});
+  },
+  init:function(s){
+    $('#s06-range').addEventListener('input',function(){s.state.t6=+this.value;SCENES.s06.render(s);});
+    $$('[data-s06]').forEach(function(b){
+      b.addEventListener('click',function(){
+        const v=+b.dataset.s06;
+        if(v===-1||v===1){s.state.t6=Math.max(0,Math.min(90,s.state.t6+v));}
+        else{s.state.t6=v;}
+        SCENES.s06.render(s);
+      });
+    });
+    $('#s06-formula-btn').addEventListener('click',function(){
+      const box=$('#s06-formulas');
+      box.classList.toggle('on');
+      this.textContent=box.classList.contains('on')?'隐藏关系式':'显示关系式';
+    });
+  }
+};
+
+/* ================= S07 斜面重力 ================= */
+SCENES.s07={
+  max:0,labels:[],
+  render:function(s){
+    const th=s.state.t7,rad=th*Math.PI/180;
+    const B={x:150,y:500},L=500;
+    const T={x:B.x+L*Math.cos(rad),y:B.y-L*Math.sin(rad)};
+    const t=0.58;
+    const surface={x:B.x+t*(T.x-B.x),y:B.y+t*(T.y-B.y)};
+    const n={x:-Math.sin(rad),y:-Math.cos(rad)};
+    const off=30;
+    const C={x:surface.x+off*n.x,y:surface.y+off*n.y};
+    const scale=1.5,G=100;
+    const G1=G*Math.sin(rad),G2=G*Math.cos(rad);
+    const d1={x:-Math.cos(rad),y:Math.sin(rad)};
+    const d2={x:Math.sin(rad),y:Math.cos(rad)};
+    let g='';
+    // 斜面
+    g+='<polygon points="'+B.x+','+B.y+' '+T.x+','+T.y+' '+T.x+','+B.y+'" fill="#E6F0F7" stroke="#8FC5E8" stroke-width="3"/>';
+    g+='<line x1="'+B.x+'" y1="'+B.y+'" x2="780" y2="'+B.y+'" stroke="#D8D2C4" stroke-width="3"/>';
+    // 底角与直角
+    g+='<path d="M '+(B.x+46)+' '+B.y+' A 46 46 0 0 0 '+(B.x+46*Math.cos(rad))+' '+(B.y-46*Math.sin(rad))+'" fill="none" stroke="#2E86B8" stroke-width="2.5"/>';
+    g+=cnLabel(B.x+78*Math.cos(rad/2),B.y-78*Math.sin(rad/2),'θ',{size:25,color:'#2E86B8',anchor:'middle',bold:true});
+    // 物块
+    g+='<rect x="'+(C.x-55)+'" y="'+(C.y-32)+'" width="110" height="64" rx="8" fill="#FFFFFF" stroke="#0F4C81" stroke-width="4" transform="rotate('+(-th)+' '+C.x+' '+C.y+')"/>';
+    g+='<rect x="'+(C.x-42)+'" y="'+(C.y-23)+'" width="84" height="10" rx="4" fill="#8FC5E8" opacity=".5" transform="rotate('+(-th)+' '+C.x+' '+C.y+')"/>';
+    // 坐标轴
+    const axLen=150;
+    g+=arrow(C.x,C.y,C.x+axLen*d1.x,C.y+axLen*d1.y,{color:'#8FC5E8',w:2.5,head:12,hw:10});
+    g+=arrow(C.x,C.y,C.x+axLen*d2.x,C.y+axLen*d2.y,{color:'#8FC5E8',w:2.5,head:12,hw:10});
+    g+=cnLabel(C.x+(axLen+28)*d1.x,C.y+(axLen+28)*d1.y+18,'x',{size:23,color:'#2E86B8'});
+    g+=cnLabel(C.x+(axLen+28)*d2.x+8,C.y+(axLen+28)*d2.y+22,'y',{size:23,color:'#2E86B8'});
+    // 重力
+    g+=arrow(C.x,C.y,C.x,C.y+scale*G,{color:'#2A333E',w:9,head:26,hw:20});
+    g+=symLabel(C.x+16,C.y+scale*G+8,'G',null,{color:'#2A333E',size:34,anchor:'start'});
+    // 分力
+    const e1={x:C.x+scale*G1*d1.x,y:C.y+scale*G1*d1.y};
+    const e2={x:C.x+scale*G2*d2.x,y:C.y+scale*G2*d2.y};
+    g+=dash(C.x,C.y,e1.x,e1.y,{color:'#8A97A6',w:2});
+    g+=dash(C.x,C.y,e2.x,e2.y,{color:'#8A97A6',w:2});
+    g+=arrow(C.x,C.y,e1.x,e1.y,{color:'#E02020',w:7,head:22,hw:18});
+    g+=arrow(C.x,C.y,e2.x,e2.y,{color:'#E02020',w:7,head:22,hw:18});
+    g+=symLabel(e1.x-10,e1.y+26,'G',1,{color:'#C5391F',size:29,anchor:'middle'});
+    g+=symLabel(e2.x+14,e2.y+8,'G',2,{color:'#C5391F',size:29,anchor:'start'});
+    const Gend={x:C.x,y:C.y+scale*G};
+    g+=dash(e1.x,e1.y,Gend.x,Gend.y,{color:'#1B6FA3',w:2.8});
+    g+=dash(e2.x,e2.y,Gend.x,Gend.y,{color:'#1B6FA3',w:2.8});
+    g+='<circle cx="'+Gend.x+'" cy="'+Gend.y+'" r="7" fill="#2E86B8"/>';
+    g+=cnLabel(790,562,'G 是对角线，G1、G2 是邻边',{size:20,color:'#1B6FA3',anchor:'end'});
+    // 重力与 G2 夹角 θ
+    const rr=62;
+    const p1={x:C.x+rr*d2.x,y:C.y+rr*d2.y};
+    const p2={x:C.x,y:C.y+rr};
+    g+='<path d="M '+p1.x+' '+p1.y+' A '+rr+' '+rr+' 0 0 1 '+p2.x+' '+p2.y+'" fill="none" stroke="#C5391F" stroke-width="2"/>';
+    g+=cnLabel(C.x+22,C.y+88,'θ',{size:21,color:'#C5391F'});
+    $('#svg-s07').innerHTML=g;
+    $('#s07-ang').textContent=th;
+    $('#s07-range').value=th;
+    $('#s07-g1').textContent=fmt(G1);
+    $('#s07-g2').textContent=fmt(G2);
+    $$('[data-s07]').forEach(function(b){b.classList.toggle('on',+b.dataset.s07===th);});
+  },
+  init:function(s){
+    $('#s07-range').addEventListener('input',function(){s.state.t7=+this.value;SCENES.s07.render(s);});
+    $$('[data-s07]').forEach(function(b){b.addEventListener('click',function(){s.state.t7=+b.dataset.s07;SCENES.s07.render(s);});});
+    $('#s07-formula-btn').addEventListener('click',function(){
+      const box=$('#s07-formulas');
+      box.classList.toggle('on');
+      this.textContent=box.classList.contains('on')?'隐藏关系式':'显示关系式';
+    });
+  }
+};
+
+/* ================= S08 方法对比 ================= */
+SCENES.s08={
+  max:1,labels:['给出结论'],
+  render:function(){}
+};
+
+/* ================= S09 夹角 ================= */
+SCENES.s09={
+  max:1,labels:['得出结论'],
+  render:function(s){
+    const th=(s.state.curT9==null?120:s.state.curT9),rad=th*Math.PI/180;
+    const O={x:340,y:300},scale=1.55;
+    const L=50/Math.cos(rad/2)*scale;
+    const half=rad/2;
+    const P1={x:O.x+L*Math.cos(half),y:O.y-L*Math.sin(half)};
+    const P2={x:O.x+L*Math.cos(half),y:O.y+L*Math.sin(half)};
+    const PF={x:O.x+100*scale,y:O.y};
+    let g='';
+    // 夹角弧
+    const r=82;
+    g+='<path d="M '+(O.x+r*Math.cos(-half))+' '+(O.y+r*Math.sin(-half))+' A '+r+' '+r+' 0 0 1 '+(O.x+r*Math.cos(half))+' '+(O.y+r*Math.sin(half))+'" fill="none" stroke="#2E86B8" stroke-width="3"/>';
+    g+=cnLabel(O.x+(r+34)*Math.cos(half/2),O.y-(r+34)*Math.sin(half/2),'θ = '+th.toFixed(0)+'°',{size:23,color:'#2E86B8',anchor:'middle',bold:true});
+    // 虚线
+    g+=dash(P1.x,P1.y,PF.x,PF.y,{color:'#8A97A6',w:2.5});
+    g+=dash(P2.x,P2.y,PF.x,PF.y,{color:'#8A97A6',w:2.5});
+    // 分力
+    g+=arrow(O.x,O.y,P1.x,P1.y,{color:'#E02020',w:7,head:22,hw:18});
+    g+=arrow(O.x,O.y,P2.x,P2.y,{color:'#E02020',w:7,head:22,hw:18});
+    g+=symLabel((O.x+P1.x)/2-14,(O.y+P1.y)/2-6,'F',1,{color:'#C5391F',size:30,anchor:'end'});
+    g+=symLabel((O.x+P2.x)/2-14,(O.y+P2.y)/2+24,'F',2,{color:'#C5391F',size:30,anchor:'end'});
+    // 合力
+    g+=arrow(O.x,O.y,PF.x,PF.y,{color:'#0F4C81',w:9,head:26,hw:20});
+    g+=symLabel(PF.x+12,O.y+8,'F = 100 N',null,{color:'#0F4C81',size:27,anchor:'start'});
+    g+='<circle cx="'+O.x+'" cy="'+O.y+'" r="7" fill="#0F4C81"/>';
+    $('#svg-s09').innerHTML=g;
+    $('#s09-f').textContent=fmt(50/Math.cos(rad/2));
+    $$('[data-s09]').forEach(function(b){b.classList.toggle('on',+b.dataset.s09===s.state.t9);});
+  },
+  init:function(s){
+    s.state.t9=120;s.state.curT9=120;
+    $$('[data-s09]').forEach(function(b){b.addEventListener('click',function(){goAngle(s,+b.dataset.s09);});});
+  },
+  reset:function(s){s.state.t9=120;s.state.curT9=120;s.state.animating=false;}
+};
+function goAngle(s,target){
+  if(s.state.animating)return;
+  const from=(s.state.curT9==null?120:s.state.curT9);
+  s.state.t9=target;s.state.animating=true;
+  const t0=performance.now(),dur=520;
+  function frame(){
+    if(!s.state.animating)return;
+    const k=Math.min(1,(performance.now()-t0)/dur),e=easeInOut(k);
+    s.state.curT9=from+(target-from)*e;
+    SCENES.s09.render(s);
+    if(k<1)setTimeout(frame,16);else{s.state.curT9=target;s.state.animating=false;}
+  }
+  setTimeout(frame,16);
+}
+
+/* ================= 启动 ================= */
+function fmt(v){return (Math.abs(v)<0.05?0:v).toFixed(1);}
+function setReveals(root,step){
+  $$('.reveal',root).forEach(function(el){el.classList.toggle('on',(+el.dataset.step||0)<=step);});
+}
+const DEFAULT_STATE={t6:30,t7:30,t9:120,curT9:120,scheme:0,theta5b:-95};
+const slides=$$('.slide').map(function(el,i){
+  return {el:el,key:el.dataset.slide,idx:i,step:0,state:Object.assign({},DEFAULT_STATE)};
+});
+let cur=0;
+if(slides.length)slides[0].el.classList.add('active');
+
+function updateHud(){
+  const s=slides[cur],sc=SCENES[s.key];
+  $('#pageinfo').textContent='S'+String(cur+1).padStart(2,'0')+' / '+slides.length;
+  $$('#dots button').forEach(function(b,i){b.classList.toggle('on',i===cur);});
+  const btn=$('#btnNext');
+  if(s.step<sc.max){btn.textContent=sc.labels[s.step]||'下一步';}
+  else if(cur===slides.length-1){btn.textContent='重新开始';}
+  else{btn.textContent='下一屏';}
+  $('#btnPrev').disabled=(cur===0);
+  $('#btnReset').disabled=false;
+}
+function go(i){
+  if(i<0||i>=slides.length)return;
+  slides[cur].el.classList.remove('active');
+  cur=i;
+  slides[cur].el.classList.add('active');
+  updateHud();
+}
+function next(){
+  const s=slides[cur],sc=SCENES[s.key];
+  if(s.step<sc.max){s.step++;s.render();}
+  else if(cur<slides.length-1){go(cur+1);}
+  else{go(0);}
+}
+function resetScene(){
+  const s=slides[cur];
+  s.step=0;
+  Object.assign(s.state,DEFAULT_STATE);
+  if(SCENES[s.key].reset)SCENES[s.key].reset(s);
+  $$('.formula-box',s.el).forEach(function(b){b.classList.remove('on');});
+  const f6=$('#s06-formula-btn'),f7=$('#s07-formula-btn');
+  if(f6)f6.textContent='显示关系式';
+  if(f7)f7.textContent='显示关系式';
+  s.render();
+}
+function toggleFull(){
+  if(!document.fullscreenElement){
+    if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();
+  }else{
+    if(document.exitFullscreen)document.exitFullscreen();
+  }
+}
+slides.forEach(function(s){
+  s.render=function(){
+    SCENES[s.key].render(s);
+    setReveals(s.el,s.step);
+    updateHud();
+  };
+});
+Object.keys(SCENES).forEach(function(k){
+  const sc=SCENES[k];
+  if(sc.init){
+    const s=slides.filter(function(x){return x.key===k;})[0];
+    if(s)sc.init(s);
+  }
+});
+// 导航点
+slides.forEach(function(s,i){
+  const b=document.createElement('button');
+  b.setAttribute('role','tab');
+  b.setAttribute('aria-label','第'+(i+1)+'屏：'+s.el.querySelector('.title').textContent);
+  b.addEventListener('click',function(){go(i);});
+  $('#dots').appendChild(b);
+});
+$('#btnNext').addEventListener('click',next);
+$('#btnPrev').addEventListener('click',function(){go(cur-1);});
+$('#btnReset').addEventListener('click',resetScene);
+$('#btnFull').addEventListener('click',toggleFull);
+
+addEventListener('keydown',function(e){
+  const tag=document.activeElement?document.activeElement.tagName:'';
+  if(tag==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(e.key===' '){if(tag==='BUTTON')return;e.preventDefault();next();}
+  else if(e.key==='r'||e.key==='R'){resetScene();}
+  else if(e.key==='f'||e.key==='F'){toggleFull();}
+  else if(e.key==='Home'){go(0);}
+  else if(e.key==='End'){go(slides.length-1);}
+});
+
+slides.forEach(function(s){s.render();});
+updateHud();
+})();
+</script>
+</body>
+</html>

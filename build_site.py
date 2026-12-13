@@ -1,0 +1,1400 @@
+#!/usr/bin/env python3
+"""Build script for the High School Physics Interactive Courseware site."""
+
+from __future__ import annotations
+
+import html
+import json
+import pathlib
+import re
+import shutil
+
+SOURCE_DIR = pathlib.Path(r"E:\DSH Data\物理课件")
+SITE_DIR = pathlib.Path(__file__).resolve().parent
+DEMOS_DIR = SITE_DIR / "demos"
+CATALOG_PATH = SITE_DIR / "catalog.json"
+INDEX_PATH = SITE_DIR / "index.html"
+
+REPORT_COMMENT_RE = re.compile(
+    r"\s*<!--\s*(?:DSH|AGY)-REPORT:START\s*-->.*?<!--\s*(?:DSH|AGY)-REPORT:END\s*-->\s*",
+    re.IGNORECASE | re.DOTALL,
+)
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+
+MODULES: dict[str, dict[str, object]] = {
+    "必修一": {
+        "id": "bx1",
+        "order": 1,
+        "bg": "#eef2ff",
+        "fg": "#4338ca",
+        "border": "#c7d2fe",
+        "desc": "运动的描述、匀变速直线运动、相互作用、力与平衡、牛顿运动定律",
+    },
+    "必修二": {
+        "id": "bx2",
+        "order": 2,
+        "bg": "#e0f2fe",
+        "fg": "#0369a1",
+        "border": "#bae6fd",
+        "desc": "功和机械能、抛体运动、圆周运动、万有引力定律及航天",
+    },
+    "必修三": {
+        "id": "bx3",
+        "order": 3,
+        "bg": "#f3e8ff",
+        "fg": "#7e22ce",
+        "border": "#e9d5ff",
+        "desc": "静电力与电场强度、电势能与电势差、恒定电流、闭合电路、电磁场",
+    },
+    "选择性必修": {
+        "id": "xbx",
+        "order": 4,
+        "bg": "#d1fae5",
+        "fg": "#047857",
+        "border": "#a7f3d0",
+        "desc": "动量与机械波、光学、电磁感应与交变电流、热学与原子物理",
+    },
+    "通用专题": {
+        "id": "general",
+        "order": 5,
+        "bg": "#fef3c7",
+        "fg": "#b45309",
+        "border": "#fde68a",
+        "desc": "跨模块综合专题与拓展物理实验",
+    },
+}
+
+# Ordered curriculum mapping rules aligned with LuKe (2019, Liao Boqin).
+CURRICULUM_RULES: list[dict[str, object]] = [
+    # 必修一 (11 existing demos + general chapter keywords)
+    {
+        "keywords": ["打点计时器", "瞬时速度"],
+        "module": "必修一",
+        "chapter": "第1章 运动的描述 · 第3节 速度",
+        "sort_key": 103,
+        "title": "打点计时器与瞬时速度",
+        "tags": ["纸带测速", "极限思想", "Δx/Δt 逼近"],
+        "icon": "motion",
+    },
+    {
+        "keywords": ["微元法", "位移变化规律"],
+        "module": "必修一",
+        "chapter": "第2章 匀变速直线运动 · 第2节 位移变化规律",
+        "sort_key": 202,
+        "title": "匀变速直线运动 · 微元法",
+        "tags": ["v-t 图像面积", "微元累加", "位移公式"],
+        "icon": "graph",
+    },
+    {
+        "keywords": ["追及相遇"],
+        "module": "必修一",
+        "chapter": "第2章 匀变速直线运动 · 专题：追及与相遇",
+        "sort_key": 206,
+        "title": "追及相遇问题实验室",
+        "tags": ["v-t 图像", "临界共速", "相对位移"],
+        "icon": "motion",
+    },
+    {
+        "keywords": ["自由落体"],
+        "module": "必修一",
+        "chapter": "第2章 匀变速直线运动 · 第5节 自由落体运动",
+        "sort_key": 205,
+        "title": "",
+        "tags": ["重力加速度", "匀加速运动", "伽利略斜面"],
+        "icon": "gravity",
+    },
+    {
+        "keywords": ["重心"],
+        "module": "必修一",
+        "chapter": "第3章 相互作用 · 第1节 重力与重心",
+        "sort_key": 301,
+        "title": "重力与重心探究",
+        "tags": ["等效作用点", "悬挂法", "稳度分析"],
+        "icon": "gravity",
+    },
+    {
+        "keywords": ["弹簧弹力", "伸长量", "胡克"],
+        "module": "必修一",
+        "chapter": "第3章 相互作用 · 实验：探究弹簧弹力与伸长量",
+        "sort_key": 304,
+        "title": "探究弹簧弹力与伸长量关系",
+        "tags": ["胡克定律", "F-x 图像", "最小二乘拟合"],
+        "icon": "spring",
+    },
+    {
+        "keywords": ["摩擦力"],
+        "module": "必修一",
+        "chapter": "第3章 相互作用 · 第3节 摩擦力",
+        "sort_key": 303,
+        "title": "",
+        "tags": ["静摩擦力", "滑动摩擦力", "动摩擦因数"],
+        "icon": "balance",
+    },
+    {
+        "keywords": ["验证力的平行四边形定则"],
+        "module": "必修一",
+        "chapter": "第4章 力与平衡 · 第1节 力的合成（实验探究）",
+        "sort_key": 401,
+        "title": "验证力的平行四边形定则",
+        "tags": ["等效替代", "双弹簧测力计", "实验作图"],
+        "icon": "lab",
+    },
+    {
+        "keywords": ["力的合成"],
+        "module": "必修一",
+        "chapter": "第4章 力与平衡 · 第1节 科学探究：力的合成",
+        "sort_key": 402,
+        "title": "力的合成 · 平行四边形定则",
+        "tags": ["矢量合成", "合力与夹角", "等效替代"],
+        "icon": "vector",
+    },
+    {
+        "keywords": ["力的分解"],
+        "module": "必修一",
+        "chapter": "第4章 力与平衡 · 第2节 力的分解",
+        "sort_key": 403,
+        "title": "力的分解与按效果分解",
+        "tags": ["正交分解", "斜面效应", "平行四边形定则"],
+        "icon": "vector",
+    },
+    {
+        "keywords": ["共点力的平衡"],
+        "module": "必修一",
+        "chapter": "第4章 力与平衡 · 第3节 共点力的平衡",
+        "sort_key": 404,
+        "title": "共点力的平衡条件",
+        "tags": ["受力分析", "动态平衡", "矢量三角形"],
+        "icon": "balance",
+    },
+    {
+        "keywords": ["加速度与力", "牛顿第二"],
+        "module": "必修一",
+        "chapter": "第5章 牛顿运动定律 · 第2节 探究 a 与 F、m 的关系",
+        "sort_key": 502,
+        "title": "探究加速度与力、质量的关系",
+        "tags": ["控制变量法", "补偿阻力", "a-1/m 图像"],
+        "icon": "lab",
+    },
+    {
+        "keywords": ["超重与失重"],
+        "module": "必修一",
+        "chapter": "第5章 牛顿运动定律 · 第5节 超重与失重",
+        "sort_key": 505,
+        "title": "超重与失重课堂互动",
+        "tags": ["视重与实重", "加速度方向", "完全失重"],
+        "icon": "elevator",
+    },
+    # 必修二 (功和机械能 / 抛体运动 / 圆周运动 / 万有引力)
+    {
+        "keywords": ["功和功率", "动能定理", "机械能守恒", "重力势能", "弹性势能"],
+        "module": "必修二",
+        "chapter": "第1章 功和机械能",
+        "sort_key": 601,
+        "title": "",
+        "tags": ["功与能", "动能定理", "机械能守恒"],
+        "icon": "graph",
+    },
+    {
+        "keywords": ["平抛", "斜抛", "抛体", "曲线运动", "小船过河", "运动的合成与分解"],
+        "module": "必修二",
+        "chapter": "第2章 抛体运动",
+        "sort_key": 602,
+        "title": "",
+        "tags": ["运动合成与分解", "平抛轨迹", "独立性原理"],
+        "icon": "motion",
+    },
+    {
+        "keywords": ["圆周运动", "向心力", "向心加速度", "角速度", "线速度"],
+        "module": "必修二",
+        "chapter": "第3章 圆周运动",
+        "sort_key": 603,
+        "title": "",
+        "tags": ["匀速圆周运动", "向心力", "离心现象"],
+        "icon": "vector",
+    },
+    {
+        "keywords": ["万有引力", "开普勒", "天体", "航天", "宇宙速度", "双星"],
+        "module": "必修二",
+        "chapter": "第4章 万有引力定律及航天",
+        "sort_key": 604,
+        "title": "",
+        "tags": ["开普勒定律", "万有引力", "轨道与变轨"],
+        "icon": "gravity",
+    },
+    # 必修三 (电场 / 恒定电流 / 闭合电路 / 电磁场)
+    {
+        "keywords": ["库仑", "电场强度", "电场线", "静电"],
+        "module": "必修三",
+        "chapter": "第1章 静电力与电场强度",
+        "sort_key": 701,
+        "title": "",
+        "tags": ["库仑定律", "电场强度", "电场线"],
+        "icon": "vector",
+    },
+    {
+        "keywords": ["电势能", "电势差", "等势面", "电容器", "带电粒子在电场"],
+        "module": "必修三",
+        "chapter": "第2章 电势能与电势差",
+        "sort_key": 702,
+        "title": "",
+        "tags": ["电势差", "等势面", "类平抛偏转"],
+        "icon": "graph",
+    },
+    {
+        "keywords": ["欧姆定律", "电阻", "伏安特性", "多用电表", "闭合电路", "电动势"],
+        "module": "必修三",
+        "chapter": "第3–4章 恒定电流与闭合电路",
+        "sort_key": 703,
+        "title": "",
+        "tags": ["闭合电路", "路端电压", "电功率"],
+        "icon": "lab",
+    },
+    {
+        "keywords": ["磁场", "磁感应强度", "电磁波"],
+        "module": "必修三",
+        "chapter": "第5章 初识电磁场与电磁波",
+        "sort_key": 705,
+        "title": "",
+        "tags": ["磁场", "磁感线", "电磁波"],
+        "icon": "motion",
+    },
+    # 选择性必修 (选必1 / 选必2 / 选必3)
+    {
+        "keywords": ["动量", "冲量", "碰撞", "反冲"],
+        "module": "选择性必修",
+        "chapter": "选择性必修第一册 · 第1章 动量及其守恒定律",
+        "sort_key": 801,
+        "title": "",
+        "tags": ["动量定理", "动量守恒", "碰撞模型"],
+        "icon": "motion",
+    },
+    {
+        "keywords": ["简谐", "单摆", "机械振动", "共振", "机械波", "多普勒"],
+        "module": "选择性必修",
+        "chapter": "选择性必修第一册 · 第2–3章 机械振动与机械波",
+        "sort_key": 802,
+        "title": "",
+        "tags": ["简谐运动", "波的图像", "干涉与衍射"],
+        "icon": "graph",
+    },
+    {
+        "keywords": ["折射", "全反射", "双缝干涉", "光的干涉", "衍射", "偏振"],
+        "module": "选择性必修",
+        "chapter": "选择性必修第一册 · 第4–5章 几何与物理光学",
+        "sort_key": 804,
+        "title": "",
+        "tags": ["折射定律", "全反射", "波动光学"],
+        "icon": "lab",
+    },
+    {
+        "keywords": ["安培力", "洛伦兹力", "回旋加速器", "质谱仪", "电磁感应", "法拉第", "楞次", "交变电流", "变压器", "传感器"],
+        "module": "选择性必修",
+        "chapter": "选择性必修第二册 · 磁场与电磁感应",
+        "sort_key": 811,
+        "title": "",
+        "tags": ["洛伦兹力", "电磁感应", "交变电流"],
+        "icon": "vector",
+    },
+    {
+        "keywords": ["分子动理论", "理想气体", "热力学", "原子结构", "原子核", "光电效应", "波粒二象性"],
+        "module": "选择性必修",
+        "chapter": "选择性必修第三册 · 热学与近代物理",
+        "sort_key": 821,
+        "title": "",
+        "tags": ["气体定律", "热力学定律", "波粒二象性"],
+        "icon": "lab",
+    },
+]
+
+SVG_ICONS: dict[str, str] = {
+    "motion": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M3 17h13"/><path d="M13 13l4 4-4 4"/><circle cx="7" cy="9" r="3"/>'
+        '<path d="M12 9h8"/></svg>'
+    ),
+    "graph": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M3 3v18h18"/><path d="M6 16l5-6 4 3 5-7"/></svg>'
+    ),
+    "gravity": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<circle cx="12" cy="8" r="4"/><path d="M12 12v8"/><path d="M9 17l3 3 3-3"/>'
+        '<path d="M4 21h16"/></svg>'
+    ),
+    "spring": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M6 3h12"/><path d="M12 3v3l-4 2.5 8 3-8 3 8 3-4 2.5V21"/>'
+        '<rect x="8" y="19" width="8" height="3" rx="1"/></svg>'
+    ),
+    "vector": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M4 19L19 5"/><path d="M13 5h6v6"/><path d="M4 19h13"/>'
+        '<path d="M4 19V7" stroke-dasharray="2.5 2.5"/></svg>'
+    ),
+    "balance": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M12 4v16"/><path d="M5 8h14"/><path d="M5 8l-2 6h4z"/>'
+        '<path d="M19 8l-2 6h4z"/><path d="M8 20h8"/></svg>'
+    ),
+    "lab": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M9 3h6"/><path d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>'
+        '<path d="M7.5 14h9"/></svg>'
+    ),
+    "elevator": (
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M12 8v8"/>'
+        '<path d="M9 11l3-3 3 3"/></svg>'
+    ),
+}
+
+
+def clean_demo_html(text: str) -> str:
+    """Strip DSH-REPORT and AGY-REPORT trailing/embedded inspection blocks."""
+    cleaned = REPORT_COMMENT_RE.sub("\n", text)
+    cleaned = cleaned.replace("\r\n", "\n").replace("\r", "\n").rstrip() + "\n"
+    return cleaned
+
+
+def extract_title(text: str, fallback_stem: str) -> str:
+    """Extract <title> text or fall back to filename stem."""
+    match = TITLE_RE.search(text)
+    if not match:
+        return fallback_stem
+    raw = html.unescape(re.sub(r"\s+", " ", match.group(1))).strip()
+    return raw or fallback_stem
+
+
+def polish_title(raw_title: str, fallback_stem: str) -> str:
+    """Clean repetitive suffixes from raw <title> when generating display titles."""
+    cleaned = re.split(r"[·｜|—]", raw_title)[0].strip()
+    return cleaned or fallback_stem
+
+
+def classify_demo(filename: str, raw_title: str) -> dict[str, object]:
+    """Classify a courseware HTML file according to LuKe (2019) high school physics."""
+    stem = pathlib.Path(filename).stem
+    haystack = f"{stem} {raw_title}"
+
+    for rule in CURRICULUM_RULES:
+        keywords = rule["keywords"]
+        if any(kw in haystack for kw in keywords):
+            module_name = str(rule["module"])
+            mod_meta = MODULES[module_name]
+            display_title = str(rule["title"]) or polish_title(raw_title, stem)
+            return {
+                "module": module_name,
+                "module_id": mod_meta["id"],
+                "module_order": mod_meta["order"],
+                "chapter": rule["chapter"],
+                "sort_key": rule["sort_key"],
+                "title": display_title,
+                "tags": list(rule["tags"]),
+                "icon": str(rule["icon"]),
+            }
+
+    mod_meta = MODULES["通用专题"]
+    return {
+        "module": "通用专题",
+        "module_id": mod_meta["id"],
+        "module_order": mod_meta["order"],
+        "chapter": "物理专题与实验拓展",
+        "sort_key": 900,
+        "title": polish_title(raw_title, stem),
+        "tags": ["互动演示", "物理探究", "单文件 HTML"],
+        "icon": "lab",
+    }
+
+
+def sync_demos() -> list[dict[str, object]]:
+    """Copy and sanitize HTML demos from SOURCE_DIR to DEMOS_DIR."""
+    if not SOURCE_DIR.is_dir():
+        raise FileNotFoundError(f"Source directory not found: {SOURCE_DIR}")
+
+    DEMOS_DIR.mkdir(parents=True, exist_ok=True)
+    source_files = sorted(SOURCE_DIR.glob("*.html"), key=lambda p: p.name)
+    source_names = {p.name for p in source_files}
+
+    # Remove stale files in demos/ that no longer exist in SOURCE_DIR
+    for existing in DEMOS_DIR.glob("*.html"):
+        if existing.name not in source_names:
+            existing.unlink()
+
+    items: list[dict[str, object]] = []
+    for src in source_files:
+        raw_text = src.read_text(encoding="utf-8-sig")
+        cleaned_text = clean_demo_html(raw_text)
+        dest = DEMOS_DIR / src.name
+        dest.write_text(cleaned_text, encoding="utf-8", newline="\n")
+
+        size_bytes = dest.stat().st_size
+        size_kb = round(size_bytes / 1024, 1)
+        raw_title = extract_title(cleaned_text, src.stem)
+        meta = classify_demo(src.name, raw_title)
+
+        tags: list[str] = list(meta["tags"])
+        search_tokens = [
+            str(meta["title"]),
+            raw_title,
+            str(meta["module"]),
+            str(meta["chapter"]),
+            src.stem,
+            *tags,
+        ]
+        items.append(
+            {
+                "filename": src.name,
+                "title": meta["title"],
+                "raw_title": raw_title,
+                "module": meta["module"],
+                "module_id": meta["module_id"],
+                "module_order": meta["module_order"],
+                "chapter": meta["chapter"],
+                "sort_key": meta["sort_key"],
+                "tags": tags,
+                "icon": meta["icon"],
+                "size_bytes": size_bytes,
+                "size_kb": size_kb,
+                "href": f"./demos/{src.name}",
+                "search_text": " ".join(search_tokens).lower(),
+            }
+        )
+
+    items.sort(key=lambda item: (int(item["module_order"]), int(item["sort_key"]), str(item["filename"])))
+    return items
+
+
+def build_catalog(items: list[dict[str, object]]) -> dict[str, object]:
+    """Assemble catalog metadata dictionary and write catalog.json."""
+    module_counts: dict[str, int] = {}
+    for item in items:
+        mod = str(item["module"])
+        module_counts[mod] = module_counts.get(mod, 0) + 1
+
+    active_modules = [
+        {
+            "name": name,
+            "id": meta["id"],
+            "order": meta["order"],
+            "count": module_counts[name],
+            "bg": meta["bg"],
+            "fg": meta["fg"],
+            "border": meta["border"],
+            "desc": meta["desc"],
+        }
+        for name, meta in sorted(MODULES.items(), key=lambda kv: int(kv[1]["order"]))
+        if name in module_counts
+    ]
+
+    catalog = {
+        "site": {
+            "title": "高中物理互动课件库",
+            "subtitle": "鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载",
+            "edition": "鲁科版（2019 版，廖伯琴主编）",
+            "total": len(items),
+        },
+        "modules": active_modules,
+        "items": items,
+    }
+    CATALOG_PATH.write_text(
+        json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return catalog
+
+
+def render_module_pills(modules: list[dict[str, object]], total: int) -> str:
+    """Render filter capsule buttons for modules that actually contain demos."""
+    parts = [
+        f'<button type="button" class="filter-pill is-active" data-module="ALL" aria-pressed="true">'
+        f'<span>全部</span><span class="pill-count">{total}</span></button>'
+    ]
+    for mod in modules:
+        name = html.escape(str(mod["name"]))
+        count = int(mod["count"])
+        parts.append(
+            f'<button type="button" class="filter-pill" data-module="{name}" aria-pressed="false">'
+            f'<span>{name}</span><span class="pill-count">{count}</span></button>'
+        )
+    return "\n          ".join(parts)
+
+
+def render_cards(items: list[dict[str, object]]) -> str:
+    """Render initial SSR card markup so page works cleanly even before/without JS."""
+    cards: list[str] = []
+    for item in items:
+        mod_name = str(item["module"])
+        mod_id = str(item["module_id"])
+        title = html.escape(str(item["title"]))
+        chapter = html.escape(str(item["chapter"]))
+        filename = html.escape(str(item["filename"]))
+        href = html.escape(str(item["href"]))
+        size_kb = f'{float(item["size_kb"]):.1f} KB'
+        icon_svg = SVG_ICONS.get(str(item["icon"]), SVG_ICONS["lab"])
+        tags_html = "".join(
+            f'<span class="tag-chip">{html.escape(str(tag))}</span>'
+            for tag in list(item["tags"])[:3]
+        )
+        cards.append(
+            f"""      <article class="course-card glass-surface" data-module="{html.escape(mod_name)}" data-filename="{filename}">
+        <div class="card-head">
+          <div class="card-meta">
+            <span class="module-badge badge-{html.escape(mod_id)}">{html.escape(mod_name)}</span>
+            <span class="size-badge">{size_kb}</span>
+          </div>
+          <span class="icon-box badge-{html.escape(mod_id)}" aria-hidden="true">
+            {icon_svg}
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="card-chapter">{chapter}</p>
+          <h2 class="card-title">{title}</h2>
+          <div class="tag-row">{tags_html}</div>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="{href}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>在线演示</span>
+          </a>
+          <a class="btn btn-secondary" href="{href}" download="{filename}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+            <span>下载离线版</span>
+          </a>
+        </div>
+      </article>"""
+        )
+    return "\n".join(cards)
+
+
+def build_index_html(catalog: dict[str, object]) -> None:
+    """Generate responsive glassmorphism index.html with embedded catalog JSON."""
+    items: list[dict[str, object]] = list(catalog["items"])  # type: ignore[arg-type]
+    modules: list[dict[str, object]] = list(catalog["modules"])  # type: ignore[arg-type]
+    total = len(items)
+
+    safe_json = json.dumps(catalog, ensure_ascii=False).replace("</", "<\\/")
+    pills_html = render_module_pills(modules, total)
+    cards_html = render_cards(items)
+
+    html_doc = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高中物理互动课件库 · 鲁科版（2019）</title>
+  <style>
+    :root {{
+      --font-sans: "Microsoft YaHei", "Noto Sans SC", "SimHei", sans-serif;
+      --font-mono: "Consolas", "Cambria Math", monospace;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-border-hover: rgba(255, 255, 255, 0.98);
+      --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.06);
+      --glass-shadow-hover: 0 16px 40px rgba(31, 38, 135, 0.12);
+      --primary-grad: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+      --focus-ring: #4f46e5;
+      --radius-lg: 20px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }}
+
+    *, *::before, *::after {{
+      box-sizing: border-box;
+    }}
+
+    html, body {{
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: clip;
+    }}
+
+    body {{
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }}
+
+    .aurora-bg {{
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }}
+
+    .aurora-blob {{
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(80px);
+      pointer-events: none;
+      opacity: 0.48;
+    }}
+
+    .blob-1 {{
+      width: 420px;
+      height: 420px;
+      top: -110px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.42) 0%, rgba(99, 102, 241, 0) 70%);
+    }}
+
+    .blob-2 {{
+      width: 460px;
+      height: 460px;
+      top: 16%;
+      right: -130px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.36) 0%, rgba(14, 165, 233, 0) 70%);
+    }}
+
+    .blob-3 {{
+      width: 400px;
+      height: 400px;
+      bottom: -120px;
+      left: 28%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.30) 0%, rgba(16, 185, 129, 0) 70%);
+    }}
+
+    .page-shell {{
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }}
+
+    .glass-surface {{
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }}
+
+    .hero-panel {{
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      margin-bottom: 24px;
+    }}
+
+    .hero-top {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }}
+
+    .hero-title-wrap {{
+      min-width: 0;
+      flex: 1 1 320px;
+    }}
+
+    .hero-kicker {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #4338ca;
+      background: rgba(238, 242, 255, 0.88);
+      border: 1px solid rgba(199, 210, 254, 0.9);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      margin-bottom: 10px;
+    }}
+
+    h1 {{
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }}
+
+    .hero-subtitle {{
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }}
+
+    .stats-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+
+    .stats-num {{
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #4338ca;
+    }}
+
+    .toolbar {{
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }}
+
+    .search-row {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }}
+
+    .search-box {{
+      position: relative;
+      flex: 1 1 320px;
+      min-width: 0;
+    }}
+
+    .search-icon {{
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+      display: flex;
+    }}
+
+    .search-input {{
+      width: 100%;
+      height: 44px;
+      padding: 0 42px 0 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }}
+
+    .search-input::placeholder {{
+      color: #64748b;
+    }}
+
+    .search-input:focus-visible {{
+      outline: none;
+      border-color: #4f46e5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+    }}
+
+    .clear-btn {{
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(226, 232, 240, 0.7);
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }}
+
+    .clear-btn[hidden] {{
+      display: none;
+    }}
+
+    .clear-btn:hover {{
+      background: rgba(203, 213, 225, 0.95);
+      color: #0f172a;
+    }}
+
+    .clear-btn:focus-visible,
+    .filter-pill:focus-visible,
+    .btn:focus-visible,
+    .reset-btn:focus-visible {{
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }}
+
+    .filter-pills {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }}
+
+    .filter-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 9999px;
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      color: #334155;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }}
+
+    .filter-pill:hover {{
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(148, 163, 184, 0.9);
+      color: #0f172a;
+    }}
+
+    .filter-pill.is-active {{
+      background: var(--primary-grad);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+    }}
+
+    .pill-count {{
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }}
+
+    .filter-pill.is-active .pill-count {{
+      background: rgba(255, 255, 255, 0.22);
+    }}
+
+    .card-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }}
+
+    .course-card {{
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }}
+
+    .course-card:hover {{
+      transform: translateY(-4px);
+      background: var(--glass-bg-strong);
+      border-color: var(--glass-border-hover);
+      box-shadow: var(--glass-shadow-hover);
+    }}
+
+    .course-card[hidden] {{
+      display: none;
+    }}
+
+    .card-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+
+    .card-meta {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }}
+
+    .module-badge {{
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }}
+
+    .badge-bx1 {{ background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }}
+    .badge-bx2 {{ background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }}
+    .badge-bx3 {{ background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }}
+    .badge-xbx {{ background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }}
+    .badge-general {{ background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }}
+
+    .size-badge {{
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(241, 245, 249, 0.85);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }}
+
+    .icon-box {{
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }}
+
+    .card-body {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }}
+
+    .card-chapter {{
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }}
+
+    .card-title {{
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #0f172a;
+      overflow-wrap: anywhere;
+    }}
+
+    .tag-row {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }}
+
+    .tag-chip {{
+      font-size: 12px;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(203, 213, 225, 0.75);
+      padding: 3px 9px;
+      border-radius: 8px;
+      line-height: 1.35;
+    }}
+
+    .card-actions {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 2px;
+    }}
+
+    .btn {{
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      min-width: 0;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease, filter 0.18s ease;
+    }}
+
+    .btn-primary {{
+      background: var(--primary-grad);
+      color: #ffffff;
+      border: 1px solid transparent;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }}
+
+    .btn-primary:hover {{
+      filter: brightness(1.06);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+    }}
+
+    .btn-secondary {{
+      background: rgba(255, 255, 255, 0.86);
+      color: #1e293b;
+      border: 1px solid rgba(203, 213, 225, 0.92);
+    }}
+
+    .btn-secondary:hover {{
+      background: #ffffff;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }}
+
+    .empty-state {{
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      margin-top: 8px;
+    }}
+
+    .empty-state[hidden] {{
+      display: none;
+    }}
+
+    .empty-icon {{
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: rgba(238, 242, 255, 0.9);
+      color: #4338ca;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }}
+
+    .empty-title {{
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }}
+
+    .empty-desc {{
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }}
+
+    .reset-btn {{
+      height: 40px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--primary-grad);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }}
+
+    .reset-btn:hover {{
+      filter: brightness(1.06);
+    }}
+
+    .site-footer {{
+      margin-top: 28px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }}
+
+    @media (max-width: 640px) {{
+      .page-shell {{
+        padding: 16px 14px 28px;
+      }}
+
+      .hero-panel {{
+        padding: 18px 16px;
+        border-radius: 16px;
+      }}
+
+      .course-card {{
+        padding: 16px;
+        border-radius: 16px;
+      }}
+
+      .card-actions {{
+        gap: 8px;
+      }}
+
+      .btn {{
+        font-size: 13px;
+        padding: 0 8px;
+      }}
+    }}
+
+    @media (prefers-reduced-motion: reduce) {{
+      .course-card,
+      .btn,
+      .filter-pill,
+      .search-input,
+      .clear-btn {{
+        transition: none;
+      }}
+
+      .course-card:hover {{
+        transform: none;
+      }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+
+  <div class="page-shell">
+    <header class="hero-panel glass-surface">
+      <div class="hero-top">
+        <div class="hero-title-wrap">
+          <div class="hero-kicker">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.2"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
+              <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+            </svg>
+            <span>高中物理互动演示资源站</span>
+          </div>
+          <h1>高中物理互动课件库</h1>
+          <p class="hero-subtitle">鲁科版（2019） · 单文件 HTML 在线直连演示与离线下载</p>
+        </div>
+        <div class="stats-pill" id="stats-pill" aria-live="polite">
+          <span>显示</span>
+          <span class="stats-num" id="visible-count">{total}</span>
+          <span>/ 共</span>
+          <span class="stats-num" id="total-count">{total}</span>
+          <span>个课件</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M20 20l-3.5-3.5"/>
+              </svg>
+            </span>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="搜索课件标题、章节或知识点（如：平抛、平衡、超重、弹簧）…"
+              aria-label="搜索课件标题、章节或知识点"
+              autocomplete="off"
+            >
+            <button id="clear-search" class="clear-btn" type="button" aria-label="清空搜索关键词" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <nav class="filter-pills" id="filter-pills" aria-label="按鲁科版教材模块筛选">
+          {pills_html}
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="card-grid" id="card-grid" aria-label="物理互动课件列表">
+{cards_html}
+      </section>
+
+      <section class="empty-state glass-surface" id="empty-state" hidden aria-live="polite">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.5-3.5"/>
+            <path d="M8.5 11h5"/>
+          </svg>
+        </div>
+        <h2 class="empty-title">未找到匹配的互动课件</h2>
+        <p class="empty-desc">当前筛选条件或关键词没有命中课件，可尝试更换关键词或重置筛选。</p>
+        <button type="button" class="reset-btn" id="reset-filters">重置筛选</button>
+      </section>
+    </main>
+
+    <footer class="site-footer glass-surface">
+      离线说明：所有课件均为零外链单文件 HTML，支持下载后离线双击运行，或直接在本地通过浏览器打开本目录 index.html 使用。
+    </footer>
+  </div>
+
+  <script id="catalog-data" type="application/json">{safe_json}</script>
+  <script>
+    (function () {{
+      "use strict";
+
+      var dataEl = document.getElementById("catalog-data");
+      if (!dataEl) return;
+
+      var catalog;
+      try {{
+        catalog = JSON.parse(dataEl.textContent || "{{}}");
+      }} catch (err) {{
+        return;
+      }}
+
+      var items = Array.isArray(catalog.items) ? catalog.items : [];
+      var itemByFilename = Object.create(null);
+      for (var i = 0; i < items.length; i += 1) {{
+        itemByFilename[items[i].filename] = items[i];
+      }}
+
+      var searchInput = document.getElementById("search-input");
+      var clearBtn = document.getElementById("clear-search");
+      var filterPillsEl = document.getElementById("filter-pills");
+      var cardGrid = document.getElementById("card-grid");
+      var emptyState = document.getElementById("empty-state");
+      var resetBtn = document.getElementById("reset-filters");
+      var visibleCountEl = document.getElementById("visible-count");
+      var totalCountEl = document.getElementById("total-count");
+
+      var cards = cardGrid ? Array.prototype.slice.call(cardGrid.querySelectorAll(".course-card")) : [];
+      var activeModule = "ALL";
+      var searchQuery = "";
+
+      if (totalCountEl) {{
+        totalCountEl.textContent = String(items.length || cards.length);
+      }}
+
+      function applyFilter() {{
+        var q = searchQuery.trim().toLowerCase();
+        var visibleCount = 0;
+
+        for (var j = 0; j < cards.length; j += 1) {{
+          var card = cards[j];
+          var filename = card.getAttribute("data-filename") || "";
+          var mod = card.getAttribute("data-module") || "";
+          var meta = itemByFilename[filename];
+          var haystack = meta && meta.search_text ? meta.search_text : (card.textContent || "").toLowerCase();
+
+          var matchModule = activeModule === "ALL" || mod === activeModule;
+          var matchQuery = !q || haystack.indexOf(q) !== -1;
+          var visible = matchModule && matchQuery;
+
+          card.hidden = !visible;
+          if (visible) visibleCount += 1;
+        }}
+
+        if (visibleCountEl) {{
+          visibleCountEl.textContent = String(visibleCount);
+        }}
+        if (emptyState) {{
+          emptyState.hidden = visibleCount !== 0;
+        }}
+        if (clearBtn) {{
+          clearBtn.hidden = searchQuery.length === 0;
+        }}
+      }}
+
+      if (filterPillsEl) {{
+        filterPillsEl.addEventListener("click", function (event) {{
+          var target = event.target;
+          var pill = target && target.closest ? target.closest(".filter-pill") : null;
+          if (!pill) return;
+
+          activeModule = pill.getAttribute("data-module") || "ALL";
+          var allPills = filterPillsEl.querySelectorAll(".filter-pill");
+          for (var k = 0; k < allPills.length; k += 1) {{
+            var isCurrent = allPills[k] === pill;
+            allPills[k].classList.toggle("is-active", isCurrent);
+            allPills[k].setAttribute("aria-pressed", isCurrent ? "true" : "false");
+          }}
+          applyFilter();
+        }});
+      }}
+
+      if (searchInput) {{
+        searchInput.addEventListener("input", function () {{
+          searchQuery = searchInput.value || "";
+          applyFilter();
+        }});
+      }}
+
+      if (clearBtn) {{
+        clearBtn.addEventListener("click", function () {{
+          searchQuery = "";
+          if (searchInput) {{
+            searchInput.value = "";
+            searchInput.focus();
+          }}
+          applyFilter();
+        }});
+      }}
+
+      if (resetBtn) {{
+        resetBtn.addEventListener("click", function () {{
+          activeModule = "ALL";
+          searchQuery = "";
+          if (searchInput) searchInput.value = "";
+          if (filterPillsEl) {{
+            var allPills = filterPillsEl.querySelectorAll(".filter-pill");
+            for (var k = 0; k < allPills.length; k += 1) {{
+              var isAll = allPills[k].getAttribute("data-module") === "ALL";
+              allPills[k].classList.toggle("is-active", isAll);
+              allPills[k].setAttribute("aria-pressed", isAll ? "true" : "false");
+            }}
+          }}
+          applyFilter();
+        }});
+      }}
+
+      applyFilter();
+    }})();
+  </script>
+</body>
+</html>
+"""
+    INDEX_PATH.write_text(html_doc, encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    items = sync_demos()
+    catalog = build_catalog(items)
+    build_index_html(catalog)
+    print(f"Built site with {len(items)} demos -> {SITE_DIR}")
+
+
+if __name__ == "__main__":
+    main()

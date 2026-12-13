@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>重心 · 高中物理必修一</title>
+<style>
+:root{
+  --ink:#123c3a;
+  --ink-soft:#355957;
+  --muted:#5d7370;
+  --teal:#0d9488;
+  --teal-deep:#0f766e;
+  --teal-soft:#ccfbf1;
+  --mint:#f0fdfa;
+  --mint-deep:#dff7f1;
+  --card:#ffffff;
+  --amber:#d97706;
+  --amber-soft:#fff4dc;
+  --red:#dc2626;
+  --red-soft:#fee2e2;
+  --blue:#0ea5e9;
+  --blue-deep:#0369a1;
+  --line:#c8e8e2;
+  --line-strong:#9ed8cd;
+  --shadow:0 22px 60px rgba(15,23,42,.16);
+  --shadow-soft:0 10px 28px rgba(15,23,42,.08);
+  --radius:24px;
+  --font-cn:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  --font-en:"Segoe UI","Arial",sans-serif;
+  --ease:cubic-bezier(.22,.8,.26,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--font-cn);
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 14%,rgba(13,148,136,.15),transparent 34%),
+    radial-gradient(circle at 88% 82%,rgba(217,119,6,.10),transparent 30%),
+    linear-gradient(145deg,#f5fbfa 0%,#eaf7f4 48%,#f8fbf9 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.40;
+  background-image:
+    linear-gradient(rgba(13,148,136,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(13,148,136,.07) 1px,transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(circle at center,#000 10%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at center,#000 10%,transparent 78%);
+}
+button,input{font:inherit}
+button{color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{
+  outline:3px solid rgba(217,119,6,.85);
+  outline-offset:3px;
+}
+button{cursor:pointer}
+svg{display:block}
+.deck{
+  position:relative;
+  width:1440px;
+  height:810px;
+  flex:0 0 auto;
+  aspect-ratio:16/9;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border:1px solid rgba(13,148,136,.24);
+  border-radius:30px;
+  background:rgba(255,255,255,.86);
+  box-shadow:0 34px 90px rgba(15,23,42,.18),0 2px 0 rgba(255,255,255,.8) inset;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  transform:scale(var(--deck-scale,1));
+  transform-origin:center center;
+  will-change:transform;
+}
+.topbar{
+  flex:0 0 68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:0 44px;
+  border-bottom:1px solid rgba(158,216,205,.55);
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.74));
+}
+.brand{display:flex;align-items:center;gap:13px;min-width:190px}
+.brand-mark{
+  position:relative;
+  width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--teal-deep),#14b8a6);
+  color:white;
+  font:800 21px/1 var(--font-en);
+  box-shadow:0 8px 18px rgba(13,148,136,.28);
+}
+.brand-mark::before,.brand-mark::after{
+  content:"";
+  position:absolute;
+  inset:6px;
+  border:1px solid rgba(255,255,255,.5);
+  border-radius:50%;
+}
+.brand-mark::after{
+  width:5px;height:5px;inset:auto;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  background:white;border:0;
+}
+.brand-copy{display:flex;flex-direction:column;line-height:1.1}
+.kicker{font:700 12.5px/1.2 var(--font-cn);letter-spacing:.14em;color:var(--muted)}
+.brand-title{font-size:22px;font-weight:800;letter-spacing:.05em;margin-top:4px}
+.topbar-meta{
+  display:flex;align-items:center;gap:12px;
+  font-size:16px;color:var(--muted);font-weight:600;
+  white-space:nowrap;
+}
+.topbar-meta .slash{width:1px;height:16px;background:var(--line-strong)}
+.topbar-meta strong{color:var(--ink);font-weight:800}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.78);
+  display:grid;place-items:center;
+  transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease);
+}
+.icon-btn:hover{background:var(--mint);border-color:var(--line-strong);transform:translateY(-1px)}
+.icon-btn svg{width:18px;height:18px}
+.stage{position:relative;flex:1 1 auto;min-height:0}
+.scene{
+  position:absolute;inset:0;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(14px);
+  transition:opacity .46s var(--ease),transform .46s var(--ease),visibility .46s;
+  overflow:hidden;
+}
+.scene.is-active{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.scene-inner{
+  height:100%;
+  padding:28px 64px 26px;
+}
+.eyebrow{
+  display:flex;align-items:center;gap:10px;
+  color:var(--teal-deep);
+  font-size:16px;
+  font-weight:800;
+  letter-spacing:.13em;
+}
+.eyebrow .index{
+  display:grid;place-items:center;
+  min-width:32px;height:26px;padding:0 8px;
+  border-radius:999px;
+  background:var(--teal-deep);
+  color:white;
+  font:700 13px/1 var(--font-en);
+  letter-spacing:.04em;
+}
+.display{
+  margin:14px 0 0;
+  font-size:64px;
+  line-height:1.08;
+  letter-spacing:-.035em;
+  font-weight:800;
+  color:var(--ink);
+}
+.display em{font-style:normal;color:var(--teal-deep);position:relative;white-space:nowrap}
+.display em::after{
+  content:"";
+  position:absolute;left:-2%;right:-2%;bottom:.02em;height:.19em;
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(45,212,191,.34),rgba(217,119,6,.20));
+  z-index:-1;
+}
+.lead{
+  margin:20px 0 0;
+  max-width:31em;
+  color:var(--ink-soft);
+  font-size:23px;
+  line-height:1.7;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tag{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:999px;
+  font-size:15px;font-weight:700;
+  color:var(--teal-deep);background:var(--teal-soft);
+  border:1px solid rgba(13,148,136,.18);
+}
+.tag.amber{color:#8a4b08;background:var(--amber-soft);border-color:rgba(217,119,6,.22)}
+.tag.red{color:#991b1b;background:var(--red-soft);border-color:rgba(220,38,38,.16)}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.seg-btn{
+  border:1px solid var(--line-strong);
+  background:white;
+  border-radius:999px;
+  padding:11px 20px;
+  font-size:17px;
+  font-weight:700;
+  transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease);
+}
+.seg-btn:hover{background:var(--mint);transform:translateY(-1px)}
+.seg-btn.is-active{background:var(--teal-deep);border-color:var(--teal-deep);color:white}
+.inline-note{
+  display:flex;align-items:flex-start;gap:10px;
+  margin-top:20px;
+  font-size:17px;
+  color:var(--muted);line-height:1.6;
+}
+.inline-note svg{width:19px;height:19px;flex:0 0 auto;color:var(--teal-deep);margin-top:2px}
+.intro-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(390px,.96fr);align-items:center;gap:56px}
+.visual-card{
+  position:relative;
+  min-height:0;
+  border:1px solid rgba(158,216,205,.7);
+  border-radius:var(--radius);
+  background:
+    radial-gradient(circle at 80% 12%,rgba(45,212,191,.16),transparent 34%),
+    linear-gradient(165deg,#ffffff 0%,#f7fffd 100%);
+  box-shadow:var(--shadow-soft);
+  overflow:hidden;
+}
+.visual-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(13,148,136,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(13,148,136,.055) 1px,transparent 1px);
+  background-size:28px 28px;
+  mask-image:linear-gradient(#000,transparent 85%);
+  -webkit-mask-image:linear-gradient(#000,transparent 85%);
+}
+.visual-top{
+  position:absolute;top:18px;left:20px;right:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:2;
+  font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted);
+}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 13px;border-radius:999px;background:white;border:1px solid var(--line);
+  box-shadow:0 4px 14px rgba(15,23,42,.06);
+  color:var(--ink);font-size:14px;letter-spacing:0;white-space:nowrap;
+}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.status-pill.is-warn .dot{background:var(--amber)}
+.status-pill.is-bad .dot{background:var(--red)}
+.plate-card{height:min(100%,540px);display:flex;flex-direction:column}
+.plate-card svg{width:100%;height:100%;flex:1 1 auto;min-height:0}
+.plate-caption{
+  position:absolute;left:22px;right:22px;bottom:16px;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px 16px;border-radius:16px;
+  background:rgba(255,255,255,.88);
+  border:1px solid var(--line);
+  box-shadow:0 8px 18px rgba(15,23,42,.06);
+  color:var(--ink-soft);font-size:16px;font-weight:600;text-align:center;
+  backdrop-filter:blur(8px);
+}
+.svg-label{font-family:var(--font-cn);font-weight:700}
+.svg-small{font-family:var(--font-en);font-weight:700;letter-spacing:.04em}
+#plateGroup{transition:transform .72s var(--ease);transform-box:view-box;transform-origin:300px 334px}
+#fingerGroup{transition:transform .72s var(--ease)}
+.concept-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr);align-items:center;gap:56px}
+.concept-card{height:min(100%,550px);display:flex;flex-direction:column}
+.concept-card svg{flex:1;min-height:0;width:100%}
+.concept-copy .display{font-size:52px;line-height:1.16}
+.definition-card{
+  margin-top:24px;padding:21px 23px;
+  border-radius:18px;
+  background:linear-gradient(135deg,var(--teal-deep),#127d73);
+  color:white;
+  box-shadow:0 16px 30px rgba(15,118,110,.22);
+}
+.definition-card .label{font:700 12px/1 var(--font-en);letter-spacing:.15em;color:#a7f3d0;text-transform:uppercase}
+.definition-card p{margin:10px 0 0;font-size:24px;line-height:1.6;font-weight:700}
+.definition-card p strong{color:#fde68a}
+.mini-note{
+  margin-top:16px;display:flex;gap:10px;align-items:flex-start;
+  padding:12px 15px;border-radius:14px;
+  background:var(--amber-soft);border:1px solid rgba(217,119,6,.18);
+  color:#7c4a08;font-size:16px;line-height:1.6;
+}
+.mini-note svg{width:17px;height:17px;flex:0 0 auto;margin-top:2px}
+.mini-arrow{opacity:.7;transition:opacity .5s var(--ease),transform .5s var(--ease);transform-box:fill-box;transform-origin:center}
+.combined-arrow{opacity:0;transform:translateY(-12px);transition:opacity .6s var(--ease),transform .6s var(--ease);transform-box:fill-box;transform-origin:center}
+.distributed[data-combined="true"] .mini-arrow{opacity:.06;transform:translateY(7px)}
+.distributed[data-combined="true"] .combined-arrow{opacity:1;transform:none}
+.equivalence-label{opacity:0;transition:opacity .5s .18s var(--ease)}
+.distributed[data-combined="true"] .equivalence-label{opacity:1}
+.center-layout{display:flex;flex-direction:column;height:100%}
+.center-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.center-head .display{font-size:52px;margin-top:10px}
+.center-head p{margin:0 0 4px;color:var(--muted);font-size:17px;font-weight:600}
+.center-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px;flex:1;min-height:0}
+.center-card{
+  position:relative;display:flex;flex-direction:column;
+  min-height:0;padding:16px 16px 18px;
+  border-radius:20px;border:1px solid var(--line);
+  background:white;box-shadow:var(--shadow-soft);
+  text-align:left;
+  transition:border-color .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease);
+}
+.center-card:hover{transform:translateY(-3px);border-color:var(--line-strong);box-shadow:0 14px 34px rgba(15,23,42,.11)}
+.center-card.is-selected{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12),0 16px 32px rgba(15,23,42,.10)}
+.center-card svg{width:100%;flex:1;min-height:0}
+.card-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;letter-spacing:.09em;color:var(--muted)}
+.card-kicker .mini-badge{padding:5px 9px;border-radius:999px;background:var(--mint);color:var(--teal-deep);letter-spacing:0;font-size:12px}
+.card-title{margin:9px 0 0;font-size:21px;font-weight:800}
+.card-desc{margin:5px 0 0;font-size:16px;line-height:1.55;color:var(--muted)}
+.center-detail{
+  display:flex;align-items:center;gap:18px;
+  margin-top:16px;padding:14px 19px;border-radius:16px;
+  background:var(--mint);border:1px solid rgba(13,148,136,.16);
+  min-height:70px;
+}
+.center-detail .detail-icon{
+  width:36px;height:36px;border-radius:50%;background:var(--teal-deep);color:white;
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.center-detail .detail-icon svg{width:17px;height:17px}
+.center-detail strong{display:block;font-size:17px}
+.center-detail span{display:block;margin-top:3px;font-size:15px;color:var(--muted);line-height:1.45}
+.center-detail.swap{animation:detailSwap .36s var(--ease)}
+@keyframes detailSwap{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.core-scene{display:flex;flex-direction:column;padding:22px 44px 20px}
+.core-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:14px;flex:0 0 auto}
+.core-heading .display{font-size:42px;margin-top:8px}
+.system-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 15px;border-radius:999px;white-space:nowrap;
+  background:var(--teal-soft);border:1px solid rgba(13,148,136,.2);
+  color:var(--teal-deep);font-size:15px;font-weight:800;
+}
+.system-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.10)}
+.core-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(420px,.88fr);gap:24px;flex:1 1 auto;height:auto;min-height:0}
+.bottle-panel{
+  position:relative;display:flex;flex-direction:column;min-height:0;
+  border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(165deg,#ffffff 0%,#f7fffd 100%);
+  box-shadow:var(--shadow-soft);overflow:hidden;
+}
+.bottle-panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(13,148,136,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(13,148,136,.045) 1px,transparent 1px);
+  background-size:26px 26px;
+  mask-image:radial-gradient(circle at 50% 45%,#000 25%,transparent 80%);
+  -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 25%,transparent 80%);
+}
+.bottle-top{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px 0;
+}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:14px;color:var(--muted);font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%;display:block}
+.legend .gray{background:#94a3b8}
+.legend .blue{background:var(--blue)}
+.legend .red{background:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.10)}
+.phase-badge{
+  padding:7px 12px;border-radius:999px;background:var(--mint);border:1px solid var(--line);
+  font-size:13px;font-weight:800;color:var(--teal-deep);white-space:nowrap;
+}
+.bottle-canvas{position:relative;flex:1;min-height:0;z-index:1}
+.bottle-canvas svg{width:100%;height:100%}
+.bottle-caption{
+  position:relative;z-index:2;display:flex;align-items:center;gap:10px;
+  margin:0 16px 14px;padding:10px 14px;border-radius:14px;
+  background:rgba(255,255,255,.90);border:1px solid var(--line);
+  box-shadow:0 7px 18px rgba(15,23,42,.06);
+  font-size:14px;color:var(--ink-soft);line-height:1.45;
+}
+.caption-index{flex:0 0 auto;padding:5px 8px;border-radius:7px;background:var(--amber-soft);color:#8a4b08;font-size:11px;font-weight:800;letter-spacing:.05em}
+.control-panel{position:relative;display:flex;flex-direction:column;gap:10px;min-height:0}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric{
+  padding:10px 12px;border-radius:14px;background:white;border:1px solid var(--line);
+  box-shadow:0 4px 12px rgba(15,23,42,.045);
+}
+.metric .metric-label{font-size:13px;font-weight:800;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.metric .metric-value{margin-top:5px;font:800 27px/1 var(--font-en);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.metric .metric-value small{font:700 13px/1 var(--font-cn);color:var(--muted);margin-left:2px}
+.metric.is-red{border-color:rgba(220,38,38,.18);background:linear-gradient(135deg,#fff,#fff8f8)}
+.metric.is-red .metric-value{color:var(--red)}
+.graph-card{
+  padding:11px 13px 8px;border-radius:16px;border:1px solid var(--line);background:white;
+  box-shadow:0 4px 14px rgba(15,23,42,.045);min-height:0;flex:1;
+  display:flex;flex-direction:column;
+}
+.graph-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+.graph-head strong{font-size:15px;color:var(--ink)}
+.graph-card svg{width:100%;flex:1;min-height:100px;margin-top:2px}
+.playback{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.primary-btn{
+  flex:1 1 auto;min-width:140px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 17px;border:1px solid var(--teal-deep);border-radius:12px;
+  background:var(--teal-deep);color:white;font-size:16px;font-weight:800;
+  box-shadow:0 10px 20px rgba(15,118,110,.18);
+  transition:background .2s var(--ease),transform .2s var(--ease);
+}
+.primary-btn:hover{background:#115e59;transform:translateY(-1px)}
+.primary-btn svg{width:15px;height:15px}
+.reset-btn{
+  width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:white;
+  display:grid;place-items:center;transition:background .2s var(--ease)
+}
+.reset-btn:hover{background:var(--mint)}
+.reset-btn svg{width:16px;height:16px}
+.speed-group{display:inline-flex;padding:3px;border-radius:10px;border:1px solid var(--line);background:var(--mint)}
+.speed-btn{
+  border:0;background:transparent;border-radius:7px;padding:6px 9px;
+  font:700 12px/1 var(--font-en);color:var(--muted);
+}
+.speed-btn.is-active{background:white;color:var(--ink);box-shadow:0 2px 6px rgba(15,23,42,.08)}
+.slider-wrap{
+  display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;
+  padding:10px 13px;border-radius:13px;background:white;border:1px solid var(--line);
+  font-size:12px;font-weight:800;color:var(--muted);
+}
+.slider-wrap output{font:800 14px/1 var(--font-en);color:var(--ink)}
+.slider-wrap input{grid-column:1/-1;width:100%;height:4px;accent-color:var(--teal-deep);cursor:pointer}
+.preset-row{display:flex;gap:7px}
+.preset-btn{
+  flex:1;border:1px solid var(--line);background:white;border-radius:9px;padding:8px 9px;
+  font-size:12px;font-weight:800;color:var(--muted);
+}
+.preset-btn:hover{background:var(--mint)}
+.preset-btn.is-active{background:var(--teal-soft);border-color:var(--line-strong);color:var(--teal-deep)}
+.graph-model{position:relative;margin-left:auto}
+.graph-model summary{list-style:none;cursor:pointer;font-weight:800;color:var(--teal-deep);white-space:nowrap;font-size:12px}
+.graph-model summary::-webkit-details-marker{display:none}
+.formula-pop{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:20;
+  width:320px;padding:16px;
+  border-radius:14px;background:#0f3f3b;color:#e6fffb;
+  box-shadow:0 18px 36px rgba(15,23,42,.25);font-size:13px;line-height:1.65;
+}
+.formula-pop strong{color:#fcd34d}
+.formula-pop .formula{font:italic 15px/1.7 "Times New Roman",serif;color:white;letter-spacing:.02em}
+.stability-scene{display:flex;flex-direction:column;padding:22px 44px 20px}
+.stability-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:14px;flex:0 0 auto}
+.stability-head .display{font-size:42px;margin-top:8px}
+.stability-verdict{
+  display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border-radius:999px;
+  background:var(--teal-soft);border:1px solid rgba(13,148,136,.2);color:var(--teal-deep);
+  font-size:15px;font-weight:800;white-space:nowrap;transition:background .25s,color .25s,border-color .25s;
+}
+.stability-verdict .dot{width:9px;height:9px;border-radius:50%;background:var(--teal-deep);box-shadow:0 0 0 4px rgba(13,148,136,.12)}
+.stability-verdict.is-warn{background:var(--amber-soft);border-color:rgba(217,119,6,.24);color:#8a4b08}
+.stability-verdict.is-warn .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(217,119,6,.12)}
+.stability-verdict.is-danger{background:var(--red-soft);border-color:rgba(220,38,38,.28);color:#b91c1c}
+.stability-verdict.is-danger .dot{background:var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+.stability-body{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(430px,.82fr);gap:24px;flex:1 1 auto;min-height:0}
+.stability-stage{height:100%;display:flex;flex-direction:column}
+.stability-stage svg{width:100%;flex:1;min-height:0;cursor:grab;touch-action:none;user-select:none}
+.stability-stage svg.is-dragging{cursor:grabbing}
+.drag-hint{
+  position:absolute;top:62px;left:20px;z-index:3;display:flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:999px;background:var(--amber-soft);border:1px solid rgba(217,119,6,.22);
+  color:#8a4b08;font-size:13px;font-weight:800;pointer-events:none;
+}
+.drag-hint svg{width:16px;height:16px}
+.principle-strip{
+  position:relative;z-index:2;display:flex;align-items:center;gap:9px;
+  margin:0 16px 14px;padding:10px 14px;border-radius:13px;
+  background:rgba(255,255,255,.92);border:1px solid var(--line);
+  color:var(--ink-soft);font-size:14px;line-height:1.45;font-weight:600;
+}
+.principle-strip .rule-tag{flex:0 0 auto;padding:4px 8px;border-radius:7px;background:var(--mint);color:var(--teal-deep);font-size:11px;font-weight:800;letter-spacing:.05em}
+.stability-panel{position:relative;display:flex;flex-direction:column;gap:9px;min-height:0}
+.ctrl-card{padding:10px 13px;border-radius:14px;background:white;border:1px solid var(--line);box-shadow:0 4px 12px rgba(15,23,42,.045)}
+.control-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;color:var(--muted)}
+.control-line output{font:800 15px/1 var(--font-en);color:var(--ink);white-space:nowrap}
+.ctrl-card input[type=range]{width:100%;height:4px;margin-top:9px;accent-color:var(--teal-deep);cursor:pointer}
+.range-ends{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;color:#8aa19e;font-weight:700}
+.critical-card{
+  display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:center;
+  padding:12px 15px;border-radius:15px;background:linear-gradient(135deg,#0f766e,#115e59);color:white;
+  box-shadow:0 12px 26px rgba(15,118,110,.18);
+}
+.critical-card .critical-label{font-size:12px;font-weight:800;color:#a7f3d0;letter-spacing:.06em;white-space:nowrap}
+.critical-card strong{grid-row:span 2;font:800 40px/1 var(--font-en);letter-spacing:-.03em;color:#fde68a;white-space:nowrap}
+.critical-card p{grid-column:1/-1;margin:1px 0 0;font-size:11px;line-height:1.45;color:#d1fae5;font-weight:600}
+.critical-meter{height:6px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+.critical-meter i{display:block;height:100%;width:42%;border-radius:999px;background:#fcd34d;transition:width .25s var(--ease)}
+.drag-copy{margin:7px 0 9px;font-size:12px;line-height:1.5;color:var(--muted);font-weight:600}
+.stability-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stability-actions .primary-btn{min-width:132px;flex:1 1 132px}
+.secondary-btn{
+  flex:1 1 112px;min-width:112px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 14px;border-radius:12px;border:1px solid var(--line-strong);background:white;
+  color:var(--teal-deep);font-size:15px;font-weight:800;transition:background .2s,transform .2s,border-color .2s;
+}
+.secondary-btn:hover{background:var(--mint);transform:translateY(-1px)}
+.stability-presets{display:flex;gap:7px}
+.stability-preset{flex:1;border:1px solid var(--line);background:white;border-radius:9px;padding:8px 7px;font-size:11px;line-height:1.3;font-weight:800;color:var(--muted);transition:background .2s,border-color .2s,color .2s}
+.stability-preset:hover{background:var(--mint)}
+.stability-preset.is-active{background:var(--teal-soft);border-color:var(--line-strong);color:var(--teal-deep)}
+.stability-model{position:relative;margin-top:auto;align-self:flex-start;padding:8px 12px;border-radius:9px;background:white;border:1px solid var(--line)}
+.stability-model summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--teal-deep);white-space:nowrap}
+.stability-model summary::-webkit-details-marker{display:none}
+.stability-model .formula-pop{right:0;top:auto;bottom:calc(100% + 8px);width:330px}
+.summary-layout{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(370px,.93fr);gap:58px;height:100%;align-items:center}
+.summary-copy .display{font-size:56px;margin-top:12px}
+.summary-list{display:flex;flex-direction:column;gap:11px;margin-top:26px}
+.summary-item{display:flex;gap:13px;align-items:flex-start;padding:15px 16px;border-radius:15px;background:white;border:1px solid var(--line);box-shadow:0 5px 16px rgba(15,23,42,.045)}
+.summary-num{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--teal-deep);color:white;font:800 12px/1 var(--font-en);flex:0 0 auto}
+.summary-item strong{font-size:18px;line-height:1.45}
+.summary-item span{display:block;margin-top:3px;color:var(--muted);font-size:15px;line-height:1.55}
+.summary-visual{
+  position:relative;height:min(100%,560px);border-radius:26px;overflow:hidden;
+  background:linear-gradient(155deg,#0f766e 0%,#115e59 58%,#134e4a 100%);
+  color:white;box-shadow:0 26px 60px rgba(15,118,110,.26);
+  padding:28px;display:flex;flex-direction:column;
+}
+.summary-visual::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:22px 22px;opacity:.35}
+.summary-visual .quote{position:relative;z-index:1;font-size:24px;line-height:1.55;font-weight:800;max-width:13em}
+.summary-visual .quote em{font-style:normal;color:#fcd34d}
+.summary-bottle{position:relative;z-index:1;flex:1;min-height:0;margin-top:6px}
+.summary-bottle svg{width:100%;height:100%}
+.final-question{position:relative;z-index:1;padding:14px 16px;border-radius:13px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1.55;color:#d1fae5}
+.final-question summary{cursor:pointer;font-weight:800;color:white;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.final-question summary::-webkit-details-marker{display:none}
+.final-question summary::after{content:"+";font:400 18px/1 var(--font-en);color:#fcd34d}
+.final-question[open] summary::after{content:"−"}
+.final-question p{margin:8px 0 0}
+.replay-link{
+  position:relative;z-index:1;align-self:flex-start;margin-top:14px;
+  display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);
+  color:white;font-size:13px;font-weight:800;
+}
+.replay-link:hover{background:rgba(255,255,255,.18)}
+.replay-link svg{width:14px;height:14px}
+.bottom{
+  flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:0 44px;border-top:1px solid rgba(158,216,205,.55);
+  background:rgba(255,255,255,.78);
+}
+.nav-hint{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+kbd{
+  min-width:25px;height:23px;padding:0 6px;border-radius:5px;border:1px solid #bfd8d3;background:white;
+  display:inline-grid;place-items:center;font:700 11px/1 var(--font-en);color:var(--ink-soft);
+  box-shadow:0 1px 2px rgba(15,23,42,.05);
+}
+.nav-hint .sep{color:#a9c2bd}
+.progress{display:flex;align-items:center;gap:7px}
+.progress button{width:25px;height:6px;padding:0;border:0;border-radius:999px;background:#c7ded9;transition:width .25s var(--ease),background .25s var(--ease)}
+.progress button:hover{background:var(--line-strong)}
+.progress button.is-active{width:42px;background:var(--teal-deep)}
+.nav-controls{display:flex;align-items:center;gap:9px}
+.counter{font:700 13px/1 var(--font-en);color:var(--muted);letter-spacing:.03em;margin-right:4px;white-space:nowrap}
+.counter b{color:var(--ink);font-size:15px}
+.nav-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:white;
+  display:grid;place-items:center;transition:background .2s,transform .2s,opacity .2s
+}
+.nav-btn:hover:not(:disabled){background:var(--mint);transform:translateY(-1px)}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.nav-btn svg{width:15px;height:15px}
+.nav-btn.primary{background:var(--teal-deep);border-color:var(--teal-deep);color:white}
+.nav-btn.primary:hover{background:#115e59}
+dialog.help{
+  width:min(520px,calc(100vw - 36px));border:1px solid var(--line);border-radius:22px;padding:0;
+  color:var(--ink);background:white;box-shadow:0 30px 80px rgba(15,23,42,.3);
+}
+dialog.help::backdrop{background:rgba(15,23,42,.28);backdrop-filter:blur(4px)}
+.help-inner{padding:26px 28px}
+.help-inner h3{margin:0;font-size:24px}
+.help-inner p{margin:7px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+.help-list{display:grid;gap:9px;margin-top:18px}
+.help-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #edf4f2;font-size:14px}
+.help-row:last-child{border:0}
+.help-keys{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:12px}
+.help-close{margin-top:16px;width:100%;padding:11px;border-radius:9px;border:0;background:var(--teal-deep);color:white;font-weight:800;font-size:14px}
+.help-close:hover{background:#115e59}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.orientation-hint{
+  position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  padding:28px;background:rgba(15,23,42,.9);color:white;text-align:center;
+  font-size:18px;line-height:1.7;font-weight:700;
+}
+.orientation-hint strong{display:block;font-size:22px;color:#5eead4;margin-bottom:8px}
+@media (max-width:760px) and (orientation:portrait){
+  .orientation-hint{display:flex}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  #plateGroup,#fingerGroup{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">C</div>
+      <div class="brand-copy">
+        <span class="kicker">高中物理 · 必修一</span>
+        <span class="brand-title">重心</span>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span>第三章 相互作用</span>
+      <span class="slash"></span>
+      <strong id="sceneTitle">情境导入</strong>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="helpBtn" aria-label="查看操作说明" title="操作说明">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.2"/><path d="M12 17.3h.01"/></svg>
+      </button>
+      <button class="icon-btn" id="fullscreenBtn" aria-label="全屏演示" title="全屏演示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <!-- 01 情境导入 -->
+    <section class="scene is-active" id="scene-1" data-title="情境导入" aria-label="情境导入">
+      <div class="scene-inner intro-layout">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="index">01</span> 情境导入</div>
+          <h1 class="display">一根手指，<br><em>能让盘子稳吗？</em></h1>
+          <p class="lead">把盘子放在指尖上，手指顶在盘底的哪个位置，盘子才不会翻？先凭直觉试一次，再找规律。</p>
+          <div class="tag-row">
+            <span class="tag"><i></i>观察平衡</span>
+            <span class="tag amber"><i></i>重心的位置</span>
+          </div>
+          <div class="button-row" role="group" aria-label="选择手指支撑位置">
+            <button class="seg-btn is-active" data-balance="center" aria-pressed="true">顶在中心</button>
+            <button class="seg-btn" data-balance="offset" aria-pressed="false">顶偏一点</button>
+          </div>
+          <div class="inline-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+            <span id="balanceCaption">手指在重心正下方，盘子受到的支撑与重力在同一直线上。</span>
+          </div>
+        </div>
+        <div class="visual-card plate-card">
+          <div class="visual-top">
+            <span>实验：手指顶盘</span>
+            <span class="status-pill" id="plateStatus"><span class="dot"></span><span id="plateStatusText">保持平衡</span></span>
+          </div>
+          <svg viewBox="0 0 600 500" role="img" aria-labelledby="plateSvgTitle">
+            <title id="plateSvgTitle">手指顶盘的平衡实验，红色圆点表示盘子重心</title>
+            <defs>
+              <linearGradient id="plateGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset=".58" stop-color="#eef9f6"/>
+                <stop offset="1" stop-color="#cfece5"/>
+              </linearGradient>
+              <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0f766e"/>
+                <stop offset="1" stop-color="#2dd4bf"/>
+              </linearGradient>
+              <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+                <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0f172a" flood-opacity=".14"/>
+              </filter>
+            </defs>
+            <g opacity=".32" stroke="#b7dfd8" stroke-width="1">
+              <path d="M60 420H540M60 360H540M60 300H540M60 240H540M60 180H540"/>
+              <path d="M120 150V445M210 150V445M300 150V445M390 150V445M480 150V445"/>
+            </g>
+            <ellipse cx="300" cy="447" rx="170" ry="24" fill="#d7eee9" opacity=".65"/>
+            <g id="supportAssembly">
+              <line id="supportLine" x1="300" y1="270" x2="300" y2="438" stroke="#9ccfc6" stroke-width="2" stroke-dasharray="6 8"/>
+              <g id="fingerGroup">
+                <path d="M276 436 C276 390 278 353 286 322 C290 307 310 307 314 322 C322 353 324 390 324 436 Z" fill="#f2c7a4" stroke="#d9a47c" stroke-width="2"/>
+                <path d="M286 330 C291 351 291 386 291 430" fill="none" stroke="#fff0df" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+                <ellipse cx="300" cy="311" rx="18" ry="8" fill="#f7d5b6"/>
+              </g>
+            </g>
+            <g id="plateGroup" filter="url(#softShadow)">
+              <ellipse cx="300" cy="274" rx="205" ry="62" fill="url(#plateGrad)" stroke="url(#rimGrad)" stroke-width="6"/>
+              <ellipse cx="300" cy="260" rx="158" ry="38" fill="#ffffff" opacity=".92"/>
+              <ellipse cx="300" cy="250" rx="110" ry="23" fill="none" stroke="#bfe9df" stroke-width="2"/>
+              <circle cx="300" cy="242" r="12" fill="#dc2626" stroke="white" stroke-width="3"/>
+              <circle cx="300" cy="242" r="22" fill="none" stroke="#dc2626" stroke-width="1.5" opacity=".28"/>
+              <line x1="300" y1="192" x2="300" y2="225" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>
+              <text x="300" y="178" text-anchor="middle" class="svg-label" font-size="19" fill="#b91c1c">重心 C</text>
+            </g>
+            <g id="leverHint" opacity="0" aria-hidden="true">
+              <path d="M360 300 L360 340" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <path d="M360 340l-5-8h10z" fill="#d97706"/>
+              <text x="374" y="329" class="svg-label" font-size="14" fill="#9a5b08">偏离</text>
+            </g>
+          </svg>
+          <div class="plate-caption" id="plateCaption">重心在支点正上方 → 盘子稳定</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 建立概念 -->
+    <section class="scene" id="scene-2" data-title="建立概念" aria-label="建立概念">
+      <div class="scene-inner concept-layout">
+        <div class="visual-card concept-card distributed" id="distributedVisual" data-combined="false">
+          <div class="visual-top">
+            <span>物体各部分的受力</span>
+            <span class="status-pill"><span class="dot"></span><span id="combineStatus">分散的重力</span></span>
+          </div>
+          <svg viewBox="0 0 600 500" role="img" aria-labelledby="distributedTitle">
+            <title id="distributedTitle">物体各小部分的重力可以等效为作用在重心上的一个重力</title>
+            <defs>
+              <marker id="grayArrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L8 4.5L0 9Z" fill="#94a3b8"/></marker>
+              <marker id="redArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#dc2626"/></marker>
+              <linearGradient id="tileGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d9f5ef"/><stop offset="1" stop-color="#bce9e0"/>
+              </linearGradient>
+            </defs>
+            <g opacity=".35" stroke="#b7dfd8" stroke-width="1">
+              <path d="M70 120H530M70 190H530M70 260H530M70 330H530M70 400H530"/>
+              <path d="M130 80V430M230 80V430M330 80V430M430 80V430M530 80V430"/>
+            </g>
+            <g id="tileGrid">
+              <g transform="translate(204 150)">
+                <rect width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/><rect x="66" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/><rect x="132" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/>
+                <rect y="66" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/><rect x="66" y="66" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/><rect x="132" y="66" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/>
+                <rect y="132" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/><rect x="66" y="132" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/><rect x="132" y="132" width="62" height="62" rx="10" fill="url(#tileGrad)" stroke="#79c9bc" stroke-width="1.5"/>
+              </g>
+              <g class="mini-arrow" stroke="#94a3b8" stroke-width="3" marker-end="url(#grayArrow)">
+                <path d="M235 193V252"/><path d="M301 193V252"/><path d="M367 193V252"/>
+                <path d="M235 259V318"/><path d="M301 259V318"/><path d="M367 259V318"/>
+                <path d="M235 325V384"/><path d="M301 325V384"/><path d="M367 325V384"/>
+              </g>
+            </g>
+            <circle cx="300" cy="248" r="13" fill="#dc2626" stroke="#fff" stroke-width="4"/>
+            <circle cx="300" cy="248" r="26" fill="none" stroke="#dc2626" stroke-width="2" opacity=".3"/>
+            <text x="300" y="226" text-anchor="middle" class="svg-label" font-size="19" fill="#b91c1c">重心 C</text>
+            <g class="combined-arrow" stroke="#dc2626" stroke-width="8" marker-end="url(#redArrow)" stroke-linecap="round">
+              <path d="M300 276V394"/>
+            </g>
+            <g class="equivalence-label">
+              <rect x="383" y="310" width="126" height="34" rx="17" fill="#fff7ed" stroke="#f3c27a"/>
+              <text x="446" y="332" text-anchor="middle" class="svg-label" font-size="14" fill="#9a5b08">等效为一个力</text>
+            </g>
+          </svg>
+        </div>
+        <div class="concept-copy">
+          <div class="eyebrow"><span class="index">02</span> 建立概念</div>
+          <h2 class="display">许多个重力，<br><em>等效成一个。</em></h2>
+          <p class="lead">物体的每一小部分都受到重力。研究整体效果时，可以把这些力等效为一个力，它作用在一个点上。</p>
+          <div class="definition-card">
+            <div class="label">DEFINITION</div>
+            <p>重心：物体各部分所受重力的<strong>等效作用点</strong>。</p>
+          </div>
+          <div class="mini-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 4.1 2.8 17a2 2 0 0 0 1.7 3h14.9a2 2 0 0 0 1.7-3L13.7 4.1a2 2 0 0 0-3.4 0Z"/></svg>
+            <span>注意：重心不是额外的一个力，也不是重力只作用在这一点。</span>
+          </div>
+          <div class="button-row">
+            <button class="seg-btn is-active" id="combineBtn" aria-pressed="true">查看等效重力</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 重心在哪里 -->
+    <section class="scene" id="scene-3" data-title="重心在哪里" aria-label="重心在哪里">
+      <div class="scene-inner center-layout">
+        <div class="center-head">
+          <div>
+            <div class="eyebrow"><span class="index">03</span> 重心在哪里</div>
+            <h2 class="display">重心，<em>不一定在物体上。</em></h2>
+          </div>
+          <p>点击卡片，逐一判断重心位置。</p>
+        </div>
+        <div class="center-cards">
+          <button class="center-card is-selected" data-center-card="uniform" aria-pressed="true">
+            <div class="card-kicker"><span>01 · 均匀直尺</span><span class="mini-badge">几何中心</span></div>
+            <svg viewBox="0 0 360 240" role="img" aria-label="均匀直尺的重心在几何中心">
+              <defs><linearGradient id="rulerGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>
+              <g opacity=".25" stroke="#b7dfd8" stroke-width="1"><path d="M30 80H330M30 120H330M30 160H330"/></g>
+              <rect x="45" y="112" width="270" height="46" rx="8" fill="url(#rulerGrad)" stroke="#d6a72d" stroke-width="2"/>
+              <g stroke="#9a7a1c" stroke-width="2"><path d="M77 112v22M109 112v14M141 112v14M173 112v22M205 112v14M237 112v14M269 112v22M301 112v14"/></g>
+              <circle cx="180" cy="134" r="13" fill="#dc2626" stroke="white" stroke-width="3"/>
+              <circle cx="180" cy="134" r="25" fill="none" stroke="#dc2626" stroke-width="1.5" opacity=".25"/>
+              <text x="180" y="96" text-anchor="middle" class="svg-label" font-size="17" fill="#b91c1c">C 在几何中心</text>
+            </svg>
+            <div class="card-title">均匀、规则 → 几何中心</div>
+            <div class="card-desc">质量分布均匀的直尺，重心在两端中点的连线上。</div>
+          </button>
+          <button class="center-card" data-center-card="hammer" aria-pressed="false">
+            <div class="card-kicker"><span>02 · 偏心锤子</span><span class="mini-badge">偏向重端</span></div>
+            <svg viewBox="0 0 360 240" role="img" aria-label="锤子的重心偏向较重的锤头">
+              <g opacity=".25" stroke="#b7dfd8" stroke-width="1"><path d="M30 70H330M30 120H330M30 170H330"/></g>
+              <rect x="150" y="106" width="160" height="24" rx="7" fill="#d9b27c" stroke="#a97a3f" stroke-width="2"/>
+              <rect x="102" y="76" width="74" height="84" rx="8" fill="#64748b" stroke="#475569" stroke-width="2"/>
+              <rect x="114" y="88" width="50" height="18" rx="5" fill="#cbd5e1" opacity=".55"/>
+              <circle cx="137" cy="118" r="13" fill="#dc2626" stroke="white" stroke-width="3"/>
+              <circle cx="137" cy="118" r="25" fill="none" stroke="#dc2626" stroke-width="1.5" opacity=".25"/>
+              <text x="137" y="58" text-anchor="middle" class="svg-label" font-size="15" fill="#b91c1c">C 靠近锤头</text>
+            </svg>
+            <div class="card-title">质量偏一端 → 偏向重端</div>
+            <div class="card-desc">锤头质量大，重心靠近锤头，不再位于手柄中点。</div>
+          </button>
+          <button class="center-card" data-center-card="ring" aria-pressed="false">
+            <div class="card-kicker"><span>03 · 均匀圆环</span><span class="mini-badge">在物体外</span></div>
+            <svg viewBox="0 0 360 240" role="img" aria-label="均匀圆环的重心在圆环中心的空心处">
+              <g opacity=".25" stroke="#b7dfd8" stroke-width="1"><path d="M30 70H330M30 120H330M30 170H330"/></g>
+              <circle cx="180" cy="120" r="72" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+              <circle cx="180" cy="120" r="42" fill="#f7fffd" stroke="#9ed8cd" stroke-width="2"/>
+              <circle cx="180" cy="120" r="13" fill="#dc2626" stroke="white" stroke-width="3"/>
+              <circle cx="180" cy="120" r="25" fill="none" stroke="#dc2626" stroke-width="1.5" opacity=".3"/>
+              <text x="180" y="206" text-anchor="middle" class="svg-label" font-size="15" fill="#b91c1c">C 在圆环中心</text>
+            </svg>
+            <div class="card-title">重心可以在物体外</div>
+            <div class="card-desc">圆环的每一部分都在四周，等效作用点却落在空心处。</div>
+          </button>
+        </div>
+        <div class="center-detail" id="centerDetail" aria-live="polite">
+          <div class="detail-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+          </div>
+          <div>
+            <strong id="centerDetailTitle">均匀、规则的物体：重心在几何中心</strong>
+            <span id="centerDetailText">例如均匀直尺、均匀圆板。前提是“质量分布均匀”。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 核心动画 -->
+    <section class="scene" id="scene-4" data-title="重心会变化" aria-label="重心会变化">
+      <div class="scene-inner core-scene">
+        <div class="core-heading">
+          <div>
+            <div class="eyebrow"><span class="index">04</span> 核心演示 · 重心会变化</div>
+            <h2 class="display">向瓶中注水，<em>重心会怎样移动？</em></h2>
+          </div>
+          <div class="system-pill"><span class="dot"></span>研究对象：瓶子 + 水</div>
+        </div>
+        <div class="core-body">
+          <div class="bottle-panel">
+            <div class="bottle-top">
+              <div class="legend">
+                <span><i class="gray"></i>空瓶重心 C₀</span>
+                <span><i class="blue"></i>水的重心 C<sub>w</sub></span>
+                <span><i class="red"></i>整体重心 C</span>
+              </div>
+              <div class="phase-badge" id="phaseBadge">空瓶</div>
+            </div>
+            <div class="bottle-canvas">
+              <svg id="bottleSvg" viewBox="0 0 640 680" role="img" aria-labelledby="bottleTitle">
+                <title id="bottleTitle">透明柱形瓶注水时，整体重心的连续变化</title>
+                <defs>
+                  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#7dd3fc" stop-opacity=".68"/>
+                    <stop offset="1" stop-color="#0ea5e9" stop-opacity=".82"/>
+                  </linearGradient>
+                  <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+                    <stop offset=".55" stop-color="#e6fffb" stop-opacity=".30"/>
+                    <stop offset="1" stop-color="#ffffff" stop-opacity=".70"/>
+                  </linearGradient>
+                  <clipPath id="bottleClip">
+                    <path d="M190 600 L190 190 Q190 170 210 170 L430 170 Q450 170 450 190 L450 600 Q450 620 430 620 L210 620 Q190 620 190 600Z"/>
+                  </clipPath>
+                  <filter id="bottleShadow" x="-40%" y="-20%" width="180%" height="170%">
+                    <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#0f172a" flood-opacity=".14"/>
+                  </filter>
+                  <filter id="dotGlow" x="-100%" y="-100%" width="300%" height="300%">
+                    <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#dc2626" flood-opacity=".45"/>
+                  </filter>
+                  <marker id="dropArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#d97706"/></marker>
+                </defs>
+                <g opacity=".3" stroke="#b7dfd8" stroke-width="1">
+                  <path d="M75 600H565M75 500H565M75 400H565M75 300H565M75 200H565"/>
+                  <path d="M120 130V635M220 130V635M320 130V635M420 130V635M520 130V635"/>
+                </g>
+                <ellipse cx="320" cy="638" rx="160" ry="18" fill="#d8eee9" opacity=".7"/>
+                <g filter="url(#bottleShadow)">
+                  <path d="M170 600 L170 205 Q170 180 195 180 L250 180 L268 140 Q274 112 305 112 L335 112 Q366 112 372 140 L390 180 L445 180 Q470 180 470 205 L470 600 Q470 630 440 630 L200 630 Q170 630 170 600Z" fill="url(#glassGrad)" stroke="#9ed8cd" stroke-width="3"/>
+                  <path d="M182 600 L182 207 Q182 192 196 192 L255 192 L273 149 Q278 124 306 124 L334 124 Q362 124 367 149 L385 192 L444 192 Q458 192 458 207 L458 600 Q458 618 440 618 L200 618 Q182 618 182 600Z" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".8"/>
+                </g>
+                <g clip-path="url(#bottleClip)">
+                  <rect id="waterRect" x="190" y="600" width="260" height="0" fill="url(#waterGrad)"/>
+                  <ellipse id="waterSurface" cx="320" cy="600" rx="130" ry="7" fill="#bae6fd" opacity="0"/>
+                  <path d="M215 620 Q230 600 230 560" fill="none" stroke="#e0f2fe" stroke-width="3" opacity=".55"/>
+                </g>
+                <path d="M210 600 L210 200 Q210 185 225 185" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+                <g id="bottleTicks" font-family="Segoe UI, Arial" font-size="16" fill="#6b8280" text-anchor="end">
+                  <path d="M145 600H175M145 500H175M145 400H175M145 300H175M145 200H175" stroke="#9ed8cd" stroke-width="1.5"/>
+                  <text x="137" y="606">0</text><text x="137" y="506">10</text><text x="137" y="406">20</text><text x="137" y="306">30</text><text x="137" y="206">40 cm</text>
+                </g>
+                <text x="320" y="74" text-anchor="middle" class="svg-label" font-size="16" fill="#5d7370">柱形瓶 · 简化模型</text>
+                <line id="trailLine" x1="320" y1="400" x2="320" y2="400" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" opacity=".28"/>
+                <line id="lowestGuide" x1="290" y1="473" x2="450" y2="473" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 6" opacity=".28"/>
+                <g id="waterCenterGroup">
+                  <circle id="waterCenterDot" cx="320" cy="600" r="8" fill="#0ea5e9" stroke="white" stroke-width="2.5"/>
+                  <text id="waterCenterLabel" x="299" y="605" text-anchor="end" class="svg-label" font-size="16" fill="#0369a1">Cw</text>
+                </g>
+                <g id="bottleCenterGroup">
+                  <circle id="bottleCenterDot" cx="320" cy="400" r="8" fill="#94a3b8" stroke="white" stroke-width="2.5"/>
+                  <text x="336" y="406" class="svg-label" font-size="16" fill="#64748b">C₀</text>
+                </g>
+                <g id="totalCenterGroup" filter="url(#dotGlow)">
+                  <circle id="totalHalo" cx="320" cy="400" r="22" fill="none" stroke="#dc2626" stroke-width="2" opacity=".25"/>
+                  <circle id="totalCenterDot" cx="320" cy="400" r="12" fill="#dc2626" stroke="white" stroke-width="3.5"/>
+                </g>
+                <g id="totalLeader">
+                  <line id="leaderLine" x1="334" y1="400" x2="490" y2="400" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5 5" opacity=".55"/>
+                  <rect id="leaderPill" x="492" y="383" width="112" height="34" rx="17" fill="#fff1f1" stroke="#fecaca"/>
+                  <text id="leaderText" x="548" y="405" text-anchor="middle" class="svg-small" font-size="15" fill="#b91c1c">C 20.0 cm</text>
+                </g>
+                <g id="lowestBadge" opacity=".75">
+                  <rect x="326" y="490" width="117" height="33" rx="16" fill="#fff7ed" stroke="#f3c27a"/>
+                  <text id="lowestText" x="384" y="511" text-anchor="middle" class="svg-label" font-size="13" fill="#9a5b08">最低点</text>
+                </g>
+              </svg>
+            </div>
+            <div class="bottle-caption" aria-live="polite">
+              <span class="caption-index">观察</span>
+              <span id="bottleCaption">先记住红色重心点的起始位置。</span>
+            </div>
+          </div>
+          <aside class="control-panel">
+            <div class="metric-grid">
+              <div class="metric"><div class="metric-label">水量</div><div class="metric-value"><span id="waterAmount">0.00</span><small>L</small></div></div>
+              <div class="metric"><div class="metric-label">水的质量</div><div class="metric-value"><span id="waterMass">0.00</span><small>kg</small></div></div>
+              <div class="metric is-red"><div class="metric-label">整体重心高度</div><div class="metric-value"><span id="centerHeight">20.0</span><small>cm</small></div></div>
+            </div>
+            <div class="graph-card">
+              <div class="graph-head">
+                <strong>整体重心高度</strong>
+                <span>随水位变化 / cm</span>
+                <details class="graph-model">
+                  <summary>模型依据</summary>
+                  <div class="formula-pop">
+                    <strong>教师讲解</strong><br>
+                    设空瓶质量 m₀ = 0.55 kg、重心高度 y₀ = 20 cm；水近似为柱体，水位 h 时 mw = 0.05h kg、yw = h/2。演示只做定性观察，不要求计算。<br>
+                    <span class="formula">yC = (m₀y₀ + mwyw) / (m₀ + mw)</span>
+                  </div>
+                </details>
+              </div>
+              <svg id="centerGraph" viewBox="0 0 360 150" role="img" aria-label="整体重心高度随水位变化曲线">
+                <g id="graphAxes" stroke="#cbd5e1" stroke-width="1">
+                  <line x1="42" y1="20" x2="42" y2="120"/>
+                  <line x1="42" y1="120" x2="340" y2="120"/>
+                  <line x1="42" y1="87" x2="340" y2="87" stroke-dasharray="3 4" opacity=".6"/>
+                  <line x1="42" y1="53" x2="340" y2="53" stroke-dasharray="3 4" opacity=".6"/>
+                  <line x1="42" y1="20" x2="340" y2="20" stroke-dasharray="3 4" opacity=".6"/>
+                </g>
+                <g font-family="Segoe UI, Arial" font-size="10" fill="#7b918d">
+                  <text x="35" y="124" text-anchor="end">0</text>
+                  <text x="35" y="91" text-anchor="end">10</text>
+                  <text x="35" y="57" text-anchor="end">20</text>
+                  <text x="35" y="24" text-anchor="end">30</text>
+                  <text x="42" y="139" text-anchor="start">水位 / cm</text>
+                  <text x="340" y="139" text-anchor="end">40</text>
+                </g>
+                <path id="graphCurveFull" fill="none" stroke="#fde7c2" stroke-width="5" stroke-linecap="round"/>
+                <path id="graphCurveProgress" fill="none" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
+                <circle id="graphMarkerHalo" cx="42" cy="53" r="7" fill="#dc2626" opacity=".14"/>
+                <circle id="graphMarker" cx="42" cy="53" r="4.5" fill="#dc2626" stroke="white" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="playback">
+              <button class="primary-btn" id="playBtn" aria-label="播放重心变化动画">
+                <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.7-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+                <span id="playLabel">播放演示</span>
+              </button>
+              <button class="reset-btn" id="resetBtn" aria-label="重新演示" title="重新演示">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+              <div class="speed-group" role="group" aria-label="播放速度">
+                <button class="speed-btn" data-speed="0.5">0.5×</button>
+                <button class="speed-btn is-active" data-speed="1">1×</button>
+                <button class="speed-btn" data-speed="1.5">1.5×</button>
+              </div>
+            </div>
+            <label class="slider-wrap">
+              <span>手动观察 · 拖动水位</span>
+              <output id="waterValue" for="waterSlider">0 cm</output>
+              <input id="waterSlider" type="range" min="0" max="40" step="0.5" value="0" aria-label="手动调节水位">
+            </label>
+            <div class="preset-row" role="group" aria-label="快速切换注水状态">
+              <button class="preset-btn is-active" data-preset="0">空瓶</button>
+              <button class="preset-btn" data-preset="min">适量</button>
+              <button class="preset-btn" data-preset="40">过满</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 重心与稳度 -->
+    <section class="scene" id="scene-5" data-title="重心与稳度" aria-label="重心与稳度">
+      <div class="scene-inner stability-scene">
+        <div class="stability-head">
+          <div>
+            <div class="eyebrow"><span class="index">05</span> 重心与稳度</div>
+            <h2 class="display">重心越低、接触面积越大，<em>越不容易翻倒。</em></h2>
+          </div>
+          <div class="stability-verdict" id="stabilityVerdict"><span class="dot"></span><span id="stabilityVerdictText">稳度：中</span></div>
+        </div>
+        <div class="stability-body">
+          <div class="visual-card stability-stage">
+            <div class="visual-top">
+              <span>倾斜实验台</span>
+              <span class="status-pill" id="tiltBadge"><span class="dot"></span><span id="tiltBadgeText">倾角 0° · 稳定</span></span>
+            </div>
+            <div class="drag-hint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>
+              按住物体左右拖动，松手看结果
+            </div>
+            <svg id="stabilitySvg" viewBox="0 0 820 540" role="img" aria-labelledby="stabilityTitle">
+              <title id="stabilityTitle">可调配重支架：重心越低、支撑面越宽，越不容易翻倒</title>
+              <defs>
+                <linearGradient id="rigBodyGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#e6fffb" stop-opacity=".88"/>
+                  <stop offset="1" stop-color="#bce9e0" stop-opacity=".44"/>
+                </linearGradient>
+                <linearGradient id="baseGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/>
+                </linearGradient>
+                <filter id="cgGlow" x="-120%" y="-120%" width="340%" height="340%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#dc2626" flood-opacity=".45"/>
+                </filter>
+                <marker id="dimArrowStart" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M8 0L0 4L8 8Z" fill="#7fbdb1"/></marker>
+                <marker id="dimArrowEnd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7fbdb1"/></marker>
+              </defs>
+              <g opacity=".3" stroke="#b7dfd8" stroke-width="1">
+                <path d="M70 100H760M70 180H760M70 260H760M70 340H760M70 420H760"/>
+                <path d="M120 70V500M220 70V500M320 70V500M420 70V500M520 70V500M620 70V500M720 70V500"/>
+              </g>
+              <line x1="65" y1="450" x2="770" y2="450" stroke="#6fb7aa" stroke-width="4" stroke-linecap="round"/>
+              <rect id="supportBand" x="400" y="444" width="120" height="12" rx="6" fill="#5eead4" opacity=".22"/>
+              <line id="supportDim" x1="400" y1="488" x2="520" y2="488" stroke="#7fbdb1" stroke-width="1.5" marker-start="url(#dimArrowStart)" marker-end="url(#dimArrowEnd)"/>
+              <line id="dimTickLeft" x1="400" y1="479" x2="400" y2="497" stroke="#7fbdb1" stroke-width="1.5"/>
+              <line id="dimTickRight" x1="520" y1="479" x2="520" y2="497" stroke="#7fbdb1" stroke-width="1.5"/>
+              <text id="baseDimText" x="460" y="516" text-anchor="middle" class="svg-label" font-size="14" fill="#5d7370">接触面宽度 b = 40 cm</text>
+              <g id="stabilityRig">
+                <rect id="rigBody" x="430" y="150" width="90" height="300" rx="18" fill="url(#rigBodyGrad)" stroke="#79c9bc" stroke-width="2" stroke-dasharray="6 5"/>
+                <line id="rigMast" x1="475" y1="450" x2="475" y2="175" stroke="#9ed8cd" stroke-width="8" stroke-linecap="round"/>
+                <rect id="baseBeam" x="400" y="444" width="120" height="12" rx="6" fill="url(#baseGrad)"/>
+                <circle id="footLeft" cx="400" cy="450" r="8" fill="#0f766e" stroke="white" stroke-width="2"/>
+                <circle id="footRight" cx="520" cy="450" r="8" fill="#0f766e" stroke="white" stroke-width="2"/>
+                <circle id="cgDot" cx="460" cy="270" r="14" fill="#dc2626" stroke="white" stroke-width="3.5" filter="url(#cgGlow)"/>
+                <text id="cgLabel" x="478" y="276" class="svg-label" font-size="17" fill="#b91c1c">C</text>
+              </g>
+              <line id="plumbLine" x1="460" y1="270" x2="460" y2="450" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="7 6"/>
+              <circle id="plumbFoot" cx="460" cy="450" r="5" fill="#0d9488" stroke="white" stroke-width="1.5"/>
+              <circle id="pivotDot" cx="520" cy="450" r="8" fill="#dc2626" stroke="white" stroke-width="2.5"/>
+              <text id="pivotLabel" x="538" y="461" class="svg-label" font-size="13" fill="#b91c1c">翻倒边缘</text>
+              <g class="svg-label" font-size="13" fill="#5d7370">
+                <text x="95" y="92">● 红色配重：重心位置</text>
+                <text x="95" y="116" fill="#0f766e">— 青色条：支撑面</text>
+              </g>
+            </svg>
+            <div class="principle-strip" id="stabilityPrinciple"><span class="rule-tag">判据</span><span>重心的竖直投影落在支撑面内 → 稳定；越过支点 → 翻倒。</span></div>
+          </div>
+          <aside class="stability-panel">
+            <div class="ctrl-card">
+              <div class="control-line"><label for="heightSlider">重心高度 h</label><output id="heightValue">60 cm</output></div>
+              <input id="heightSlider" type="range" min="20" max="90" step="1" value="60" aria-label="重心高度">
+              <div class="range-ends"><span>低</span><span>高</span></div>
+            </div>
+            <div class="ctrl-card">
+              <div class="control-line"><label for="widthSlider">接触面宽度 b</label><output id="widthValue">40 cm</output></div>
+              <input id="widthSlider" type="range" min="30" max="90" step="1" value="40" aria-label="接触面宽度">
+              <div class="range-ends"><span>窄（面积小）</span><span>宽（面积大）</span></div>
+            </div>
+            <div class="critical-card" aria-live="polite">
+              <div class="critical-label">临界倾角</div>
+              <strong id="criticalValue">18.4°</strong>
+              <div><div class="critical-meter"><i id="criticalMeter"></i></div></div>
+              <p>重心越低、接触面积越大，临界倾角越大，稳度越高。</p>
+            </div>
+            <div class="ctrl-card">
+              <div class="control-line"><span>手动晃动</span><output id="angleValue">0°</output></div>
+              <p class="drag-copy">按住左侧物体左右拖动，松手看它回正还是翻倒。</p>
+              <div class="stability-actions">
+                <button class="secondary-btn" id="smallPushBtn">轻晃一下</button>
+                <button class="primary-btn" id="strongPushBtn">用力一推</button>
+                <button class="reset-btn" id="resetTiltBtn" aria-label="复位实验" title="复位实验"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+              </div>
+            </div>
+            <div class="stability-presets" role="group" aria-label="快速对比">
+              <button class="stability-preset" data-stab-preset="high-narrow">高重心<br>窄底</button>
+              <button class="stability-preset" data-stab-preset="low-narrow">低重心<br>窄底</button>
+              <button class="stability-preset" data-stab-preset="low-wide">低重心<br>宽底</button>
+            </div>
+            <details class="stability-model">
+              <summary>模型依据</summary>
+              <div class="formula-pop">
+                <strong>教师讲解</strong><br>
+                把主要质量看作集中在重心处；前后等宽时，接触面宽度 b 越大代表接触面积越大。刚开始翻倒的临界倾角满足：
+                <span class="formula">tan θc = (b / 2) / h</span>
+                倾角小于 θc 时重心投影仍在支撑面内；超过 θc 后投影越过支点，物体翻倒。
+              </div>
+            </details>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 课堂小结 -->
+    <section class="scene" id="scene-6" data-title="课堂小结" aria-label="课堂小结">
+      <div class="scene-inner summary-layout">
+        <div class="summary-copy">
+          <div class="eyebrow"><span class="index">06</span> 课堂小结</div>
+          <h2 class="display">四句话，<br><em>带走“重心”。</em></h2>
+          <div class="summary-list">
+            <div class="summary-item"><div class="summary-num">1</div><div><strong>重心是重力的等效作用点。</strong><span>物体的各部分都受重力，整体效果可用一个作用在重心的力等效表示。</span></div></div>
+            <div class="summary-item"><div class="summary-num">2</div><div><strong>重心位置由形状和质量分布决定。</strong><span>均匀规则物体的重心在几何中心；重心不一定落在物体上。</span></div></div>
+            <div class="summary-item"><div class="summary-num">3</div><div><strong>形状或质量分布改变，重心位置可能改变。</strong><span>汲水瓶注水时，整体重心先下降、后上升，轨迹取决于具体装置。</span></div></div>
+            <div class="summary-item"><div class="summary-num">4</div><div><strong>重心越低、接触面积越大，稳度越高。</strong><span>重心的竖直投影越不容易越过支撑边缘，物体就越不容易翻倒。</span></div></div>
+          </div>
+        </div>
+        <div class="summary-visual">
+          <div class="quote">重心位置并非固定不变，它会随<em>质量分布</em>而改变。</div>
+          <div class="summary-bottle">
+            <svg viewBox="0 0 420 430" role="img" aria-label="汲水瓶注水时重心先下降后上升的示意">
+              <defs>
+                <linearGradient id="summaryWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".56"/><stop offset="1" stop-color="#0284c7" stop-opacity=".72"/></linearGradient>
+                <filter id="trailGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+              </defs>
+              <ellipse cx="210" cy="386" rx="102" ry="13" fill="rgba(255,255,255,.10)"/>
+              <path d="M130 368 L130 148 Q130 130 148 130 L170 130 L181 93 Q187 73 210 73 L232 73 Q255 73 261 93 L272 130 L294 130 Q312 130 312 148 L312 368 Q312 386 294 386 L148 386 Q130 386 130 368Z" fill="rgba(255,255,255,.06)" stroke="rgba(204,251,241,.62)" stroke-width="2"/>
+              <rect x="145" y="142" width="152" height="228" rx="10" fill="url(#summaryWater)" opacity=".68"/>
+              <ellipse cx="221" cy="142" rx="76" ry="7" fill="#bae6fd" opacity=".7"/>
+              <path d="M221 256 L221 298" fill="none" stroke="#fbbf24" stroke-width="13" stroke-linecap="round" opacity=".16" filter="url(#trailGlow)"/>
+              <path id="summaryTrajectory" d="M221 256 L221 298 L221 256" fill="none" stroke="#fcd34d" stroke-width="4" stroke-linecap="round" opacity=".95"/>
+              <circle id="summaryTraveler" cx="221" cy="256" r="8" fill="#fbbf24" stroke="white" stroke-width="2" opacity="0" filter="url(#trailGlow)"/>
+              <line x1="145" y1="256" x2="330" y2="256" stroke="#fcd34d" stroke-width="1" stroke-dasharray="4 7" opacity=".32"/>
+              <line x1="145" y1="298" x2="330" y2="298" stroke="#fcd34d" stroke-width="1" stroke-dasharray="4 7" opacity=".28"/>
+              <path d="M196 267V287" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" opacity=".72"/>
+              <path d="M196 287l-4-8h8z" fill="#fcd34d" opacity=".72"/>
+              <path d="M246 289V269" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" opacity=".72"/>
+              <path d="M246 269l-4 8h8z" fill="#fcd34d" opacity=".72"/>
+              <text x="330" y="248" text-anchor="end" class="svg-label" font-size="13" fill="#fde68a">起始 / 结束 20.0 cm</text>
+              <text x="330" y="314" text-anchor="end" class="svg-label" font-size="13" fill="#fecaca">最低 12.7 cm</text>
+              <text x="210" y="34" text-anchor="middle" class="svg-label" font-size="16" fill="#a7f3d0">重心轨迹：竖直方向 · 先降后升</text>
+              <text x="210" y="54" text-anchor="middle" class="svg-label" font-size="11" fill="#b6e8dc">亮点沿竖直线连续移动，标注仅表示关键高度</text>
+            </svg>
+          </div>
+          <details class="final-question">
+            <summary>出口问题：瓶中水的重心在上移，整体重心为什么能先下降？</summary>
+            <p>注水初期，新增的水处在较低位置，把“瓶子＋水”的整体重心拉低；水继续增多后，水的质量占比变大，整体重心又随水的重心上移而回升。</p>
+          </details>
+          <button class="replay-link" id="replayCoreBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            再看一次注水实验
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="nav-hint"><kbd>←</kbd><kbd>→</kbd><span>切换场景</span><span class="sep">·</span><kbd>Space</kbd><span id="spaceHint">播放 / 暂停</span></div>
+    <div class="progress" id="progress" aria-label="场景导航"></div>
+    <div class="nav-controls">
+      <span class="counter"><b id="currentNum">01</b> / 06</span>
+      <button class="nav-btn" id="prevBtn" aria-label="上一场景">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="nav-btn primary" id="nextBtn" aria-label="下一场景">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<div class="orientation-hint" role="status">
+  <div><strong>请横屏观看</strong>本演示按 16:9 课堂投影设计，建议使用横屏设备或 16:9 投影。</div>
+</div>
+
+<dialog class="help" id="helpDialog">
+  <div class="help-inner">
+    <h3>操作说明</h3>
+    <p>这是一个可直接打开的离线课堂演示。鼠标和键盘都能操作。</p>
+    <div class="help-list">
+      <div class="help-row"><span>切换场景</span><span class="help-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+      <div class="help-row"><span>播放 / 暂停核心动画</span><span class="help-keys"><kbd>Space</kbd></span></div>
+      <div class="help-row"><span>重播动画 / 复位实验</span><span class="help-keys"><kbd>R</kbd></span></div>
+      <div class="help-row"><span>全屏</span><span class="help-keys"><kbd>F</kbd></span></div>
+      <div class="help-row"><span>退出全屏 / 关闭弹窗</span><span class="help-keys"><kbd>Esc</kbd></span></div>
+    </div>
+    <button class="help-close" id="helpClose">知道了</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const qs = (sel, root = document) => root.querySelector(sel);
+  const qsa = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const scenes = qsa('.scene');
+  const titles = scenes.map(s => s.dataset.title || '');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+  const isStatic = params.get('static') === '1';
+  let current = 0;
+  let coreEntered = false;
+
+  const titleEl = qs('#sceneTitle');
+  const currentNum = qs('#currentNum');
+  const prevBtn = qs('#prevBtn');
+  const nextBtn = qs('#nextBtn');
+  const progress = qs('#progress');
+  const spaceHint = qs('#spaceHint');
+
+  // 场景导航
+  const progressButtons = scenes.map((scene, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', `前往第 ${i + 1} 个场景：${titles[i]}`);
+    b.title = titles[i];
+    b.addEventListener('click', () => goTo(i));
+    progress.appendChild(b);
+    return b;
+  });
+
+  function goTo(index, options = {}) {
+    index = Math.max(0, Math.min(scenes.length - 1, index));
+    const changed = index !== current || !scenes[index].classList.contains('is-active');
+    current = index;
+    scenes.forEach((scene, i) => {
+      const active = i === index;
+      scene.classList.toggle('is-active', active);
+      scene.setAttribute('aria-hidden', String(!active));
+      if ('inert' in scene) scene.inert = !active;
+      if (active) scene.scrollTop = 0;
+    });
+    progressButtons.forEach((b, i) => b.classList.toggle('is-active', i === index));
+    titleEl.textContent = titles[index];
+    currentNum.textContent = String(index + 1).padStart(2, '0');
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === scenes.length - 1;
+    nextBtn.setAttribute('aria-label', index === scenes.length - 1 ? '已经是最后一页' : `下一场景：${titles[index + 1]}`);
+    spaceHint.textContent = index === 3 ? '播放 / 暂停' : index === 4 ? '轻晃一下' : '下一场景';
+    if (changed) {
+      try { history.replaceState(null, '', `${location.pathname}${location.search}#scene-${index + 1}`); } catch (e) { /* file URL may restrict */ }
+    }
+    if (index === 3) {
+      if (!coreEntered) {
+        coreEntered = true;
+        if (!isStatic && !reducedMotion) window.setTimeout(() => bottle.start(), 700);
+      }
+    } else {
+      bottle.pause();
+    }
+    if (index === 5) playSummaryAnimation();
+    else stopSummaryAnimation();
+    if (index !== 4) stability.stop();
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (event) => {
+    const inField = event.target.closest('input, textarea, select, button, a, summary');
+    if (event.key === 'Escape') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      if (helpDialog.open) helpDialog.close();
+      return;
+    }
+    if (inField) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(current - 1); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); goTo(current + 1); }
+    else if (event.code === 'Space') {
+      event.preventDefault();
+      if (current === 3) bottle.toggle();
+      else if (current === 4) stability.smallPush();
+      else goTo(current + 1);
+    } else if (event.key.toLowerCase() === 'r' && current === 3) {
+      event.preventDefault(); bottle.restart();
+    } else if (event.key.toLowerCase() === 'r' && current === 4) {
+      event.preventDefault(); stability.reset();
+    } else if (event.key.toLowerCase() === 'f') {
+      event.preventDefault(); toggleFullscreen();
+    }
+  });
+
+  // 固定 16:9 画布：按窗口等比缩放，绝不让版式变形
+  const deck = qs('#deck');
+  const BASE_W = 1440;
+  const BASE_H = 810;
+  function fitDeck() {
+    const width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const scale = Math.min(width / BASE_W, height / BASE_H);
+    document.documentElement.style.setProperty('--deck-scale', String(scale));
+  }
+  fitDeck();
+  window.addEventListener('resize', fitDeck);
+  window.addEventListener('orientationchange', fitDeck);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitDeck);
+
+  // 全屏与帮助
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (e) { /* 浏览器可能禁止 file:// 全屏 */ }
+  }
+  document.addEventListener('fullscreenchange', fitDeck);
+  qs('#fullscreenBtn').addEventListener('click', toggleFullscreen);
+  const helpDialog = qs('#helpDialog');
+  qs('#helpBtn').addEventListener('click', () => helpDialog.showModal());
+  qs('#helpClose').addEventListener('click', () => helpDialog.close());
+  helpDialog.addEventListener('click', (e) => { if (e.target === helpDialog) helpDialog.close(); });
+
+  // 场景 1：顶盘平衡
+  const plateGroup = qs('#plateGroup');
+  const fingerGroup = qs('#fingerGroup');
+  const supportLine = qs('#supportLine');
+  const leverHint = qs('#leverHint');
+  const plateStatus = qs('#plateStatus');
+  const plateStatusText = qs('#plateStatusText');
+  const plateCaption = qs('#plateCaption');
+  const balanceCaption = qs('#balanceCaption');
+  function setBalance(mode) {
+    const offset = mode === 'offset';
+    plateGroup.style.transformOrigin = offset ? '365px 334px' : '300px 334px';
+    plateGroup.style.transform = offset ? 'rotate(-10deg)' : 'rotate(0deg)';
+    fingerGroup.setAttribute('transform', offset ? 'translate(65 0)' : 'translate(0 0)');
+    supportLine.setAttribute('x1', offset ? '365' : '300');
+    supportLine.setAttribute('x2', offset ? '365' : '300');
+    leverHint.setAttribute('opacity', offset ? '1' : '0');
+    plateStatus.classList.toggle('is-warn', offset);
+    plateStatusText.textContent = offset ? '失去平衡' : '保持平衡';
+    plateCaption.textContent = offset ? '重心偏离支点 → 盘子会转动' : '重心在支点正上方 → 盘子稳定';
+    balanceCaption.textContent = offset
+      ? '支点不在重心正下方，重力与支撑力不在同一直线上，盘子转动。'
+      : '手指在重心正下方，盘子受到的支撑与重力在同一直线上。';
+    qsa('[data-balance]').forEach(btn => {
+      const active = btn.dataset.balance === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+  qsa('[data-balance]').forEach(btn => btn.addEventListener('click', () => setBalance(btn.dataset.balance)));
+
+  // 场景 2：等效重力
+  const distributedVisual = qs('#distributedVisual');
+  const combineBtn = qs('#combineBtn');
+  const combineStatus = qs('#combineStatus');
+  function setCombined(value) {
+    distributedVisual.dataset.combined = String(value);
+    combineBtn.textContent = value ? '查看各部分的重力' : '查看等效重力';
+    combineBtn.classList.toggle('is-active', value);
+    combineBtn.setAttribute('aria-pressed', String(value));
+    combineStatus.textContent = value ? '一个等效重力' : '分散的重力';
+  }
+  combineBtn.addEventListener('click', () => setCombined(distributedVisual.dataset.combined !== 'true'));
+  setCombined(false);
+
+  // 场景 3：重心位置卡片
+  const centerDetails = {
+    uniform: {
+      title: '均匀、规则的物体：重心在几何中心',
+      text: '例如均匀直尺、均匀圆板。前提是“质量分布均匀”。'
+    },
+    hammer: {
+      title: '质量分布不均匀：重心偏向质量较大的一端',
+      text: '锤头质量大，整体重心靠近锤头，位置不再看几何中点。'
+    },
+    ring: {
+      title: '重心可以在物体上，也可以在物体外',
+      text: '均匀圆环的重心在圆心，圆心是空心处，所以重心不在圆环材料上。'
+    }
+  };
+  const centerDetail = qs('#centerDetail');
+  const centerDetailTitle = qs('#centerDetailTitle');
+  const centerDetailText = qs('#centerDetailText');
+  qsa('[data-center-card]').forEach(card => {
+    card.addEventListener('click', () => {
+      qsa('[data-center-card]').forEach(c => {
+        const active = c === card;
+        c.classList.toggle('is-selected', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
+      const data = centerDetails[card.dataset.centerCard];
+      centerDetailTitle.textContent = data.title;
+      centerDetailText.textContent = data.text;
+      centerDetail.classList.remove('swap');
+      void centerDetail.offsetWidth;
+      centerDetail.classList.add('swap');
+    });
+  });
+
+  // 小结页：连续轨迹演示（一个移动点沿曲线走完，不留下离散点）
+  const summaryTrajectory = qs('#summaryTrajectory');
+  const summaryTraveler = qs('#summaryTraveler');
+  let summaryRaf = 0;
+  function stopSummaryAnimation() {
+    if (summaryRaf) cancelAnimationFrame(summaryRaf);
+    summaryRaf = 0;
+    if (summaryTrajectory) {
+      summaryTrajectory.style.strokeDasharray = '';
+      summaryTrajectory.style.strokeDashoffset = '0';
+    }
+    if (summaryTraveler) summaryTraveler.setAttribute('opacity', '0');
+  }
+  function playSummaryAnimation() {
+    if (!summaryTrajectory || !summaryTraveler) return;
+    stopSummaryAnimation();
+    const length = summaryTrajectory.getTotalLength();
+    if (isStatic || reducedMotion) {
+      summaryTrajectory.style.strokeDasharray = '';
+      summaryTrajectory.style.strokeDashoffset = '0';
+      return;
+    }
+    summaryTrajectory.style.strokeDasharray = String(length);
+    summaryTrajectory.style.strokeDashoffset = String(length);
+    summaryTraveler.setAttribute('opacity', '1');
+    const startTime = performance.now();
+    function frame(now) {
+      const p = Math.min(1, (now - startTime) / 3600);
+      const eased = p * p * (3 - 2 * p);
+      summaryTrajectory.style.strokeDashoffset = String(length * (1 - eased));
+      const point = summaryTrajectory.getPointAtLength(length * eased);
+      summaryTraveler.setAttribute('cx', point.x.toFixed(2));
+      summaryTraveler.setAttribute('cy', point.y.toFixed(2));
+      if (p < 1) {
+        summaryRaf = requestAnimationFrame(frame);
+      } else {
+        summaryRaf = 0;
+        summaryTraveler.setAttribute('opacity', '0');
+      }
+    }
+    summaryRaf = requestAnimationFrame(frame);
+  }
+
+  // 场景 4：核心动画
+  const bottle = (() => {
+    const MODEL = {
+      bottleMassKg: 0.55,
+      bottleCenterCm: 20,
+      innerHeightCm: 40,
+      areaCm2: 50,
+      maxFillCm: 40
+    };
+    const BASE_Y = 600;
+    const PX_PER_CM = 10;
+    const CX = 320;
+    const els = {
+      waterRect: qs('#waterRect'),
+      waterSurface: qs('#waterSurface'),
+      waterCenterGroup: qs('#waterCenterGroup'),
+      waterCenterDot: qs('#waterCenterDot'),
+      waterCenterLabel: qs('#waterCenterLabel'),
+      totalCenterDot: qs('#totalCenterDot'),
+      totalHalo: qs('#totalHalo'),
+      totalLeader: qs('#totalLeader'),
+      leaderLine: qs('#leaderLine'),
+      leaderPill: qs('#leaderPill'),
+      leaderText: qs('#leaderText'),
+      trailLine: qs('#trailLine'),
+      lowestGuide: qs('#lowestGuide'),
+      lowestBadge: qs('#lowestBadge'),
+      lowestText: qs('#lowestText'),
+      bottleCenterDot: qs('#bottleCenterDot'),
+      phaseBadge: qs('#phaseBadge'),
+      bottleCaption: qs('#bottleCaption'),
+      waterAmount: qs('#waterAmount'),
+      waterMass: qs('#waterMass'),
+      centerHeight: qs('#centerHeight'),
+      waterValue: qs('#waterValue'),
+      slider: qs('#waterSlider'),
+      playBtn: qs('#playBtn'),
+      playIcon: qs('#playIcon'),
+      playLabel: qs('#playLabel'),
+      graphCurveFull: qs('#graphCurveFull'),
+      graphCurveProgress: qs('#graphCurveProgress'),
+      graphMarker: qs('#graphMarker'),
+      graphMarkerHalo: qs('#graphMarkerHalo')
+    };
+    const WATER_MASS_PER_CM = (MODEL.areaCm2 / 1000) * 1; // kg/cm
+    const state = {
+      hCm: 0,
+      t: 0,
+      speed: 1,
+      playing: false,
+      completed: false,
+      raf: 0,
+      lastTs: 0,
+      lastPhase: ''
+    };
+
+    function waterMassKg(hCm) { return hCm * WATER_MASS_PER_CM; }
+    function centerHeightCm(hCm) {
+      const mw = waterMassKg(hCm);
+      return (MODEL.bottleMassKg * MODEL.bottleCenterCm + mw * (hCm / 2)) / (MODEL.bottleMassKg + mw);
+    }
+    function findMinimum() {
+      let best = { hCm: 0, yCm: centerHeightCm(0) };
+      for (let h = 0; h <= MODEL.maxFillCm + 0.001; h += 0.05) {
+        const y = centerHeightCm(h);
+        if (y < best.yCm) best = { hCm: h, yCm: y };
+      }
+      return best;
+    }
+    const minimum = findMinimum();
+    function smooth(x) { return x * x * (3 - 2 * x); }
+    function timelineToHeight(t) {
+      if (t <= 0.36) return smooth(t / 0.36) * minimum.hCm;
+      if (t <= 0.44) return minimum.hCm;
+      return minimum.hCm + smooth((t - 0.44) / 0.56) * (MODEL.maxFillCm - minimum.hCm);
+    }
+    function heightToTimeline(hCm) {
+      if (hCm <= minimum.hCm) return (hCm / minimum.hCm) * 0.36;
+      return 0.44 + ((hCm - minimum.hCm) / (MODEL.maxFillCm - minimum.hCm)) * 0.56;
+    }
+    function yToPx(yCm) { return BASE_Y - yCm * PX_PER_CM; }
+
+    const G = { left: 42, right: 340, top: 20, bottom: 120 };
+    const graphX = hCm => G.left + (hCm / MODEL.maxFillCm) * (G.right - G.left);
+    const graphY = yCm => G.bottom - (yCm / 30) * (G.bottom - G.top);
+    function graphPath(fromCm, toCm) {
+      const pts = [];
+      const step = 0.5;
+      for (let h = fromCm; h <= toCm + 0.0001; h += step) {
+        pts.push(`${graphX(Math.min(h, MODEL.maxFillCm)).toFixed(2)},${graphY(centerHeightCm(Math.min(h, MODEL.maxFillCm))).toFixed(2)}`);
+      }
+      return `M ${pts.join(' L ')}`;
+    }
+
+    function phaseFor(t, hCm) {
+      if (hCm <= 0.15) return { key: 'empty', badge: '空瓶', caption: '先记住红色重心点的起始位置。' };
+      if (t < 0.36) return { key: 'down', badge: '重心下降', caption: '水面上升，新增的水处在较低位置，整体重心正在下降。' };
+      if (t <= 0.44) return { key: 'lowest', badge: '到达最低点', caption: '最低点：水集中在较低处，把“瓶子＋水”的整体重心拉到最低。' };
+      if (t < 0.96) return { key: 'up', badge: '重心回升', caption: '水继续增多，水的质量占比增大，整体重心反而回升。' };
+      return { key: 'done', badge: '注水完成', caption: '完整轨迹出现：整体重心先下降，到达最低点后再上升。' };
+    }
+
+    function renderGraph() {
+      const full = graphPath(0, MODEL.maxFillCm);
+      const progressPath = graphPath(0, state.hCm);
+      els.graphCurveFull.setAttribute('d', full);
+      els.graphCurveProgress.setAttribute('d', state.hCm <= 0.01 ? '' : progressPath);
+      const x = graphX(state.hCm);
+      const y = graphY(centerHeightCm(state.hCm));
+      els.graphMarker.setAttribute('cx', x);
+      els.graphMarker.setAttribute('cy', y);
+      els.graphMarkerHalo.setAttribute('cx', x);
+      els.graphMarkerHalo.setAttribute('cy', y);
+    }
+
+    function render() {
+      const hCm = Math.max(0, Math.min(MODEL.maxFillCm, state.hCm));
+      const waterHeightPx = hCm * PX_PER_CM;
+      const waterTopY = BASE_Y - waterHeightPx;
+      const ycCm = centerHeightCm(hCm);
+      const ycPx = yToPx(ycCm);
+      const waterCenCm = hCm / 2;
+      const waterCenPx = yToPx(waterCenCm);
+      const startPx = yToPx(centerHeightCm(0));
+      const minPx = yToPx(minimum.yCm);
+
+      els.waterRect.setAttribute('y', waterTopY.toFixed(1));
+      els.waterRect.setAttribute('height', waterHeightPx.toFixed(1));
+      els.waterSurface.setAttribute('cy', waterTopY.toFixed(1));
+      els.waterSurface.setAttribute('opacity', hCm > 1 ? '1' : '0');
+
+      els.waterCenterDot.setAttribute('cy', waterCenPx.toFixed(1));
+      els.waterCenterLabel.setAttribute('y', (waterCenPx + 5).toFixed(1));
+      const waterCenterVisible = hCm > 4 && Math.abs(ycCm - waterCenCm) > 2;
+      els.waterCenterGroup.setAttribute('opacity', waterCenterVisible ? '.95' : '0');
+
+      els.bottleCenterDot.setAttribute('cy', yToPx(MODEL.bottleCenterCm));
+
+      els.totalCenterDot.setAttribute('cy', ycPx.toFixed(1));
+      els.totalHalo.setAttribute('cy', ycPx.toFixed(1));
+      els.totalLeader.setAttribute('transform', `translate(0 ${(ycPx - 400).toFixed(1)})`);
+      els.leaderText.textContent = `C ${ycCm.toFixed(1)} cm`;
+
+      const topTrail = Math.min(startPx, ycPx);
+      const bottomTrail = Math.max(startPx, ycPx);
+      els.trailLine.setAttribute('y1', topTrail.toFixed(1));
+      els.trailLine.setAttribute('y2', bottomTrail.toFixed(1));
+      els.trailLine.setAttribute('opacity', hCm > 1 ? '.30' : '0');
+
+      els.lowestGuide.setAttribute('y1', minPx.toFixed(1));
+      els.lowestGuide.setAttribute('y2', minPx.toFixed(1));
+      const lowestReached = hCm >= minimum.hCm - 0.1;
+      els.lowestGuide.setAttribute('opacity', lowestReached ? '.55' : '.18');
+      els.lowestBadge.setAttribute('opacity', lowestReached ? '.95' : '.28');
+      els.lowestText.textContent = `最低 ${minimum.yCm.toFixed(1)} cm`;
+
+      const mass = waterMassKg(hCm);
+      const liters = mass;
+      els.waterAmount.textContent = liters.toFixed(2);
+      els.waterMass.textContent = mass.toFixed(2);
+      els.centerHeight.textContent = ycCm.toFixed(1);
+      els.waterValue.textContent = `${hCm.toFixed(hCm % 1 === 0 ? 0 : 1)} cm`;
+      if (document.activeElement !== els.slider) els.slider.value = String(hCm);
+
+      const phase = phaseFor(state.t, hCm);
+      if (phase.key !== state.lastPhase) {
+        state.lastPhase = phase.key;
+        els.phaseBadge.textContent = phase.badge;
+        els.bottleCaption.textContent = phase.caption;
+      }
+      const presetKey = hCm < 0.05 ? '0' : Math.abs(hCm - minimum.hCm) < 0.12 ? 'min' : hCm > MODEL.maxFillCm - 0.05 ? '40' : '';
+      qsa('[data-preset]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.preset === presetKey));
+      renderGraph();
+    }
+
+    function syncPlayUI() {
+      if (state.playing) {
+        els.playIcon.innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+        els.playLabel.textContent = '暂停演示';
+        els.playBtn.setAttribute('aria-label', '暂停重心变化动画');
+      } else {
+        els.playIcon.innerHTML = '<path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.7-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/>';
+        els.playLabel.textContent = state.completed ? '重播演示' : '播放演示';
+        els.playBtn.setAttribute('aria-label', state.completed ? '重播重心变化动画' : '播放重心变化动画');
+      }
+    }
+    function cancelRaf() {
+      if (state.raf) cancelAnimationFrame(state.raf);
+      state.raf = 0;
+    }
+    function tick(ts) {
+      if (!state.playing) return;
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.08, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      state.t = Math.min(1, state.t + dt * state.speed / 9);
+      state.hCm = timelineToHeight(state.t);
+      if (state.t >= 1) {
+        state.hCm = MODEL.maxFillCm;
+        state.playing = false;
+        state.completed = true;
+        syncPlayUI();
+      }
+      render();
+      if (state.playing) state.raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      if (state.playing) return;
+      if (state.completed || state.t >= 0.999) {
+        state.t = 0; state.hCm = 0; state.completed = false;
+      }
+      state.playing = true;
+      state.lastTs = 0;
+      cancelRaf();
+      state.raf = requestAnimationFrame(tick);
+      syncPlayUI();
+    }
+    function pause() {
+      if (!state.playing) return;
+      state.playing = false;
+      cancelRaf();
+      syncPlayUI();
+    }
+    function toggle() {
+      if (state.playing) pause();
+      else start();
+    }
+    function setHeight(hCm, opts = {}) {
+      pause();
+      state.hCm = Math.max(0, Math.min(MODEL.maxFillCm, hCm));
+      state.t = state.hCm >= MODEL.maxFillCm ? 1 : heightToTimeline(state.hCm);
+      state.completed = state.hCm >= MODEL.maxFillCm - 0.001;
+      if (!opts.keepPhase) state.lastPhase = '';
+      render();
+      syncPlayUI();
+    }
+    function restart() {
+      pause();
+      state.t = 0; state.hCm = 0; state.completed = false;
+      render();
+      start();
+    }
+    function setSpeed(speed) {
+      state.speed = speed;
+      qsa('[data-speed]').forEach(b => {
+        const active = Number(b.dataset.speed) === speed;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    els.playBtn.addEventListener('click', toggle);
+    qs('#resetBtn').addEventListener('click', restart);
+    els.slider.addEventListener('input', e => setHeight(Number(e.target.value)));
+    qsa('[data-speed]').forEach(btn => btn.addEventListener('click', () => setSpeed(Number(btn.dataset.speed))));
+    qsa('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      const h = preset === 'min' ? minimum.hCm : Number(preset);
+      setHeight(h);
+      qsa('[data-preset]').forEach(b => b.classList.toggle('is-active', b === btn));
+    }));
+    qsa('[data-preset]').forEach(btn => {
+      if (btn.dataset.preset === '0') btn.classList.add('is-active');
+    });
+
+    render();
+    return { start, pause, toggle, setHeight, restart, setSpeed, render };
+  })();
+
+  // 场景 5：重心与稳度
+  const stability = (() => {
+    const PIVOT_X = 520;
+    const FLOOR_Y = 450;
+    const H_SCALE = 3;
+    const B_SCALE = 3;
+    const BODY_W = 90;
+    const BODY_H = 300;
+    const state = {
+      heightCm: 60,
+      widthCm: 40,
+      angle: 0,
+      mode: 'idle',
+      dragging: false,
+      pointerId: null,
+      startClientX: 0,
+      startAngle: 0,
+      raf: 0
+    };
+    const els = {
+      svg: qs('#stabilitySvg'),
+      rig: qs('#stabilityRig'),
+      body: qs('#rigBody'),
+      mast: qs('#rigMast'),
+      baseBeam: qs('#baseBeam'),
+      footLeft: qs('#footLeft'),
+      footRight: qs('#footRight'),
+      cgDot: qs('#cgDot'),
+      cgLabel: qs('#cgLabel'),
+      plumb: qs('#plumbLine'),
+      plumbFoot: qs('#plumbFoot'),
+      supportBand: qs('#supportBand'),
+      supportDim: qs('#supportDim'),
+      dimTickLeft: qs('#dimTickLeft'),
+      dimTickRight: qs('#dimTickRight'),
+      baseDimText: qs('#baseDimText'),
+      pivotDot: qs('#pivotDot'),
+      pivotLabel: qs('#pivotLabel'),
+      heightSlider: qs('#heightSlider'),
+      widthSlider: qs('#widthSlider'),
+      heightValue: qs('#heightValue'),
+      widthValue: qs('#widthValue'),
+      angleValue: qs('#angleValue'),
+      criticalValue: qs('#criticalValue'),
+      criticalMeter: qs('#criticalMeter'),
+      verdict: qs('#stabilityVerdict'),
+      verdictText: qs('#stabilityVerdictText'),
+      tiltBadge: qs('#tiltBadge'),
+      tiltBadgeText: qs('#tiltBadgeText'),
+      principle: qs('#stabilityPrinciple'),
+      smallPushBtn: qs('#smallPushBtn'),
+      strongPushBtn: qs('#strongPushBtn'),
+      resetBtn: qs('#resetTiltBtn')
+    };
+    const presetSettings = {
+      'high-narrow': { heightCm: 80, widthCm: 30 },
+      'low-narrow': { heightCm: 30, widthCm: 30 },
+      'low-wide': { heightCm: 30, widthCm: 80 }
+    };
+
+    function criticalAngle() {
+      return Math.atan((state.widthCm / 2) / state.heightCm) * 180 / Math.PI;
+    }
+    function formatAngle(value) {
+      return `${Number(Math.abs(value).toFixed(1))}°`;
+    }
+    function angleText(value) {
+      if (Math.abs(value) < 0.1) return '0°';
+      return `${value > 0 ? '右倾' : '左倾'} ${formatAngle(value)}`;
+    }
+    function clearPresetActive() {
+      qsa('[data-stab-preset]').forEach(btn => btn.classList.remove('is-active'));
+    }
+    function render() {
+      const bPx = state.widthCm * B_SCALE;
+      const hPx = state.heightCm * H_SCALE;
+      const baseLeft = PIVOT_X - bPx;
+      const centerX = PIVOT_X - bPx / 2;
+      const bodyTop = FLOOR_Y - BODY_H;
+      const cgY = FLOOR_Y - hPx;
+      const pivotEdge = state.angle >= 0 ? PIVOT_X : baseLeft;
+
+      els.body.setAttribute('x', (centerX - BODY_W / 2).toFixed(1));
+      els.body.setAttribute('y', String(bodyTop));
+      els.body.setAttribute('width', String(BODY_W));
+      els.body.setAttribute('height', String(BODY_H));
+      els.mast.setAttribute('x1', centerX.toFixed(1));
+      els.mast.setAttribute('x2', centerX.toFixed(1));
+      els.mast.setAttribute('y1', String(FLOOR_Y));
+      els.mast.setAttribute('y2', String(bodyTop + 25));
+      els.baseBeam.setAttribute('x', baseLeft.toFixed(1));
+      els.baseBeam.setAttribute('width', bPx.toFixed(1));
+      els.footLeft.setAttribute('cx', baseLeft.toFixed(1));
+      els.footRight.setAttribute('cx', String(PIVOT_X));
+      els.cgDot.setAttribute('cx', centerX.toFixed(1));
+      els.cgDot.setAttribute('cy', cgY.toFixed(1));
+      els.cgLabel.setAttribute('x', (centerX + 19).toFixed(1));
+      els.cgLabel.setAttribute('y', (cgY + 6).toFixed(1));
+      els.supportBand.setAttribute('x', baseLeft.toFixed(1));
+      els.supportBand.setAttribute('width', bPx.toFixed(1));
+      els.supportDim.setAttribute('x1', baseLeft.toFixed(1));
+      els.supportDim.setAttribute('x2', String(PIVOT_X));
+      els.dimTickLeft.setAttribute('x1', baseLeft.toFixed(1));
+      els.dimTickLeft.setAttribute('x2', baseLeft.toFixed(1));
+      els.dimTickRight.setAttribute('x1', String(PIVOT_X));
+      els.dimTickRight.setAttribute('x2', String(PIVOT_X));
+      els.baseDimText.setAttribute('x', ((baseLeft + PIVOT_X) / 2).toFixed(1));
+      els.baseDimText.textContent = `接触面宽度 b = ${state.widthCm} cm`;
+      els.rig.setAttribute('transform', `rotate(${state.angle.toFixed(2)} ${pivotEdge} ${FLOOR_Y})`);
+
+      els.pivotDot.setAttribute('cx', pivotEdge.toFixed(1));
+      els.pivotLabel.setAttribute('x', (pivotEdge + (state.angle >= 0 ? 18 : -18)).toFixed(1));
+      els.pivotLabel.setAttribute('text-anchor', state.angle >= 0 ? 'start' : 'end');
+
+      const rad = state.angle * Math.PI / 180;
+      const dx = centerX - pivotEdge;
+      const dy = -hPx;
+      const projX = pivotEdge + dx * Math.cos(rad) - dy * Math.sin(rad);
+      const projY = FLOOR_Y + dx * Math.sin(rad) + dy * Math.cos(rad);
+      const critical = criticalAngle();
+      const absAngle = Math.abs(state.angle);
+      const beyond = absAngle > critical + 0.05;
+      const color = beyond ? '#dc2626' : '#0d9488';
+
+      els.plumb.setAttribute('x1', projX.toFixed(1));
+      els.plumb.setAttribute('x2', projX.toFixed(1));
+      els.plumb.setAttribute('y1', projY.toFixed(1));
+      els.plumb.setAttribute('y2', String(FLOOR_Y));
+      els.plumb.setAttribute('stroke', color);
+      els.plumbFoot.setAttribute('cx', projX.toFixed(1));
+      els.plumbFoot.setAttribute('fill', color);
+      els.supportBand.setAttribute('fill', beyond ? '#fecaca' : '#5eead4');
+
+      els.heightValue.textContent = `${state.heightCm} cm`;
+      els.widthValue.textContent = `${state.widthCm} cm`;
+      els.angleValue.textContent = angleText(state.angle);
+      els.criticalValue.textContent = `${critical.toFixed(1)}°`;
+      els.criticalMeter.style.width = `${Math.min(100, critical / 65 * 100).toFixed(1)}%`;
+
+      let grade = critical >= 30 ? '高' : critical >= 15 ? '中' : '低';
+      let status = `稳度：${grade}`;
+      let statusClass = grade === '低' ? 'is-danger' : grade === '中' ? 'is-warn' : '';
+      if (state.mode === 'fallen' || state.mode === 'falling') {
+        status = state.mode === 'falling' ? '正在翻倒' : '已翻倒';
+        statusClass = 'is-danger';
+      } else if (state.mode === 'returning') {
+        status = '自动回正';
+        statusClass = '';
+      } else if (state.dragging) {
+        status = beyond ? '超过临界' : '松手回正';
+        statusClass = beyond ? 'is-danger' : 'is-warn';
+      } else if (state.mode === 'small') {
+        status = '轻晃中';
+        statusClass = '';
+      } else if (state.mode === 'strong') {
+        status = beyond ? '超过临界' : '蓄力中';
+        statusClass = beyond ? 'is-danger' : 'is-warn';
+      }
+      els.verdictText.textContent = status;
+      els.verdict.classList.remove('is-warn', 'is-danger');
+      if (statusClass) els.verdict.classList.add(statusClass);
+
+      els.tiltBadge.classList.remove('is-warn', 'is-bad');
+      if (statusClass === 'is-danger') els.tiltBadge.classList.add('is-bad');
+      else if (statusClass === 'is-warn') els.tiltBadge.classList.add('is-warn');
+      const badgeState = state.mode === 'fallen' || state.mode === 'falling'
+        ? (state.mode === 'falling' ? '翻倒中' : '已翻倒')
+        : beyond ? '超过临界' : absAngle < 0.1 ? '稳定' : '稳定';
+      els.tiltBadgeText.textContent = `${absAngle < 0.1 ? '倾角 0°' : angleText(state.angle)} · ${badgeState}`;
+      els.principle.lastElementChild.textContent = beyond
+        ? '重心的竖直投影已经越过翻倒边缘 → 物体翻倒。'
+        : state.mode === 'returning'
+          ? '松手后重心投影仍在支撑面内 → 物体自动回正。'
+          : '重心的竖直投影落在支撑面内 → 物体稳定。';
+    }
+    function cancelMotion() {
+      if (state.raf) cancelAnimationFrame(state.raf);
+      state.raf = 0;
+      state.dragging = false;
+      els.svg.classList.remove('is-dragging');
+    }
+    function stop() {
+      cancelMotion();
+      state.mode = 'idle';
+      state.angle = 0;
+      render();
+    }
+    function animateReturn() {
+      cancelMotion();
+      state.mode = 'returning';
+      const startAngle = state.angle;
+      const startTime = performance.now();
+      const duration = Math.max(320, Math.min(720, 280 + Math.abs(startAngle) * 9));
+      function frame(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = p * p * (3 - 2 * p);
+        state.angle = startAngle * (1 - eased);
+        render();
+        if (p < 1) {
+          state.raf = requestAnimationFrame(frame);
+        } else {
+          state.angle = 0;
+          state.mode = 'idle';
+          state.raf = 0;
+          render();
+        }
+      }
+      state.raf = requestAnimationFrame(frame);
+    }
+    function animateFall() {
+      cancelMotion();
+      state.mode = 'falling';
+      const sign = state.angle >= 0 ? 1 : -1;
+      const startAngle = state.angle;
+      const target = sign * 72;
+      const startTime = performance.now();
+      const duration = 620;
+      function frame(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = p * p * p;
+        state.angle = startAngle + (target - startAngle) * eased;
+        render();
+        if (p < 1) {
+          state.raf = requestAnimationFrame(frame);
+        } else {
+          state.angle = target;
+          state.mode = 'fallen';
+          state.raf = 0;
+          render();
+        }
+      }
+      state.raf = requestAnimationFrame(frame);
+    }
+    function releaseObject() {
+      if (!state.dragging) return;
+      state.dragging = false;
+      state.pointerId = null;
+      els.svg.classList.remove('is-dragging');
+      if (Math.abs(state.angle) > criticalAngle() + 0.05) animateFall();
+      else animateReturn();
+    }
+    function smallPush() {
+      cancelMotion();
+      if (state.mode === 'fallen') state.angle = 0;
+      const startAngle = state.angle;
+      state.mode = 'small';
+      const peak = Math.min(criticalAngle() * 0.7, 26);
+      const startTime = performance.now();
+      const duration = 900;
+      function frame(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        if (p < 0.35) {
+          const q = p / 0.35;
+          state.angle = startAngle + (peak - startAngle) * (q * q * (3 - 2 * q));
+        } else if (p < 0.55) {
+          state.angle = peak;
+        } else {
+          const q = (p - 0.55) / 0.45;
+          state.angle = peak * (1 - q * q * (3 - 2 * q));
+        }
+        render();
+        if (p < 1) {
+          state.raf = requestAnimationFrame(frame);
+        } else {
+          state.angle = 0;
+          state.mode = 'idle';
+          state.raf = 0;
+          render();
+        }
+      }
+      state.raf = requestAnimationFrame(frame);
+    }
+    function strongPush() {
+      cancelMotion();
+      if (state.mode === 'fallen') state.angle = 0;
+      state.mode = 'strong';
+      const target = Math.min(72, Math.max(45, criticalAngle() + 15));
+      const startAngle = state.angle;
+      const startTime = performance.now();
+      const duration = 1150;
+      function frame(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = p * p * (3 - 2 * p);
+        state.angle = startAngle + (target - startAngle) * eased;
+        render();
+        if (p < 1) {
+          state.raf = requestAnimationFrame(frame);
+        } else {
+          state.angle = target;
+          state.mode = 'fallen';
+          state.raf = 0;
+          render();
+        }
+      }
+      state.raf = requestAnimationFrame(frame);
+    }
+    function reset() {
+      stop();
+    }
+    function applyPreset(name) {
+      const preset = presetSettings[name];
+      if (!preset) return;
+      stop();
+      state.heightCm = preset.heightCm;
+      state.widthCm = preset.widthCm;
+      els.heightSlider.value = String(state.heightCm);
+      els.widthSlider.value = String(state.widthCm);
+      qsa('[data-stab-preset]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.stabPreset === name));
+      render();
+    }
+
+    els.heightSlider.addEventListener('input', e => {
+      stop();
+      state.heightCm = Number(e.target.value);
+      clearPresetActive();
+      render();
+    });
+    els.widthSlider.addEventListener('input', e => {
+      stop();
+      state.widthCm = Number(e.target.value);
+      clearPresetActive();
+      render();
+    });
+    els.smallPushBtn.addEventListener('click', smallPush);
+    els.strongPushBtn.addEventListener('click', strongPush);
+    els.resetBtn.addEventListener('click', reset);
+    qsa('[data-stab-preset]').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.stabPreset)));
+
+    els.svg.addEventListener('pointerdown', event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      cancelMotion();
+      if (state.mode === 'fallen') {
+        state.angle = 0;
+        state.mode = 'idle';
+      }
+      state.dragging = true;
+      state.pointerId = event.pointerId;
+      state.startClientX = event.clientX;
+      state.startAngle = state.angle;
+      state.mode = 'dragging';
+      els.svg.classList.add('is-dragging');
+      try { els.svg.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+      render();
+      event.preventDefault();
+    });
+    els.svg.addEventListener('pointermove', event => {
+      if (!state.dragging || event.pointerId !== state.pointerId) return;
+      const rect = els.svg.getBoundingClientRect();
+      const degreesPerPx = 70 / Math.max(260, rect.width * 0.45);
+      state.angle = Math.max(-75, Math.min(75, state.startAngle + (event.clientX - state.startClientX) * degreesPerPx));
+      render();
+      event.preventDefault();
+    });
+    els.svg.addEventListener('pointerup', event => {
+      if (!state.dragging || event.pointerId !== state.pointerId) return;
+      try { els.svg.releasePointerCapture(event.pointerId); } catch (e) { /* ignore */ }
+      releaseObject();
+      event.preventDefault();
+    });
+    els.svg.addEventListener('pointercancel', () => {
+      if (state.dragging) releaseObject();
+    });
+
+    render();
+    return { render, stop, smallPush, strongPush, reset };
+  })();
+
+  // 场景 6：回看核心演示
+  qs('#replayCoreBtn').addEventListener('click', () => {
+    goTo(3);
+    window.setTimeout(() => bottle.restart(), 120);
+  });
+
+  // 初始化
+  function initialScene() {
+    const match = location.hash.match(/scene-?(\d+)/i);
+    if (match) return Math.min(scenes.length - 1, Math.max(0, Number(match[1]) - 1));
+    return 0;
+  }
+  if (params.get('plate') === 'offset') setBalance('offset');
+  if (params.get('combined') === '1') setCombined(true);
+  if (params.get('fill') !== null) {
+    const fill = Number(params.get('fill'));
+    if (Number.isFinite(fill)) bottle.setHeight(fill);
+  }
+  goTo(initialScene(), { initial: true });
+  if (initialScene() === 3 && !isStatic && !reducedMotion) {
+    coreEntered = true;
+    window.setTimeout(() => bottle.start(), 700);
+  }
+  addEventListener('hashchange', () => {
+    const match = location.hash.match(/scene-?(\d+)/i);
+    if (match) goTo(Number(match[1]) - 1);
+  });
+})();
+</script>
+</body>
+</html>

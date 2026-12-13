@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超重与失重 · 课堂互动演示</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#edf5f0; --panel:#ffffff; --card:#ffffff;
+  --line:#c5d6ce; --line2:#a8bfb5;
+  --text:#172e28; --dim:#4a635c; --dim2:#7a938a;
+  --teal:#0f766e; --teal2:#0d9488;
+  --over:#d97706; --under:#0284c7; --balance:#047857;
+  --danger:#dc2626;
+  --s:1;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg)}
+body{
+  font-family:"Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,sans-serif;
+  color:var(--text);-webkit-font-smoothing:antialiased;
+}
+#viewport{
+  position:fixed;inset:0;
+  background:radial-gradient(1200px 820px at 28% 8%, #f9fcfa 0%, #eaf3ee 52%, #dfeae4 100%);
+}
+#root{
+  position:absolute;left:50%;top:50%;width:1440px;height:810px;
+  transform:translate(-50%,-50%) scale(var(--s));
+  transform-origin:50% 50%;
+  display:flex;flex-direction:column;overflow:hidden;background:#f1f8f4;
+}
+
+/* ---------- topbar ---------- */
+.topbar{
+  flex:0 0 58px;height:58px;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:#ffffff;border-bottom:1px solid var(--line);
+  position:relative;z-index:5;
+}
+.brand{display:flex;flex-direction:column;gap:1px;flex:0 0 auto;min-width:214px}
+.brand-title{font-size:21px;font-weight:700;letter-spacing:.4px;line-height:1.1;color:var(--text)}
+.brand-sub{font-size:12px;color:var(--dim2);letter-spacing:.3px}
+.steptabs{display:flex;gap:6px;align-items:center}
+.steptab{
+  height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line);
+  background:#f5faf7;color:var(--dim);font-size:17px;font-family:inherit;
+  cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.steptab .idx{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:6px;background:#e2ede7;
+  font-size:13px;font-weight:700;color:var(--dim);
+}
+.steptab:hover{background:#eef6f2;color:var(--text);border-color:var(--line2)}
+.steptab.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.steptab.on .idx{background:rgba(255,255,255,.26);color:#fff}
+.topacts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tbtn{
+  height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line);
+  background:#ffffff;color:var(--text);font-size:17px;font-family:inherit;
+  cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,color .18s;
+}
+.tbtn:hover{background:#f0f8f4;border-color:var(--line2)}
+.tbtn[data-act="focus"].on{background:var(--teal2);border-color:var(--teal2);color:#fff}
+.tbtn.danger{color:#b91c1c}
+.tbtn.danger:hover{background:#fef2f2;border-color:#f0a9a9}
+
+/* ---------- main ---------- */
+.main{flex:1 1 auto;min-height:0;display:flex;gap:12px;padding:4px 16px;align-items:center}
+
+/* ---------- param panel ---------- */
+.param-panel{
+  flex:0 0 280px;width:280px;height:700px;overflow:hidden;
+  display:flex;flex-direction:column;gap:9px;
+  padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 1px 3px rgba(23,46,40,.05);
+}
+.psect{display:flex;flex-direction:column;gap:6px}
+.psect-h{
+  font-size:17px;font-weight:600;color:var(--text);display:flex;align-items:center;
+  justify-content:space-between;gap:8px;
+}
+.hr{height:1px;background:var(--line);flex:0 0 1px;margin:1px 0}
+.pv{font-size:19px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:3px;background:#dbe8e1;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;
+  background:#fff;border:3px solid var(--teal);box-shadow:0 1px 4px rgba(15,118,110,.3);
+}
+input[type=range]:focus-visible{outline:2px solid var(--teal2);outline-offset:3px;border-radius:6px}
+input[type=range].acc::-webkit-slider-thumb{background:#dc2626;border-color:#ffffff;box-shadow:0 0 0 1px #dc2626,0 1px 4px rgba(220,38,38,.4)}
+input[type=range].cur::-webkit-slider-thumb{background:#0d9488;border-color:#ffffff;box-shadow:0 0 0 1px #0d9488,0 1px 4px rgba(13,148,136,.4)}
+
+.presets{display:flex;gap:6px}
+.presets button,.seg button{
+  flex:1;height:30px;border-radius:7px;border:1px solid var(--line);
+  background:#f7fbf9;color:var(--dim);font-size:16px;font-family:inherit;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s;
+}
+.presets button:hover,.seg button:hover{background:#eef6f2;color:var(--text)}
+.presets button.on,.seg button.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.seg{display:flex;gap:6px}
+
+.switch{display:flex;align-items:center;gap:9px;height:34px;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{
+  width:42px;height:23px;border-radius:12px;background:#cfe0d8;
+  position:relative;flex:0 0 42px;transition:background .2s;
+}
+.sw-dot{
+  position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;
+  transition:transform .2s;box-shadow:0 1px 2px rgba(23,46,40,.2);
+}
+.switch input:checked + .sw-track{background:var(--teal)}
+.switch input:checked + .sw-track .sw-dot{transform:translateX(19px)}
+.switch input:focus-visible + .sw-track{outline:2px solid var(--teal2);outline-offset:2px}
+.switch span:last-child{font-size:17px;color:var(--text)}
+
+.hint{font-size:17px;line-height:1.4;color:var(--dim2);padding-top:2px}
+
+.bigbtn{
+  width:100%;height:46px;border-radius:10px;border:1px solid var(--line);
+  background:#f7fbf9;color:var(--text);font-size:17px;font-family:inherit;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.bigbtn:hover{background:#eef6f2;border-color:var(--line2)}
+.bigbtn.cut{border-color:#f0b4b4;background:#fef6f6;color:#b91c1c}
+.bigbtn.cut:hover{background:#fdeaea}
+.bigbtn.act{border-color:#8ecfc8;background:#e9f6f3;color:var(--teal)}
+
+.readrow{display:flex;align-items:baseline;justify-content:space-between;font-size:17px;color:var(--dim)}
+.readrow b{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}
+
+.step-panel{display:none;flex:1 1 auto;flex-direction:column;gap:9px;min-height:0}
+.step-panel.on{display:flex}
+.step-panel .tail{margin-top:auto}
+
+/* ---------- stage ---------- */
+.stage-card{
+  flex:0 0 1116px;width:1116px;height:700px;position:relative;
+  border-radius:14px;overflow:hidden;background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--line),0 1px 3px rgba(23,46,40,.05);
+}
+#cv{display:block;width:1116px;height:700px}
+
+.focus-fabs{position:absolute;top:14px;right:14px;display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.focus-fabs.on{display:flex}
+.fab{
+  min-width:44px;height:44px;padding:0 14px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(255,255,255,.92);
+  color:var(--text);font-size:16px;font-family:inherit;cursor:pointer;
+  box-shadow:0 2px 8px rgba(23,46,40,.14);
+}
+.fab:hover{background:#fff;border-color:var(--line2)}
+.fab:active{transform:scale(.97)}
+
+/* ---------- controlbar ---------- */
+.controlbar{
+  flex:0 0 44px;height:44px;display:flex;align-items:center;gap:12px;
+  padding:0 16px;background:#ffffff;border-top:1px solid var(--line);
+}
+.cbtn{
+  height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line);
+  background:#f7fbf9;color:var(--text);font-size:16px;font-family:inherit;
+  cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;
+  transition:background .16s,border-color .16s;
+}
+.cbtn:hover{background:#eef6f2;border-color:var(--line2)}
+.cbtn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.cbtn.primary:hover{background:#0e6b63}
+.timeline{
+  flex:1 1 auto;height:8px;border-radius:4px;background:#dcebe4;
+  position:relative;overflow:hidden;min-width:120px;
+}
+.tl-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,#0f766e,#0d9488);border-radius:4px}
+.tl-marks{position:absolute;inset:0}
+.tl-mark{position:absolute;top:0;bottom:0;width:2px;background:rgba(23,46,40,.28)}
+.tv{
+  font-size:17px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;
+  min-width:120px;text-align:right;
+}
+.tv b{color:var(--teal);font-size:19px}
+.keys{font-size:15px;color:var(--dim2);white-space:nowrap}
+
+/* ---------- modal ---------- */
+.modal{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(23,46,40,.34);z-index:50;
+}
+.modal.on{display:flex}
+.modal-card{
+  width:960px;max-width:92vw;max-height:84vh;overflow:auto;
+  background:#ffffff;border:1px solid var(--line);border-radius:16px;
+  padding:22px 26px 24px;box-shadow:0 24px 64px rgba(23,46,40,.22);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-head h2{font-size:23px;font-weight:700;letter-spacing:.3px;color:var(--text)}
+.modal-close{
+  width:36px;height:36px;border-radius:9px;border:1px solid var(--line);
+  background:#f7fbf9;color:var(--text);font-size:20px;cursor:pointer;line-height:1;
+}
+.modal-close:hover{background:#eef6f2}
+.fml{display:flex;flex-direction:column;gap:14px;font-size:17px;line-height:1.62;color:var(--dim)}
+.fml-block{background:#f8fcfa;border:1px solid var(--line);border-radius:11px;padding:12px 15px}
+.fml-block h3{font-size:17px;color:var(--text);margin-bottom:7px;font-weight:600}
+.fml-eq{
+  font-family:"Cascadia Mono",Consolas,monospace;font-size:19px;color:var(--teal);
+  padding:6px 0 4px;letter-spacing:.4px;
+}
+.fml-eq .h{color:#b91c1c}
+.fml-sub{font-size:15px;color:var(--dim2);line-height:1.55}
+.kbd{
+  display:inline-block;padding:1px 7px;border-radius:5px;border:1px solid var(--line);
+  background:#f2f8f5;font-size:15px;font-family:inherit;
+}
+
+/* focus mode */
+body.focus .topbar,body.focus .param-panel,body.focus .controlbar{display:none}
+body.focus .main{padding:0;gap:0}
+body.focus .stage-card{width:1440px;height:810px;flex:0 0 1440px;border-radius:0;box-shadow:none}
+body.focus #fabNext{display:none}
+
+::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="root">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">超重与失重</div>
+        <div class="brand-sub">鲁科版 · 必修第一册 · 第5章第5节</div>
+      </div>
+      <nav class="steptabs" id="steptabs">
+        <button class="steptab on" data-step="0"><span class="idx">1</span>手拖轿厢体感</button>
+        <button class="steptab" data-step="1"><span class="idx">2</span>完全失重探究</button>
+        <button class="steptab" data-step="2"><span class="idx">3</span>图像与规律综合</button>
+      </nav>
+      <div class="topacts">
+        <button class="tbtn" id="btnFormula">公式推导</button>
+        <button class="tbtn" id="btnFocus" data-act="focus">专注模式</button>
+        <button class="tbtn danger" id="btnResetAll">全部重置</button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <aside class="param-panel" id="paramPanel">
+        <div class="psect">
+          <div class="psect-h"><span>研究对象质量 m</span><span class="pv" id="massVal">60 kg</span></div>
+          <input type="range" id="massRange" min="30" max="80" step="1" value="60" aria-label="研究对象质量">
+          <div class="presets" id="massPresets">
+            <button data-mass="40">40 kg</button>
+            <button data-mass="60" class="on">60 kg</button>
+            <button data-mass="80">80 kg</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="step-panel on" data-panel="0">
+          <div class="psect-h"><span>加速度推杆 a</span><span class="pv" id="accVal">0.0</span></div>
+          <input type="range" class="acc" id="accRange" min="-9.8" max="8" step="0.1" value="0" aria-label="加速度推杆">
+          <div class="readrow" style="font-size:15px"><span>-9.8</span><span>0</span><span>+8.0</span></div>
+          <div class="hr"></div>
+          <div class="psect-h"><span>实时读数</span></div>
+          <div class="readrow"><span>速度 v</span><b id="p2v">+0.00 m/s</b></div>
+          <div class="readrow"><span>加速度 a</span><b id="p2a">0.0 m/s²</b></div>
+          <div class="readrow"><span>状态</span><b id="p2st">平衡</b></div>
+          <div class="hint tail">按住轿厢上下拖动</div>
+        </div>
+
+        <div class="step-panel" data-panel="1">
+          <div class="psect-h"><span>完全失重触发</span></div>
+          <button class="bigbtn cut" id="btnCut">剪断钢缆（自由落体）</button>
+          <label class="switch">
+            <input type="checkbox" id="loopFall" checked>
+            <span class="sw-track"><span class="sw-dot"></span></span>
+            <span>循环下落</span>
+          </label>
+          <div class="hr"></div>
+          <div class="psect-h"><span>实时读数</span></div>
+          <div class="readrow"><span>下落速度 |v|</span><b id="p3v">0.0 m/s</b></div>
+          <div class="readrow"><span>已下落高度</span><b id="p3h">0.0 m</b></div>
+          <div class="readrow"><span>台秤示数</span><b id="p3n">588 N</b></div>
+          <div class="hint">1.0× 真实时间：12 m 约 1.56 s 触底</div>
+          <div class="hint tail">剪断瞬间水柱停喷 · 示数归零</div>
+        </div>
+
+        <div class="step-panel" data-panel="2">
+          <div class="psect-h"><span>时间游标 t</span><span class="pv" id="curVal">0.00 s</span></div>
+          <input type="range" class="cur" id="cursorRange" min="0" max="27" step="0.05" value="0" aria-label="时间游标">
+          <div class="hr"></div>
+          <div class="psect-h"><span>游标处读数</span></div>
+          <div class="readrow"><span>加速度 a</span><b id="c4a">+3.0 m/s²</b></div>
+          <div class="readrow"><span>速度 v</span><b id="c4v">+0.00 m/s</b></div>
+          <div class="readrow"><span>支持力 F_N</span><b id="c4n">588 N</b></div>
+          <div class="hint tail">拖动游标看示数变化</div>
+        </div>
+
+      </aside>
+
+      <section class="stage-card" id="stageCard">
+        <canvas id="cv" width="1116" height="700"></canvas>
+        <div class="focus-fabs" id="focusFabs">
+          <button class="fab" id="fabPrev">◀</button>
+          <button class="fab" id="fabPlay">▶</button>
+          <button class="fab" id="fabNext">▶|</button>
+          <button class="fab" id="fabExit">退出专注</button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="controlbar">
+      <button class="cbtn primary" id="btnPlay"><span id="playIcon">▶</span><span id="playText">播放</span></button>
+      <button class="cbtn" id="btnStart">回到起点</button>
+      <div class="timeline" id="timeline">
+        <div class="tl-fill" id="tlFill"></div>
+        <div class="tl-marks" id="tlMarks"></div>
+      </div>
+      <div class="tv">t = <b id="tval">0.00</b> s</div>
+      <div class="keys"><span class="kbd">Space</span> 播放 <span class="kbd">R</span> 起点 <span class="kbd">←</span><span class="kbd">→</span> 环节 <span class="kbd">F</span> 专注</div>
+    </footer>
+
+  </div>
+</div>
+
+<div class="modal" id="formulaModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>公式推导 · 从牛顿第二定律到视重</h2>
+      <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="fml">
+      <div class="fml-block">
+        <h3>一、超重：加速度方向向上</h3>
+        <div class="fml-eq">T − G = m·a　⟹　T = m(g + a) &gt; G</div>
+        <div class="fml-sub">取竖直向上为正方向。物体对悬挂物的拉力 T（或对支持物的压力 F<sub>N</sub>）大于重力 G，称为超重。乘电梯加速上升即为此情形。</div>
+      </div>
+      <div class="fml-block">
+        <h3>二、失重：加速度方向向下</h3>
+        <div class="fml-eq">G − N = m·a　⟹　N = m(g − a) &lt; G</div>
+        <div class="fml-sub">取竖直向下为正方向。对支持物的压力小于重力，称为失重。乘电梯加速下降即为此情形。</div>
+      </div>
+      <div class="fml-block">
+        <h3>三、完全失重：a 向下且等于 g</h3>
+        <div class="fml-eq">a = g　⟹　F<sub>N</sub> = m(g − g) = 0</div>
+        <div class="fml-sub">支持力为零，物体对支持物完全无压力。自由下落的电梯、绕地飞行的航天器内部都处于完全失重状态。</div>
+      </div>
+      <div class="fml-block">
+        <h3>四、统一的视重表达式</h3>
+        <div class="fml-eq">F<sub>N</sub> = m(g + a)　（a 以竖直向上为正）</div>
+        <div class="fml-sub">
+          a &gt; 0 → 超重；a &lt; 0 → 失重；a = −g → 完全失重；a = 0 → 平衡（F<sub>N</sub> = G）。<br>
+          注意：改变的是「视重」（秤的示数），物体所受的重力 G = mg 始终不变。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   0. 常量
+   ============================================================ */
+const G_ACC = 9.8;
+const TRAVEL = 60;
+const T1_MAX = 27;
+const T2_MAX = 12;        /* 手拖滚动时间窗 12s */
+const T3_MAX = 2.5;       /* 完全失重曲线横轴：0~0.5s 基准段 + 落体段 */
+const FALL_H = 12;        /* 完全失重落差 12 m（5F→1F，每层 3 m） */
+const FLOOR_M = 3;        /* 每层 3 m */
+const FLASH_DT = 0.5;     /* 频闪位置刻度采样间隔 */
+const FN_MAX = 1450;
+const MARKS = [2, 10, 12, 15, 17, 25];
+
+/* 视觉阻尼器：ω_n = 22 rad/s、ζ = 0.72（0.05s 走完约 35%，0.4s 收敛） */
+const VIS_W = 22, VIS_Z = 0.72;
+/* 手拖跟踪器：ω_n = 6.8 rad/s、ζ = 0.82（重物惯性，追随 0.6~1.1s） */
+const DRAG_W = 6.8, DRAG_Z = 0.82;
+/* 屏幕位移 → 加速度映射比例（px per m/s²） */
+const DRAG_MAP = 280;
+/* 井道端部软垫缓冲区当量（px） */
+const DRAG_PAD = 12;
+/* 完全失重时物块总悬空量（px） */
+const LIFT_FULL = 16;
+/* 触底撞击：脉宽 0.16s、冲击目标 1.65G（m=80kg 时 1294N < 1450N 不顶格）、循环停留 1.8s */
+const LAND_HIT = 0.16;
+const LAND_PEAK_MUL = 1.65;
+const LAND_DWELL = 1.8;
+
+const FONT = '"Microsoft YaHei UI","PingFang SC","Segoe UI",system-ui,sans-serif';
+const MONO = '"Cascadia Mono",Consolas,"Courier New",monospace';
+
+const COL = {
+  text:'#172e28', dim:'#4a635c', dim2:'#7a938a',
+  grid:'#dce8e2', axis:'#a8bfb5',
+  shaftFill:'#eef6f1', shaftLine:'#c5d6ce',
+  cabinFill:'#ffffff', cabinLine:'#8fa8a0',
+  G:'#1d4ed8', V:'#0d9488', A:'#dc2626',
+  over:'#d97706', under:'#0284c7', balance:'#047857',
+  cardFill:'#ffffff', cardLine:'#c5d6ce',
+  steel:'#8aa0ae',
+  water:'rgba(14,116,144,.8)'
+};
+
+function fnColor(key){
+  if (key === 'over') return COL.over;
+  if (key === 'under' || key === 'zero') return COL.under;
+  return COL.balance;
+}
+function alpha(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')';
+}
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+let stageW = 1116, stageH = 700;
+let L = {};
+let pxScale = 1;
+
+/* ============================================================
+   1. 布局
+   ============================================================ */
+function layout(){
+  const W = stageW, H = stageH;
+  const baseW = 1116;
+  const ox = Math.max(0, (W - baseW)/2);
+
+  L.shaft = {x: 84 + ox, w: 312, top: 30, bottom: H - 30};
+  L.shaftH = L.shaft.bottom - L.shaft.top;
+  L.cabinW = 276; L.cabinH = 296;
+  L.travelPx = Math.max(140, L.shaftH - L.cabinH - 8);
+  L.floorH = L.travelPx / 19;          /* 1F~20F：每层占位（手拖 / 图像环节） */
+  L.floorH4 = L.travelPx / 4;          /* 1F~5F：每层 3 m（完全失重环节） */
+  L.pxPerM = L.travelPx / FALL_H;      /* 12 m 落差对应的像素比例 */
+  L.cabinCx = L.shaft.x + L.shaft.w/2;
+
+  L.blockW = 88; L.blockH = 72;
+  L.scaleW = 124; L.scaleH = 68; L.scalePlate = 7;
+  L.plateBase = L.cabinH - L.scaleH;
+
+  L.gArrow = 82;
+
+  /* 轿厢内部横向分区：环节 1 无水瓶（台秤居中、矢量内收），环节 2 三区（水瓶｜台秤｜矢量） */
+  L.jug = {cx: L.cabinCx - 102, w: 34, h: 84};
+  L.cup = {cx: L.cabinCx - 64, w: 26, h: 22};
+  L.jugBottom = 96;   /* 瓶底距轿厢底 */
+  L.cupTop = 22;      /* 杯顶距轿厢底 */
+
+  /* 中列分上下两栏（x=438, w=182），井道右侧留 36px 频闪标注带（402..438） */
+  L.dialPanel = {x: 438 + ox, y: 14, w: 182, h: 274};
+  L.dial = {cx: 438 + ox + 91, cy: 152, r: 72};
+  L.va = {x1: 472 + ox, x2: 550 + ox, y: 496};
+  L.vaPanel = {x: 438 + ox, y: 300, w: 182, h: 376};
+
+  const rx = 634 + ox;
+  L.right = {x: rx, w: Math.max(360, W - rx - 22)};
+  L.badge = {x: L.right.x, y: 14, w: L.right.w, h: 54};
+  L.chart = {x: L.right.x, y: 80, w: L.right.w, h: H - 80 - 24};
+}
+
+/* 轿厢内横向分区：环节 1 无水瓶（台秤居中），环节 2 三区（水瓶 + 台秤 + 矢量） */
+function zonesForStep(step){
+  if (step === 0){
+    return {bodyCx: L.cabinCx - 22, vecG: L.cabinCx + 68, vecFn: L.cabinCx + 100, jug: false};
+  }
+  return {bodyCx: L.cabinCx + 16, vecG: L.cabinCx + 86, vecFn: L.cabinCx + 114, jug: true};
+}
+function zones(){ return zonesForStep(state.step); }
+
+/* 环节 2 用 12 m 落差铺满井道行程；其余环节按 60 m 楼层行程映射 */
+function spanOfFor(step){ return step === 1 ? FALL_H : TRAVEL; }
+function spanOf(){ return spanOfFor(state.step); }
+function cabinBottomY(s){ return L.shaft.bottom - (s/spanOf())*L.travelPx; }
+
+function fitCanvas(){
+  const s = Math.min(window.innerWidth/1440, window.innerHeight/810);
+  const dpr = window.devicePixelRatio || 1;
+  const f = Math.min(3.2, Math.max(1, s*dpr));
+  cv.width  = Math.round(stageW * f);
+  cv.height = Math.round(stageH * f);
+  cv.style.width  = stageW + 'px';
+  cv.style.height = stageH + 'px';
+  pxScale = f;
+  ctx.setTransform(f,0,0,f,0,0);
+}
+
+function fitRoot(){
+  const s = Math.min(window.innerWidth/1440, window.innerHeight/810);
+  document.documentElement.style.setProperty('--s', String(s));
+}
+
+/* ============================================================
+   2. 物理模型
+   ============================================================ */
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function computeFN(m, a){ return Math.max(0, m*(G_ACC + a)); }
+
+function statusOf(m, a){
+  if (a <= -G_ACC + 0.02) return {key:'zero', label:'完全失重', color:COL.under, note:'a 向下等于 g，F_N = 0'};
+  if (a > 0.02) return {key:'over', label:'超重', color:COL.over, note:'a 向上，F_N > G'};
+  if (a < -0.02) return {key:'under', label:'失重', color:COL.under, note:'a 向下，F_N < G'};
+  return {key:'balance', label:'平衡', color:COL.balance, note:'a = 0，F_N = G'};
+}
+
+function deformOf(Fn, G){
+  const r = G > 0 ? Fn/G : 0;
+  return clamp(14*(r - 1)/0.6123, -14, 14);
+}
+
+const PHASES = [
+  {t0:0,  t1:2,  a: 3, v0:0,  s0:0,  name:'加速上升'},
+  {t0:2,  t1:10, a: 0, v0:6,  s0:6,  name:'匀速上升'},
+  {t0:10, t1:12, a:-3, v0:6,  s0:54, name:'减速上升'},
+  {t0:12, t1:15, a: 0, v0:0,  s0:60, name:'停靠'},
+  {t0:15, t1:17, a:-3, v0:0,  s0:60, name:'加速下降'},
+  {t0:17, t1:25, a: 0, v0:-6, s0:54, name:'匀速下降'},
+  {t0:25, t1:27, a: 3, v0:-6, s0:6,  name:'减速下降'}
+];
+
+function phaseAt(t){
+  t = clamp(t, 0, T1_MAX);
+  let idx = 0;
+  for (let i=0;i<PHASES.length;i++){
+    if (t >= PHASES[i].t0 - 1e-9) idx = i;
+  }
+  const p = PHASES[idx];
+  const tau = t - p.t0;
+  return {s: p.s0 + p.v0*tau + 0.5*p.a*tau*tau,
+          v: p.v0 + p.a*tau, a: p.a, name: p.name, idx: idx};
+}
+
+/* ============================================================
+   3. 状态
+   ============================================================ */
+const state = {
+  step: 0,
+  m: 60,
+  a: 0,
+  vDir: 1,
+  playing: false,
+  s2: 30, v2: 0, t2: 0,
+  s3: FALL_H, v3: 0, t3: 0,
+  freeFall: false,
+  loopFall: true,
+  landTimer: 0,
+  landT: 0,
+  landFrozen: false,
+  flash: [],
+  t4: 0,
+  samples2: [],
+  samples3: [],
+  landed: false,
+  demoT: -1
+};
+
+/* 视觉物理响应：二阶欠阻尼谐振子平滑追踪目标 F_N 与悬空量 */
+const vis = { fn: 0, vFn: 0, lift: 0, vLift: 0 };
+
+/* ---- 视觉阻尼器：二阶欠阻尼谐振子（子步积分，帧率无关） ---- */
+function visStep(o, k, vk, target, dt){
+  const SUB = 1/480;
+  let left = dt;
+  for (let guard = 0; left > 1e-9 && guard < 4096; guard++){
+    const h = Math.min(SUB, left); left -= h;
+    o[vk] += (VIS_W*VIS_W*(target - o[k]) - 2*VIS_Z*VIS_W*o[vk]) * h;
+    o[k]  += o[vk] * h;
+  }
+}
+
+function visTargetFn(){
+  if (state.step === 0) return computeFN(state.m, effectiveA());
+  if (state.step === 1){
+    if (!state.freeFall) return state.m*G_ACC;
+    /* 触底撞击 0~0.16s：缓冲器刹停产生向上冲击，目标阶跃到 1.65G；随后回稳到 G */
+    if (state.landed && state.landT < LAND_HIT){
+      return Math.min(FN_MAX*0.95, LAND_PEAK_MUL*state.m*G_ACC);
+    }
+    return state.landed ? state.m*G_ACC : 0;
+  }
+  return computeFN(state.m, phaseAt(state.t4).a);
+}
+
+function stepVis(dt){
+  const tFn = visTargetFn();
+  visStep(vis, 'fn', 'vFn', tFn, dt);
+  visStep(vis, 'lift', 'vLift', tFn < 1 ? LIFT_FULL : 0, dt);
+  if (vis.fn < 0){ vis.fn = 0; if (vis.vFn < 0) vis.vFn = 0; }
+  if (vis.lift < 0){ vis.lift = 0; if (vis.vLift < 0) vis.vLift = 0; }
+}
+
+/* 跳转/换环节/接口直接设定时对齐到稳态（只用于非连续切换） */
+function visSnap(){
+  vis.fn = visTargetFn();
+  vis.vFn = 0;
+  vis.lift = vis.fn < 1 ? LIFT_FULL : 0;
+  vis.vLift = 0;
+}
+
+/* 拖动引擎：欠阻尼弹簧跟踪（重物惯性）+ 二阶数值微分 */
+const DRAG_A_MIN = -9.8;
+const DRAG_A_MAX = 8.0;
+const drag = {
+  active: false,
+  settle: false,
+  yPtr: 0, yCur: 0, vCur: 0,
+  aShow: 0, vShow: 0,
+  y0: 0, inside: false, prevA: 0,
+  grabOff: 0, rebound: 0, frozen: false
+};
+
+function dragSync(){
+  drag.yPtr = cabinBottomY(state.s2);
+  drag.yCur = drag.yPtr;
+  drag.vCur = 0;
+  drag.aShow = 0;
+  drag.vShow = 0;
+  drag.active = false;
+  drag.settle = false;
+  drag.grabOff = 0;
+  drag.rebound = 0;
+  drag.frozen = false;
+}
+
+function dragYLimits(){
+  return {lo: L.shaft.bottom - L.travelPx, hi: L.shaft.bottom};
+}
+
+function stepDrag(dt){
+  if (dt <= 0) dt = 0.016;
+  const lim = dragYLimits();
+  const SOFT_LO = lim.lo - DRAG_PAD*0.34;
+  const SOFT_HI = lim.hi + DRAG_PAD*0.34;
+  const e = drag.yPtr - drag.yCur;
+  const w = DRAG_W;
+  let aScr = w*w*e - 2*DRAG_Z*w*drag.vCur;
+
+  /* 端部 12px 软垫缓冲区：越界按刚度回弹 + 强阻尼，替代硬撞截断 */
+  if (drag.yCur < lim.lo){
+    const over = lim.lo - drag.yCur;
+    aScr += over*420;
+    aScr -= drag.vCur*16;
+    drag.rebound = clamp(over/(DRAG_PAD*0.34), 0, 1);
+  } else if (drag.yCur > lim.hi){
+    const over = drag.yCur - lim.hi;
+    aScr -= over*420;
+    aScr -= drag.vCur*16;
+    drag.rebound = clamp(over/(DRAG_PAD*0.34), 0, 1);
+  } else {
+    drag.rebound *= 0.80;
+    if (drag.rebound < 0.01) drag.rebound = 0;
+  }
+
+  const aPhys = clamp(-aScr / DRAG_MAP, DRAG_A_MIN, DRAG_A_MAX);
+  drag.aShow = aPhys;
+  drag.vShow = clamp(drag.vShow + aPhys*dt, -12, 12);
+  drag.vCur += aScr * dt;
+  drag.yCur += drag.vCur * dt;
+
+  if (drag.yCur < SOFT_LO){ drag.yCur = SOFT_LO; if (drag.vCur < 0) drag.vCur = 0; }
+  if (drag.yCur > SOFT_HI){ drag.yCur = SOFT_HI; if (drag.vCur > 0) drag.vCur = 0; }
+  state.s2 = clamp((lim.hi - drag.yCur)/L.travelPx*TRAVEL, 0, TRAVEL);
+
+  if (!drag.active && Math.abs(e) < 0.6 && Math.abs(drag.vCur) < 2.5){
+    drag.settle = false;
+    drag.vCur = 0; drag.vShow = 0; drag.aShow = 0;
+    drag.yPtr = drag.yCur;
+    state.v2 = 0;
+    state.a = drag.prevA;
+    if (el && el.accRange){
+      el.accRange.value = String(state.a);
+      el.accVal.textContent = state.a.toFixed(1);
+    }
+  }
+}
+
+/* 拖动与制动全程推进滚动时间窗，F_N-t 才能录全波峰→基准→波谷 */
+function dragTime(dt){
+  if (!drag.active && !drag.settle) return;
+  state.t2 += dt;
+  if (state.t2 > T2_MAX){
+    const over = state.t2 - T2_MAX;
+    state.t2 = T2_MAX;
+    const pts = state.samples2;
+    for (let i=0;i<pts.length;i++) pts[i].t -= over;
+    while (pts.length > 2 && pts[0].t < -0.08) pts.shift();
+  }
+}
+
+/* 环节 2 等效加速度：下落中恒为 −g，触底后由视重反推（F_N/m − g），读数与表盘同源 */
+function fallEffA(){
+  if (!state.freeFall) return 0;
+  if (!state.landed) return -G_ACC;
+  return clamp(vis.fn/state.m - G_ACC, -G_ACC, 8);
+}
+
+/* ============================================================
+   4. 绘制工具
+   ============================================================ */
+function rr(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+function chamfer(x,y,w,h,c){
+  ctx.beginPath();
+  ctx.moveTo(x+c,y);
+  ctx.lineTo(x+w-c,y);
+  ctx.lineTo(x+w,y+c);
+  ctx.lineTo(x+w,y+h-c);
+  ctx.lineTo(x+w-c,y+h);
+  ctx.lineTo(x+c,y+h);
+  ctx.lineTo(x,y+h-c);
+  ctx.lineTo(x,y+c);
+  ctx.closePath();
+}
+let fontLog = null;   /* 自动化用：渲染一帧收集全部 setFont 调用，实测字号基线 */
+function setFont(size, weight, mono){
+  if (fontLog) fontLog.push({size: size, weight: weight || '400', mono: !!mono});
+  ctx.font = (weight||'400') + ' ' + size + 'px ' + (mono ? MONO : FONT);
+}
+function vText(v){ return v>=0 ? '+'+v.toFixed(2) : v.toFixed(2); }
+function tickTxt(v, tMax){
+  if (tMax >= 6) return String(Math.round(v));
+  return Math.abs(v - Math.round(v)) < 0.01 ? String(Math.round(v)) : v.toFixed(1);
+}
+
+function arrowV(x, yFrom, yTo, color, w){
+  const dir = yTo < yFrom ? -1 : 1;
+  const len = Math.abs(yTo - yFrom);
+  if (len < 1.5) return;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 4;
+  ctx.lineCap = 'round';
+  const head = Math.min(12, len*0.42);
+  const bodyEnd = yTo - dir*head;
+  ctx.beginPath(); ctx.moveTo(x, yFrom); ctx.lineTo(x, bodyEnd); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, yTo);
+  ctx.lineTo(x - 5.5, yTo - dir*head);
+  ctx.lineTo(x + 5.5, yTo - dir*head);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ============================================================
+   5. 场景组件
+   ============================================================ */
+function drawShaft(){
+  const sh = L.shaft;
+  const isFall = state.step === 1;          /* 完全失重环节：1F~5F，每层 3 m */
+  const stepH = isFall ? L.floorH4 : L.floorH;
+  const levels = isFall ? 4 : 19;
+
+  ctx.save();
+  ctx.fillStyle = COL.shaftFill;
+  rr(sh.x, sh.top, sh.w, sh.bottom-sh.top, 10); ctx.fill();
+
+  ctx.strokeStyle = '#d3e4db'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(sh.x+18, sh.top+6); ctx.lineTo(sh.x+18, sh.bottom-6);
+  ctx.moveTo(sh.x+sh.w-18, sh.top+6); ctx.lineTo(sh.x+sh.w-18, sh.bottom-6);
+  ctx.stroke();
+
+  /* 每层 3 m 的浅色高度辅助线：贯穿井道，被轿厢遮挡后自然断开 */
+  if (isFall){
+    ctx.strokeStyle = 'rgba(125,153,143,.30)'; ctx.lineWidth = 1.2;
+    ctx.setLineDash([5,6]);
+    for (let k=0;k<=levels;k++){
+      const y = sh.bottom - k*stepH;
+      ctx.beginPath(); ctx.moveTo(sh.x+2, y); ctx.lineTo(sh.x+sh.w-2, y); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  for (let k=1;k<=levels+1;k++){
+    const y = sh.bottom - (k-1)*stepH;
+    const major = isFall ? true : (k===1 || k%5===0);
+    ctx.strokeStyle = major ? '#7d998f' : '#c8dad2';
+    ctx.lineWidth = major ? 2 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(sh.x-14, y); ctx.lineTo(sh.x-2, y);
+    ctx.stroke();
+    if (major){
+      setFont(17,'600');
+      ctx.fillStyle = '#3f5a52';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(k+'F', sh.x-20, y);
+      if (isFall){
+        setFont(17,'500');
+        ctx.fillStyle = 'rgba(90,120,110,.85)';
+        ctx.fillText(((k-1)*FLOOR_M)+' m', sh.x-20, y-19);
+      }
+    }
+  }
+  ctx.textAlign = 'left';
+
+  /* 剪断后每 0.5 s 在两侧内壁留下的频闪位置刻度线，纵向间距呈 1:3:5 */
+  if (isFall && state.flash.length){
+    const labelX = sh.x + sh.w + 6;              /* 井道右外沿 402，与中列卡片左边框留 36px */
+    const labelLimit = L.dialPanel.x - 4;
+    for (const f of state.flash){
+      const y = f.y;
+      if (y < sh.top + 3 || y > sh.bottom - 3) continue;
+      ctx.strokeStyle = 'rgba(3,105,161,.92)'; ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sh.x + 2, y); ctx.lineTo(sh.x + 15, y);
+      ctx.moveTo(sh.x + sh.w - 15, y); ctx.lineTo(sh.x + sh.w - 2, y);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(3,105,161,.95)';
+      ctx.beginPath();
+      ctx.moveTo(sh.x + 16, y); ctx.lineTo(sh.x + 10, y - 4.5); ctx.lineTo(sh.x + 10, y + 4.5);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(sh.x + sh.w - 16, y); ctx.lineTo(sh.x + sh.w - 10, y - 4.5); ctx.lineTo(sh.x + sh.w - 10, y + 4.5);
+      ctx.closePath(); ctx.fill();
+
+      /* 时刻标注：正常左对齐于 402，若会碰到卡片则改为右对齐到卡片左侧 4px */
+      const txt = f.t.toFixed(1) + 's';
+      setFont(15,'700','mono');
+      const tw = ctx.measureText(txt).width;
+      ctx.fillStyle = '#0369a1';
+      ctx.textBaseline = 'middle';
+      if (labelX + tw <= labelLimit){
+        ctx.textAlign = 'left';
+        ctx.fillText(txt, labelX, y);
+      } else {
+        ctx.textAlign = 'right';
+        ctx.fillText(txt, labelLimit, y);
+      }
+    }
+    ctx.lineCap = 'butt';
+  }
+
+  ctx.strokeStyle = '#8aa8a0'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sh.x-6, sh.bottom); ctx.lineTo(sh.x+sh.w+6, sh.bottom); ctx.stroke();
+
+  ctx.strokeStyle = COL.shaftLine; ctx.lineWidth = 1.6;
+  rr(sh.x, sh.top, sh.w, sh.bottom-sh.top, 10); ctx.stroke();
+  ctx.restore();
+
+  drawBuffers();
+}
+
+/* 井道底部 12px 软垫缓冲器（装在轿厢两侧空隙里，触底时压缩回弹） */
+function drawBuffers(){
+  const sh = L.shaft;
+  const squash = (state.step === 1 && state.landed) ? Math.max(0, 1 - state.landT*1.05) : 0;
+  const wob = squash > 0 ? Math.abs(Math.cos(state.landT*15)) * squash : 0;
+  const hot = wob > 0.06;
+  for (let k = 0; k < 2; k++){
+    const bx = k === 0 ? sh.x + 3 : sh.x + sh.w - 17;
+    const h = 12 - 8*wob;
+    const yTop = sh.bottom - h;
+    ctx.save();
+    ctx.strokeStyle = hot ? alpha(COL.over, .95) : '#93a8b3';
+    ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+    const coils = 3, steps = 28;
+    ctx.beginPath();
+    for (let i=0;i<=steps;i++){
+      const t = i/steps;
+      const yy = yTop + h*t;
+      const xx = bx + 7 + Math.sin(t*coils*Math.PI*2)*5.6;
+      i ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy);
+    }
+    ctx.stroke();
+    ctx.fillStyle = hot ? alpha(COL.over, .95) : '#93a8b3';
+    ctx.fillRect(bx + 1, yTop - 2.2, 12, 2.6);
+    ctx.fillRect(bx + 1, sh.bottom - 2.2, 12, 2.6);
+    ctx.restore();
+  }
+}
+
+function drawCable(cabinTopY, cut){
+  const cx = L.cabinCx;
+  ctx.save();
+  ctx.strokeStyle = COL.steel; ctx.lineWidth = 2.6;
+  const yStop = cut ? cabinTopY - 46 : L.shaft.top;
+  ctx.beginPath(); ctx.moveTo(cx-28, cabinTopY-6); ctx.lineTo(cx-28, yStop); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+28, cabinTopY-6); ctx.lineTo(cx+28, yStop); ctx.stroke();
+  if (cut){
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+    for (const dx of [-28, 28]){
+      const x = cx + dx;
+      ctx.beginPath();
+      ctx.moveTo(x-7, yStop-4); ctx.lineTo(x+7, yStop+4);
+      ctx.moveTo(x-7, yStop-10); ctx.lineTo(x+7, yStop-2);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = '#cbdad3';
+    rr(cx-46, L.shaft.top-9, 92, 10, 3); ctx.fill();
+    ctx.strokeStyle = '#9db4ab'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, L.shaft.top+6, 9, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawCabin(s, opt){
+  const bottom = cabinBottomY(s);
+  const top = bottom - L.cabinH;
+  const x = L.cabinCx - L.cabinW/2;
+  const w = L.cabinW, h = L.cabinH;
+  const rb = clamp(opt.rebound || 0, 0, 1);
+  const accent = opt.accentColor || (rb > 0.05 ? COL.over : COL.cabinLine);
+
+  ctx.save();
+  ctx.fillStyle = COL.cabinFill;
+  rr(x, top, w, h, 9); ctx.fill();
+
+  // 顶灯
+  const lg = ctx.createLinearGradient(0, top+8, 0, top+40);
+  lg.addColorStop(0,'rgba(254,243,199,.75)');
+  lg.addColorStop(1,'rgba(254,243,199,0)');
+  ctx.fillStyle = lg;
+  rr(x+26, top+6, w-52, 34, 5); ctx.fill();
+  ctx.strokeStyle = '#e8d9a4'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x+w/2-40, top+15); ctx.lineTo(x+w/2+40, top+15); ctx.stroke();
+
+  // 侧壁与门缝
+  ctx.strokeStyle = '#e2ece8'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(x+18, top+36); ctx.lineTo(x+18, bottom-6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+w-18, top+36); ctx.lineTo(x+w-18, bottom-6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+w/2+40, top+42); ctx.lineTo(x+w/2+40, bottom-6); ctx.stroke();
+
+  // 地板
+  const fg = ctx.createLinearGradient(0, bottom-16, 0, bottom);
+  fg.addColorStop(0,'#e8f0ec');
+  fg.addColorStop(1,'#c9d9d2');
+  ctx.fillStyle = fg;
+  rr(x+3, bottom-15, w-6, 15, 3); ctx.fill();
+
+  ctx.strokeStyle = accent; ctx.lineWidth = 2.4 + 1.8*rb;
+  rr(x, top, w, h, 9); ctx.stroke();
+
+  ctx.fillStyle = '#b9ccc4';
+  rr(x+w/2-40, top-9, 80, 10, 3); ctx.fill();
+  ctx.restore();
+
+  return {bottom, top, x, w, h, innerTop: top + 8, cx: L.cabinCx};
+}
+
+/* 指针台秤：外壳 + 螺旋弹簧 + 扇形表盘 */
+function drawScale(cx, baseY, def, ratio){
+  const w = L.scaleW, h = L.scaleH;
+  const left = cx - w/2;
+  const top = baseY - h;
+  const plateY = top + def;
+
+  ctx.save();
+
+  // 外壳填充
+  const bg = ctx.createLinearGradient(0, top, 0, baseY);
+  bg.addColorStop(0,'#f4f8f7');
+  bg.addColorStop(1,'#d6e2dd');
+  ctx.fillStyle = bg;
+  rr(left, top, w, h, 8); ctx.fill();
+
+  // 外壳描边：左右两侧竖直段，顶部由两段固定顶肩闭合，中间 68px 是活动套筒的升降导向槽
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(left, top + 8);
+  ctx.lineTo(left, baseY - 8);
+  ctx.quadraticCurveTo(left, baseY, left + 8, baseY);
+  ctx.lineTo(left + w - 8, baseY);
+  ctx.quadraticCurveTo(left + w, baseY, left + w, baseY - 8);
+  ctx.lineTo(left + w, top + 8);
+  ctx.stroke();
+
+  // 固定顶肩：left+8 → cx−34 与 cx+34 → left+w−8，无论 def 正负始终闭合
+  const SHL = 34;
+  ctx.beginPath();
+  ctx.moveTo(left, top + 8);
+  ctx.lineTo(left + 5, top + 1);
+  ctx.lineTo(cx - SHL, top + 1);
+  ctx.moveTo(cx + SHL, top + 1);
+  ctx.lineTo(left + w - 5, top + 1);
+  ctx.lineTo(left + w, top + 8);
+  ctx.stroke();
+
+  // 螺旋弹簧：严格裁剪在 6px 活动套筒底与底座之间，永不穿框
+  const SLEEVE_H = 6;
+  const sTop = plateY + SLEEVE_H;
+  const sBot = baseY - 9;
+  if (sBot - sTop > 5){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left + 2, sTop, w - 4, sBot - sTop);
+    ctx.clip();
+    const hgt = sBot - sTop;
+    const coils = 4, steps = 56;
+    ctx.strokeStyle = '#5c7481'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i=0;i<=steps;i++){
+      const t = i/steps;
+      const y = sTop + hgt*t;
+      const xx = (cx-30) + Math.sin(t*coils*Math.PI*2)*9;
+      i ? ctx.lineTo(xx,y) : ctx.moveTo(xx,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 扇形表盘
+  const dx = cx + 30, dy = baseY - 30, rad = 24;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(dx, dy, rad, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6; ctx.stroke();
+
+  const A0 = -Math.PI/2 - 120*Math.PI/180;
+  const A1 = -Math.PI/2 + 120*Math.PI/180;
+  const z0 = -Math.PI/2 - 20*Math.PI/180;
+  const z1 = -Math.PI/2 + 20*Math.PI/180;
+  ctx.beginPath(); ctx.moveTo(dx,dy); ctx.arc(dx,dy,rad-4,A0,z0); ctx.closePath();
+  ctx.fillStyle = '#dbeefa'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(dx,dy); ctx.arc(dx,dy,rad-4,z0,z1); ctx.closePath();
+  ctx.fillStyle = '#d6f2e4'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(dx,dy); ctx.arc(dx,dy,rad-4,z1,A1); ctx.closePath();
+  ctx.fillStyle = '#fdedcb'; ctx.fill();
+
+  // 刻度
+  ctx.strokeStyle = '#7d909a'; ctx.lineWidth = 1.2;
+  for (let k=-4;k<=4;k++){
+    const ang = -Math.PI/2 + k*30*Math.PI/180;
+    const r1 = rad - 4, r2 = rad - 9;
+    ctx.beginPath();
+    ctx.moveTo(dx + Math.cos(ang)*r1, dy + Math.sin(ang)*r1);
+    ctx.lineTo(dx + Math.cos(ang)*r2, dy + Math.sin(ang)*r2);
+    ctx.stroke();
+  }
+
+  // 指针
+  const angP = -Math.PI/2 + clamp((ratio - 1)*196, -120, 120)*Math.PI/180;
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(dx, dy);
+  ctx.lineTo(dx + Math.cos(angP)*(rad-6), dy + Math.sin(angP)*(rad-6));
+  ctx.stroke();
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.arc(dx, dy, 2.6, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // 6px 金属活动套筒：随 plateY 同步升降，弹簧顶端永远收在套筒里
+  const sw = 68;
+  const sg = ctx.createLinearGradient(cx - sw/2, 0, cx + sw/2, 0);
+  sg.addColorStop(0,'#7f97a4');
+  sg.addColorStop(.3,'#eef4f7');
+  sg.addColorStop(.68,'#c6d6de');
+  sg.addColorStop(1,'#7f97a4');
+  ctx.fillStyle = sg;
+  rr(cx - sw/2, plateY, sw, SLEEVE_H, 2); ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+  rr(cx - sw/2, plateY, sw, SLEEVE_H, 2); ctx.stroke();
+
+  // 秤面
+  const pg = ctx.createLinearGradient(0, plateY, 0, plateY+7);
+  pg.addColorStop(0,'#eef4f6');
+  pg.addColorStop(1,'#a9bcc4');
+  ctx.fillStyle = pg;
+  rr(cx - w/2 + 2, plateY - 1, w - 4, 8, 3); ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6;
+  rr(cx - w/2 + 2, plateY - 1, w - 4, 8, 3); ctx.stroke();
+
+  ctx.restore();
+  return {plateY, left, top};
+}
+
+/* 金属实验物块 */
+function drawBlock(cx, bottomY, m, lifted){
+  const w = L.blockW, h = L.blockH;
+  const x = cx - w/2, y = bottomY - h;
+  const c = 9;
+
+  ctx.save();
+  // 投影
+  ctx.fillStyle = 'rgba(23,46,40,.10)';
+  chamfer(x+3, y+4, w, h, c); ctx.fill();
+
+  // 主体
+  chamfer(x, y, w, h, c);
+  const g = ctx.createLinearGradient(x, y, x + w*0.85, y + h);
+  g.addColorStop(0,'#f2f6f8');
+  g.addColorStop(0.34,'#cfdae1');
+  g.addColorStop(0.62,'#a8b8c2');
+  g.addColorStop(1,'#7f919d');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+
+  // 顶部高光
+  ctx.save();
+  chamfer(x, y, w, h, c); ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.fillRect(x, y, w, 9);
+  ctx.fillStyle = 'rgba(255,255,255,.22)';
+  ctx.fillRect(x, y+9, w, 6);
+  // 侧面拉丝
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
+  for (let i=1;i<5;i++){
+    const yy = y + 12 + i*11;
+    ctx.beginPath(); ctx.moveTo(x+6, yy); ctx.lineTo(x+w-6, yy); ctx.stroke();
+  }
+  ctx.restore();
+
+  // 质心十字准星
+  const cgx = cx, cgy = y + h/2;
+  ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(cgx-11, cgy); ctx.lineTo(cgx-3, cgy);
+  ctx.moveTo(cgx+3, cgy); ctx.lineTo(cgx+11, cgy);
+  ctx.moveTo(cgx, cgy-11); ctx.lineTo(cgx, cgy-3);
+  ctx.moveTo(cgx, cgy+3); ctx.lineTo(cgx, cgy+11);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(cgx, cgy, 2.6, 0, Math.PI*2);
+  ctx.fillStyle = '#1d4ed8'; ctx.fill();
+
+  // 铭牌
+  const pw = 84, ph = 23;
+  const px = cx - pw/2, py = y + h - ph - 4;
+  ctx.fillStyle = '#ffffff';
+  rr(px, py, pw, ph, 4); ctx.fill();
+  ctx.strokeStyle = '#5c7481'; ctx.lineWidth = 1.2;
+  rr(px, py, pw, ph, 4); ctx.stroke();
+  setFont(17,'700');
+  ctx.fillStyle = '#172e28';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('m=' + m + 'kg', cx, py + ph/2 + 0.5);
+
+  // 失重脱离虚线
+  if (lifted){
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle = COL.under; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(cx - 44, bottomY + 1); ctx.lineTo(cx + 44, bottomY + 1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(cx - 44, bottomY - 5); ctx.lineTo(cx - 44, bottomY + 7);
+    ctx.moveTo(cx + 44, bottomY - 5); ctx.lineTo(cx + 44, bottomY + 7);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  return {top: y, bottom: bottomY, cgx, cgy, w, h};
+}
+
+/* 轿厢左侧内壁：穿孔水瓶 34×84 + 接水杯 26×22 */
+function drawJugInCabin(cab, spraying){
+  const jw = L.jug.w, jh = L.jug.h;
+  const jx = L.jug.cx - jw/2;
+  const jy = cab.bottom - L.jugBottom - jh;
+  const cw = L.cup.w, chh = L.cup.h;
+  const cx0 = L.cup.cx - cw/2;
+  const cyTop = cab.bottom - L.cupTop;
+
+  ctx.save();
+
+  // 内壁支架
+  ctx.strokeStyle = '#93a8b3'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cab.x + 9, jy + 16);
+  ctx.lineTo(jx, jy + 16);
+  ctx.moveTo(cab.x + 9, jy + jh - 18);
+  ctx.lineTo(jx, jy + jh - 18);
+  ctx.stroke();
+  ctx.fillStyle = '#b6c8d2';
+  rr(cab.x + 5, jy + 8, 8, jh - 32, 3); ctx.fill();
+  ctx.strokeStyle = '#7d94a1'; ctx.lineWidth = 1.2;
+  rr(cab.x + 5, jy + 8, 8, jh - 32, 3); ctx.stroke();
+
+  // 瓶身
+  ctx.fillStyle = 'rgba(214,232,238,.62)';
+  rr(jx, jy, jw, jh, 7); ctx.fill();
+  ctx.strokeStyle = '#7d9aa8'; ctx.lineWidth = 1.8;
+  rr(jx, jy, jw, jh, 7); ctx.stroke();
+
+  // 水面
+  const wl = jy + jh*0.42;
+  ctx.fillStyle = 'rgba(14,116,144,.20)';
+  ctx.beginPath();
+  ctx.moveTo(jx+2, jy+jh-2); ctx.lineTo(jx+jw-2, jy+jh-2);
+  ctx.lineTo(jx+jw-2, wl); ctx.lineTo(jx+2, wl); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(14,116,144,.6)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(jx+3, wl); ctx.lineTo(jx+jw-3, wl); ctx.stroke();
+
+  // 侧壁小孔
+  const hx = jx + jw - 3, hy = jy + jh - 44;
+  ctx.fillStyle = '#172e28';
+  ctx.beginPath(); ctx.arc(hx, hy, 3.2, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#7d9aa8'; ctx.lineWidth = 1.1; ctx.stroke();
+
+  // 接水杯
+  ctx.fillStyle = '#ffffff';
+  rr(cx0, cyTop, cw, chh, 4); ctx.fill();
+  ctx.strokeStyle = '#7d94a1'; ctx.lineWidth = 1.5;
+  rr(cx0, cyTop, cw, chh, 4); ctx.stroke();
+  ctx.fillStyle = 'rgba(14,116,144,.28)';
+  rr(cx0 + 2, cyTop + chh*0.45, cw - 4, chh*0.52, 3); ctx.fill();
+
+  // 水柱：a = 0 时抛物线喷入接水杯；a = −g 时立即停喷
+  const drop = cyTop - hy;
+  if (spraying && drop > 10){
+    const tt = Math.sqrt(2*drop/380);
+    const vx = (L.cup.cx - hx)/tt;
+    const tNow = performance.now()/1000;
+    for (let i=0;i<18;i++){
+      const phs = ((tNow*1.35 + i/18*tt) % tt);
+      const px = hx + vx*phs;
+      const py = hy + 190*phs*phs;
+      const al = 0.9*(1 - phs/tt*0.55);
+      ctx.fillStyle = 'rgba(14,116,144,' + al.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* 导轨两侧气流线：强度随 |v| 增长，相位由累计下落位移驱动、相对轿厢向上掠过 */
+function drawAirflow(cab, speed, dropPx){
+  const mag = Math.min(1, Math.abs(speed)/16);
+  if (mag < 0.05) return;
+  const sh = L.shaft;
+  const scroll = (dropPx || 0) / 92;        /* 位移归一化：每 92 px 下落滚过一格 */
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let k=0;k<2;k++){
+    const x0 = k === 0 ? sh.x + 9 : sh.x + sh.w - 15;
+    for (let i=0;i<6;i++){
+      const phs = ((scroll + i/6) % 1 + 1) % 1;
+      const len = 24 + 54*mag;
+      const yy = sh.top + 26 + (1 - phs)*(sh.bottom - sh.top - 52);   /* 相位增 → 向上掠 */
+      const al = (0.06 + 0.32*mag) * (1 - Math.abs(phs-0.5)*0.9);
+      ctx.strokeStyle = 'rgba(13,148,136,' + al.toFixed(3) + ')';
+      ctx.lineWidth = 1.4 + 2.2*mag;
+      ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0, yy + len); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/* 鼠标抓手（yPtr）与轿厢顶之间的弹性牵引连线：拉伸越紧越接近琥珀色 */
+function drawDragTether(cab){
+  if (!drag.active && !drag.settle && !drag.frozen) return;
+  const yA = clamp(drag.yPtr, cab.top + 14, cab.bottom - 6);
+  const yB = cab.top + 6;
+  const dist = yA - yB;
+  const tension = clamp((Math.abs(drag.yPtr - drag.yCur) + Math.abs(drag.vCur)*0.05)/110, 0, 1);
+  const col = tension > 0.5 ? COL.over : COL.V;
+  const x = L.cabinCx;
+
+  ctx.save();
+
+  if (dist > 18){
+    const amp = 9.5 - 7*tension;
+    const n = Math.round(2 + 7*tension);
+    ctx.strokeStyle = alpha(col, .30 + .38*tension);
+    ctx.lineWidth = 2.4 - 0.9*tension;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    const N = Math.max(30, n*14);
+    for (let i=0;i<=N;i++){
+      const t = i/N;
+      const yy = yB + dist*t;
+      const xx = x + Math.sin(t*n*Math.PI*2)*amp*Math.sin(Math.PI*t);
+      i ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy);
+    }
+    ctx.stroke();
+  }
+
+  /* 轻量抓手：上半圆弧 + 竖直短牵引杆，下半留空，不压铭牌与表盘 */
+  const r = 8 + 3.5*tension;
+  ctx.strokeStyle = alpha(col, .95); ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(x, yA, r, Math.PI, Math.PI*2); ctx.stroke();   /* 上半弧 */
+  ctx.beginPath();
+  ctx.moveTo(x, yA - r); ctx.lineTo(x, yA - r - 6);                       /* 上端接牵引线 */
+  ctx.moveTo(x, yA - 1); ctx.lineTo(x, yA + 9);                           /* 向下短牵引杆 */
+  ctx.stroke();
+  ctx.setLineDash([3,4]);
+  ctx.strokeStyle = alpha(col, .5); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, yA, r + 5, Math.PI, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.restore();
+}
+
+/* 放大版台秤表盘：与轿厢小表盘同源（vis.fn / G），直径 144px */
+function drawDialPanel(Fnv, G, key){
+  const p = L.dialPanel, d = L.dial;
+  const ratio = G > 0 ? Fnv/G : 0;
+  const D2R = Math.PI/180;
+  const A0 = -210*D2R, A1 = -90*D2R, A2 = 30*D2R;   /* 0 / G / 2G */
+  const B0 = -110*D2R, B1 = -70*D2R;                /* 平衡扇区边界 */
+  const ang = -Math.PI/2 + clamp(ratio - 1, -1, 1)*120*D2R;
+
+  ctx.save();
+  ctx.fillStyle = COL.cardFill;
+  rr(p.x, p.y, p.w, p.h, 12); ctx.fill();
+  ctx.strokeStyle = COL.cardLine; ctx.lineWidth = 1.4;
+  rr(p.x, p.y, p.w, p.h, 12); ctx.stroke();
+
+  setFont(17,'700');
+  ctx.fillStyle = COL.text; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('台秤表盘（放大）', p.x + 10, p.y + 9);
+
+  /* 扇区：蓝（失重）→ 绿（平衡）→ 琥珀（超重） */
+  const seg = (a0, a1, col) => {
+    ctx.beginPath();
+    ctx.moveTo(d.cx, d.cy);
+    ctx.arc(d.cx, d.cy, d.r - 5, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = col; ctx.fill();
+  };
+  ctx.beginPath(); ctx.arc(d.cx, d.cy, d.r, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  seg(A0, B0, 'rgba(2,132,199,.20)');
+  seg(B0, B1, 'rgba(4,120,87,.22)');
+  seg(B1, A2, 'rgba(217,119,6,.20)');
+
+  ctx.beginPath(); ctx.arc(d.cx, d.cy, d.r, 0, Math.PI*2);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(d.cx, d.cy, d.r - 5, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+  /* 刻度：每 30° 一格，主刻度 0 / G / 1.5G / 2G 加粗并标字 */
+  for (let k=0;k<=8;k++){
+    const aa = A0 + (A2 - A0)*k/8;
+    const major = (k % 2 === 0);
+    const r1 = d.r - 5, r2 = d.r - (major ? 17 : 11);
+    ctx.strokeStyle = major ? '#334155' : '#8fa8a0';
+    ctx.lineWidth = major ? 2.4 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(d.cx + Math.cos(aa)*r1, d.cy + Math.sin(aa)*r1);
+    ctx.lineTo(d.cx + Math.cos(aa)*r2, d.cy + Math.sin(aa)*r2);
+    ctx.stroke();
+  }
+
+  /* 四个关键刻度值：0 / G / 1.5G / 2G */
+  const marks = [
+    {a: A0, t: '0',    strong: false},
+    {a: A1, t: 'G',    strong: true},
+    {a: -30*D2R, t: '1.5G', strong: false},
+    {a: A2, t: '2G',   strong: false}
+  ];
+  for (const m of marks){
+    const lx = d.cx + Math.cos(m.a)*80;
+    const ly = d.cy + Math.sin(m.a)*80;
+    setFont(15, m.strong ? '700' : '600');
+    ctx.fillStyle = m.strong ? COL.G : '#4a635c';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(m.t, lx, ly);
+  }
+
+  /* 指针：与轿厢小表盘同源，由 vis.fn/G 直接驱动 */
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(d.cx - Math.cos(ang)*8, d.cy - Math.sin(ang)*8);
+  ctx.lineTo(d.cx + Math.cos(ang)*(d.r - 13), d.cy + Math.sin(ang)*(d.r - 13));
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(d.cx, d.cy, 5.2, 0, Math.PI*2);
+  ctx.fillStyle = '#334155'; ctx.fill();
+  ctx.beginPath(); ctx.arc(d.cx, d.cy, 2.2, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+
+  /* F_N 读数 */
+  setFont(18,'700','mono');
+  ctx.fillStyle = fnColor(key);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('F_N = ' + Math.round(Fnv) + ' N', p.x + p.w/2, 258);
+
+  ctx.restore();
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.lineCap = 'butt';
+}
+
+function drawVectors(cgY, Fn, G, key){
+  const zn = zones();
+  const gx = zn.vecG;
+  const fx = zn.vecFn;
+  const lenFn = L.gArrow * (Fn/G);
+  const lenG = L.gArrow;
+  const colFn = fnColor(key);
+
+  // G：向下（字母在箭头右侧，落在轿厢内壁留白内）
+  arrowV(gx, cgY, cgY + lenG, COL.G, 4.5);
+  setFont(21,'700');
+  ctx.fillStyle = COL.G; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('G', gx + 8, cgY + 16);
+
+  // F_N：向上（轿厢右侧余量不足 40px，字母改靠箭头左上方）
+  if (lenFn >= 3){
+    arrowV(fx, cgY, cgY - lenFn, colFn, 4.5);
+    setFont(21,'700');
+    ctx.fillStyle = colFn; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const ly = Math.min(cgY - lenFn + 34, cgY - 36);
+    ctx.fillText('F_N', fx - 10, ly);
+  } else {
+    setFont(21,'700');
+    ctx.fillStyle = colFn; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText('F_N', fx - 10, cgY - 28);
+  }
+
+  // 作用点标记
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(gx, cgY, 4.6, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = COL.G; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(gx, cgY, 2.1, 0, Math.PI*2);
+  ctx.fillStyle = COL.G; ctx.fill();
+
+  ctx.beginPath(); ctx.arc(fx, cgY, 4.6, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = colFn; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(fx, cgY, 2.1, 0, Math.PI*2);
+  ctx.fillStyle = colFn; ctx.fill();
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+}
+
+/* 速度/加速度箭头 + measureText 包围盒避让 */
+function drawVA(v, a){
+  const {x1,x2,y} = L.va;
+  const panel = L.vaPanel;
+
+  ctx.save();
+  ctx.fillStyle = '#f7fbf9';
+  rr(panel.x, panel.y, panel.w, panel.h, 12); ctx.fill();
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1.4;
+  rr(panel.x, panel.y, panel.w, panel.h, 12); ctx.stroke();
+
+  ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  setFont(21,'700'); ctx.fillStyle = COL.V;
+  ctx.fillText('v', x1-26, panel.y+11);
+  setFont(15,'500'); ctx.fillStyle = COL.dim2;
+  ctx.fillText('速度', x1-2, panel.y+17);
+  setFont(21,'700'); ctx.fillStyle = COL.A;
+  ctx.fillText('a', x2-26, panel.y+11);
+  setFont(15,'500'); ctx.fillStyle = COL.dim2;
+  ctx.fillText('加速度', x2-2, panel.y+17);
+  ctx.restore();
+
+  const vLen = Math.abs(v) > 0.02 ? 26 + Math.min(12, Math.abs(v))*4.2 : 0;
+  const aLen = Math.abs(a) > 0.02 ? 26 + Math.min(10, Math.abs(a))*8.4 : 0;
+  const vDirS = v > 0.02 ? -1 : (v < -0.02 ? 1 : 0);
+  const aDirS = a > 0.02 ? -1 : (a < -0.02 ? 1 : 0);
+
+  let vTip = y, aTip = y;
+  if (vDirS !== 0){
+    const y0 = y - vDirS*10;
+    vTip = y0 + vDirS*vLen;
+    arrowV(x1, y0, vTip, COL.V, 4);
+  }
+  if (aDirS !== 0){
+    const y0 = y - aDirS*10;
+    aTip = y0 + aDirS*aLen;
+    arrowV(x2, y0, aTip, COL.A, 4);
+  }
+
+  ctx.save();
+  if (vDirS === 0){
+    setFont(19,'600','mono');
+    ctx.fillStyle = COL.dim2;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('v = 0', x1, y);
+  }
+  if (aDirS === 0){
+    setFont(19,'600','mono');
+    ctx.fillStyle = COL.dim2;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('a = 0', x2, y);
+  }
+  ctx.restore();
+
+  const boxes = [];
+  ctx.save();
+  setFont(17,'700','mono');
+  if (vDirS !== 0){
+    const txt = vText(v);
+    boxes.push({key:'v', text: txt, cx:x1, w: ctx.measureText(txt).width, h:20,
+      y: vDirS < 0 ? vTip - 25 : vTip + 7, dir: vDirS, tip: vTip, color: COL.V});
+  }
+  if (aDirS !== 0){
+    const txt = vText(a) + ' m/s²';
+    boxes.push({key:'a', text: txt, cx:x2, w: ctx.measureText(txt).width, h:20,
+      y: aDirS < 0 ? aTip - 25 : aTip + 7, dir: aDirS, tip: aTip, color: COL.A});
+  }
+  ctx.restore();
+
+  if (boxes.length === 2){
+    const A = boxes[0], B = boxes[1];
+    const horizGap = Math.abs(A.cx - B.cx) - (A.w + B.w)/2;
+    const vertGap = Math.min(A.y+A.h, B.y+B.h) - Math.max(A.y, B.y);
+    const tipNear = Math.abs(A.tip - B.tip) < 28 && A.dir === B.dir;
+    const clash = (horizGap < 6 && vertGap > 2) || tipNear;
+    if (clash){
+      const up = A.y <= B.y ? A : B;
+      const down = (up === A) ? B : A;
+      down.y = up.y + 30;
+      const bottomLimit = panel.y + panel.h - 10;
+      if (down.y + down.h > bottomLimit){
+        down.y = bottomLimit - down.h;
+        up.y = down.y - 30 - up.h;
+      }
+    }
+  }
+
+  boxes.forEach(b => {
+    ctx.save();
+    setFont(17,'700','mono');
+    ctx.fillStyle = b.color;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(b.text, b.cx, b.y);
+    ctx.restore();
+  });
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+}
+
+/* 54px 单行状态徽章 + 核心数值胶囊 */
+function drawBadgeBar(st, items, extra){
+  const b = L.badge;
+  ctx.save();
+  ctx.fillStyle = COL.cardFill;
+  rr(b.x, b.y, b.w, b.h, 12); ctx.fill();
+  ctx.strokeStyle = COL.cardLine; ctx.lineWidth = 1.4;
+  rr(b.x, b.y, b.w, b.h, 12); ctx.stroke();
+
+  ctx.fillStyle = st.color;
+  rr(b.x+9, b.y+11, 4, b.h-22, 2); ctx.fill();
+
+  setFont(24,'700');
+  ctx.fillStyle = st.color;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const cy = b.y + b.h/2;
+  ctx.fillText(st.label, b.x+18, cy);
+  const sw = ctx.measureText(st.label).width;
+
+  let px = b.x + 16 + sw + 14;
+  const isFocus = document.body.classList.contains('focus');
+  const rightLimit = b.x + b.w - 12 - (isFocus ? 208 : 0);
+
+  for (const it of items){
+    setFont(17,'600');
+    const lw = ctx.measureText(it.k).width;
+    setFont(17,'700','mono');
+    const vw = ctx.measureText(it.v).width;
+    const cw = lw + vw + 12;
+    if (px + cw > rightLimit) break;
+    ctx.fillStyle = alpha(it.color || st.color, .10);
+    rr(px, cy - 15, cw, 30, 8); ctx.fill();
+    ctx.strokeStyle = alpha(it.color || st.color, .30); ctx.lineWidth = 1.1;
+    rr(px, cy - 15, cw, 30, 8); ctx.stroke();
+
+    setFont(17,'600');
+    ctx.fillStyle = COL.dim;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(it.k, px+7, cy);
+    setFont(17,'700','mono');
+    ctx.fillStyle = it.color || st.color;
+    ctx.fillText(it.v, px + 7 + lw + 5, cy);
+    px += cw + 6;
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.restore();
+}
+
+/* F_N-t 曲线 */
+function drawFNChart(opts){
+  const ch = L.chart;
+  ctx.save();
+  ctx.fillStyle = COL.cardFill;
+  rr(ch.x, ch.y, ch.w, ch.h, 12); ctx.fill();
+  ctx.strokeStyle = COL.cardLine; ctx.lineWidth = 1.4;
+  rr(ch.x, ch.y, ch.w, ch.h, 12); ctx.stroke();
+
+  setFont(19,'600');
+  ctx.fillStyle = COL.text; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(opts.title, ch.x+18, ch.y+14);
+
+  // G 图例（标题行右侧，完全不接触曲线）
+  const gTxt = 'G = ' + Math.round(opts.G) + ' N';
+  setFont(17,'600');
+  const gTw = ctx.measureText(gTxt).width;
+  const gx = ch.x + ch.w - 18 - gTw;
+  ctx.save();
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle = COL.G; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(gx - 32, ch.y + 25); ctx.lineTo(gx - 8, ch.y + 25); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = COL.G;
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(gTxt, gx, ch.y + 25);
+
+  const px0 = ch.x + 68, py0 = ch.y + 56;
+  const pw = ch.w - 68 - 28, phh = ch.h - 56 - 48;
+
+  for (let i=0;i<=4;i++){
+    const y = py0 + phh*i/4;
+    ctx.strokeStyle = i===4 ? COL.axis : COL.grid;
+    ctx.lineWidth = i===4 ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(px0, y); ctx.lineTo(px0+pw, y); ctx.stroke();
+    setFont(17,'500','mono');
+    ctx.fillStyle = COL.dim2;
+    ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(String(Math.round(FN_MAX*(1-i/4))), px0-10, y);
+  }
+  ctx.strokeStyle = COL.axis; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0, py0+phh); ctx.stroke();
+
+  const tMax = opts.tMax || T1_MAX;
+  /* 2.5 s 轴按 0.5 s 一格（与剪断时刻对齐），其余轴按 4 等分 */
+  const nX = (tMax === T3_MAX) ? 5 : 4;
+  for (let i=0;i<=nX;i++){
+    const x = px0 + pw*i/nX;
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, py0); ctx.lineTo(x, py0+phh); ctx.stroke();
+    setFont(17,'500','mono');
+    ctx.fillStyle = COL.dim2;
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(tickTxt(tMax*i/nX, tMax), x, py0+phh+10);
+  }
+  setFont(17,'500');
+  ctx.fillStyle = COL.dim2;
+  ctx.textAlign='right'; ctx.textBaseline='top';
+  ctx.fillText('t / s', ch.x + ch.w - 18, ch.y + 46);
+
+  // G 参考虚线
+  const gy = py0 + phh*(1 - opts.G/FN_MAX);
+  ctx.save();
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle = alpha(COL.G, .55); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(px0, gy); ctx.lineTo(px0+pw, gy); ctx.stroke();
+  ctx.restore();
+
+  const X = t => px0 + (clamp(t,0,tMax)/tMax)*pw;
+  const Y = f => py0 + phh*(1 - clamp(f,0,FN_MAX)/FN_MAX);
+
+  let pts = opts.points;
+  if (pts && pts.length === 1){
+    const t1 = Math.max(0.6, pts[0].t);
+    pts = [{t: t1 - 0.6, fn: pts[0].fn}, {t: t1, fn: pts[0].fn}];
+  }
+
+  if (pts && pts.length > 1){
+    if (pts.length >= 3){
+      ctx.beginPath();
+      ctx.moveTo(X(pts[0].t), py0+phh);
+      pts.forEach(p => ctx.lineTo(X(p.t), Y(p.fn)));
+      ctx.lineTo(X(pts[pts.length-1].t), py0+phh);
+      ctx.closePath();
+      const g2 = ctx.createLinearGradient(0, py0, 0, py0+phh);
+      g2.addColorStop(0, alpha(opts.accent || COL.balance, .14));
+      g2.addColorStop(1, alpha(opts.accent || COL.balance, 0));
+      ctx.fillStyle = g2; ctx.fill();
+    }
+
+    ctx.beginPath();
+    pts.forEach((p,i) => { i ? ctx.lineTo(X(p.t), Y(p.fn)) : ctx.moveTo(X(p.t), Y(p.fn)); });
+    ctx.strokeStyle = opts.accent || COL.balance; ctx.lineWidth = 2.8;
+    ctx.lineJoin='round'; ctx.stroke();
+  }
+
+  ctx.restore();
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+/* ============================================================
+   6. 电梯核心
+   ============================================================ */
+function drawElevatorCore(s, v, a, opts){
+  const st = statusOf(state.m, a);
+  const G = state.m*G_ACC;
+  const FnT = computeFN(state.m, a);      /* 物理目标值 */
+  const Fnv = vis.fn;                     /* 视觉跟随值（阻尼过渡后） */
+  const key = st.key;
+
+  drawShaft(s);
+  const cab = drawCabin(s, {
+    accentColor: opts.highlight ? '#7c3aed' : COL.cabinLine,
+    rebound: drag.rebound
+  });
+  drawCable(cab.top, opts.cut);
+
+  if (opts.highlight){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(124,58,237,.7)'; ctx.lineWidth = 3;
+    rr(cab.x-6, cab.top-6, cab.w+12, cab.h+12, 13); ctx.stroke();
+    ctx.restore();
+  }
+
+  if (opts.airflow) drawAirflow(cab, v, (FALL_H - state.s3) * L.pxPerM);
+
+  /* 台秤形变 / 表盘指针 / F_N 矢量长度，全部由 vis.fn 驱动 */
+  const def = deformOf(Fnv, G);
+  const plateUp = Math.max(0, -def);
+  const gap = Math.max(0, vis.lift - plateUp);
+  const zn = zones();
+  const sc = drawScale(zn.bodyCx, cab.bottom, def, G > 0 ? Fnv/G : 0);
+  const blockBottom = sc.plateY - gap;
+  const blk = drawBlock(zn.bodyCx, blockBottom, state.m, gap > 0.4);
+
+  drawVectors(blk.cgy, Fnv, G, key);
+  drawDialPanel(Fnv, G, key);
+
+  if (opts.jug && zn.jug) drawJugInCabin(cab, vis.fn > 1);
+
+  if (opts.tether) drawDragTether(cab);
+
+  // 环节2 抓握提示（拖动开始后让位给弹性牵引线）
+  if (opts.grabHint && !drag.active && !drag.settle && !drag.frozen){
+    const ph = 26;
+    const pw2 = 92;
+    const px = L.cabinCx - pw2/2;
+    const py = cab.top + 40;
+    ctx.save();
+    ctx.fillStyle = drag.active ? alpha(COL.over, .16) : '#f2f8f5';
+    rr(px, py, pw2, ph, 8); ctx.fill();
+    ctx.strokeStyle = drag.active ? COL.over : '#b7d3c8'; ctx.lineWidth = 1.6;
+    rr(px, py, pw2, ph, 8); ctx.stroke();
+    setFont(16,'600');
+    ctx.fillStyle = drag.active ? COL.over : '#3f7d6c';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('↕ 拖动', L.cabinCx, py + ph/2 + 1);
+    ctx.restore();
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  }
+
+  drawBadgeBar(st, opts.items || [], opts.badgeExtra || '');
+  drawVA(v, a);
+
+  return {st, G, Fn: FnT, Fnv, def, gap, cab, sc, blk, key};
+}
+
+function capsuleItems(G, Fn, a, v, stKey){
+  return [
+    {k:'G', v: Math.round(G)+' N', color: COL.G},
+    {k:'F_N', v: Math.round(Fn)+' N', color: fnColor(stKey)},
+    {k:'a', v: (a>=0?'+':'')+a.toFixed(1), color: COL.A},
+    {k:'v', v: (v>=0?'+':'')+v.toFixed(2), color: COL.V}
+  ];
+}
+
+/* ============================================================
+   7. 环节 1（手拖轿厢体感）/ 环节 2（完全失重探究）
+   ============================================================ */
+function sceneDrag(){
+  const a = effectiveA();
+  const st = statusOf(state.m, a);
+  const G = state.m*G_ACC;
+  const Fn = computeFN(state.m, a);
+  const dragging = drag.active || drag.settle || drag.frozen;
+  const vv = dragging ? drag.vShow : state.v2;
+
+  drawElevatorCore(state.s2, vv, a, {
+    items: capsuleItems(G, Fn, a, vv, st.key),
+    tether: true,
+    grabHint: true
+  });
+
+  const pts = state.samples2.length ? state.samples2 : [{t:0, fn: computeFN(state.m, a)}];
+  const tm = chartTMax2();
+  drawFNChart({
+    title: 'F_N — t 曲线 · ' + (dragging ? '拖动中' : '推杆设定'),
+    points: pts, tMax: tm, G,
+    accent: fnColor(st.key)
+  });
+
+  if (pts.length > 1){
+    const ch = L.chart;
+    const px0 = ch.x+68, py0 = ch.y+56;
+    const pw = ch.w-96, phh = ch.h-104;
+    const last = pts[pts.length-1];
+    const X = clamp(last.t/tm,0,1)*pw + px0;
+    const Y = py0 + phh*(1 - clamp(last.fn,0,FN_MAX)/FN_MAX);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(X, Y, 5.5, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = fnColor(st.key); ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function effectiveA(){
+  if (drag.active || drag.settle || drag.frozen) return drag.aShow;
+  return state.a;
+}
+/* 环节2 曲线横轴：2 / 4 / 8 / 12s 四档，最长保留 12s 滚动窗 */
+function chartTMax2(){
+  const need = state.t2 + 0.45;
+  if (need <= 2) return 2;
+  if (need <= 4) return 4;
+  if (need <= 8) return 8;
+  return T2_MAX;
+}
+function dragSettling(){ return drag.active || drag.settle; }
+
+/* ============================================================
+   8. 环节 2：完全失重探究（12 m 真实自由落体）
+   ============================================================ */
+function sceneFall(){
+  const a = fallEffA();
+  const G = state.m*G_ACC;
+  const Fn = vis.fn;                      /* 视重：与放大表盘、左栏读数完全同源 */
+  const st = statusOf(state.m, a);
+
+  drawElevatorCore(state.s3, state.v3, a, {
+    cut: state.freeFall,
+    items: capsuleItems(G, Fn, a, state.v3, st.key),
+    jug: true,
+    airflow: state.freeFall && !state.landed
+  });
+
+  const pts = state.samples3.length ? state.samples3 : [{t:0, fn: G}, {t:0.5, fn: G}];
+  drawFNChart({
+    title: 'F_N — t 曲线 · ' + (state.freeFall ? '剪断钢缆后完全失重' : '剪断前平衡'),
+    points: pts, tMax: T3_MAX, G,
+    accent: fnColor(st.key)
+  });
+  const ch = L.chart;
+  const px0 = ch.x+68, py0 = ch.y+56;
+  const pw = ch.w-96, phh = ch.h-104;
+  const X = t => px0 + (clamp(t,0,T3_MAX)/T3_MAX)*pw;
+  const Y = f => py0 + phh*(1 - clamp(f,0,FN_MAX)/FN_MAX);
+
+  /* 0~0.5s 基准段标注 */
+  ctx.save();
+  setFont(17,'600');
+  ctx.fillStyle = COL.balance;
+  ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.fillText('F_N = G', X(0.25), Y(G) - 7);
+
+  /* t = 0.5 s 剪断时刻：红色虚线 + 标注 */
+  const xCut = X(0.5);
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle = 'rgba(220,38,38,.82)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xCut, py0 - 4); ctx.lineTo(xCut, py0 + phh); ctx.stroke();
+  ctx.setLineDash([]);
+  setFont(17,'700');
+  ctx.fillStyle = '#dc2626';
+  ctx.textAlign='left'; ctx.textBaseline='bottom';
+  ctx.fillText('剪断', xCut + 8, py0 + 22);
+
+  /* t = 0.5 + tEnd：触底时刻灰色虚线 + 标注 */
+  const xLand = X(0.5 + Math.sqrt(2*FALL_H/G_ACC));
+  if (xLand < px0 + pw - 2){
+    ctx.setLineDash([5,5]);
+    ctx.strokeStyle = 'rgba(71,85,105,.72)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(xLand, py0 - 4); ctx.lineTo(xLand, py0 + phh); ctx.stroke();
+    ctx.setLineDash([]);
+    setFont(17,'700');
+    ctx.fillStyle = '#475569';
+    ctx.textAlign='right'; ctx.textBaseline='top';
+    ctx.fillText('触底', xLand - 8, py0 + 6);
+  }
+  ctx.restore();
+
+  if (pts.length > 1){
+    const last = pts[pts.length-1];
+    ctx.save();
+    ctx.beginPath(); ctx.arc(X(last.t), Y(last.fn), 5.5, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.strokeStyle = fnColor(st.key); ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+/* ============================================================
+   9. 环节 3：图像与规律综合
+   ============================================================ */
+function scenePlot(){
+  const t = state.t4;
+  const ph = phaseAt(t);
+  const G = state.m*G_ACC;
+  const st = statusOf(state.m, ph.a);
+  const Fn = computeFN(state.m, ph.a);
+
+  const chartX = 78;
+  const chartW = stageW - 156;
+  const vTop = 52, vH = Math.max(180, (stageH-160)*0.44);
+  const fTop = vTop + vH + 30;
+  const fH = stageH - fTop - 26;
+
+  drawPlotFrame('速度 v — t 图像', chartX, vTop, chartW, vH, 7, -7, true);
+  drawPlotFrame('支持力 F_N — t 图像', chartX, fTop, chartW, fH, FN_MAX, 0, false);
+
+  const px0 = chartX + 76, pw = chartW - 76 - 30;
+  const X = tt => px0 + (tt/T1_MAX)*pw;
+
+  const vy0 = vTop + 46, vph = vH - 46 - 38;
+  const vY = v => vy0 + vph*(1 - (v+7)/14);
+  ctx.beginPath();
+  for (let tt=0; tt<=T1_MAX; tt+=0.08){
+    const vv = phaseAt(tt).v;
+    tt===0 ? ctx.moveTo(X(tt), vY(vv)) : ctx.lineTo(X(tt), vY(vv));
+  }
+  ctx.strokeStyle = COL.V; ctx.lineWidth = 2.8; ctx.lineJoin='round'; ctx.stroke();
+
+  const fy0 = fTop + 46, fph = fH - 46 - 38;
+  const fY = f => fy0 + fph*(1 - clamp(f,0,FN_MAX)/FN_MAX);
+  ctx.beginPath();
+  for (let tt=0; tt<=T1_MAX; tt+=0.08){
+    const ff = computeFN(state.m, phaseAt(tt).a);
+    tt===0 ? ctx.moveTo(X(tt), fY(ff)) : ctx.lineTo(X(tt), fY(ff));
+  }
+  ctx.strokeStyle = COL.balance; ctx.lineWidth = 2.8; ctx.stroke();
+
+  // G 参考线 + 图例
+  ctx.save();
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle = alpha(COL.G, .55); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(px0, fY(G)); ctx.lineTo(px0+pw, fY(G)); ctx.stroke();
+  ctx.restore();
+  const gTxt = 'G = ' + Math.round(G) + ' N';
+  setFont(17,'600');
+  const gTw = ctx.measureText(gTxt).width;
+  const gx2 = chartX + chartW - 18 - gTw;
+  ctx.save();
+  ctx.setLineDash([6,5]);
+  ctx.strokeStyle = COL.G; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(gx2 - 32, fTop + 25); ctx.lineTo(gx2 - 8, fTop + 25); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = COL.G; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(gTxt, gx2, fTop + 25);
+
+  MARKS.forEach(mk => {
+    [[vy0, vph], [fy0, fph]].forEach(([y0,hh]) => {
+      ctx.save();
+      ctx.setLineDash([3,6]);
+      ctx.strokeStyle = 'rgba(23,46,40,.16)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(X(mk), y0); ctx.lineTo(X(mk), y0+hh); ctx.stroke();
+      ctx.restore();
+    });
+  });
+
+  const cx = X(t);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(23,46,40,.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, vy0); ctx.lineTo(cx, vy0+vph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, fy0); ctx.lineTo(cx, fy0+fph); ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx, vY(ph.v), 5.5, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = COL.V; ctx.lineWidth = 2.6; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx, fY(Fn), 5.5, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = COL.balance; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.restore();
+
+  setFont(19,'600');
+  ctx.fillStyle = COL.text; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('阶段：' + ph.name, chartX, 14);
+  setFont(19,'700');
+  ctx.fillStyle = st.color;
+  ctx.fillText(st.label, chartX + 176, 14);
+
+  setFont(17,'400','mono');
+  ctx.fillStyle = COL.dim;
+  ctx.textAlign='right';
+  const tRight = chartX + chartW - (document.body.classList.contains('focus') ? 214 : 0);
+  ctx.fillText('t = ' + t.toFixed(2) + ' s', tRight, 16);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+function drawPlotFrame(title, x, y, w, h, top, bottom, zeroAtMid){
+  ctx.save();
+  ctx.fillStyle = COL.cardFill;
+  rr(x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = COL.cardLine; ctx.lineWidth = 1.4;
+  rr(x, y, w, h, 12); ctx.stroke();
+
+  setFont(17,'600');
+  ctx.fillStyle = COL.text; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(title, x+18, y+15);
+
+  const px0 = x + 76, py0 = y + 46;
+  const pw = w - 76 - 30, phh = h - 46 - 38;
+
+  for (let i=0;i<=4;i++){
+    const yy = py0 + phh*i/4;
+    const val = top + (bottom-top)*i/4;
+    const isZero = zeroAtMid && Math.abs(val) < 0.001;
+    ctx.strokeStyle = isZero ? COL.axis : COL.grid;
+    ctx.lineWidth = isZero ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(px0, yy); ctx.lineTo(px0+pw, yy); ctx.stroke();
+    setFont(17,'500','mono');
+    ctx.fillStyle = COL.dim2;
+    ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(String(Math.round(val)), px0-10, yy);
+  }
+  for (let i=0;i<=4;i++){
+    const xx = px0 + pw*i/4;
+    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xx, py0); ctx.lineTo(xx, py0+phh); ctx.stroke();
+    setFont(17,'500','mono');
+    ctx.fillStyle = COL.dim2;
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText((T1_MAX*i/4).toFixed(0), xx, py0+phh+10);
+  }
+  setFont(17,'500');
+  ctx.fillStyle = COL.dim2;
+  ctx.textAlign='right'; ctx.textBaseline='top';
+  ctx.fillText('t / s', x + w - 18, y + 46);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.restore();
+}
+
+/* ============================================================
+   10. 渲染分发
+   ============================================================ */
+function drawStageGrid(){
+  ctx.fillStyle = '#f5faf7';
+  ctx.fillRect(0,0,stageW,stageH);
+  ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x=0; x<=stageW; x+=40){
+    ctx.moveTo(x+0.5, 0); ctx.lineTo(x+0.5, stageH);
+  }
+  for (let y=0; y<=stageH; y+=40){
+    ctx.moveTo(0, y+0.5); ctx.lineTo(stageW, y+0.5);
+  }
+  ctx.stroke();
+}
+
+function render(){
+  ctx.clearRect(0,0,stageW,stageH);
+  drawStageGrid();
+  if (state.step === 0) sceneDrag();
+  else if (state.step === 1) sceneFall();
+  else scenePlot();
+}
+
+/* ============================================================
+   11. 更新
+   ============================================================ */
+let lastTs = 0;
+const nowMs = () => performance.now();
+
+function update(dt){
+  /* setLand 定格：触底阶段的静态取样，冻结动力学以免 rAF 把 landT 推过冲击窗 */
+  if (state.step === 1 && state.landFrozen) return;
+  if (state.step === 0){
+    /* 环节 1：手拖轿厢（含自动演示） */
+    if (state.demoT >= 0){
+      demoStep(dt);
+    } else if (drag.active || drag.settle){
+      stepDrag(dt);
+      dragTime(dt);
+      const a = effectiveA();
+      state.samples2.push({t: state.t2, fn: computeFN(state.m, a)});
+      if (state.samples2.length > 500) state.samples2.shift();
+    }
+  } else if (state.step === 1){
+    /* 环节 2：12 m 自由落体，严格 1.0× 真实时间（解析解，触底时刻精确） */
+    const tEnd = Math.sqrt(2*FALL_H/G_ACC);
+    if (state.freeFall && state.playing){
+      state.t3 = Math.min(tEnd, state.t3 + dt);
+      state.s3 = Math.max(0, FALL_H - 0.5*G_ACC*state.t3*state.t3);
+      state.v3 = -G_ACC*state.t3;
+      state.samples3.push({t: 0.5 + state.t3, fn: 0});
+      if (state.samples3.length > 600) state.samples3.shift();
+      pushFlashMarks();
+      if (state.t3 >= tEnd - 1e-9){
+        state.s3 = 0; state.v3 = -G_ACC*tEnd; state.playing = false; state.landed = true;
+        state.landT = 0;
+        state.landTimer = state.loopFall ? LAND_DWELL : 0;
+        pushFlashMarks();
+      }
+    } else if (state.landed && state.loopFall && state.landTimer > 0){
+      state.landT += dt;
+      state.landTimer -= dt;
+      if (state.landT > 0.05) state.v3 = 0;      /* 轿厢停稳 */
+      if (state.landTimer <= 0){
+        resetFall();
+        state.playing = true;
+      }
+    } else if (state.landed){
+      state.landT += dt;
+      if (state.landT > 0.05) state.v3 = 0;
+    }
+  } else {
+    /* 环节 3：时间游标 */
+    if (state.playing){
+      state.t4 = Math.min(T1_MAX, state.t4 + dt);
+      if (state.t4 >= T1_MAX - 0.001){ state.t4 = T1_MAX; state.playing = false; }
+    }
+  }
+  stepVis(dt);
+  /* 触底后按帧记录 vis.fn 的回弹曲线（0.5+tEnd ~ 2.5s），与右侧曲线同源 */
+  if (state.step === 1 && state.landed && state.landT > 0){
+    const tEnd = Math.sqrt(2*FALL_H/G_ACC);
+    const ts = 0.5 + tEnd + state.landT;
+    if (ts <= T3_MAX + 1e-9){
+      const pts = state.samples3;
+      const last = pts.length ? pts[pts.length-1] : null;
+      if (!last || ts - last.t > 0.012) pts.push({t: ts, fn: vis.fn});
+      if (pts.length > 600) pts.shift();
+    }
+  }
+}
+
+/* 频闪位置刻度：0.5 / 1.0 / 1.5 s 三道的井道坐标（位移比 1:3:5） */
+function buildFlashMarks(tMax){
+  const lim = (tMax === undefined) ? Math.sqrt(2*FALL_H/G_ACC) : tMax;
+  state.flash = [];
+  for (let k=1;k<=3;k++){
+    if (lim >= k*FLASH_DT - 1e-9){
+      const tk = k*FLASH_DT, dM = 0.5*G_ACC*tk*tk;
+      state.flash.push({t:tk, m:dM, y: L.shaft.bottom - L.travelPx + dM*L.pxPerM});
+    }
+  }
+}
+
+/* 剪断后每 0.5 s 在井道侧壁记一道频闪位置刻度线，纵向间距呈 1:3:5 */
+function pushFlashMarks(){
+  while (state.flash.length < 3 && state.t3 >= (state.flash.length + 1)*FLASH_DT - 1e-6){
+    const k = state.flash.length + 1;
+    const tk = k*FLASH_DT;
+    const dM = 0.5*G_ACC*tk*tk;                        /* 已下落高度 m */
+    state.flash.push({t: tk, m: dM, y: L.shaft.bottom - L.travelPx + dM*L.pxPerM});
+  }
+}
+
+/* 自由落体复位：保留循环开关，曲线重置为「0~0.5s 基准 + 断崖」 */
+function resetFall(){
+  state.s3 = FALL_H; state.v3 = 0; state.t3 = 0;
+  state.landed = false; state.landT = 0; state.landTimer = 0;
+  state.landFrozen = false;
+  state.flash = [];
+  state.samples3 = fallSamples();
+}
+
+/* 落体曲线：0~0.5s 平直基准 → t=0.5 断崖跌零 → 0 到底 */
+function fallSamples(){
+  return [{t:0, fn: state.m*G_ACC}, {t:0.5, fn: state.m*G_ACC}, {t:0.5001, fn: 0}];
+}
+
+function demoStep(dt){
+  state.demoT += dt;
+  const t = state.demoT;
+  const y0 = drag.y0;
+  if (t < 0.62){
+    drag.active = true;
+    const k = t/0.62;
+    const ease = k*k*(3-2*k);
+    drag.yPtr = clamp(y0 - 160*ease, dragYLimits().lo, dragYLimits().hi);
+  } else {
+    drag.active = false;
+  }
+  if (t < 2.8){
+    stepDrag(dt);
+    state.t2 = Math.min(T2_MAX, state.t2 + dt);
+    state.samples2.push({t: state.t2, fn: computeFN(state.m, effectiveA())});
+    if (state.samples2.length > 500) state.samples2.shift();
+  } else {
+    state.demoT = -1;
+    state.playing = false;
+    state.a = 0;
+    el.accRange.value = '0';
+    el.accVal.textContent = '0.0';
+  }
+}
+
+function loop(ts){
+  const dt = lastTs ? Math.min(0.05, (ts-lastTs)/1000) : 0.016;
+  lastTs = ts;
+  update(dt);
+  render();
+  syncUI();
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+   12. UI 同步
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+const el = {
+  massVal: $('massVal'), massRange: $('massRange'), massPresets: $('massPresets'),
+  accVal: $('accVal'), accRange: $('accRange'),
+  p2v: $('p2v'), p2a: $('p2a'), p2st: $('p2st'),
+  p3v: $('p3v'), p3h: $('p3h'), p3n: $('p3n'),
+  curVal: $('curVal'), cursorRange: $('cursorRange'),
+  c4a: $('c4a'), c4v: $('c4v'), c4n: $('c4n'),
+  tval: $('tval'), tlFill: $('tlFill'), tlMarks: $('tlMarks'),
+  playIcon: $('playIcon'), playText: $('playText'),
+  btnPlay: $('btnPlay'), btnStart: $('btnStart'),
+  btnFormula: $('btnFormula'), btnFocus: $('btnFocus'), btnResetAll: $('btnResetAll'),
+  modal: $('formulaModal'), modalClose: $('modalClose'),
+  focusFabs: $('focusFabs'), fabPlay: $('fabPlay'), fabExit: $('fabExit'),
+  fabPrev: $('fabPrev'), fabNext: $('fabNext'),
+  btnCut: $('btnCut'),
+  loopFall: $('loopFall'),
+  stageCard: $('stageCard'), paramPanel: $('paramPanel'),
+  steptabs: $('steptabs')
+};
+
+MARKS.forEach(mk => {
+  const d = document.createElement('div');
+  d.className = 'tl-mark';
+  d.style.left = (mk/T1_MAX*100) + '%';
+  el.tlMarks.appendChild(d);
+});
+
+function currentT(){
+  if (state.step === 0) return {t: state.t2, max: T2_MAX};
+  if (state.step === 1) return {t: state.t3, max: Math.sqrt(2*FALL_H/G_ACC)};
+  return {t: state.t4, max: T1_MAX};
+}
+
+let scrollingCursor = false;
+
+function syncUI(){
+  const cur = currentT();
+  el.tval.textContent = cur.t.toFixed(2);
+  el.tlFill.style.width = clamp(cur.t/cur.max*100, 0, 100) + '%';
+  el.playIcon.textContent = state.playing ? '❚❚' : '▶';
+  el.playText.textContent = state.playing ? '暂停' : '播放';
+
+  if (state.step === 0){
+    const a = effectiveA();
+    const v = (drag.active || drag.settle || drag.frozen) ? drag.vShow : state.v2;
+    el.p2v.textContent = vText(v) + ' m/s';
+    el.p2a.textContent = (a>=0?'+':'') + a.toFixed(1) + ' m/s²';
+    el.p2st.textContent = statusOf(state.m, a).label;
+    if (drag.active || drag.settle || drag.frozen){
+      const val = String(Math.round(a*10)/10);
+      if (el.accRange.value !== val) el.accRange.value = val;
+      el.accVal.textContent = a.toFixed(1);
+    }
+  }
+  if (state.step === 1){
+    el.p3v.textContent = Math.abs(state.v3).toFixed(1) + ' m/s';
+    el.p3h.textContent = (FALL_H - state.s3).toFixed(1) + ' m';
+    el.p3n.textContent = Math.round(vis.fn) + ' N';
+  }
+  if (state.step === 2){
+    el.curVal.textContent = state.t4.toFixed(2) + ' s';
+    if (!scrollingCursor) el.cursorRange.value = String(state.t4);
+    const ph = phaseAt(state.t4);
+    el.c4a.textContent = (ph.a>=0?'+':'') + ph.a.toFixed(1) + ' m/s²';
+    el.c4v.textContent = vText(ph.v) + ' m/s';
+    el.c4n.textContent = Math.round(computeFN(state.m, ph.a)) + ' N';
+  }
+}
+
+/* ============================================================
+   13. 交互
+   ============================================================ */
+function setStep(i){
+  i = clamp(i, 0, 2);
+  state.step = i;
+  state.playing = false;
+  state.demoT = -1;
+  state.landFrozen = false;
+  drag.active = false;
+  drag.settle = false;
+  drag.frozen = false;
+  document.querySelectorAll('.steptab').forEach(b => {
+    b.classList.toggle('on', Number(b.dataset.step) === i);
+  });
+  document.querySelectorAll('.step-panel').forEach(p => {
+    p.classList.toggle('on', Number(p.dataset.panel) === i);
+  });
+  if (i === 0) dragSync();
+  updateCursor();
+  visSnap();
+  render();
+}
+
+function updateCursor(){
+  if (state.step === 0){
+    cv.style.cursor = drag.active ? 'grabbing' : (drag.inside ? 'grab' : 'default');
+  } else if (state.step === 2){
+    cv.style.cursor = 'ew-resize';
+  } else {
+    cv.style.cursor = 'default';
+  }
+}
+
+function resetAll(){
+  state.m = 60;
+  el.massRange.value = '60';
+  el.massVal.textContent = '60 kg';
+  el.massPresets.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mass === '60'));
+  state.a = 0; el.accRange.value = '0'; el.accVal.textContent = '0.0';
+  state.vDir = 1;
+  state.loopFall = true; el.loopFall.checked = true;
+  backToStart();
+  setStep(0);
+}
+
+function backToStart(){
+  state.playing = false;
+  state.demoT = -1;
+  state.s2 = 30;
+  state.v2 = 0;
+  state.t2 = 0;
+  state.samples2 = [{t:0, fn: computeFN(state.m, state.a)}];
+  state.freeFall = false;
+  resetFall();
+  state.samples3 = [{t:0, fn: state.m*G_ACC}, {t:0.5, fn: state.m*G_ACC}];
+  state.t4 = 0;
+  el.cursorRange.value = '0';
+  dragSync();
+  visSnap();
+  render();
+}
+
+function togglePlay(){
+  if (state.step === 0){
+    if (state.demoT >= 0) return;
+    state.demoT = 0;
+    state.playing = true;
+    drag.y0 = drag.yCur;
+    state.samples2 = [{t: state.t2, fn: computeFN(state.m, state.a)}];
+    resetDragPtr();
+    return;
+  }
+  if (state.step === 1){
+    if (!state.freeFall){
+      state.freeFall = true;
+      state.playing = true;
+      resetFall();
+      return;
+    }
+    if (state.s3 <= 0.001) resetFall();
+    state.playing = !state.playing;
+    return;
+  }
+  if (state.t4 >= T1_MAX - 0.001) state.t4 = 0;
+  state.playing = !state.playing;
+}
+
+function resetDragPtr(){
+  drag.yPtr = drag.yCur;
+}
+
+/* --- Canvas 指针：环节2 拖轿厢 / 环节4 拖游标 --- */
+let dragPointerId = null;
+let cursorPointerId = null;
+
+function toLocal(e){
+  const r = cv.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) / r.width * stageW,
+    y: (e.clientY - r.top) / r.height * stageH
+  };
+}
+
+function cabinHit(x, y){
+  const s = state.s2;
+  const bottom = cabinBottomY(s);
+  const top = bottom - L.cabinH;
+  const left = L.cabinCx - L.cabinW/2;
+  return x >= left && x <= left + L.cabinW && y >= top && y <= bottom;
+}
+
+function chartXRange(){
+  const chartX = 78, chartW = stageW - 156;
+  const px0 = chartX + 76, pw = chartW - 76 - 30;
+  return {px0, pw};
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (state.step === 0){
+    const p = toLocal(e);
+    if (!cabinHit(p.x, p.y)) return;
+    state.demoT = -1;
+    state.playing = false;
+    drag.prevA = state.a;
+    drag.active = true;
+    drag.settle = true;
+    /* 记录抓取点相对轿厢底边的偏移，微动时目标位移不再跳变 */
+    drag.grabOff = clamp(p.y - drag.yCur, -L.cabinH, L.cabinH);
+    drag.yPtr = clamp(p.y - drag.grabOff, dragYLimits().lo, dragYLimits().hi);
+    dragPointerId = e.pointerId;
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    updateCursor();
+    return;
+  }
+  if (state.step === 2){
+    const p = toLocal(e);
+    const {px0, pw} = chartXRange();
+    if (p.x < px0 - 24 || p.x > px0 + pw + 24) return;
+    state.t4 = clamp((p.x - px0)/pw, 0, 1) * T1_MAX;
+    state.playing = false;
+    cursorPointerId = e.pointerId;
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+  }
+});
+
+cv.addEventListener('pointermove', e => {
+  const p = toLocal(e);
+  if (state.step === 0){
+    const inside = cabinHit(p.x, p.y);
+    if (inside !== drag.inside){ drag.inside = inside; updateCursor(); }
+    if (drag.active && dragPointerId === e.pointerId){
+      drag.yPtr = clamp(p.y - drag.grabOff, dragYLimits().lo, dragYLimits().hi);
+    }
+    return;
+  }
+  if (state.step === 2 && cursorPointerId === e.pointerId){
+    const {px0, pw} = chartXRange();
+    state.t4 = clamp((p.x - px0)/pw, 0, 1) * T1_MAX;
+  }
+});
+
+function pointerEnd(){
+  if (drag.active){
+    drag.active = false;
+    drag.settle = true;
+    dragPointerId = null;
+    updateCursor();
+  }
+  cursorPointerId = null;
+}
+cv.addEventListener('pointerup', pointerEnd);
+cv.addEventListener('pointercancel', pointerEnd);
+cv.addEventListener('pointerleave', () => {
+  if (!drag.active){ drag.inside = false; updateCursor(); }
+});
+
+/* --- 左侧栏控件 --- */
+el.steptabs.addEventListener('click', e => {
+  const b = e.target.closest('.steptab');
+  if (b) setStep(Number(b.dataset.step));
+});
+el.massRange.addEventListener('input', () => {
+  state.m = Number(el.massRange.value);
+  el.massVal.textContent = state.m + ' kg';
+  el.massPresets.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.mass) === state.m));
+  state.samples2 = [{t: state.t2, fn: computeFN(state.m, state.a)}];
+});
+el.massPresets.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.m = Number(b.dataset.mass);
+  el.massRange.value = String(state.m);
+  el.massVal.textContent = state.m + ' kg';
+  el.massPresets.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  state.samples2 = [{t: state.t2, fn: computeFN(state.m, state.a)}];
+});
+el.accRange.addEventListener('input', () => {
+  state.a = Number(el.accRange.value);
+  el.accVal.textContent = state.a.toFixed(1);
+  state.samples2 = [{t: state.t2, fn: computeFN(state.m, state.a)}];
+});
+el.loopFall.addEventListener('change', () => {
+  state.loopFall = el.loopFall.checked;
+  if (!state.loopFall) state.landTimer = 0;
+});
+el.btnCut.addEventListener('click', () => {
+  state.freeFall = true;
+  state.playing = true;
+  resetFall();
+});
+el.cursorRange.addEventListener('input', () => {
+  scrollingCursor = true;
+  state.t4 = Number(el.cursorRange.value);
+  state.playing = false;
+});
+el.cursorRange.addEventListener('change', () => { scrollingCursor = false; });
+
+el.btnPlay.addEventListener('click', togglePlay);
+el.btnStart.addEventListener('click', backToStart);
+el.btnResetAll.addEventListener('click', resetAll);
+el.btnFormula.addEventListener('click', () => el.modal.classList.add('on'));
+el.modalClose.addEventListener('click', () => el.modal.classList.remove('on'));
+el.modal.addEventListener('click', e => { if (e.target === el.modal) el.modal.classList.remove('on'); });
+
+function toggleFocus(){
+  const on = !document.body.classList.contains('focus');
+  document.body.classList.toggle('focus', on);
+  el.btnFocus.classList.toggle('on', on);
+  el.focusFabs.classList.toggle('on', on);
+  stageW = on ? 1440 : 1116;
+  stageH = on ? 810 : 700;
+  layout();
+  fitCanvas();
+  render();
+}
+el.btnFocus.addEventListener('click', toggleFocus);
+el.fabExit.addEventListener('click', toggleFocus);
+el.fabPlay.addEventListener('click', togglePlay);
+el.fabPrev.addEventListener('click', () => setStep((state.step+2)%3));
+el.fabNext.addEventListener('click', () => setStep((state.step+1)%3));
+
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.key === ' ' || e.code === 'Space'){ e.preventDefault(); togglePlay(); return; }
+  if (e.key === 'r' || e.key === 'R'){ e.preventDefault(); backToStart(); return; }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); setStep((state.step+2)%3); return; }
+  if (e.key === 'ArrowRight'){ e.preventDefault(); setStep((state.step+1)%3); return; }
+  if (e.key === 'f' || e.key === 'F'){ e.preventDefault(); toggleFocus(); return; }
+  if (e.key === 'Escape'){ el.modal.classList.remove('on'); }
+});
+
+/* ============================================================
+   14. 自动化接口
+   ============================================================ */
+function metricsFor(m, a, s, step){
+  step = (step === undefined) ? state.step : step;
+  const zn = zonesForStep(step);
+  const G = m*G_ACC;
+  const Fn = computeFN(m, a);
+  const def = deformOf(Fn, G);
+  const plateUp = Math.max(0, -def);
+  const bottom = L.shaft.bottom - (s/spanOfFor(step))*L.travelPx;
+  const cabinTop = bottom - L.cabinH;
+  const cabinInnerTop = cabinTop + 8;
+  const plateY = bottom - L.scaleH + def;
+  const gap = Math.max(0, (Fn < 1 ? LIFT_FULL : 0) - plateUp);
+  const blockBottom = plateY - gap;
+  const blockTop = blockBottom - L.blockH;
+  const cgy = blockBottom - L.blockH/2;
+  const lenFn = L.gArrow * (Fn/G);
+  const fnTipY = cgy - lenFn;
+  const letterY = Math.min(cgy - lenFn + 34, cgy - 36);
+  const letterTop = letterY - 10.5;
+
+  /* 轿厢内部横向区间（相对 cabinCx） */
+  const rel = x => x - L.cabinCx;
+  const jugL = rel(L.jug.cx - L.jug.w/2);
+  const cupR = rel(L.cup.cx + L.cup.w/2);
+  const scaleL = rel(zn.bodyCx - L.scaleW/2);
+  const scaleR = rel(zn.bodyCx + L.scaleW/2);
+  const vecL = rel(zn.vecG - 5.6);
+  const vecR = rel(zn.vecFn + 5.6);
+  const innerL = rel(L.cabinCx - L.cabinW/2 + 3);
+  const innerR = rel(L.cabinCx + L.cabinW/2 - 3);
+  const fnLetterL = rel(zn.vecFn - 10) - 36;   /* F_N 字母左对齐点（右对齐于箭头左侧 10px） */
+
+  return {
+    G, Fn, def, plateUp, gap,
+    cabinBottom: bottom, cabinTop, cabinInnerTop,
+    plateY, blockTop, blockBottom, cgy,
+    fnLenPx: lenFn, fnTipY,
+    fnTipClearance: fnTipY - cabinInnerTop,
+    fnLetterTop: letterTop,
+    fnLetterClearance: letterTop - cabinInnerTop,
+    blockTopClearance: blockTop - cabinTop,
+    blockTopClearanceInner: blockTop - cabinInnerTop,
+    jug: zn.jug,
+    bodyRel: rel(zn.bodyCx),
+    zones: {jugL, cupR, scaleL, scaleR, vecL, vecR, innerL, innerR, fnLetterL},
+    zoneGap1: scaleL - cupR,
+    zoneGap2: vecL - scaleR,
+    vecInnerGap: innerR - vecR,
+    jugInnerGap: jugL - innerL,
+    scaleInnerGap: scaleL - innerL
+  };
+}
+
+window.__weight = {
+  setStep(idx){ setStep(clamp(Number(idx)|0, 0, 2)); },
+  setParams(p){
+    if (!p) return;
+    if (typeof p.m === 'number'){
+      state.m = clamp(p.m, 30, 80);
+      el.massRange.value = String(state.m);
+      el.massVal.textContent = state.m + ' kg';
+      el.massPresets.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.mass) === state.m));
+    }
+    if (typeof p.a === 'number'){
+      state.a = clamp(p.a, -9.8, 8);
+      el.accRange.value = String(state.a);
+      el.accVal.textContent = state.a.toFixed(1);
+    }
+    if (typeof p.vDir === 'number'){
+      state.vDir = p.vDir >= 0 ? 1 : -1;
+    }
+    if (typeof p.freeFall === 'boolean'){
+      state.freeFall = p.freeFall;
+      resetFall();
+      state.samples3 = p.freeFall
+        ? fallSamples()
+        : [{t:0, fn: state.m*G_ACC}, {t:0.5, fn: state.m*G_ACC}];
+    }
+    if (typeof p.s === 'number'){
+      state.s2 = clamp(p.s, 0, TRAVEL);
+      dragSync();
+    }
+    if (typeof p.loopFall === 'boolean'){
+      state.loopFall = p.loopFall;
+      el.loopFall.checked = p.loopFall;
+    }
+    state.samples2 = [{t: state.t2, fn: computeFN(state.m, state.a)}];
+    visSnap();
+    render();
+  },
+  /* 触底后时刻 t（0~0.5s）：精确定格撞击与回弹，供剧本与测试使用 */
+  setLand(t){
+    const tt = Math.max(0, Number(t) || 0);
+    setStep(1);
+    const tEnd = Math.sqrt(2*FALL_H/G_ACC);
+    state.freeFall = true;
+    state.playing = false;
+    state.t3 = tEnd;
+    state.s3 = 0;
+    state.v3 = tt > 0.05 ? 0 : -G_ACC*tEnd;   /* 撞击瞬间仍显示触底速度，停稳后归零 */
+    state.landed = true;
+    state.landT = tt;
+    state.landTimer = LAND_DWELL;
+    state.landFrozen = true;
+    buildFlashMarks(tEnd);
+    state.samples3 = fallSamples();
+    /* 用同一套 visStep 从「完全失重」推进到触底后 tt 秒 */
+    vis.fn = 0; vis.vFn = 0; vis.lift = LIFT_FULL; vis.vLift = 0;
+    const DT = 1/240;
+    const peak = Math.min(FN_MAX*0.95, LAND_PEAK_MUL*state.m*G_ACC);
+    const G = state.m*G_ACC;
+    for (let s = 0; s < tt - 1e-9; s += DT){
+      const target = s < LAND_HIT ? peak : G;
+      visStep(vis, 'fn', 'vFn', target, DT);
+      visStep(vis, 'lift', 'vLift', target < 1 ? LIFT_FULL : 0, DT);
+      if (vis.fn < 0){ vis.fn = 0; if (vis.vFn < 0) vis.vFn = 0; }
+      if (vis.lift < 0){ vis.lift = 0; if (vis.vLift < 0) vis.vLift = 0; }
+      const ts = 0.5 + tEnd + s;
+      if (ts <= T3_MAX + 1e-9) state.samples3.push({t: ts, fn: vis.fn});
+    }
+    render();
+    return {
+      landT: Math.round(tt*1000)/1000,
+      target: Math.round((tt < LAND_HIT ? peak : G)*10)/10,
+      visFn: Math.round(vis.fn*10)/10,
+      visLift: Math.round(vis.lift*100)/100
+    };
+  },
+  setT(t){
+    t = Number(t) || 0;
+    if (state.step === 0){
+      state.t2 = clamp(t, 0, T2_MAX);
+    } else if (state.step === 1){
+      const tEnd = Math.sqrt(2*FALL_H/G_ACC);
+      state.t3 = clamp(t, 0, tEnd);
+      state.freeFall = state.t3 > 0;
+      state.s3 = clamp(FALL_H - 0.5*G_ACC*state.t3*state.t3, 0, FALL_H);
+      state.v3 = -G_ACC*state.t3;
+      state.landed = state.t3 >= tEnd - 1e-9;
+      state.landT = 0; state.landTimer = state.landed ? LAND_DWELL : 0;
+      state.landFrozen = false;
+      buildFlashMarks(state.t3);
+      state.samples3 = state.t3 > 0
+        ? fallSamples()
+        : [{t:0, fn: state.m*G_ACC}, {t:0.5, fn: state.m*G_ACC}];
+      let tt = 0;
+      while (tt < state.t3 - 1e-9){
+        tt = Math.min(state.t3, tt + 0.03);
+        state.samples3.push({t: 0.5 + tt, fn: 0});
+      }
+    } else {
+      state.t4 = clamp(t, 0, T1_MAX);
+    }
+    state.playing = false;
+    visSnap();
+    render();
+  },
+  getState(){
+    const a = effectiveAFor(state.step);
+    const Fn = computeFN(state.m, a);
+    const st = statusOf(state.m, a);
+    const t = state.step === 0 ? state.t2 : state.step === 1 ? state.t3 : state.t4;
+    const zn = zones();
+    return {
+      step: state.step, m: state.m, a, Fn, G: state.m*G_ACC,
+      status: st.key, statusLabel: st.label,
+      t, playing: state.playing,
+      s2: Math.round(state.s2*100)/100, v2: Math.round(state.v2*100)/100, t2: Math.round(state.t2*100)/100,
+      visFn: Math.round(vis.fn*10)/10,
+      visLift: Math.round(vis.lift*100)/100,
+      visLagPx: Math.round(Math.abs(vis.fn - Fn)*10)/10,
+      dragging: drag.active, dragSettling: drag.settle, dragFrozen: drag.frozen,
+      dragA: Math.round(drag.aShow*100)/100,
+      dragV: Math.round(drag.vShow*100)/100,
+      dragRebound: Math.round(drag.rebound*100)/100,
+      dragErrPx: Math.round((drag.yPtr - drag.yCur)*10)/10,
+      grabOffPx: Math.round(drag.grabOff*10)/10,
+      freeFall: state.freeFall, loopFall: state.loopFall,
+      s3: Math.round(state.s3*1000)/1000, t3: Math.round(state.t3*1000)/1000,
+      spanM: spanOf(), fallH: FALL_H,
+      landT: Math.round(state.landT*1000)/1000,
+      impactTarget: Math.round(visTargetFn()*10)/10,
+      landHitS: LAND_HIT, landPeakMul: LAND_PEAK_MUL,
+      progressMax: Math.round(currentT().max*1000)/1000,
+      dialAngleDeg: Math.round((-90 + clamp((state.m*G_ACC > 0 ? vis.fn/(state.m*G_ACC) : 0) - 1, -1, 1)*120)*10)/10,
+      dialRatio: Math.round((state.m*G_ACC > 0 ? vis.fn/(state.m*G_ACC) : 0)*1000)/1000,
+      flashCount: state.flash.length,
+      flashM: state.flash.map(f => Math.round(f.m*100)/100),
+      flashY: state.flash.map(f => Math.round(f.y*10)/10),
+      landed: state.landed, landTimer: Math.round(state.landTimer*100)/100,
+      jugVisible: zn.jug,
+      bodyCxRel: Math.round(zn.bodyCx - L.cabinCx),
+      vecGRel: Math.round(zn.vecG - L.cabinCx),
+      vecFnRel: Math.round(zn.vecFn - L.cabinCx),
+      panelsMatch: el.paramPanel.clientHeight === el.paramPanel.scrollHeight,
+      stageW, stageH
+    };
+  },
+  focus(on){
+    const cur = document.body.classList.contains('focus');
+    if (!!on !== cur) toggleFocus();
+  },
+  play(on){
+    if (on === undefined){ togglePlay(); }
+    else if (!!on !== state.playing){
+      state.playing = !!on;
+      if (state.step === 0 && on){ state.demoT = 0; drag.y0 = drag.yCur; }
+    }
+    render();
+  },
+  /* 视觉阻尼器探针：用同一套 visStep 积分，返回阶跃 t 秒处的进度 */
+  probeVis(a, t){
+    const from = computeFN(state.m, state.a);
+    const to = computeFN(state.m, a);
+    const o = {fn: from, vFn: 0};
+    visStep(o, 'fn', 'vFn', to, Number(t) || 0);
+    const o2 = {lift: 0, vLift: 0};
+    visStep(o2, 'lift', 'vLift', LIFT_FULL, Number(t) || 0);
+    return {
+      from, to,
+      value: Math.round(o.fn*100)/100,
+      progress: to === from ? 1 : Math.round((o.fn-from)/(to-from)*1000)/1000,
+      liftValue: Math.round(o2.lift*100)/100,
+      liftProgress: Math.round(o2.lift/LIFT_FULL*1000)/1000
+    };
+  },
+  /* 拖拽模拟：dy 屏幕像素（负=向上），durationMs 拖动时长，stopAtMs 定格时刻 */
+  simulateDrag(dy, durationMs, stopAtMs){
+    const dur = Math.max(60, Number(durationMs) || 400);
+    const stop = typeof stopAtMs === 'number' ? Math.max(0, stopAtMs)/1000 : -1;
+    setStep(0);
+    state.playing = false;
+    state.demoT = -1;
+    state.s2 = 30;
+    dragSync();
+    state.t2 = 0;
+    state.samples2 = [{t:0, fn: computeFN(state.m, state.a)}];
+    const DT = 1/60;
+    const steps = Math.max(4, Math.round(dur/1000/DT));
+    const y0 = drag.yPtr;
+    const trail = [];
+    let elapsed = 0;
+    let followAt = -1, releasedAt = 0, released = false;
+    const tolPx = Math.max(6, Math.abs(dy)*0.08);
+    const mark = () => {
+      if (released && followAt < 0 && Math.abs(drag.yPtr - drag.yCur) <= tolPx) followAt = elapsed;
+    };
+    const rec = () => {
+      state.samples2.push({t: state.t2, fn: computeFN(state.m, drag.aShow)});
+      if (state.samples2.length > 500) state.samples2.shift();
+      trail.push({t: round2(state.t2), a: round2(drag.aShow), v: round2(drag.vShow)});
+    };
+    drag.prevA = state.a;
+    drag.active = true;
+    drag.settle = true;
+    drag.frozen = false;
+    for (let i=1;i<=steps;i++){
+      if (stop > 0 && elapsed >= stop) break;
+      drag.yPtr = clamp(y0 + dy*(i/steps), dragYLimits().lo, dragYLimits().hi);
+      stepDrag(DT);
+      dragTime(DT);
+      elapsed += DT;
+      mark();
+      rec();
+    }
+    drag.active = false;
+    releasedAt = elapsed;
+    released = true;
+    drag.settle = true;
+    for (let i=0;i<150 && drag.settle;i++){
+      if (stop > 0 && elapsed >= stop) break;
+      stepDrag(DT);
+      dragTime(DT);
+      elapsed += DT;
+      mark();
+      rec();
+    }
+    if (stop > 0){
+      drag.active = false;
+      drag.settle = false;
+      drag.frozen = true;
+    } else {
+      drag.settle = false;
+      drag.frozen = false;
+    }
+    const aMax = Math.max.apply(null, trail.map(p => p.a));
+    const aMin = Math.min.apply(null, trail.map(p => p.a));
+    const seenOver = trail.some(p => p.a > 0.5);
+    const seenBalance = trail.some(p => Math.abs(p.a) <= 0.5);
+    const seenUnder = trail.some(p => p.a < -0.5);
+    const fnTrail = trail.map(p => computeFN(state.m, p.a));
+    visSnap();
+    render();
+    return {
+      dragMs: Math.round(steps*DT*1000),
+      steps, aMax: round2(aMax), aMin: round2(aMin),
+      vEnd: round2(drag.vShow),
+      followMs: followAt < 0 ? null : Math.round((followAt - releasedAt)*1000),
+      elapsedMs: Math.round(elapsed*1000),
+      seenOver, seenBalance, seenUnder,
+      allThree: seenOver && seenBalance && seenUnder,
+      aClamped: aMax <= DRAG_A_MAX + 1e-6 && aMin >= DRAG_A_MIN - 1e-6,
+      peakOverN: Math.round(Math.max.apply(null, fnTrail)),
+      peakUnderN: Math.round(Math.min.apply(null, fnTrail)),
+      sampleCount: state.samples2.length,
+      frozen: drag.frozen,
+      finalS: round2(state.s2)
+    };
+  }
+};
+
+function effectiveAFor(step){
+  if (step === 0) return (drag.active || drag.settle || drag.frozen) ? drag.aShow : state.a;
+  if (step === 1) return fallEffA();
+  return phaseAt(state.t4).a;
+}
+function round2(v){ return Math.round(v*100)/100; }
+function round1(v){ return Math.round(v*10)/10; }
+
+window.__weightTest = function(){
+  const res = {};
+
+  /* 1. 动力学公式 */
+  let dyn = true;
+  const cases = [[40,0],[60,3],[60,-3],[80,6],[80,-9.8],[80,-10],[30,2],[70,-1.5],
+                 [50,5],[35,0],[65,-9.8],[45,6],[55,-8],[75,7],[80,8]];
+  for (const [m,a] of cases){
+    const expect = Math.max(0, m*(G_ACC + a));
+    if (Math.abs(computeFN(m,a) - expect) > 1e-9) dyn = false;
+  }
+  dyn = dyn && Math.abs(computeFN(80,6) - 1264) < 1e-9;
+  res.dynamicsPass = dyn;
+  res.dynamicsValue = { m80a6: round1(computeFN(80,6)), m60a3: round1(computeFN(60,3)), m70an15: round1(computeFN(70,-1.5)) };
+
+  /* 2. 状态判定 */
+  let stt = true;
+  const expect = [
+    [60,3,'over'],[60,0,'balance'],[60,-3,'under'],
+    [80,-9.8,'zero'],[80,-10,'zero'],[50,0.5,'over'],
+    [50,-0.5,'under'],[80,6,'over'],[30,-9.8,'zero'],
+    [70,-9.79,'zero'],[70,-9.7,'under']
+  ];
+  for (const [m,a,k] of expect){
+    if (statusOf(m,a).key !== k) stt = false;
+  }
+  res.statusPass = stt;
+
+  /* 3. 三环节索引：3 个页签 / 3 个面板 / setStep 越界夹紧 */
+  const keepStep = state.step;
+  const tabs = document.querySelectorAll('.steptab');
+  const pns = document.querySelectorAll('.step-panel');
+  const panelIdx = Array.from(pns).map(p => p.dataset.panel).join(',');
+  setStep(3); const clampHi = state.step === 2;
+  setStep(-1); const clampLo = state.step === 0;
+  setStep(keepStep);
+  res.stepCountPass = tabs.length === 3 && pns.length === 3 && clampHi && clampLo &&
+                      panelIdx === '0,1,2';
+  res.stepCountDetail = { tabs: tabs.length, panels: pns.length, panelIdx, clampHi, clampLo };
+
+  /* 4. 极限边界：环节 1（无水瓶）与环节 2（三区）各自达标 */
+  let bnd = true;
+  const A1 = metricsFor(80, 6, TRAVEL, 0);      /* 环节 1：行程 60 m，轿厢置顶 */
+  const A2 = metricsFor(80, 6, FALL_H, 1);      /* 环节 2：行程 12 m，轿厢置顶 */
+  [A1, A2].forEach(A => {
+    if (A.fnTipClearance < 65) bnd = false;
+    if (A.fnLetterClearance < 65) bnd = false;
+    if (A.fnTipY < L.shaft.top) bnd = false;
+  });
+
+  const B = metricsFor(80, -9.8, 0, 1);
+  if (B.blockTopClearance < 140) bnd = false;
+  if (B.Fn !== 0) bnd = false;
+  if (Math.abs((B.plateUp + B.gap) - LIFT_FULL) > 0.01) bnd = false;
+
+  const fnPeak = computeFN(80, 6);
+  const chartGap = 1 - fnPeak/FN_MAX;
+  if (chartGap < 0.12) bnd = false;
+
+  res.boundaryPass = bnd;
+  res.boundaryDetail = {
+    fnTipClearancePx: round1(A2.fnTipClearance),
+    fnLetterClearancePx: round1(A2.fnLetterClearance),
+    fnTipClearanceS1Px: round1(A1.fnTipClearance),
+    blockTopClearancePx: round1(B.blockTopClearance),
+    liftTotalPx: round1(B.plateUp + B.gap),
+    fnPeakRatio: round1(fnPeak/FN_MAX*100) + '%',
+    chartTopGap: round1(chartGap*100) + '%'
+  };
+
+  /* 5. 轿厢内布局：环节 2 三区零重叠、环节 1 无水瓶且台秤居中 */
+  const Z2 = A2.zones;
+  const okJug = Z2.cupR < Z2.scaleL && Z2.scaleR < Z2.vecL &&
+                Z2.jugL > Z2.innerL && Z2.vecR < Z2.innerR;
+  const Z1 = A1.zones;
+  const okPlain = !A1.jug && Math.abs(A1.bodyRel + 22) < 1e-6 &&
+                  Z1.scaleL > Z1.innerL && Z1.scaleR < Z1.vecL && Z1.vecR < Z1.innerR;
+  res.jugPass = okJug && okPlain;
+  res.jugDetail = {
+    jugZone: [round1(Z2.jugL), round1(Z2.cupR)],
+    scaleZoneS2: [round1(Z2.scaleL), round1(Z2.scaleR)],
+    vecZoneS2: [round1(Z2.vecL), round1(Z2.vecR)],
+    gapJugScalePx: round1(A2.zoneGap1),
+    gapScaleVecS2Px: round1(A2.zoneGap2),
+    scaleZoneS1: [round1(Z1.scaleL), round1(Z1.scaleR)],
+    vecZoneS1: [round1(Z1.vecL), round1(Z1.vecR)],
+    bodyCxS1Rel: round1(A1.bodyRel),
+    gapScaleVecS1Px: round1(A1.zoneGap2),
+    scaleInnerGapS1Px: round1(A1.scaleInnerGap),
+    vecInnerGapS1Px: round1(A1.vecInnerGap)
+  };
+
+  /* 6. 状态切换二阶阻尼过渡：0.05s 处于中间值、0.4s 收敛 */
+  const savedA = state.a;
+  state.a = 0;
+  const st05 = window.__weight.probeVis(6, 0.05);
+  const st40 = window.__weight.probeVis(6, 0.40);
+  state.a = savedA;
+  res.dampingPass = st05.progress > 0.12 && st05.progress < 0.65 &&
+                    st40.progress > 0.97 && st40.progress <= 1.02 &&
+                    st05.liftProgress > 0.12 && st05.liftProgress < 0.65 &&
+                    st40.liftProgress > 0.97;
+  res.dampingDetail = {
+    wnRad: VIS_W, zeta: VIS_Z,
+    fnAt50ms: st05.progress, fnAt400ms: st40.progress,
+    liftAt50ms: st05.liftProgress, liftAt400ms: st40.liftProgress
+  };
+
+  /* 7. 12 m 自由落体严格 1.0× 真实时间：1.56±0.08 s、触底约 15.3 m/s */
+  const ft = Math.sqrt(2*FALL_H/G_ACC);
+  const impactV = G_ACC*ft;
+  res.fallPass = ft >= 1.48 && ft <= 1.64 && Math.abs(impactV - 15.3) <= 0.35;
+
+  /* 8. 频闪位置刻度：0.5 / 1.0 / 1.5 s 三段位移比 1:3:5 */
+  setStep(1);
+  window.__weight.setT(1.6);
+  const fm = state.flash.map(f => f.m);
+  const fyy = state.flash.map(f => f.y);
+  const seg = [];
+  for (let i=1;i<fm.length;i++) seg.push(fm[i]-fm[i-1]);
+  const ratio3 = seg.length > 0 && fm[0] > 0 ? seg[0]/fm[0] : 0;
+  const ratio5 = seg.length > 1 && seg[0] > 0 ? seg[1]/seg[0] : 0;
+  res.flashPass = state.flash.length === 3 &&
+                  Math.abs(ratio3 - 3) < 0.06 && Math.abs(ratio5 - 5/3) < 0.05;
+  res.flashDetail = {
+    count: state.flash.length,
+    heightsM: fm.map(v => Math.round(v*100)/100),
+    segM: seg.map(v => Math.round(v*100)/100),
+    segRatio2ndVs1st: round2(ratio3),
+    segRatio3rdVs2nd: round2(ratio5),
+    yPx: fyy.map(v => Math.round(v*10)/10)
+  };
+
+  /* 9. 环节 2 曲线：0~0.5s 平直基准 → 断崖跌零，末端占约 82% 面板宽 */
+  const sam = fallSamples();
+  const g0 = state.m*G_ACC;
+  const curveEnd = 0.5 + ft;
+  res.chartPass = T3_MAX === 2.5 && sam.length === 3 &&
+                  sam[0].t === 0 && Math.abs(sam[0].fn - g0) < 1e-9 &&
+                  sam[1].t === 0.5 && Math.abs(sam[1].fn - g0) < 1e-9 &&
+                  sam[2].fn === 0 && sam[2].t <= 0.5002 &&
+                  Math.abs(currentT().max - Math.sqrt(2*FALL_H/G_ACC)) < 1e-9;
+  res.chartDetail = {
+    tMaxS: T3_MAX, baseEndS: 0.5,
+    curveEndS: round2(curveEnd),
+    widthRatio: round1(curveEnd/T3_MAX*100) + '%',
+    basePoints: sam.length,
+    progressMaxS: currentT().max
+  };
+
+  res.fallDetail = {
+    heightM: FALL_H, fallMs: Math.round(ft*1000), impactV: round1(impactV),
+    floors: FALL_H/FLOOR_M, floorPx: round1(L.floorH4), spanPx: round1(L.travelPx),
+    pxPerM: round1(L.pxPerM)
+  };
+
+  /* 10. 循环下落默认开启（HTML defaultChecked） */
+  res.loopPass = el.loopFall.defaultChecked === true;
+
+  /* 10b. 放大表盘：布局齐平、角度映射 0/G/2G → −210°/−90°/+30°、指针与 vis.fn 同源 */
+  const kStep = state.step;
+  setStep(0);
+  const ox = Math.max(0, (stageW - 1116)/2);
+  const D2Rr = Math.PI/180;
+  const angOf = r => (-90 + clamp(r - 1, -1, 1)*120);
+  const dialOk =
+    Math.abs(L.dialPanel.x - (438 + ox)) < 1e-6 && L.dialPanel.y === 14 &&
+    L.dialPanel.w === 182 && L.dialPanel.h === 274 &&
+    Math.abs(L.dial.cx - (529 + ox)) < 1e-6 && L.dial.cy === 152 && L.dial.r === 72 &&
+    Math.abs(L.va.x1 - (472 + ox)) < 1e-6 && Math.abs(L.va.x2 - (550 + ox)) < 1e-6 &&
+    L.vaPanel.y === 300 && L.vaPanel.h === 376 && L.va.y === 496 &&
+    Math.abs((L.vaPanel.y + L.vaPanel.h) - (L.chart.y + L.chart.h)) < 1e-6 &&
+    (L.dialPanel.x + L.dialPanel.w) < L.right.x &&
+    (L.vaPanel.x + L.vaPanel.w) < L.right.x &&
+    (L.dial.cx - L.dial.r) > L.dialPanel.x && (L.dial.cx + L.dial.r) < (L.dialPanel.x + L.dialPanel.w) &&
+    Math.abs(angOf(0) - (-210)) < 1e-9 && Math.abs(angOf(1) - (-90)) < 1e-9 &&
+    Math.abs(angOf(2) - 30) < 1e-9 && Math.abs(angOf(1.5) - (-30)) < 1e-9 &&
+    L.right.w === Math.max(360, stageW - L.right.x - 22);
+  /* 指针角度与 vis.fn 同源：把 vis.fn 设成 2G 后读 getState */
+  const visBak = vis.fn;
+  vis.fn = state.m*G_ACC*2;
+  const angAt2G = window.__weight.getState().dialAngleDeg;
+  vis.fn = state.m*G_ACC;
+  const angAt1G = window.__weight.getState().dialAngleDeg;
+  vis.fn = 0;
+  const angAt0 = window.__weight.getState().dialAngleDeg;
+  vis.fn = visBak;
+  setStep(kStep);
+  res.dialPass = dialOk && angAt2G === 30 && angAt1G === -90 && angAt0 === -210;
+  res.dialDetail = {
+    cardX: round1(L.dialPanel.x), cardW: L.dialPanel.w, cardH: L.dialPanel.h,
+    dialCx: round1(L.dial.cx), dialCy: L.dial.cy, dialR: L.dial.r,
+    vaX1: round1(L.va.x1), vaX2: round1(L.va.x2), vaPanelY: L.vaPanel.y, vaY: L.va.y,
+    rightX: round1(L.right.x), rightW: round1(L.right.w),
+    angAt0G: angAt0, angAt1G: angAt1G, angAt2G: angAt2G
+  };
+
+  /* 10c. 触底撞击：landT=0.08s 目标 1.65G、出现明显超重压缩；0.5s 回稳到 G 且物块落回 */
+  setStep(1);
+  window.__weight.setParams({freeFall: true});
+  const hit = window.__weight.setLand(0.08);
+  const peakTarget = LAND_PEAK_MUL*state.m*G_ACC;
+  const hitOk = Math.abs(hit.target - peakTarget) < 0.6 &&
+                hit.visFn > state.m*G_ACC*1.05 &&
+                peakTarget < FN_MAX &&
+                (LAND_PEAK_MUL*80*G_ACC) < FN_MAX;
+  const hitPeak = window.__weight.setLand(0.18).visFn;   /* 冲击峰值（约 1.7G，欠阻尼过冲） */
+  const rest = window.__weight.setLand(0.50);
+  const restOk = Math.abs(rest.visFn - state.m*G_ACC) < state.m*G_ACC*0.06 &&
+                 rest.visLift < 1.5;
+  /* 碰撞后在 t=0.5+tEnd 之后确实记录了 vis.fn 的回弹采样 */
+  const tEndC = Math.sqrt(2*FALL_H/G_ACC);
+  const after = state.samples3.filter(p => p.t > 0.5 + tEndC + 1e-9);
+  const samplesOk = after.length > 20 && Math.max.apply(null, after.map(p => p.fn)) > state.m*G_ACC*1.25;
+  res.impactPass = hitOk && restOk && samplesOk && hitPeak > state.m*G_ACC*1.45;
+  res.impactDetail = {
+    landHitS: LAND_HIT, peakMul: LAND_PEAK_MUL,
+    targetAt008: hit.target, visFnAt008: hit.visFn, G: Math.round(state.m*G_ACC),
+    visFnAt018Peak: hitPeak,
+    peakAt80kg: round1(LAND_PEAK_MUL*80*G_ACC), fnMax: FN_MAX,
+    visFnAt050: rest.visFn, visLiftAt050: rest.visLift,
+    reboundSamples: after.length,
+    reboundPeak: Math.round(Math.max.apply(null, after.map(p => p.fn)))
+  };
+  resetFall();
+
+  /* 10d. 环节 2 底栏进度条：max 等于 12m 自由落体耗时，走满 100% */
+  setStep(1);
+  window.__weight.setT(0);
+  const p0 = currentT();
+  window.__weight.setT(tEndC);
+  const p1 = currentT();
+  setStep(kStep);
+  res.progressPass = Math.abs(p0.max - tEndC) < 1e-9 &&
+                     Math.abs(p0.t) < 1e-9 &&
+                     Math.abs(p1.t - tEndC) < 1e-6 &&
+                     Math.abs(p1.t/p1.max - 1) < 1e-5;
+  res.progressDetail = {
+    maxS: round2(p0.max), tEndS: round2(tEndC),
+    tAtStart: p0.t, tAtEnd: round2(p1.t), fillAtEnd: round1(p1.t/p1.max*100) + '%'
+  };
+
+  /* 11. 左栏三面板无溢出 */
+  const curStep2 = state.step;
+  const panels = Array.from(document.querySelectorAll('.step-panel'));
+  let pn = true;
+  panels.forEach(p => {
+    panels.forEach(q => q.classList.toggle('on', q === p));
+    if (el.paramPanel.clientHeight !== el.paramPanel.scrollHeight) pn = false;
+    if (el.paramPanel.clientWidth !== el.paramPanel.scrollWidth) pn = false;
+  });
+  panels.forEach(q => q.classList.toggle('on', Number(q.dataset.panel) === curStep2));
+  res.panelPass = pn;
+
+  /* 12. 舞台无溢出 */
+  res.stagePass = el.stageCard.clientHeight === el.stageCard.scrollHeight &&
+                  el.stageCard.clientWidth === el.stageCard.scrollWidth &&
+                  document.documentElement.scrollHeight <= window.innerHeight &&
+                  document.documentElement.scrollWidth <= window.innerWidth;
+
+  /* 13. 接口完整 */
+  const need = ['setStep','setParams','setT','getState','focus','simulateDrag','probeVis'];
+  res.apiPass = need.every(k => typeof window.__weight[k] === 'function');
+
+  /* 14. 抓轿厢下部微拖 5px：目标位移与鼠标位移 1:1，抓取瞬间零跳变 */
+  const goBak = drag.grabOff;
+  const yBase = L.shaft.bottom - 160;
+  const yGrab = yBase - L.cabinH + 20;
+  const goTmp = clamp(yGrab - yBase, -L.cabinH, L.cabinH);
+  const lim0 = dragYLimits();
+  const yA0 = clamp(yGrab - goTmp, lim0.lo, lim0.hi);
+  const yB0 = clamp((yGrab + 5) - goTmp, lim0.lo, lim0.hi);
+  const jump0 = Math.abs(yA0 - yBase);
+  drag.grabOff = goBak;
+  res.microDragPass = Math.abs((yB0 - yA0) - 5) < 1e-6 && jump0 < 1e-6;
+
+  /* 15. 手拖迟滞：波峰（超重）→ 基准（平衡）→ 波谷（失重），追随 0.18~0.95s */
+  let dragRes = null;
+  try { dragRes = window.__weight.simulateDrag(-140, 400); } catch(err){ dragRes = null; }
+  const lagOk = !!(dragRes && dragRes.followMs !== null &&
+                   dragRes.followMs >= 180 && dragRes.followMs <= 950);
+  res.dragPass = !!(dragRes && dragRes.allThree && dragRes.aClamped &&
+                    dragRes.aMax > 2 && dragRes.aMin < -2 && lagOk);
+  res.dragDetail = dragRes ? {
+    dragMs: dragRes.dragMs, followMs: dragRes.followMs, elapsedMs: dragRes.elapsedMs,
+    aMax: dragRes.aMax, aMin: dragRes.aMin, vEnd: dragRes.vEnd,
+    peakOverN: dragRes.peakOverN, peakUnderN: dragRes.peakUnderN,
+    aClamped: dragRes.aClamped, lagOk,
+    microJumpPx: round2(jump0), microShiftPx: round2(yB0 - yA0)
+  } : null;
+
+  /* 16. 字号基线实测：渲染一帧收集 setFont 调用，刻度/标签 ≥17px、矢量字母 21px */
+  fontLog = [];
+  render();
+  const fsz = fontLog.map(f => f.size);
+  fontLog = null;
+  const minSz = fsz.length ? Math.min.apply(null, fsz) : 0;
+  const n17 = fsz.filter(s => s >= 17).length;
+  const n21 = fsz.filter(s => s === 21).length;
+  res.fontPass = minSz >= 15 && n17 >= 20 && n21 >= 2;
+  res.fontDetail = { minSize: minSz, count17plus: n17, count21: n21, calls: fsz.length };
+
+  backToStart();
+  setStep(curStep2);
+
+  res.allPass = ['dynamicsPass','statusPass','stepCountPass','boundaryPass','jugPass',
+                 'dampingPass','fallPass','flashPass','chartPass','loopPass','dialPass',
+                 'impactPass','progressPass','panelPass',
+                 'stagePass','apiPass','microDragPass','dragPass','fontPass']
+    .every(k => res[k] === true);
+
+  return res;
+};
+
+/* ============================================================
+   15. 启动
+   ============================================================ */
+function boot(){
+  layout();
+  fitRoot();
+  fitCanvas();
+  state.s2 = 30;
+  state.v2 = 0;
+  state.samples2 = [{t:0, fn: computeFN(state.m, 0)}];
+  dragSync();
+  drag.y0 = drag.yCur;
+  setStep(0);
+  render();
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', () => {
+  fitRoot();
+  fitCanvas();
+  layout();
+  render();
+});
+
+boot();
+
+})();
+</script>
+
+</body></html>

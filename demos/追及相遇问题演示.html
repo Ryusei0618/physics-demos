@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>追及相遇实验室 · 课堂投影版</title>
+<style>
+  :root{
+    --bg:#eaf1ef;
+    --surface:#ffffff;
+    --surface-soft:#f5f9f8;
+    --ink:#0f172a;
+    --muted:#52636c;
+    --line:#d7e2df;
+    --line-strong:#b5c8c2;
+    --teal:#0f766e;
+    --teal-deep:#115e59;
+    --teal-soft:#e5f3f0;
+    --amber:#b45309;
+    --amber-deep:#92400e;
+    --amber-soft:#fff3e3;
+    --blue:#2563eb;
+    --slate-soft:#edf2f4;
+    --radius:16px;
+    --shadow:0 8px 24px rgba(15,23,42,.07);
+    --font:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    --mono:"Cascadia Mono","Consolas","Microsoft YaHei",monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{height:100%;overflow:hidden}
+  body{
+    margin:0;color:var(--ink);background:var(--bg);font-family:var(--font);
+    font-size:18px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:4px solid #2f8f84;outline-offset:3px}
+  .app{
+    height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+    gap:8px;padding:10px 18px 8px;max-width:2200px;margin:0 auto
+  }
+  .topbar{display:flex;align-items:center;gap:16px;min-width:0}
+  .brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;min-width:0}
+  .brand-mark{
+    width:44px;height:44px;border-radius:13px;background:var(--teal);color:#fff;
+    display:grid;place-items:center;box-shadow:0 7px 15px rgba(15,118,110,.2);flex:0 0 auto
+  }
+  .brand-mark svg{width:25px;height:25px}
+  .eyebrow{font-size:16px;font-weight:800;color:var(--muted);line-height:1.2}
+  h1{margin:0;font-size:clamp(26px,2vw,32px);line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
+  h1 span{color:var(--teal)}
+  .case-nav{display:flex;align-items:stretch;gap:5px;flex:1 1 auto;min-width:0}
+  .case-nav button{
+    flex:1 1 auto;min-width:0;min-height:44px;padding:7px 10px;border:1px solid var(--line);
+    border-radius:10px;background:rgba(255,255,255,.8);color:#334650;
+    font-size:clamp(16px,1.15vw,19px);font-weight:800;white-space:nowrap;
+    transition:background .16s,color .16s,border-color .16s
+  }
+  .case-nav button:hover{background:#fff;border-color:var(--line-strong)}
+  .case-nav button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .case-nav .summary-btn{flex:0 0 auto;padding-left:14px;padding-right:14px;border-left:2px solid var(--line)}
+  .page-badge{
+    flex:0 0 auto;padding:8px 11px;border-radius:9px;background:#fff;border:1px solid var(--line);
+    color:var(--muted);font-size:clamp(16px,1.05vw,18px);font-weight:800;white-space:nowrap
+  }
+  .deck{position:relative;min-height:0}
+  .slide{position:absolute;inset:0;display:none;min-height:0}
+  .slide:not(.active){display:none!important}
+  .slide.active{display:flex}
+  .charts-slide.active{display:grid}
+  .conclusion-slide.active{display:grid}
+  .scene-slide{flex-direction:column;gap:8px}
+  .stage-shell{
+    position:relative;flex:1 1 auto;min-height:0;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;background:linear-gradient(180deg,#f8fbfa,#edf5f2);box-shadow:var(--shadow)
+  }
+  #sceneCanvas{width:100%;height:100%;display:block}
+  .scene-info{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,.5fr);gap:8px;flex:0 0 auto}
+  .question-card,.event-card{
+    border-radius:13px;padding:10px 16px;min-width:0;border:1px solid var(--line);
+    box-shadow:var(--shadow)
+  }
+  .question-card{background:#fff;border-left:6px solid var(--teal)}
+  .event-card{background:var(--teal);border-color:var(--teal);color:#fff}
+  .event-card.equal{background:#1e40af;border-color:#1e40af}
+  .event-card.meet{background:var(--amber);border-color:var(--amber)}
+  .event-card.stop{background:#475569;border-color:#475569}
+  .micro-label{
+    font-size:clamp(16px,1.05vw,18px);font-weight:900;letter-spacing:.06em;line-height:1.2;
+    color:var(--muted);margin-bottom:3px
+  }
+  .event-card .micro-label{color:rgba(255,255,255,.8)}
+  .question-text{
+    margin:0;font-size:clamp(23px,1.7vw,30px);line-height:1.35;font-weight:800;
+    letter-spacing:-.015em;color:var(--ink)
+  }
+  .event-main{
+    font-size:clamp(24px,1.8vw,32px);line-height:1.25;font-weight:900;letter-spacing:-.015em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .event-sub{
+    margin-top:2px;font-size:clamp(17px,1.25vw,22px);line-height:1.3;color:rgba(255,255,255,.92);
+    font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .readout{
+    flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow);
+    padding:6px 4px
+  }
+  .readout-item{padding:2px 16px;border-right:1px solid #e7efed;min-width:0}
+  .readout-item:last-child{border-right:0}
+  .readout-item span{display:block;color:var(--muted);font-size:clamp(16px,1.05vw,18px);font-weight:800;line-height:1.2}
+  .readout-item strong{
+    display:inline-block;margin-top:1px;font-family:var(--mono);font-size:clamp(30px,2.35vw,44px);
+    line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ink)
+  }
+  .readout-item em{font-style:normal;color:var(--muted);font-size:clamp(16px,1.05vw,18px);margin-left:3px;font-weight:700}
+  .readout-item.gap strong{color:var(--teal-deep)}
+  .timeline{flex:0 0 auto;height:30px;position:relative}
+  .timeline::before{
+    content:"";position:absolute;left:0;right:0;top:13px;height:6px;border-radius:99px;
+    background:#d7e3df;pointer-events:none
+  }
+  .timeline-fill{
+    position:absolute;left:0;top:13px;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,var(--teal),#2f9d91);pointer-events:none
+  }
+  .timeline-head{
+    position:absolute;top:8px;width:16px;height:16px;border-radius:50%;background:#fff;
+    border:4px solid var(--teal);transform:translateX(-50%);pointer-events:none;
+    box-shadow:0 1px 5px rgba(15,23,42,.18)
+  }
+  .timeline input{
+    position:absolute;inset:0;width:100%;height:30px;margin:0;padding:0;background:transparent;
+    appearance:none;-webkit-appearance:none;cursor:pointer;z-index:3
+  }
+  .timeline input::-webkit-slider-runnable-track{height:30px;background:transparent}
+  .timeline input::-webkit-slider-thumb{
+    appearance:none;-webkit-appearance:none;width:22px;height:22px;margin-top:4px;
+    border-radius:50%;background:transparent;border:0
+  }
+  .timeline input::-moz-range-track{height:30px;background:transparent}
+  .timeline input::-moz-range-thumb{width:22px;height:22px;border:0;background:transparent}
+  .event-dots{position:absolute;left:0;right:0;top:0;height:30px;pointer-events:none}
+  .event-dot{
+    position:absolute;top:12px;width:9px;height:9px;border-radius:50%;background:var(--blue);
+    border:2px solid #fff;transform:translateX(-50%);box-shadow:0 0 0 1px rgba(37,99,235,.35)
+  }
+  .event-dot.meet{background:var(--amber);box-shadow:0 0 0 1px rgba(180,83,9,.35)}
+  .event-dot.stop{background:#64748b;box-shadow:0 0 0 1px rgba(100,116,139,.35)}
+  .controls{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;flex:0 0 auto;min-height:48px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;
+    padding:8px 15px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;
+    color:var(--ink);font-size:clamp(17px,1.15vw,20px);font-weight:800;white-space:nowrap;
+    transition:background .15s,border-color .15s,transform .15s
+  }
+  .btn:hover{background:var(--slate-soft);border-color:#96afa9}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;min-width:132px}
+  .btn.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep)}
+  .btn.icon{min-width:44px;padding:8px 11px}
+  .btn svg{width:19px;height:19px;display:block}
+  .speed-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:#fff}
+  .speed-group button{
+    min-height:46px;padding:8px 12px;border:0;border-right:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:clamp(16px,1.05vw,18px);font-weight:800
+  }
+  .speed-group button:last-child{border-right:0}
+  .speed-group button:hover{background:var(--slate-soft);color:var(--ink)}
+  .speed-group button.active{background:var(--ink);color:#fff}
+  .auto-pause{
+    display:inline-flex;align-items:center;gap:8px;margin-left:3px;padding:0 7px;min-height:46px;
+    color:var(--muted);font-size:clamp(16px,1.05vw,18px);font-weight:800;white-space:nowrap;cursor:pointer
+  }
+  .auto-pause input{width:20px;height:20px;accent-color:var(--teal);cursor:pointer}
+  .controls .spacer{margin-left:auto}
+  .charts-slide{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,.45fr);gap:12px}
+  .chart-area{
+    display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px 8px;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)
+  }
+  .chart-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:0 0 auto;padding-bottom:7px}
+  .chart-toolbar .micro-label{margin:0;margin-right:3px}
+  .chart-tabs{display:flex;gap:5px;flex-wrap:wrap}
+  .chart-tab{
+    min-height:42px;padding:7px 13px;border:1px solid var(--line);border-radius:9px;
+    background:var(--surface-soft);color:var(--muted);font-size:clamp(16px,1.05vw,19px);font-weight:800
+  }
+  .chart-tab:hover{background:#fff;color:var(--ink)}
+  .chart-tab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chart-time{
+    margin-left:auto;font-family:var(--mono);font-size:clamp(18px,1.25vw,23px);
+    font-weight:800;color:var(--teal-deep);white-space:nowrap
+  }
+  .chart-canvas-wrap{flex:1 1 auto;min-height:0;position:relative}
+  #bigChart{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .chart-hint{
+    flex:0 0 auto;margin:4px 2px 0;color:var(--muted);font-size:clamp(15px,1vw,18px);
+    font-weight:700;line-height:1.3
+  }
+  .chart-copy{
+    display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 26px;
+    border:1px solid #cfe1dc;border-radius:var(--radius);background:linear-gradient(150deg,#f5fbf9,#e8f4f0);
+    box-shadow:var(--shadow)
+  }
+  .chart-copy h2{margin:4px 0 12px;font-size:clamp(28px,2.2vw,40px);line-height:1.15;letter-spacing:-.03em}
+  .chart-copy p{margin:0 0 18px;color:#294641;font-size:clamp(19px,1.4vw,25px);line-height:1.55;font-weight:600}
+  .chart-points{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+  .chart-points li{
+    padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.75);
+    border:1px solid #d4e5e0;color:#203f3a;font-size:clamp(18px,1.3vw,23px);
+    line-height:1.45;font-weight:700
+  }
+  .chart-points strong{color:var(--teal-deep)}
+  .chart-event-box{
+    margin-top:20px;padding-top:14px;border-top:2px solid #cfe1dc;
+    color:#2b4a45;font-size:clamp(17px,1.15vw,21px);line-height:1.55;font-weight:700
+  }
+  .chart-event-box b{font-family:var(--mono);color:var(--teal-deep)}
+  .conclusion-slide{grid-template-columns:1fr}
+  .conclusion-main{
+    display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(48px,6vw,96px);
+    border-radius:var(--radius);background:linear-gradient(145deg,#0f172a,#123f3b);color:#fff;
+    box-shadow:0 18px 42px rgba(15,23,42,.16)
+  }
+  .conclusion-main .eyebrow{color:#a7d8d0;font-size:clamp(18px,1.2vw,22px)}
+  .conclusion-main h2{
+    margin:10px 0 24px;font-size:clamp(52px,4.8vw,84px);line-height:1.08;letter-spacing:-.04em;
+    max-width:1400px
+  }
+  .conclusion-main p{
+    margin:0 0 34px;color:#d8ebe7;font-size:clamp(28px,2.1vw,40px);line-height:1.55;font-weight:600;
+    max-width:1240px
+  }
+  .conclusion-formula{
+    align-self:flex-start;padding:18px 26px;border:1px solid rgba(255,255,255,.18);
+    border-radius:12px;background:rgba(255,255,255,.08);color:#fff;
+    font-family:"Times New Roman","Microsoft YaHei",serif;font-size:clamp(28px,2.2vw,40px);
+    line-height:1.45
+  }
+  .summary-slide{flex-direction:column;gap:10px;padding:2px 0}
+  .summary-title{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+  .summary-title h2{
+    margin:0;font-size:clamp(32px,2.7vw,48px);line-height:1.12;letter-spacing:-.04em
+  }
+  .summary-title p{margin:0;color:var(--muted);font-size:clamp(17px,1.15vw,21px);font-weight:700}
+  .group-grid{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+  .group-card{
+    display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 28px;
+    border-radius:var(--radius);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);
+    border-top:7px solid var(--teal)
+  }
+  .group-card.amber{border-top-color:var(--amber)}
+  .group-card h3{margin:0 0 6px;font-size:clamp(27px,2.15vw,38px);line-height:1.2;letter-spacing:-.03em}
+  .group-card .group-lead{margin:0 0 16px;color:var(--muted);font-size:clamp(18px,1.3vw,23px);font-weight:700}
+  .group-items{display:flex;flex-direction:column;gap:10px}
+  .group-item{
+    display:grid;grid-template-columns:44px minmax(0,1fr);gap:11px;align-items:start;
+    padding:12px 13px;border-radius:10px;background:var(--surface-soft);border:1px solid #e5eeec
+  }
+  .group-item b{
+    display:grid;place-items:center;width:44px;height:44px;border-radius:10px;
+    background:var(--teal-soft);color:var(--teal-deep);font-family:var(--mono);font-size:18px
+  }
+  .group-card.amber .group-item b{background:var(--amber-soft);color:var(--amber-deep)}
+  .group-item strong{display:block;font-size:clamp(20px,1.45vw,26px);line-height:1.3;margin-bottom:2px}
+  .group-item span{display:block;color:#445861;font-size:clamp(17px,1.2vw,21px);line-height:1.45;font-weight:600}
+  .summary-formula{
+    flex:0 0 auto;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;
+    font-family:"Times New Roman","Microsoft YaHei",serif;font-size:clamp(22px,1.7vw,30px);
+    text-align:center;letter-spacing:.01em
+  }
+  .steps-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;gap:12px;min-height:0}
+  .step-card{
+    display:flex;flex-direction:column;justify-content:center;min-width:0;padding:26px 34px;
+    border-radius:var(--radius);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)
+  }
+  .step-num{
+    display:grid;place-items:center;width:56px;height:56px;border-radius:14px;
+    background:var(--teal);color:#fff;font-family:var(--mono);font-size:26px;font-weight:800;
+    margin-bottom:16px
+  }
+  .step-card h3{margin:0 0 9px;font-size:clamp(28px,2vw,36px);line-height:1.2;letter-spacing:-.025em}
+  .step-card p{margin:0;color:#41545e;font-size:clamp(21px,1.4vw,26px);line-height:1.5;font-weight:600}
+  .warning-row{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .warning-card{
+    padding:16px 20px;border-radius:12px;background:var(--amber-soft);border:1px solid #f0cf9f;
+    color:#58320d;font-size:clamp(20px,1.35vw,24px);line-height:1.45;font-weight:700
+  }
+  .warning-card strong{color:#3f2308}
+  .bottom-bar{
+    display:flex;align-items:center;gap:10px;min-height:46px;padding:0 2px
+  }
+  .nav-btn{
+    min-width:120px;min-height:42px;padding:7px 14px;border:1px solid var(--line-strong);
+    border-radius:9px;background:#fff;color:var(--ink);font-size:clamp(16px,1.05vw,19px);font-weight:800
+  }
+  .nav-btn:hover{background:var(--slate-soft)}
+  .nav-btn:disabled{visibility:hidden;cursor:default}
+  .progress{display:flex;align-items:center;justify-content:center;gap:5px;flex:1 1 auto}
+  .progress button{
+    width:12px;height:12px;padding:0;border:1px solid #9fb4ae;border-radius:50%;
+    background:transparent;transition:background .15s,border-color .15s
+  }
+  .progress button:hover{background:#c7d8d3}
+  .progress button.active{width:26px;border-radius:99px;background:var(--teal);border-color:var(--teal)}
+  .progress button.visited{background:#b5cac4;border-color:#b5cac4}
+  .key-hint{flex:0 0 auto;color:var(--muted);font-size:clamp(14px,.95vw,16px);font-weight:700;white-space:nowrap}
+  .modal{
+    position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:22px;
+    background:rgba(15,23,42,.58);backdrop-filter:blur(3px)
+  }
+  .modal-panel{
+    width:min(1040px,96vw);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;
+    padding:24px 28px;box-shadow:0 30px 80px rgba(15,23,42,.32)
+  }
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .modal-head h2{margin:2px 0 4px;font-size:clamp(27px,2.2vw,38px);line-height:1.2}
+  .modal-head p{margin:0;color:var(--muted);font-size:clamp(16px,1.05vw,19px);font-weight:600}
+  .close-btn{
+    width:46px;height:46px;border:1px solid var(--line);border-radius:50%;background:#fff;
+    color:var(--ink);font-size:24px;line-height:1;flex:0 0 auto
+  }
+  .close-btn:hover{background:var(--slate-soft)}
+  .preset-row{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 6px}
+  .preset-chip{
+    min-height:42px;padding:6px 13px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;color:var(--muted);font-size:clamp(16px,1.05vw,19px);font-weight:800
+  }
+  .preset-chip:hover{background:var(--teal-soft);color:var(--teal-deep)}
+  .preset-chip.active{background:var(--teal-soft);border-color:#9ed1c9;color:var(--teal-deep)}
+  .param-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+  .param-row{
+    display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1.6fr) 130px;
+    gap:16px;align-items:center;padding:9px 0;border-bottom:1px solid #edf3f1
+  }
+  .param-row:last-child{border-bottom:0}
+  .param-row label{font-size:clamp(18px,1.25vw,22px);font-weight:800;color:#263943}
+  .param-row input[type=range]{width:100%;height:26px;accent-color:var(--teal);cursor:pointer}
+  .param-row output{
+    font-family:var(--mono);font-size:clamp(19px,1.4vw,24px);text-align:right;font-weight:800;
+    color:var(--teal-deep);white-space:nowrap;font-variant-numeric:tabular-nums
+  }
+  .modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .modal-foot p{margin:0;color:var(--muted);font-size:clamp(15px,1vw,17px);font-weight:600;max-width:620px}
+  .modal-actions{display:flex;gap:8px}
+  .modal-actions .btn{min-height:44px;padding:8px 16px}
+  .error-banner{
+    position:fixed;left:18px;right:18px;bottom:18px;z-index:200;padding:12px 16px;
+    border-radius:10px;background:#7f1d1d;color:#fff;font-size:16px
+  }
+  @media (max-width:1180px){
+    .app{padding:8px 10px 6px;gap:6px}
+    .brand-mark{width:38px;height:38px}
+    .brand-mark svg{width:21px;height:21px}
+    .topbar{gap:8px}
+    .case-nav{gap:3px}
+    .case-nav button{padding:6px 5px;font-size:13px}
+    .page-badge{padding:7px 8px;font-size:12px}
+    .readout-item{padding:2px 9px}
+    .controls{gap:5px}
+    .btn{padding:7px 10px;font-size:14px;min-height:40px}
+    .btn.primary{min-width:105px}
+    .speed-group button{min-height:40px;padding:7px 8px;font-size:13px}
+    .auto-pause{font-size:13px;gap:5px}
+    .key-hint{display:none}
+    .charts-slide{grid-template-columns:minmax(0,1.6fr) minmax(300px,.4fr)}
+    .chart-copy{padding:18px}
+    .conclusion-main{padding:26px 28px}
+  }
+  @media (max-height:760px){
+    .question-card,.event-card{padding-top:7px;padding-bottom:7px}
+    .readout-item strong{font-size:clamp(25px,2vw,34px)}
+    .controls{min-height:42px}
+    .bottom-bar{min-height:40px}
+    .chart-copy h2{margin-bottom:8px}
+    .chart-points{gap:8px}
+    .chart-points li{padding:9px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17h18"></path>
+          <path d="M5 13.5h5.5l2.2-3h4.1l2.2 3"></path>
+          <circle cx="7.2" cy="17" r="1.4"></circle>
+          <circle cx="17.4" cy="17" r="1.4"></circle>
+          <path d="M3 7.5h5"></path><path d="M3 10h3"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="eyebrow">必修一 · 运动学</div>
+        <h1>追及相遇<span>实验室</span></h1>
+      </div>
+    </div>
+    <nav class="case-nav" id="caseNav" aria-label="选择情境">
+      <button type="button" data-case="0">01 匀加速追匀速</button>
+      <button type="button" data-case="1">02 匀减速追匀速</button>
+      <button type="button" data-case="2">03 匀速追匀加速</button>
+      <button type="button" data-case="3">04 匀速追匀减速</button>
+      <button type="button" class="summary-btn" data-summary="1">对比总结</button>
+    </nav>
+    <div class="page-badge" id="pageBadge" hidden>情境 1 · 1/3</div>
+  </header>
+
+  <main class="deck">
+    <section class="slide scene-slide active" id="sceneSlide" aria-label="运动现场">
+      <div class="stage-shell">
+        <canvas id="sceneCanvas" role="img" aria-label="两车追及运动场景，A 车在上前方车道，B 车在后车道"></canvas>
+      </div>
+      <div class="scene-info">
+        <div class="question-card">
+          <div class="micro-label" id="questionLabel">情境 1 · 汽车追自行车</div>
+          <p class="question-text" id="questionText"></p>
+        </div>
+        <div class="event-card" id="eventCard">
+          <div class="micro-label">现在发生了什么</div>
+          <div class="event-main" id="eventMain">同地出发</div>
+          <div class="event-sub" id="eventSub">t = 0</div>
+        </div>
+      </div>
+      <div class="readout" aria-label="实时读数">
+        <div class="readout-item"><span>时间 t</span><strong id="mTime">0.00</strong><em>s</em></div>
+        <div class="readout-item gap"><span>位置差 Δx</span><strong id="mGap">0.00</strong><em>m</em></div>
+        <div class="readout-item"><span>A 的速度</span><strong id="mVA">0.0</strong><em>m/s</em></div>
+        <div class="readout-item"><span>B 的速度</span><strong id="mVB">0.0</strong><em>m/s</em></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-head" id="timelineHead"></div>
+        <div class="event-dots" id="eventDots" aria-hidden="true"></div>
+        <input id="timeSlider" type="range" min="0" max="8" step="0.01" value="0" aria-label="时间轴">
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="playBtn" type="button" aria-label="播放">
+          <svg id="playIcon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.7v10.6L13 8 4 2.7Z"></path></svg>
+          <span id="playLabel">播放</span>
+        </button>
+        <button class="btn" id="resetBtn" type="button">重置</button>
+        <div class="speed-group" role="group" aria-label="播放速度">
+          <button type="button" data-speed="0.5">0.5×</button>
+          <button type="button" data-speed="1" class="active">1×</button>
+          <button type="button" data-speed="2">2×</button>
+        </div>
+        <label class="auto-pause"><input type="checkbox" id="autoPause" checked> 关键事件暂停</label>
+        <span class="spacer"></span>
+        <button class="btn" id="paramBtn" type="button">调参数</button>
+        <button class="btn icon" id="fullscreenBtn" type="button" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="slide charts-slide" id="chartsSlide" aria-label="同步图像">
+      <div class="chart-area">
+        <div class="chart-toolbar">
+          <div class="micro-label">同步图像</div>
+          <div class="chart-tabs" role="group" aria-label="选择图像">
+            <button type="button" class="chart-tab active" data-chart="vt">v-t 速度</button>
+            <button type="button" class="chart-tab" data-chart="xt">x-t 位置</button>
+            <button type="button" class="chart-tab" data-chart="dxt">Δx-t 间距</button>
+          </div>
+          <div class="chart-time" id="chartTime">t = 0.00 s</div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="bigChart" role="img" aria-label="图像，显示两个物体的速度、位置或位置差随时间的变化"></canvas>
+        </div>
+        <div class="chart-hint">拖动图像可定位到同一时刻；关键事件已自动标出。</div>
+      </div>
+      <aside class="chart-copy">
+        <div class="micro-label" id="chartCaseLabel">情境 1</div>
+        <h2 id="chartTitle">v-t 速度图像</h2>
+        <p id="chartLead">两条速度曲线的关系，决定间距怎样变化。</p>
+        <ul class="chart-points" id="chartPoints"></ul>
+        <div class="chart-event-box" id="chartEventBox"></div>
+      </aside>
+    </section>
+
+    <section class="slide conclusion-slide" id="conclusionSlide" aria-label="本页结论">
+      <div class="conclusion-main">
+        <div class="eyebrow">本页结论</div>
+        <h2 id="conclusionTitle">先拉远，再追近</h2>
+        <p id="conclusionText"></p>
+        <div class="conclusion-formula" id="conclusionFormula"></div>
+      </div>
+    </section>
+
+    <section class="slide summary-slide" id="summary1" aria-label="对比总结一">
+      <div class="summary-title">
+        <h2>两组规律，一条主线</h2>
+        <p>先看谁快，再看间距。</p>
+      </div>
+      <div class="group-grid">
+        <section class="group-card">
+          <h3>先拉远，再追近</h3>
+          <p class="group-lead">共速时，间距最大；最终相遇一次。</p>
+          <div class="group-items">
+            <div class="group-item">
+              <b>01</b>
+              <div><strong>匀加速追匀速</strong><span>B 还慢时被拉开；共速后 B 更快，开始追近。</span></div>
+            </div>
+            <div class="group-item">
+              <b>04</b>
+              <div><strong>匀速追匀减速</strong><span>A 还快时拉开；共速后 A 更慢，被 B 追近。</span></div>
+            </div>
+          </div>
+        </section>
+        <section class="group-card amber">
+          <h3>先追近，再拉远</h3>
+          <p class="group-lead">共速是能否追上的临界；可能是 0、1、2 次。</p>
+          <div class="group-items">
+            <div class="group-item">
+              <b>02</b>
+              <div><strong>匀减速追匀速</strong><span>B 先快后慢；共速时还追不上，之后就追不上。</span></div>
+            </div>
+            <div class="group-item">
+              <b>03</b>
+              <div><strong>匀速追匀加速</strong><span>B 先快后相对变慢；共速是最后的追赶机会。</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="summary-formula">共速看极值，相遇看零点：v<sub>A</sub> = v<sub>B</sub> → Δx 取极值　　Δx = 0 → 相遇</div>
+    </section>
+
+    <section class="slide summary-slide" id="summary2" aria-label="对比总结二">
+      <div class="summary-title">
+        <h2>解题只看四步</h2>
+        <p>把文字题变成一条位置差曲线。</p>
+      </div>
+      <div class="steps-grid">
+        <section class="step-card">
+          <div class="step-num">1</div>
+          <h3>定位置</h3>
+          <p>规定正方向，写出两车的初始位置和初始距离。</p>
+        </section>
+        <section class="step-card">
+          <div class="step-num">2</div>
+          <h3>写 Δx</h3>
+          <p>把两车位置写成时间的函数，作差得到位置差。</p>
+        </section>
+        <section class="step-card">
+          <div class="step-num">3</div>
+          <h3>找临界</h3>
+          <p>求共速时刻；有减速物体时，再检查它何时停止。</p>
+        </section>
+        <section class="step-card">
+          <div class="step-num">4</div>
+          <h3>解相遇</h3>
+          <p>令 Δx = 0，解出时间，并检验是否落在有效运动阶段。</p>
+        </section>
+      </div>
+      <div class="warning-row">
+        <div class="warning-card"><strong>v-t 图像交点不是相遇。</strong> 它只说明速度相等，位置差此刻取极值。</div>
+        <div class="warning-card"><strong>减速先问停没停。</strong> 解出的时间超过停车时间，必须改用静止阶段重算。</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <button class="nav-btn" id="prevBtn" type="button">← 上一页</button>
+    <div class="progress" id="progress" aria-label="演示进度"></div>
+    <button class="nav-btn" id="nextBtn" type="button">下一页 →</button>
+    <div class="key-hint" aria-hidden="true"></div>
+  </footer>
+</div>
+
+<div class="modal" id="paramModal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="paramTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="paramTitle">调参数</h2>
+        <p>改变初始距离或速度，关键事件会重新计算。</p>
+      </div>
+      <button class="close-btn" id="closeParamBtn" type="button" aria-label="关闭参数面板">×</button>
+    </div>
+    <div class="preset-row" id="presetRow"></div>
+    <div class="param-list" id="paramList"></div>
+    <div class="modal-foot">
+      <p>标准情境的结论只在合理初始条件下成立；改动后以页面重新算出的结果为准。</p>
+      <div class="modal-actions">
+        <button class="btn" id="resetParamsBtn" type="button">恢复例题</button>
+        <button class="btn primary" id="applyParamsBtn" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="error-banner" id="errorBanner" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const EPS = 1e-9;
+  const COLORS = {
+    A: "#0f766e",
+    B: "#b45309",
+    equal: "#2563eb",
+    meet: "#b45309",
+    stop: "#64748b",
+    ink: "#0f172a",
+    muted: "#64748b",
+    grid: "#e1ebe8",
+    zero: "#8ea39d"
+  };
+
+  const SCENARIOS = [
+    {
+      id: "accel-uniform",
+      short: "情境 1",
+      tab: "匀加速追匀速",
+      title: "汽车追自行车",
+      subtitle: "B 从静止匀加速，A 匀速经过",
+      aTarget: "B",
+      aSign: 1,
+      A: { name: "自行车 A", short: "A", v0: 5, a: 0 },
+      B: { name: "汽车 B", short: "B", v0: 0, a: 2 },
+      d: 0,
+      baseTMax: 8,
+      question: "B 还比 A 慢的时候，两车间距为什么会继续变大？",
+      insightTitle: "先拉远，再追近",
+      insight: "B 的速度还小于 A 时，A 继续把 B 拉开；共速之后，B 更快，间距才开始缩小。共速不是相遇，而是间距最大的时刻。",
+      formula: "v<sub>B</sub> = v<sub>A</sub> → Δx 最大　　Δx = 0 → 相遇",
+      params: [
+        { key: "d", label: "初始距离 d", min: 0, max: 10, step: 1, unit: "m" },
+        { key: "vA", label: "A 初速度", min: 4, max: 8, step: 0.5, unit: "m/s" },
+        { key: "vB", label: "B 初速度", min: 0, max: 3.5, step: 0.5, unit: "m/s" },
+        { key: "a", label: "B 加速度大小", min: 1, max: 4, step: 0.5, unit: "m/s²" }
+      ],
+      presets: [
+        { label: "教材例题 d=0", d: 0 },
+        { label: "初始相距 4 m", d: 4 }
+      ]
+    },
+    {
+      id: "decel-uniform",
+      short: "情境 2",
+      tab: "匀减速追匀速",
+      title: "汽车追匀速前车",
+      subtitle: "B 初速度更大，但正在匀减速",
+      aTarget: "B",
+      aSign: -1,
+      A: { name: "前车 A", short: "A", v0: 8, a: 0 },
+      B: { name: "后车 B", short: "B", v0: 16, a: -4 },
+      d: 10,
+      baseTMax: 8,
+      question: "B 的速度一直比 A 大吗？共速时一定已经追上吗？",
+      insightTitle: "共速是最后的追赶机会",
+      insight: "B 一开始更快，间距不断缩小；但 B 在减速，共速之后反而更慢。若共速时仍未追上，之后间距只会重新变大。",
+      formula: "共速：v<sub>B0</sub> − at = v<sub>A</sub>　　追上条件：s<sub>B</sub> ≥ s<sub>A</sub> + d",
+      params: [
+        { key: "d", label: "初始距离 d", min: 0, max: 20, step: 1, unit: "m" },
+        { key: "vA", label: "A 初速度", min: 4, max: 12, step: 0.5, unit: "m/s" },
+        { key: "vB", label: "B 初速度", min: 10, max: 24, step: 0.5, unit: "m/s" },
+        { key: "a", label: "B 减速度大小", min: 2, max: 6, step: 0.5, unit: "m/s²" }
+      ],
+      presets: [
+        { label: "追不上 d=10", d: 10 },
+        { label: "恰好 d=8", d: 8 },
+        { label: "相遇两次 d=6", d: 6 }
+      ]
+    },
+    {
+      id: "uniform-accel",
+      short: "情境 3",
+      tab: "匀速追匀加速",
+      title: "匀速车追加速前车",
+      subtitle: "B 匀速追赶，A 正在匀加速",
+      aTarget: "A",
+      aSign: 1,
+      A: { name: "前车 A", short: "A", v0: 8, a: 4 },
+      B: { name: "后车 B", short: "B", v0: 16, a: 0 },
+      d: 10,
+      baseTMax: 8,
+      question: "B 一开始更快，为什么最后反而可能追不上？",
+      insightTitle: "共速是临界，不是相遇",
+      insight: "B 开始更快，间距缩小；A 不断加速，共速后 A 更快，间距又会变大。能否追上，取决于共速时 B 有没有把初始距离追平。",
+      formula: "共速：v<sub>B</sub> = v<sub>A0</sub> + at　　追上条件：s<sub>B</sub> ≥ s<sub>A</sub> + d",
+      params: [
+        { key: "d", label: "初始距离 d", min: 0, max: 20, step: 1, unit: "m" },
+        { key: "vA", label: "A 初速度", min: 4, max: 12, step: 0.5, unit: "m/s" },
+        { key: "vB", label: "B 初速度", min: 10, max: 24, step: 0.5, unit: "m/s" },
+        { key: "a", label: "A 加速度大小", min: 2, max: 6, step: 0.5, unit: "m/s²" }
+      ],
+      presets: [
+        { label: "追不上 d=10", d: 10 },
+        { label: "恰好 d=8", d: 8 },
+        { label: "相遇两次 d=6", d: 6 }
+      ]
+    },
+    {
+      id: "uniform-decel",
+      short: "情境 4",
+      tab: "匀速追匀减速",
+      title: "匀速车追刹车前车",
+      subtitle: "B 匀速追赶，A 正在匀减速",
+      aTarget: "A",
+      aSign: -1,
+      A: { name: "前车 A", short: "A", v0: 10, a: -2 },
+      B: { name: "后车 B", short: "B", v0: 4, a: 0 },
+      d: 7,
+      baseTMax: 12,
+      question: "A 停车以后，还能继续套用原来的减速公式吗？",
+      insightTitle: "先拉远，等 A 慢下来",
+      insight: "A 开始比 B 快，间距先增大；A 减速到与 B 共速后，B 反而更快，间距开始缩小。A 停车后要改用静止位置继续算。",
+      formula: "A 停止后：x<sub>A</sub> = 常数，再解 Δx = 0",
+      params: [
+        { key: "d", label: "初始距离 d", min: 0, max: 15, step: 1, unit: "m" },
+        { key: "vA", label: "A 初速度", min: 6, max: 14, step: 0.5, unit: "m/s" },
+        { key: "vB", label: "B 初速度", min: 2, max: 8, step: 0.5, unit: "m/s" },
+        { key: "a", label: "A 减速度大小", min: 1, max: 4, step: 0.5, unit: "m/s²" }
+      ],
+      presets: [
+        { label: "教材例题 d=7", d: 7 },
+        { label: "初始相距 0", d: 0 },
+        { label: "初始相距 15", d: 15 }
+      ]
+    }
+  ];
+
+  const TOTAL_SLIDES = 14;
+  const state = {
+    caseIndex: 0,
+    params: {},
+    model: null,
+    horizon: 8,
+    groups: [],
+    meetCount: 0,
+    t: 0,
+    playing: false,
+    speed: 1,
+    autoPause: true,
+    activeSlide: 0,
+    chart: "vt",
+    selectedCaseTab: 0
+  };
+  const savedParams = SCENARIOS.map((scenario) => defaultParams(scenario));
+
+  const sceneCanvas = $("#sceneCanvas");
+  const bigChart = $("#bigChart");
+  let sceneCtx = null;
+  let chartCtx = null;
+  let lastFrame = null;
+  let errorShown = false;
+
+  function defaultParams(scenario) {
+    const result = { d: scenario.d };
+    scenario.params.forEach((param) => {
+      if (param.key === "vA") result.vA = scenario.A.v0;
+      if (param.key === "vB") result.vB = scenario.B.v0;
+      if (param.key === "a") result.a = Math.abs(scenario.aTarget === "A" ? scenario.A.a : scenario.B.a);
+    });
+    return result;
+  }
+
+  function cloneParams(params) {
+    return Object.assign({}, params);
+  }
+
+  function showError(message) {
+    if (errorShown) return;
+    errorShown = true;
+    const banner = $("#errorBanner");
+    banner.hidden = false;
+    banner.textContent = "演示脚本出现错误：" + message;
+  }
+  window.addEventListener("error", (event) => showError(event.message || "未知错误"));
+  window.addEventListener("unhandledrejection", (event) => showError(String(event.reason || "未知错误")));
+
+  function fmt(value, digits) {
+    if (!Number.isFinite(value)) return "—";
+    const safe = Math.abs(value) < 0.0005 ? 0 : value;
+    return safe.toFixed(digits == null ? 2 : digits);
+  }
+  function fmtSigned(value, digits) {
+    const text = fmt(value, digits == null ? 2 : digits);
+    return value > 0.0005 ? "+" + text : text;
+  }
+  function niceStep(range, count) {
+    if (!Number.isFinite(range) || range <= 0) return 1;
+    const raw = range / (count || 5);
+    const power = Math.pow(10, Math.floor(Math.log10(raw)));
+    const fraction = raw / power;
+    const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
+    return nice * power;
+  }
+  function niceMax(value) {
+    if (!Number.isFinite(value) || value <= 0) return 1;
+    const power = Math.pow(10, Math.floor(Math.log10(value)));
+    const fraction = value / power;
+    const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
+    return nice * power;
+  }
+
+  function motion(obj, x0, t) {
+    const a = obj.a;
+    const v0 = obj.v0;
+    if (a < -EPS && v0 > EPS) {
+      const stopTime = v0 / (-a);
+      if (t >= stopTime) {
+        return {
+          x: x0 + v0 * stopTime + 0.5 * a * stopTime * stopTime,
+          v: 0, stopped: true, stopTime
+        };
+      }
+      return { x: x0 + v0 * t + 0.5 * a * t * t, v: v0 + a * t, stopped: false, stopTime };
+    }
+    if (a < -EPS && v0 <= EPS) return { x: x0, v: 0, stopped: true, stopTime: 0 };
+    return { x: x0 + v0 * t + 0.5 * a * t * t, v: v0 + a * t, stopped: false, stopTime: Infinity };
+  }
+
+  function buildModel() {
+    const scenario = SCENARIOS[state.caseIndex];
+    const params = state.params;
+    const A = Object.assign({}, scenario.A, { v0: params.vA });
+    const B = Object.assign({}, scenario.B, { v0: params.vB });
+    if (scenario.aTarget === "A") A.a = scenario.aSign * params.a;
+    else B.a = scenario.aSign * params.a;
+    return { A, B, d: params.d, scenario };
+  }
+
+  function makeSegments(obj, x0, horizon) {
+    const segments = [];
+    if (obj.a < -EPS && obj.v0 > EPS) {
+      const stopTime = obj.v0 / (-obj.a);
+      const firstEnd = Math.min(stopTime, horizon);
+      segments.push({ t0: 0, t1: firstEnd, x0, v0: obj.v0, a: obj.a });
+      if (stopTime < horizon - 1e-7) {
+        const stopX = x0 + obj.v0 * stopTime + 0.5 * obj.a * stopTime * stopTime;
+        segments.push({ t0: stopTime, t1: horizon, x0: stopX, v0: 0, a: 0 });
+      }
+    } else {
+      segments.push({ t0: 0, t1: horizon, x0, v0: obj.v0, a: obj.a < -EPS ? 0 : obj.a });
+    }
+    return segments.filter((segment) => segment.t1 > segment.t0 + 1e-8);
+  }
+
+  function solveQuadratic(a, b, c) {
+    if (Math.abs(a) < 1e-10) {
+      if (Math.abs(b) < 1e-10) return [];
+      return [-c / b];
+    }
+    const disc = b * b - 4 * a * c;
+    if (disc < -1e-8) return [];
+    if (Math.abs(disc) <= 1e-8) return [-b / (2 * a)];
+    const root = Math.sqrt(Math.max(0, disc));
+    return [(-b - root) / (2 * a), (-b + root) / (2 * a)];
+  }
+
+  function analyze(model, horizon) {
+    const segmentsA = makeSegments(model.A, model.d, horizon);
+    const segmentsB = makeSegments(model.B, 0, horizon);
+    const raw = [];
+
+    segmentsA.forEach((sa) => {
+      segmentsB.forEach((sb) => {
+        const lo = Math.max(sa.t0, sb.t0);
+        const hi = Math.min(sa.t1, sb.t1);
+        if (hi <= lo + 1e-8) return;
+
+        const da = sa.a - sb.a;
+        if (Math.abs(da) > 1e-10) {
+          const c = (sb.v0 - sb.a * sb.t0) - (sa.v0 - sa.a * sa.t0);
+          const t = c / da;
+          if (t > 1e-5 && t >= lo - 1e-7 && t <= hi + 1e-7) {
+            raw.push({ t: clamp(t, 0, horizon), type: "equal", label: "共速" });
+          }
+        }
+
+        const c2 = 0.5 * (sa.a - sb.a);
+        const c1 = (sa.v0 - sa.a * sa.t0) - (sb.v0 - sb.a * sb.t0);
+        const c0 =
+          (sa.x0 - sa.v0 * sa.t0 + 0.5 * sa.a * sa.t0 * sa.t0) -
+          (sb.x0 - sb.v0 * sb.t0 + 0.5 * sb.a * sb.t0 * sb.t0);
+        solveQuadratic(c2, c1, c0).forEach((t) => {
+          const initialSameSpot = t < 1e-5 && Math.abs(sa.x0 - sb.x0) < 1e-7;
+          if (!initialSameSpot && t > 1e-5 && t >= lo - 1e-7 && t <= hi + 1e-7) {
+            raw.push({ t: clamp(t, 0, horizon), type: "meet", label: "相遇" });
+          }
+        });
+      });
+    });
+
+    [["A", model.A], ["B", model.B]].forEach(([name, obj]) => {
+      if (obj.a < -EPS && obj.v0 > EPS) {
+        const stopTime = obj.v0 / (-obj.a);
+        if (stopTime > 1e-5 && stopTime <= horizon + 1e-7) {
+          raw.push({ t: clamp(stopTime, 0, horizon), type: "stop", label: name + " 停止" });
+        }
+      }
+    });
+
+    raw.sort((a, b) => a.t - b.t);
+    const groups = [];
+    raw.forEach((event) => {
+      const last = groups[groups.length - 1];
+      if (last && Math.abs(last.t - event.t) < 0.045) {
+        last.types.add(event.type);
+        if (!last.labels.includes(event.label)) last.labels.push(event.label);
+      } else {
+        groups.push({ t: event.t, types: new Set([event.type]), labels: [event.label] });
+      }
+    });
+    groups.forEach((group) => {
+      group.label = group.labels.join(" · ");
+      group.primary = group.types.has("meet") ? "meet" : group.types.has("equal") ? "equal" : "stop";
+    });
+    return {
+      groups,
+      meetCount: groups.filter((group) => group.types.has("meet")).length
+    };
+  }
+
+  function computeAll() {
+    state.model = buildModel();
+    let horizon = state.model.scenario.baseTMax;
+    let result = analyze(state.model, horizon);
+    for (let i = 0; i < 3; i += 1) {
+      const last = result.groups.length ? result.groups[result.groups.length - 1].t : 0;
+      if (last > horizon - 0.55 && horizon < 24) {
+        horizon = Math.min(24, Math.max(horizon + 2, last + 1.2));
+        result = analyze(state.model, horizon);
+      } else break;
+    }
+    state.horizon = horizon;
+    state.groups = result.groups;
+    state.meetCount = result.meetCount;
+    state.t = clamp(state.t, 0, state.horizon);
+  }
+
+  function getPositions(t) {
+    return {
+      A: motion(state.model.A, state.model.d, t),
+      B: motion(state.model.B, 0, t)
+    };
+  }
+  function gapAt(t) {
+    const p = getPositions(t);
+    return p.A.x - p.B.x;
+  }
+  function speedAt(t) {
+    const p = getPositions(t);
+    return { A: p.A.v, B: p.B.v };
+  }
+  function eventColor(type) {
+    if (type === "meet") return COLORS.meet;
+    if (type === "equal") return COLORS.equal;
+    return COLORS.stop;
+  }
+  function activeGroupAt(t) {
+    let found = null;
+    state.groups.forEach((group) => {
+      if (Math.abs(group.t - t) < 0.07) found = group;
+    });
+    return found;
+  }
+  function chartSamples(fn, count) {
+    const n = count || 200;
+    const values = [];
+    for (let i = 0; i <= n; i += 1) {
+      const t = (state.horizon * i) / n;
+      values.push({ t, value: fn(t) });
+    }
+    return values;
+  }
+
+  function fitCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(rect.width * dpr));
+    const height = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    let ctx = canvas === sceneCanvas ? sceneCtx : chartCtx;
+    if (!ctx) {
+      ctx = canvas.getContext("2d");
+      if (canvas === sceneCanvas) sceneCtx = ctx;
+      else chartCtx = ctx;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height, ctx };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawPill(ctx, text, x, y, options) {
+    const opts = options || {};
+    const size = opts.fontSize || 17;
+    ctx.font = "800 " + size + "px " + (opts.font || "Microsoft YaHei");
+    const padX = opts.padX == null ? 10 : opts.padX;
+    const padY = opts.padY == null ? 5 : opts.padY;
+    const width = ctx.measureText(text).width + padX * 2;
+    const height = size + padY * 2;
+    roundRect(ctx, x - width / 2, y - height / 2, width, height, height / 2);
+    ctx.fillStyle = opts.fill || "rgba(255,255,255,.96)";
+    ctx.fill();
+    if (opts.stroke) {
+      ctx.strokeStyle = opts.stroke;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.fillStyle = opts.color || COLORS.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y + 0.5);
+    return { width, height };
+  }
+
+  function drawScene() {
+    const fitted = fitCanvas(sceneCanvas);
+    const ctx = fitted.ctx;
+    const w = fitted.w;
+    const h = fitted.h;
+    if (!ctx || w < 40 || h < 40) return;
+    ctx.clearRect(0, 0, w, h);
+
+    const model = state.model;
+    const p = getPositions(state.t);
+    const atA = motion(model.A, model.d, state.horizon).x;
+    const atB = motion(model.B, 0, state.horizon).x;
+    const extent = Math.max(model.d, atA, atB, 8);
+    const scale = clamp(Math.min(w / 1200, h / 430), 0.8, 1.5);
+    const left = 82 * scale;
+    const right = w - 94 * scale;
+    const mapX = (x) => left + (x / extent) * (right - left);
+    const labelSize = clamp(w / 85, 16, 22);
+    const smallSize = clamp(w / 105, 14, 18);
+
+    const top = 56 * scale;
+    const rulerY = h - 32 * scale;
+    const roadTop = top + 76 * scale;
+    const roadBottom = rulerY - 34 * scale;
+    const laneH = Math.max(58, (roadBottom - roadTop) / 2);
+    const yA = roadTop + laneH * 0.5;
+    const yB = roadTop + laneH * 1.5;
+
+    ctx.save();
+    roundRect(ctx, 18, roadTop, w - 36, laneH * 2, 16);
+    ctx.fillStyle = "#e4efeb";
+    ctx.fill();
+    ctx.strokeStyle = "#cfded9";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([10, 10]);
+    ctx.beginPath();
+    ctx.moveTo(24, roadTop + laneH);
+    ctx.lineTo(w - 24, roadTop + laneH);
+    ctx.strokeStyle = "#b3c8c2";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    const a0x = mapX(model.d);
+    const b0x = mapX(0);
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = "rgba(15,118,110,.28)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(a0x, top + 20);
+    ctx.lineTo(a0x, roadBottom + 5);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(180,83,9,.28)";
+    ctx.beginPath();
+    ctx.moveTo(b0x, top + 20);
+    ctx.lineTo(b0x, roadBottom + 5);
+    ctx.stroke();
+    ctx.restore();
+    ctx.font = "700 " + smallSize + "px Microsoft YaHei";
+    ctx.fillStyle = "#7d928c";
+    ctx.textAlign = "center";
+    if (Math.abs(model.d) < 0.05) {
+      ctx.fillText("A₀ · B₀", a0x, roadBottom + 18);
+    } else {
+      ctx.fillText("A₀", a0x, roadBottom + 18);
+      ctx.fillText("B₀", b0x, roadBottom + 18);
+    }
+
+    const xA = mapX(p.A.x);
+    const xB = mapX(p.B.x);
+    const gap = p.A.x - p.B.x;
+    const initialSameSpot = state.t < 0.05 && Math.abs(model.d) < 0.05;
+    const bracketY = top + 12;
+    ctx.save();
+    ctx.strokeStyle = Math.abs(gap) < 0.05 ? COLORS.meet : "#6f8a83";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xA, bracketY);
+    ctx.lineTo(xA, roadTop - 3);
+    ctx.moveTo(xB, bracketY);
+    ctx.lineTo(xB, roadTop - 3);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(Math.min(xA, xB), bracketY);
+    ctx.lineTo(Math.max(xA, xB), bracketY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(Math.min(xA, xB), bracketY - 5);
+    ctx.lineTo(Math.min(xA, xB), bracketY + 5);
+    ctx.moveTo(Math.max(xA, xB), bracketY - 5);
+    ctx.lineTo(Math.max(xA, xB), bracketY + 5);
+    ctx.stroke();
+    ctx.restore();
+
+    const gapText = Math.abs(gap) < 0.05
+      ? (initialSameSpot ? "t = 0 · 同地出发" : "Δx = 0 · 相遇")
+      : (gap > 0 ? "Δx = " + fmt(gap, 2) + " m · A 在前" : "Δx = " + fmt(gap, 2) + " m · B 领先");
+    drawPill(ctx, gapText, (xA + xB) / 2, bracketY, {
+      fontSize: labelSize,
+      fill: Math.abs(gap) < 0.05 ? "rgba(255,243,227,.98)" : "rgba(255,255,255,.97)",
+      stroke: Math.abs(gap) < 0.05 ? "#e4b077" : "#d5e1dd",
+      color: Math.abs(gap) < 0.05 ? COLORS.meet : "#3c534d"
+    });
+
+    const active = activeGroupAt(state.t);
+    if (active && active.types.has("meet")) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(180,83,9,.55)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(mapX(p.A.x), top + 28);
+      ctx.lineTo(mapX(p.A.x), roadBottom - 2);
+      ctx.stroke();
+      ctx.restore();
+      drawPill(ctx, "相遇", mapX(p.A.x), roadTop - 15, {
+        fontSize: smallSize,
+        fill: COLORS.meet,
+        color: "#fff",
+        stroke: COLORS.meet
+      });
+    }
+
+    drawCar(ctx, xA, yA, COLORS.A, "A", p.A.v, p.A.stopped, scale, labelSize);
+    drawCar(ctx, xB, yB, COLORS.B, "B", p.B.v, p.B.stopped, scale, labelSize);
+
+    ctx.font = "800 " + smallSize + "px Cascadia Mono, Consolas, monospace";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#516761";
+    ctx.fillText("t = " + fmt(state.t, 2) + " s", w - 26, top + 2);
+
+    ctx.strokeStyle = "#9aafa9";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(left, rulerY);
+    ctx.lineTo(right, rulerY);
+    ctx.stroke();
+    const step = niceStep(extent, 6);
+    const tickCount = Math.floor(extent / step) + 1;
+    ctx.font = "700 " + smallSize + "px Microsoft YaHei";
+    ctx.fillStyle = "#6f837e";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i < tickCount; i += 1) {
+      const value = i * step;
+      const x = mapX(value);
+      const major = i % 2 === 0;
+      ctx.beginPath();
+      ctx.moveTo(x, rulerY);
+      ctx.lineTo(x, rulerY + (major ? 7 : 3));
+      ctx.strokeStyle = major ? "#7e9690" : "#b2c3be";
+      ctx.stroke();
+      if (major || i === 0) ctx.fillText(fmt(value, 0), x, rulerY + 9);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6f837e";
+    ctx.fillText("位置 / m", left, rulerY + 28);
+  }
+
+  function drawCar(ctx, x, y, color, label, speed, stopped, scale, labelSize) {
+    const w = Math.max(124, 122 * scale);
+    const h = w * 0.5;
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.fillStyle = "rgba(15,23,42,.14)";
+    ctx.beginPath();
+    ctx.ellipse(0, h / 2 + 8, w * 0.43, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    roundRect(ctx, -w / 2, -h / 2, w, h, 11 * scale);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.14)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    roundRect(ctx, -w * 0.22, -h / 2 + 6 * scale, w * 0.38, h * 0.42, 5 * scale);
+    ctx.fillStyle = "rgba(255,255,255,.93)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.6)";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.02, -h / 2 + 6 * scale);
+    ctx.lineTo(w * 0.02, -h / 2 + 6 * scale + h * 0.42);
+    ctx.strokeStyle = "rgba(15,23,42,.17)";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(w / 2 - 6 * scale, 0, 3.5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fill();
+
+    [-w * 0.3, w * 0.3].forEach((wx) => {
+      ctx.beginPath();
+      ctx.arc(wx, h / 2, 7 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = "#263531";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(wx, h / 2, 2.8 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = "#c8d5d1";
+      ctx.fill();
+    });
+
+    const badgeX = -w / 2 + 16 * scale;
+    const badgeY = -h / 2 - 16 * scale;
+    const badgeR = 12 * scale;
+    ctx.beginPath();
+    ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 " + labelSize + "px Microsoft YaHei";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, badgeX, badgeY + 0.5);
+
+    ctx.font = "800 " + labelSize + "px Microsoft YaHei";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#344b45";
+    const speedText = stopped ? "已停止" : "v = " + fmt(speed, 1) + " m/s";
+    ctx.fillText(speedText, badgeX + badgeR + 7 * scale, badgeY);
+    ctx.restore();
+  }
+
+  function statusInfo(t) {
+    const p = getPositions(t);
+    const gap = p.A.x - p.B.x;
+    if (t < 0.05 && Math.abs(state.model.d) < 0.05) {
+      return { main: "同地出发", sub: "t = 0，不计一次相遇", kind: "normal" };
+    }
+    const active = activeGroupAt(t);
+    if (active) {
+      if (active.types.has("meet")) {
+        return { main: "相遇", sub: "t = " + fmt(active.t, 2) + " s · Δx = 0", kind: "meet" };
+      }
+      if (active.types.has("equal")) {
+        return {
+          main: "共速",
+          sub: "t = " + fmt(active.t, 2) + " s · Δx = " + fmtSigned(gapAt(active.t), 2) + " m",
+          kind: "equal"
+        };
+      }
+      if (active.types.has("stop")) {
+        return { main: active.label, sub: "t = " + fmt(active.t, 2) + " s · 之后位置不变", kind: "stop" };
+      }
+    }
+    if (Math.abs(gap) < 0.05) return { main: "两车相遇", sub: "Δx = 0", kind: "meet" };
+    if (gap > 0) {
+      if (p.A.v > p.B.v + 0.02) return { main: "A 在前，间距增大", sub: "A 比 B 快", kind: "normal" };
+      if (p.A.v < p.B.v - 0.02) return { main: "A 在前，间距减小", sub: "B 比 A 快", kind: "normal" };
+      return { main: "A 在前，间距不变", sub: "两车速度相等", kind: "equal" };
+    }
+    if (p.A.v > p.B.v + 0.02) return { main: "B 领先，领先缩小", sub: "A 比 B 快", kind: "normal" };
+    if (p.A.v < p.B.v - 0.02) return { main: "B 领先，领先扩大", sub: "B 比 A 快", kind: "normal" };
+    return { main: "B 领先，间距不变", sub: "两车速度相等", kind: "equal" };
+  }
+
+  function updateSceneUI() {
+    const scenario = SCENARIOS[state.caseIndex];
+    const p = getPositions(state.t);
+    const gap = p.A.x - p.B.x;
+    const status = statusInfo(state.t);
+    $("#questionLabel").textContent = scenario.short + " · " + scenario.title;
+    $("#questionText").textContent = scenario.question;
+    $("#eventMain").textContent = status.main;
+    $("#eventSub").textContent = status.sub;
+    $("#eventCard").className = "event-card " + status.kind;
+    $("#mTime").textContent = fmt(state.t, 2);
+    $("#mGap").textContent = fmtSigned(gap, 2);
+    $("#mVA").textContent = fmt(p.A.v, 1);
+    $("#mVB").textContent = fmt(p.B.v, 1);
+    $("#timelineFill").style.width = (state.horizon > 0 ? state.t / state.horizon * 100 : 0) + "%";
+    $("#timelineHead").style.left = (state.horizon > 0 ? state.t / state.horizon * 100 : 0) + "%";
+    const slider = $("#timeSlider");
+    slider.max = state.horizon;
+    slider.value = state.t;
+    $("#playLabel").textContent = state.playing ? "暂停" : "播放";
+    $("#playBtn").setAttribute("aria-label", state.playing ? "暂停" : "播放");
+    $("#playIcon").innerHTML = state.playing
+      ? '<path d="M4 2.7h3v10.6H4V2.7Zm5 0h3v10.6H9V2.7Z"></path>'
+      : '<path d="M4 2.7v10.6L13 8 4 2.7Z"></path>';
+  }
+
+  function renderEventDots() {
+    const dots = $("#eventDots");
+    dots.innerHTML = "";
+    state.groups.forEach((group) => {
+      const dot = document.createElement("span");
+      dot.className = "event-dot " + group.primary;
+      dot.style.left = (state.horizon > 0 ? group.t / state.horizon * 100 : 0) + "%";
+      dot.title = "t=" + fmt(group.t, 2) + " s · " + group.label;
+      dots.appendChild(dot);
+    });
+  }
+
+  function drawChartBase(fitted, yLabel) {
+    const ctx = fitted.ctx;
+    const w = fitted.w;
+    const h = fitted.h;
+    const margin = {
+      l: clamp(w * 0.085, 68, 100),
+      r: clamp(w * 0.045, 34, 58),
+      t: clamp(h * 0.1, 34, 62),
+      b: clamp(h * 0.11, 40, 66)
+    };
+    const plot = {
+      x: margin.l,
+      y: margin.t,
+      w: w - margin.l - margin.r,
+      h: h - margin.t - margin.b
+    };
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = "800 " + clamp(w / 55, 17, 22) + "px Microsoft YaHei";
+    ctx.fillStyle = "#5f746e";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(yLabel, plot.x - 2, plot.y - 18);
+    ctx.textAlign = "right";
+    ctx.fillText("t/s", w - margin.r, h - 12);
+    return { ctx, w, h, margin, plot };
+  }
+
+  function drawChartGrid(ctx, plot, xStep, yStep, xMax, yMin, yMax, tickSize) {
+    ctx.save();
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.font = "700 " + (tickSize || 15) + "px Microsoft YaHei";
+    ctx.fillStyle = "#7d908a";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let y = yMin; y <= yMax + 1e-8; y += yStep) {
+      const py = plot.y + plot.h - ((y - yMin) / (yMax - yMin)) * plot.h;
+      ctx.beginPath();
+      ctx.moveTo(plot.x, py);
+      ctx.lineTo(plot.x + plot.w, py);
+      ctx.stroke();
+      ctx.fillText(fmt(y, Math.abs(yStep) < 1 ? 1 : 0), plot.x - 9, py);
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let x = 0; x <= xMax + 1e-8; x += xStep) {
+      const px = plot.x + (x / xMax) * plot.w;
+      ctx.beginPath();
+      ctx.moveTo(px, plot.y);
+      ctx.lineTo(px, plot.y + plot.h);
+      ctx.stroke();
+      ctx.fillText(fmt(x, Math.abs(xStep) < 1 ? 1 : 0), px, plot.y + plot.h + 9);
+    }
+    ctx.restore();
+  }
+
+  function drawChartEvents(ctx, plot, xMax, labelSize) {
+    state.groups.forEach((group, index) => {
+      const px = plot.x + (group.t / xMax) * plot.w;
+      const color = eventColor(group.primary);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.3;
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, plot.y);
+      ctx.lineTo(px, plot.y + plot.h);
+      ctx.stroke();
+      ctx.restore();
+
+      const label = group.types.has("meet") ? "相遇" : group.types.has("equal") ? "共速" : "停止";
+      const ly = plot.y + 9 + (index % 2) * (labelSize + 5);
+      drawPill(ctx, label, clamp(px, plot.x + 24, plot.x + plot.w - 24), ly, {
+        fontSize: labelSize,
+        fill: "#fff",
+        stroke: color,
+        color,
+        padX: 7,
+        padY: 3
+      });
+    });
+  }
+
+  function drawLine(ctx, plot, points, xMax, yMin, yMax, color, width) {
+    if (!points.length) return;
+    ctx.save();
+    ctx.beginPath();
+    points.forEach((point, index) => {
+      const px = plot.x + (point.t / xMax) * plot.w;
+      const py = plot.y + plot.h - ((point.value - yMin) / (yMax - yMin)) * plot.h;
+      if (index === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width || 3;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCurrentLine(ctx, plot, xMax, t) {
+    if (t <= 0.02) return null;
+    const px = plot.x + (t / xMax) * plot.w;
+    ctx.save();
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px, plot.y);
+    ctx.lineTo(px, plot.y + plot.h);
+    ctx.stroke();
+    ctx.restore();
+    return px;
+  }
+
+  function drawCurrentPoint(ctx, plot, xMax, t, value, yMin, yMax, color, radius) {
+    const px = plot.x + (t / xMax) * plot.w;
+    const py = plot.y + plot.h - ((value - yMin) / (yMax - yMin)) * plot.h;
+    ctx.beginPath();
+    ctx.arc(px, py, radius || 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    return { px, py };
+  }
+
+  function drawChartLabels(ctx, plot, xMax, yMin, yMax, samplesA, samplesB, labelA, labelB) {
+    const size = clamp(plot.w / 50, 18, 24);
+    const lastA = samplesA[samplesA.length - 1];
+    const lastB = samplesB[samplesB.length - 1];
+    const ax = plot.x + (lastA.t / xMax) * plot.w;
+    const ay = plot.y + plot.h - ((lastA.value - yMin) / (yMax - yMin)) * plot.h;
+    const bx = plot.x + (lastB.t / xMax) * plot.w;
+    const by = plot.y + plot.h - ((lastB.value - yMin) / (yMax - yMin)) * plot.h;
+    ctx.font = "900 " + size + "px Microsoft YaHei";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = COLORS.A;
+    ctx.fillText(labelA, ax - 9, ay);
+    ctx.fillStyle = COLORS.B;
+    ctx.fillText(labelB, bx - 9, by);
+  }
+
+  function drawVT() {
+    const fitted = fitCanvas(bigChart);
+    const base = drawChartBase(fitted, "v/(m·s⁻¹)");
+    const ctx = base.ctx;
+    const plot = base.plot;
+    const tMax = state.horizon;
+    const vA = chartSamples((t) => speedAt(t).A);
+    const vB = chartSamples((t) => speedAt(t).B);
+    const maxV = Math.max(1, ...vA.map((p) => p.value), ...vB.map((p) => p.value));
+    const yMax = niceMax(maxV * 1.15);
+    const xStep = niceStep(tMax, 5);
+    const yStep = niceStep(yMax, 4);
+    drawChartGrid(ctx, plot, xStep, yStep, tMax, 0, yMax, clamp(fitted.w / 55, 17, 22));
+    drawChartEvents(ctx, plot, tMax, clamp(fitted.w / 62, 16, 20));
+
+    if (state.t > 0.01) {
+      ctx.save();
+      ctx.beginPath();
+      const steps = 100;
+      for (let i = 0; i <= steps; i += 1) {
+        const t = state.t * i / steps;
+        const px = plot.x + (t / tMax) * plot.w;
+        const py = plot.y + plot.h - (speedAt(t).A / yMax) * plot.h;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = steps; i >= 0; i -= 1) {
+        const t = state.t * i / steps;
+        const px = plot.x + (t / tMax) * plot.w;
+        const py = plot.y + plot.h - (speedAt(t).B / yMax) * plot.h;
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(15,118,110,.11)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawLine(ctx, plot, vA, tMax, 0, yMax, COLORS.A, 3.4);
+    drawLine(ctx, plot, vB, tMax, 0, yMax, COLORS.B, 3.4);
+    drawChartLabels(ctx, plot, tMax, 0, yMax, vA, vB, "A", "B");
+    state.groups.forEach((group) => {
+      if (!group.types.has("equal")) return;
+      drawCurrentPoint(ctx, plot, tMax, group.t, speedAt(group.t).A, 0, yMax, COLORS.equal, 6.5);
+    });
+    drawCurrentLine(ctx, plot, tMax, state.t);
+    drawCurrentPoint(ctx, plot, tMax, state.t, speedAt(state.t).A, 0, yMax, COLORS.A);
+    drawCurrentPoint(ctx, plot, tMax, state.t, speedAt(state.t).B, 0, yMax, COLORS.B);
+  }
+
+  function drawXT() {
+    const fitted = fitCanvas(bigChart);
+    const base = drawChartBase(fitted, "x/m");
+    const ctx = base.ctx;
+    const plot = base.plot;
+    const tMax = state.horizon;
+    const pA = chartSamples((t) => getPositions(t).A.x);
+    const pB = chartSamples((t) => getPositions(t).B.x);
+    const maxX = Math.max(1, ...pA.map((p) => p.value), ...pB.map((p) => p.value));
+    const yMax = niceMax(maxX * 1.1);
+    const xStep = niceStep(tMax, 5);
+    const yStep = niceStep(yMax, 4);
+    drawChartGrid(ctx, plot, xStep, yStep, tMax, 0, yMax, clamp(fitted.w / 55, 17, 22));
+    drawChartEvents(ctx, plot, tMax, clamp(fitted.w / 62, 16, 20));
+    drawLine(ctx, plot, pA, tMax, 0, yMax, COLORS.A, 3.4);
+    drawLine(ctx, plot, pB, tMax, 0, yMax, COLORS.B, 3.4);
+    drawChartLabels(ctx, plot, tMax, 0, yMax, pA, pB, "A", "B");
+    state.groups.forEach((group) => {
+      if (!group.types.has("meet")) return;
+      drawCurrentPoint(ctx, plot, tMax, group.t, getPositions(group.t).A.x, 0, yMax, COLORS.meet, 6.5);
+    });
+    drawCurrentLine(ctx, plot, tMax, state.t);
+    drawCurrentPoint(ctx, plot, tMax, state.t, getPositions(state.t).A.x, 0, yMax, COLORS.A);
+    drawCurrentPoint(ctx, plot, tMax, state.t, getPositions(state.t).B.x, 0, yMax, COLORS.B);
+  }
+
+  function drawDXT() {
+    const fitted = fitCanvas(bigChart);
+    const base = drawChartBase(fitted, "Δx/m");
+    const ctx = base.ctx;
+    const plot = base.plot;
+    const tMax = state.horizon;
+    const samples = chartSamples((t) => gapAt(t));
+    const minRaw = Math.min(0, ...samples.map((p) => p.value));
+    const maxRaw = Math.max(0, ...samples.map((p) => p.value));
+    const span = Math.max(1, maxRaw - minRaw);
+    const yMin = -niceMax(Math.max(1, -minRaw + span * 0.08));
+    const yMax = niceMax(Math.max(1, maxRaw + span * 0.08));
+    const xStep = niceStep(tMax, 5);
+    const yStep = niceStep(yMax - yMin, 4);
+    drawChartGrid(ctx, plot, xStep, yStep, tMax, yMin, yMax, clamp(fitted.w / 55, 17, 22));
+
+    const zeroY = plot.y + plot.h - ((0 - yMin) / (yMax - yMin)) * plot.h;
+    ctx.save();
+    ctx.strokeStyle = COLORS.zero;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(plot.x, zeroY);
+    ctx.lineTo(plot.x + plot.w, zeroY);
+    ctx.stroke();
+    ctx.restore();
+    drawChartEvents(ctx, plot, tMax, clamp(fitted.w / 62, 16, 20));
+    drawLine(ctx, plot, samples, tMax, yMin, yMax, "#3f535d", 3.4);
+    state.groups.forEach((group) => {
+      const value = gapAt(group.t);
+      const color = group.types.has("meet") ? COLORS.meet : COLORS.equal;
+      drawCurrentPoint(ctx, plot, tMax, group.t, value, yMin, yMax, color, 6.5);
+    });
+    drawCurrentLine(ctx, plot, tMax, state.t);
+    drawCurrentPoint(ctx, plot, tMax, state.t, gapAt(state.t), yMin, yMax, "#334155");
+  }
+
+  function drawBigChart() {
+    if (state.chart === "vt") drawVT();
+    else if (state.chart === "xt") drawXT();
+    else drawDXT();
+    $("#chartTime").textContent = "t = " + fmt(state.t, 2) + " s";
+  }
+
+  function renderChartCopy() {
+    const scenario = SCENARIOS[state.caseIndex];
+    $("#chartCaseLabel").textContent = scenario.short + " · " + scenario.title;
+    const configs = {
+      vt: {
+        title: "v-t 速度图像",
+        lead: "两条速度曲线的关系，决定间距怎样变化。",
+        points: [
+          "<strong>交点</strong>只表示速度相等，不表示相遇。",
+          "两线之间的<strong>面积</strong>，表示位置差 Δx。"
+        ]
+      },
+      xt: {
+        title: "x-t 位置图像",
+        lead: "同一时刻，两条曲线纵坐标之差就是位置差。",
+        points: [
+          "<strong>交点</strong>才表示同一时刻到达同一位置。",
+          "纵坐标之差 Δx = 0，就是相遇条件。"
+        ]
+      },
+      dxt: {
+        title: "Δx-t 间距图像",
+        lead: "把两车位置作差，追及问题变成一条曲线。",
+        points: [
+          "<strong>零点</strong>表示相遇，有几个零点就有几次相遇。",
+          "<strong>极值点</strong>对应共速，是能否追上的临界。"
+        ]
+      }
+    };
+    const config = configs[state.chart];
+    $("#chartTitle").textContent = config.title;
+    $("#chartLead").textContent = config.lead;
+    $("#chartPoints").innerHTML = config.points.map((item) => "<li>" + item + "</li>").join("");
+    const equal = state.groups.find((group) => group.types.has("equal"));
+    const meets = state.groups.filter((group) => group.types.has("meet"));
+    let box = "全程相遇 <b>" + state.meetCount + "</b> 次。";
+    if (equal) box += " 共速在 <b>t=" + fmt(equal.t, 2) + " s</b>。";
+    if (meets.length) box += " 相遇时刻：" + meets.map((group) => "<b>t=" + fmt(group.t, 2) + " s</b>").join("、") + "。";
+    $("#chartEventBox").innerHTML = box;
+    $$(".chart-tab").forEach((tab) => {
+      tab.classList.toggle("active", tab.dataset.chart === state.chart);
+      tab.setAttribute("aria-pressed", String(tab.dataset.chart === state.chart));
+    });
+  }
+
+  function renderConclusion() {
+    const scenario = SCENARIOS[state.caseIndex];
+    $("#conclusionTitle").textContent = scenario.insightTitle;
+    $("#conclusionText").textContent = scenario.insight;
+    $("#conclusionFormula").innerHTML = scenario.formula;
+  }
+
+  function updateNav() {
+    const active = state.activeSlide;
+    $$("#caseNav button").forEach((button) => {
+      if (button.dataset.case != null) {
+        button.classList.toggle("active", active < 12 && Number(button.dataset.case) === state.caseIndex);
+      } else {
+        button.classList.toggle("active", active >= 12);
+      }
+    });
+    if (active < 12) {
+      $("#pageBadge").textContent = "情境 " + (state.caseIndex + 1) + " · " + (active % 3 + 1) + "/3";
+    } else {
+      $("#pageBadge").textContent = "对比总结 · " + (active - 11) + "/2";
+    }
+    $("#prevBtn").disabled = active <= 0;
+    $("#nextBtn").disabled = active >= TOTAL_SLIDES - 1;
+    $("#prevBtn").textContent = active <= 0 ? "已是首页" : "← 上一页";
+    $("#nextBtn").textContent = active >= TOTAL_SLIDES - 1 ? "已到末页" : "下一页 →";
+    const progress = $("#progress");
+    if (!progress.children.length) {
+      for (let i = 0; i < TOTAL_SLIDES; i += 1) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.dataset.slide = i;
+        dot.setAttribute("aria-label", "第 " + (i + 1) + " 页");
+        dot.addEventListener("click", () => goToSlide(i));
+        progress.appendChild(dot);
+      }
+    }
+    Array.from(progress.children).forEach((dot, index) => {
+      dot.classList.toggle("active", index === active);
+      dot.classList.toggle("visited", index < active);
+    });
+  }
+
+  function showSlideElement() {
+    const active = state.activeSlide;
+    const showScene = active < 12 && active % 3 === 0;
+    const showCharts = active < 12 && active % 3 === 1;
+    const showConclusion = active < 12 && active % 3 === 2;
+    $("#sceneSlide").classList.toggle("active", showScene);
+    $("#chartsSlide").classList.toggle("active", showCharts);
+    $("#conclusionSlide").classList.toggle("active", showConclusion);
+    $("#summary1").classList.toggle("active", active === 12);
+    $("#summary2").classList.toggle("active", active === 13);
+  }
+
+  function saveCurrentParams() {
+    savedParams[state.caseIndex] = cloneParams(state.params);
+  }
+
+  function loadCase(index, options) {
+    const opts = options || {};
+    if (index === state.caseIndex && !opts.force) return;
+    saveCurrentParams();
+    state.caseIndex = index;
+    state.params = cloneParams(savedParams[index]);
+    state.t = 0;
+    state.playing = false;
+    computeAll();
+    renderEventDots();
+    updateSceneUI();
+  }
+
+  function goToSlide(index, options) {
+    const opts = options || {};
+    const target = clamp(index, 0, TOTAL_SLIDES - 1);
+    const enteringCase = target < 12 ? Math.floor(target / 3) : null;
+    if (enteringCase != null && enteringCase !== state.caseIndex) {
+      loadCase(enteringCase, { force: true });
+    }
+    if (target >= 12 || target % 3 !== 0) {
+      state.playing = false;
+      updateSceneUI();
+    }
+    state.activeSlide = target;
+    showSlideElement();
+    updateNav();
+    if (target < 12) {
+      const part = target % 3;
+      if (part === 0) {
+        state.playing = false;
+        updateSceneUI();
+        drawScene();
+      } else if (part === 1) {
+        state.playing = false;
+        renderChartCopy();
+        drawBigChart();
+      } else {
+        state.playing = false;
+        renderConclusion();
+      }
+    }
+    if (!opts.silent) {
+      history.replaceState(null, "", "#slide=" + target);
+    }
+  }
+
+  function play() {
+    if (state.activeSlide % 3 !== 0 || state.activeSlide >= 12) return;
+    if (state.t >= state.horizon - 1e-6) state.t = 0;
+    state.playing = true;
+    lastFrame = null;
+    updateSceneUI();
+  }
+  function pause() {
+    state.playing = false;
+    updateSceneUI();
+  }
+  function seekTo(t) {
+    state.t = clamp(t, 0, state.horizon);
+    updateSceneUI();
+    if (state.activeSlide % 3 === 0) drawScene();
+    if (state.activeSlide % 3 === 1) drawBigChart();
+  }
+  function findNextEvent(from, to) {
+    for (let i = 0; i < state.groups.length; i += 1) {
+      const group = state.groups[i];
+      if (group.t > from + 1e-4 && group.t <= to + 1e-4) return group;
+    }
+    return null;
+  }
+
+  function frame(timestamp) {
+    if (lastFrame == null) lastFrame = timestamp;
+    const dt = Math.min(0.05, Math.max(0, (timestamp - lastFrame) / 1000));
+    lastFrame = timestamp;
+    if (state.playing && state.activeSlide < 12 && state.activeSlide % 3 === 0) {
+      const previous = state.t;
+      const proposed = previous + dt * state.speed;
+      const event = state.autoPause ? findNextEvent(previous, proposed) : null;
+      if (event) {
+        state.t = event.t;
+        state.playing = false;
+      } else {
+        state.t = Math.min(state.horizon, proposed);
+        if (state.t >= state.horizon - 1e-7) {
+          state.t = state.horizon;
+          state.playing = false;
+        }
+      }
+      updateSceneUI();
+      drawScene();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function buildParamRows() {
+    const scenario = SCENARIOS[state.caseIndex];
+    $("#paramTitle").textContent = "调参数 · " + scenario.tab;
+    const presetRow = $("#presetRow");
+    presetRow.innerHTML = "";
+    scenario.presets.forEach((preset) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "preset-chip" + (Math.abs(Number(preset.d) - Number(state.params.d)) < 0.001 ? " active" : "");
+      button.textContent = preset.label;
+      button.addEventListener("click", () => {
+        state.params.d = preset.d;
+        computeAll();
+        state.t = 0;
+        renderEventDots();
+        buildParamRows();
+        updateSceneUI();
+        drawScene();
+      });
+      presetRow.appendChild(button);
+    });
+
+    const list = $("#paramList");
+    list.innerHTML = "";
+    scenario.params.forEach((param) => {
+      const row = document.createElement("div");
+      row.className = "param-row";
+      const label = document.createElement("label");
+      label.htmlFor = "param-" + param.key;
+      label.textContent = param.label;
+      const input = document.createElement("input");
+      input.type = "range";
+      input.id = "param-" + param.key;
+      input.min = param.min;
+      input.max = param.max;
+      input.step = param.step;
+      input.value = state.params[param.key];
+      const output = document.createElement("output");
+      output.htmlFor = input.id;
+      output.textContent = fmt(state.params[param.key], param.step < 1 ? 1 : 0) + " " + param.unit;
+      input.addEventListener("input", () => {
+        state.params[param.key] = Number(input.value);
+        output.textContent = fmt(state.params[param.key], param.step < 1 ? 1 : 0) + " " + param.unit;
+        computeAll();
+        state.t = 0;
+        renderEventDots();
+        updateSceneUI();
+        drawScene();
+      });
+      row.appendChild(label);
+      row.appendChild(input);
+      row.appendChild(output);
+      list.appendChild(row);
+    });
+  }
+
+  function openParams() {
+    pause();
+    buildParamRows();
+    $("#paramModal").hidden = false;
+    setTimeout(() => $("#closeParamBtn").focus(), 30);
+  }
+  function closeParams() {
+    $("#paramModal").hidden = true;
+    saveCurrentParams();
+    updateSceneUI();
+    drawScene();
+  }
+
+  function bindEvents() {
+    $$("#caseNav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.dataset.summary != null) goToSlide(12);
+        else goToSlide(Number(button.dataset.case) * 3);
+      });
+    });
+    $("#prevBtn").addEventListener("click", () => goToSlide(state.activeSlide - 1));
+    $("#nextBtn").addEventListener("click", () => goToSlide(state.activeSlide + 1));
+
+    $("#playBtn").addEventListener("click", () => {
+      if (state.playing) pause();
+      else play();
+    });
+    $("#resetBtn").addEventListener("click", () => {
+      pause();
+      seekTo(0);
+    });
+    $$(".speed-group button").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.speed = Number(button.dataset.speed);
+        $$(".speed-group button").forEach((item) => item.classList.toggle("active", item === button));
+      });
+    });
+    $("#autoPause").addEventListener("change", (event) => {
+      state.autoPause = event.target.checked;
+    });
+    $("#timeSlider").addEventListener("input", (event) => {
+      pause();
+      seekTo(Number(event.target.value));
+    });
+    $("#timeSlider").addEventListener("pointerdown", pause);
+    $("#paramBtn").addEventListener("click", openParams);
+    $("#closeParamBtn").addEventListener("click", closeParams);
+    $("#applyParamsBtn").addEventListener("click", closeParams);
+    $("#resetParamsBtn").addEventListener("click", () => {
+      state.params = defaultParams(SCENARIOS[state.caseIndex]);
+      savedParams[state.caseIndex] = cloneParams(state.params);
+      computeAll();
+      state.t = 0;
+      renderEventDots();
+      buildParamRows();
+      updateSceneUI();
+      drawScene();
+    });
+    $("#paramModal").addEventListener("click", (event) => {
+      if (event.target === $("#paramModal")) closeParams();
+    });
+    $("#fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    $$(".chart-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.chart = tab.dataset.chart;
+        renderChartCopy();
+        drawBigChart();
+      });
+    });
+    bigChart.addEventListener("pointerdown", (event) => {
+      bigChart.setPointerCapture(event.pointerId);
+      chartSeek(event);
+    });
+    bigChart.addEventListener("pointermove", (event) => {
+      if (bigChart.hasPointerCapture(event.pointerId)) chartSeek(event);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!$("#paramModal").hidden) {
+        if (event.key === "Escape") closeParams();
+        return;
+      }
+      const tag = (event.target && event.target.tagName) || "";
+      if (tag === "INPUT" || tag === "BUTTON" || tag === "TEXTAREA" || tag === "SELECT") {
+        if (event.code === "Space" && tag === "INPUT") return;
+      }
+      if (event.code === "Space") {
+        if (state.activeSlide < 12 && state.activeSlide % 3 === 0) {
+          event.preventDefault();
+          if (state.playing) pause();
+          else play();
+        }
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goToSlide(state.activeSlide - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goToSlide(state.activeSlide + 1);
+      } else if (event.key === "r" || event.key === "R") {
+        if (state.activeSlide < 12 && state.activeSlide % 3 === 0) {
+          pause();
+          seekTo(0);
+        }
+      }
+    });
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (state.activeSlide < 12 && state.activeSlide % 3 === 0) drawScene();
+      if (state.activeSlide < 12 && state.activeSlide % 3 === 1) drawBigChart();
+    });
+    resizeObserver.observe($("#sceneSlide"));
+    resizeObserver.observe($("#chartsSlide"));
+  }
+
+  function chartSeek(event) {
+    const rect = bigChart.getBoundingClientRect();
+    const marginLeft = clamp(rect.width * 0.085, 68, 100);
+    const marginRight = clamp(rect.width * 0.045, 34, 58);
+    const usable = Math.max(1, rect.width - marginLeft - marginRight);
+    const ratio = clamp((event.clientX - rect.left - marginLeft) / usable, 0, 1);
+    seekTo(ratio * state.horizon);
+  }
+
+  function parseHash() {
+    if (!location.hash) return false;
+    const params = new URLSearchParams(location.hash.replace(/^#/, ""));
+    if (params.has("slide")) {
+      const index = Number(params.get("slide"));
+      if (Number.isFinite(index)) {
+        goToSlide(index, { silent: true });
+        return true;
+      }
+    }
+    if (params.has("case")) {
+      const index = Number(params.get("case")) - 1;
+      if (Number.isFinite(index)) {
+        goToSlide(clamp(index, 0, 3) * 3, { silent: true });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function init() {
+    state.params = cloneParams(savedParams[0]);
+    computeAll();
+    renderEventDots();
+    bindEvents();
+    const fromHash = parseHash();
+    if (!fromHash) goToSlide(0, { silent: true });
+    if (state.activeSlide < 12 && state.activeSlide % 3 === 0) {
+      updateSceneUI();
+      drawScene();
+    } else if (state.activeSlide < 12 && state.activeSlide % 3 === 1) {
+      renderChartCopy();
+      drawBigChart();
+    } else if (state.activeSlide < 12) {
+      renderConclusion();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.__demo = {
+    goToSlide: (index) => goToSlide(index, { silent: true }),
+    setCase: (index) => goToSlide(clamp(index, 0, 3) * 3, { silent: true }),
+    seek: (t) => seekTo(t),
+    play,
+    pause,
+    getState: () => ({
+      caseIndex: state.caseIndex,
+      slide: state.activeSlide,
+      t: state.t,
+      horizon: state.horizon,
+      events: state.groups.map((group) => ({ t: group.t, label: group.label, types: Array.from(group.types) })),
+      meetCount: state.meetCount,
+      gap: gapAt(state.t),
+      vA: getPositions(state.t).A.v,
+      vB: getPositions(state.t).B.v
+    })
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>

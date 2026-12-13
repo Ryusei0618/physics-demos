@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>力的合成 · 平行四边形定则交互演示</title>
+<style>
+  :root{
+    --bg:#f3f1ea; --paper:#fffdf9; --line:#ddd6c8; --line2:#c8bfa9;
+    --txt:#2b2a24; --sub:#8a8272; --accent:#b45309;
+    --f1:#0c9d61; --f2:#2062d4; --fr:#dd2c2c; --f3c:#e07709; --mid:#c026a3; --hl:#7c3aed;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--txt);overflow:hidden;
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    display:flex;flex-direction:column;
+  }
+  i,em{font-style:italic;font-family:Georgia,"Times New Roman",serif}
+  sub,sup{font-size:.66em}
+  /* ===== 顶栏 ===== */
+  header{
+    display:flex;align-items:center;gap:12px;padding:8px 16px;
+    border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap;
+  }
+  header h1{font-size:19px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+  header h1 small{color:var(--sub);font-weight:400;font-size:13px;margin-left:8px}
+  .stages{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+  .stages button{
+    background:var(--bg);color:var(--sub);border:1px solid var(--line);
+    padding:6px 13px;border-radius:8px;cursor:pointer;font-size:15px;transition:.15s;white-space:nowrap;
+  }
+  .stages button:hover{color:var(--txt);border-color:var(--line2)}
+  .stages button.on{background:#3d3a30;color:#fff;border-color:#3d3a30}
+  #btnFull{
+    background:var(--bg);color:var(--sub);border:1px solid var(--line);padding:6px 12px;
+    border-radius:8px;cursor:pointer;font-size:14px;white-space:nowrap;
+  }
+  #btnFull:hover{color:var(--txt);border-color:var(--line2)}
+  /* ===== 引导语 ===== */
+  #guide{
+    min-height:46px;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(16px,1.7vw,22px);color:var(--accent);padding:2px 24px;text-align:center;
+    background:linear-gradient(#faf8f2,#f3f1ea);border-bottom:1px solid var(--line);
+    transition:opacity .25s;
+  }
+  /* ===== 主区 ===== */
+  main{flex:1;display:flex;min-height:0}
+  #wrap{position:relative;flex:1;min-width:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #panel{
+    width:352px;flex:none;overflow-y:auto;background:var(--bg);
+    border-left:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:10px;
+  }
+  .pstage{display:none;flex-direction:column;gap:10px}
+  .pstage.on{display:flex}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  }
+  .card h3{font-size:15px;color:var(--accent);margin-bottom:9px;letter-spacing:1px}
+  .tip{font-size:13.5px;color:var(--sub);line-height:1.65;margin:6px 0}
+  .tip b{color:var(--txt)}
+  .row{display:flex;align-items:center;gap:9px;margin:7px 0}
+  .row .lb{font-size:14px;color:var(--sub);min-width:64px}
+  .row b{font-size:16px;min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+  .btn{
+    background:#fff;color:var(--txt);border:1px solid var(--line2);padding:7px 15px;
+    border-radius:8px;cursor:pointer;font-size:14.5px;transition:.15s;
+  }
+  .btn:hover{border-color:#9a8f75;background:#faf7ef}
+  .btn.primary{background:#2f6f4f;border-color:#2f6f4f;color:#fff}
+  .btn.primary:hover{background:#3a8560}
+  .btn.ghost{color:var(--sub)}
+  .btn.sm{padding:4px 10px;font-size:13.5px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt);padding:5px 0;cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:#2f6f4f;cursor:pointer}
+  input[type=range]{flex:1;accent-color:#b45309;cursor:pointer;min-width:0}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .statgrid>div{
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;
+    padding:5px 10px;font-size:12.5px;color:var(--sub);
+  }
+  .statgrid>div b{
+    display:block;font-size:17px;color:var(--txt);margin-top:1px;
+    font-variant-numeric:tabular-nums;font-weight:600;
+  }
+  .think{font-size:13.5px;line-height:1.7;color:var(--sub);background:#fbf6e9;border-color:#eadfc2}
+  .think b{color:var(--accent)}
+  .specials,.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .formula{
+    font-size:15px;margin-top:8px;padding:7px 10px;background:var(--bg);
+    border-radius:8px;text-align:center;letter-spacing:.3px;
+  }
+  .formula.hl{background:#fdf0e6;color:var(--accent)}
+  /* 范围条 */
+  .rangebar{margin-top:10px}
+  .rb-track{position:relative;height:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px}
+  .rb-band{position:absolute;top:0;bottom:0;background:#cfe3d8;border-radius:7px}
+  .rb-pin{
+    position:absolute;top:-5px;width:4px;height:24px;background:var(--fr);border-radius:2px;
+    transform:translateX(-2px);
+  }
+  .rb-cap{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:5px}
+  .kbd{font-size:12px;color:var(--sub);text-align:center;margin-top:2px}
+  @media (max-width:900px){
+    main{flex-direction:column}
+    #panel{width:100%;border-left:none;border-top:1px solid var(--line);max-height:42%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>力的合成<small>鲁科版 必修第一册 §4.1 科学探究：力的合成</small></h1>
+  <nav class="stages" id="nav">
+    <button data-st="1">① 等效替代</button>
+    <button data-st="2">② 平行四边形定则</button>
+    <button data-st="3">③ 三角形定则</button>
+    <button data-st="4">④ 合力与夹角</button>
+  </nav>
+  <button id="btnFull">⛶ 全屏</button>
+</header>
+
+<div id="guide"></div>
+
+<main>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <aside id="panel">
+
+    <!-- 阶段1 等效替代 -->
+    <div class="pstage" id="ps1">
+      <div class="card">
+        <h3>等效替代</h3>
+        <p class="tip">同一篮子、同样静止——两种提法<b>作用效果相同</b>。</p>
+        <div class="row">
+          <button class="btn primary" id="b1mode" style="flex:1">切换：一人提</button>
+        </div>
+        <div class="row">
+          <span class="lb">两力夹角 β</span>
+          <input type="range" id="r1beta" min="10" max="120" value="60">
+          <b id="v1beta">60°</b>
+        </div>
+        <p class="tip" id="t1beta">试着拖大夹角：篮子还是那个篮子，两只手却越来越费劲。</p>
+      </div>
+      <div class="card">
+        <h3>读数</h3>
+        <div class="statgrid">
+          <div>F₁（左手）<b id="n1f1">—</b></div>
+          <div>F₂（右手）<b id="n1f2">—</b></div>
+          <div>合力 F（单人）<b id="n1f">40 N</b></div>
+          <div>篮与物重 G<b>40 N</b></div>
+        </div>
+      </div>
+      <div class="card think">
+        <b>想一想</b>：F 的大小等于 F₁+F₂ 吗？比 F₁+F₂ 大还是小？——带着猜想进入下一阶段。
+      </div>
+    </div>
+
+    <!-- 阶段2 平行四边形定则 -->
+    <div class="pstage" id="ps2">
+      <div class="card">
+        <h3>平行四边形定则</h3>
+        <p class="tip">拖动 <b style="color:var(--f1)">F₁</b>、<b style="color:var(--f2)">F₂</b> 的箭头端点，摆出两个共点力，再点「作图」。</p>
+        <div class="row">
+          <button class="btn primary" id="b2build" style="flex:1">作图 ▶</button>
+          <button class="btn" id="b2clear">清除</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="c2lock">锁定大小：拖动只改方向</label>
+        <label class="chk"><input type="checkbox" id="c2diag">显示另一条对角线（辨析）</label>
+        <label class="chk"><input type="checkbox" id="c2f3">加入第三个力 F₃（逐次合成）</label>
+        <div class="row" id="row2f3" style="display:none">
+          <button class="btn primary" id="b2seq" style="flex:1">与 F₃ 逐次合成 ▶</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>读数</h3>
+        <div class="statgrid">
+          <div>F₁<b id="n2f1">—</b></div>
+          <div>F₂<b id="n2f2">—</b></div>
+          <div>夹角 θ<b id="n2th">—</b></div>
+          <div>合力 F₁₂<b id="n2f12">—</b></div>
+          <div id="cell2a">α（F₁₂ 与 F₁）<b id="n2a">—</b></div>
+          <div id="cell2tot" style="display:none">总合力 F<b id="n2ftot">—</b></div>
+        </div>
+        <p class="tip">网格每一小格 = 0.5 N，合力大小可由对角线长度直接读出。</p>
+      </div>
+      <div class="card think">
+        <b>对应实验</b>：把 F₁、F₂、F 的箭头端用虚线连起来——连出的正是平行四边形。
+      </div>
+    </div>
+
+    <!-- 阶段3 三角形定则 -->
+    <div class="pstage" id="ps3">
+      <div class="card">
+        <h3>三角形定则</h3>
+        <p class="tip">把 F₂ 平移到 F₁ 的<b>末端</b>，首尾相接；合力从 F₁ 的<b>始端</b>指向 F₂ 的<b>末端</b>。</p>
+        <div class="row">
+          <button class="btn primary" id="b3shift" style="flex:1">平移 F₂ ▶</button>
+          <button class="btn" id="b3reset">还原</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="c3f3">再加一个力 F₃（多边形法则）</label>
+        <div class="row" id="row3f3" style="display:none">
+          <button class="btn primary" id="b3shift3" style="flex:1">平移 F₃ ▶</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="c3wrong">对照：常见错画（首首相接）</label>
+      </div>
+      <div class="card">
+        <h3>读数</h3>
+        <div class="statgrid">
+          <div>F₁<b id="n3f1">—</b></div>
+          <div>F₂<b id="n3f2">—</b></div>
+          <div>合力 F<b id="n3f">—</b></div>
+          <div>与平行四边形对比<b>同一合力</b></div>
+        </div>
+      </div>
+      <div class="card think">
+        <b>口诀</b>：首尾相接，从头到尾。平行四边形 = 三角形 + 复制一条边，两个定则同源。
+      </div>
+    </div>
+
+    <!-- 阶段4 合力与夹角 -->
+    <div class="pstage" id="ps4">
+      <div class="card">
+        <h3>夹角与合力</h3>
+        <div class="row">
+          <span class="lb">夹角 θ</span>
+          <input type="range" id="r4th" min="0" max="180" value="60">
+          <b id="v4th">60°</b>
+        </div>
+        <div class="row">
+          <span class="lb">F₁ 大小</span>
+          <input type="range" id="r4m1" min="5" max="600" step="5" value="40">
+          <b id="v4m1">40 N</b>
+        </div>
+        <div class="row">
+          <span class="lb">F₂ 大小</span>
+          <input type="range" id="r4m2" min="5" max="600" step="5" value="40">
+          <b id="v4m2">40 N</b>
+        </div>
+        <label class="chk"><input type="checkbox" id="c4eq" checked>两力等大（F₂ 跟随 F₁）</label>
+        <div class="specials">
+          <button class="btn sm" data-th="0">θ=0°</button>
+          <button class="btn sm" data-th="60">60°</button>
+          <button class="btn sm" data-th="90">90°</button>
+          <button class="btn sm" data-th="120">120°</button>
+          <button class="btn sm" data-th="180">180°</button>
+        </div>
+        <div class="presets">
+          <button class="btn sm ghost" id="b4exam">教材例题：600 N ∧ 120°</button>
+          <button class="btn sm ghost" id="b4trap">合力能比分力小？</button>
+        </div>
+        <p class="kbd">键盘 ← → 可微调 θ（Shift = 10°）</p>
+      </div>
+      <div class="card">
+        <h3>F–θ 图像</h3>
+        <canvas id="cv4" style="width:100%;height:190px;display:block"></canvas>
+        <p class="tip">点击图像任意位置，可直接设定 θ（绿/蓝虚线 = 两个分力大小的参考线）。</p>
+      </div>
+      <div class="card">
+        <h3>读数与公式</h3>
+        <div class="statgrid">
+          <div>合力 F<b id="n4f">—</b></div>
+          <div>方向 α（与 F₁）<b id="n4a">—</b></div>
+          <div>最大值 F₁+F₂<b id="n4max">—</b></div>
+          <div>最小值 |F₁−F₂|<b id="n4min">—</b></div>
+        </div>
+        <div class="formula"><i>F</i> = √( <i>F</i>₁² + <i>F</i>₂² + 2<i>F</i>₁<i>F</i>₂·cos<i>θ</i> )</div>
+        <div class="formula hl" id="f4rh" style="display:none">等大菱形：<i>F</i> = 2<i>F</i>₁·cos(<i>θ</i>/2)</div>
+        <div class="rangebar">
+          <div class="rb-track"><div class="rb-band" id="rbBand"></div><div class="rb-pin" id="rbPin"></div></div>
+          <div class="rb-cap"><span>0</span><span id="rbLo"></span><span id="rbHi"></span></div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<script>
+'use strict';
+/* ================= 通用工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const now = () => performance.now();
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const lerp = (a,b,t) => a+(b-a)*t;
+const D2R = Math.PI/180;
+const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;   // easeInOut
+const easeOut = t => 1-Math.pow(1-t,3);
+// 数值格式：<100 保留 1 位小数，≥100 取整
+const fmtN = v => Math.abs(v)>=99.95 ? Math.round(v).toString() : (Math.round(v*10)/10).toFixed(1);
+
+const C = { bg:'#fffdf9', grid:'#e9e3d4', gridM:'#d9d1bd', txt:'#2b2a24', sub:'#8a8272',
+            f1:'#0c9d61', f2:'#2062d4', fr:'#dd2c2c', f3c:'#e07709', mid:'#c026a3',
+            dash:'#9a9182', hl:'#7c3aed' };
+
+/* ================= 全局状态 ================= */
+// F1/F2/F3: {m:大小N, a:方向rad(数学系,逆时针,0=向右)}  阶段2/3/4 共享
+const S = {
+  stage: 0,
+  F1: { m:4, a:15*D2R },
+  F2: { m:3, a:78*D2R },
+  F3: { m:2, a:-38*D2R },
+};
+const vec = (v,dx=0,dy=0) => [v.m*Math.cos(v.a)+dx, v.m*Math.sin(v.a)+dy]; // 世界坐标端点
+const result12 = () => {
+  const [ax,ay] = vec(S.F1), [bx,by] = vec(S.F2);
+  return { m: Math.hypot(ax+bx, ay+by), a: Math.atan2(ay+by, ax+bx) };
+};
+
+/* ================= 画布 ================= */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let CW=0, CH=0;
+// IAB/投屏环境下 devicePixelRatio 会在 1.0/1.25 间跳动,导致每帧重设位图(赋值即清空)→画面空白。
+// 锁死 2x 固定位图,只在布局尺寸变化时重设。
+const DPR = 2;
+function resize(){
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if(!w || !h) return;
+  if(w===CW && h===CH && cv.width===Math.round(w*DPR)) return;
+  CW = w; CH = h;
+  cv.width = Math.round(w*DPR); cv.height = Math.round(h*DPR);
+}
+new ResizeObserver(resize).observe($('#wrap'));
+
+/* ================= 视图(世界坐标 N ↔ 屏幕 px) ================= */
+function makeView(){ return {scale:60, ox:0, oy:0, init:false}; }
+function w2s(v, wx, wy){ return [v.ox + wx*v.scale, v.oy - wy*v.scale]; }
+function s2w(v, sx, sy){ return [(sx-v.ox)/v.scale, (v.oy-sy)/v.scale]; }
+// 按点集拟合视图(平滑跟随); pts: [[x,y],...] 世界坐标
+// 拖拽期间冻结视图跟随(拖动时画面晃的根源:力一变视图跟着缩放,箭头在屏上"逃鼠标")
+let viewHold = false;
+function fitView(v, pts, pad=86){
+  if(viewHold) return;
+  let minx=0, miny=0, maxx=2, maxy=2;
+  for(const p of pts){
+    minx=Math.min(minx,p[0]); maxx=Math.max(maxx,p[0]);
+    miny=Math.min(miny,p[1]); maxy=Math.max(maxy,p[1]);
+  }
+  const bw = maxx-minx+2.6, bh = maxy-miny+2.6;
+  v.worldW = bw;
+  const ts = clamp(Math.min((CW-pad*2)/bw, (CH-pad*2)/bh), 0.3, 150);
+  const tox = pad - (minx-1.3)*ts;
+  const toy = CH - pad + (miny-1.3)*ts;
+  if(!v.init){ v.scale=ts; v.ox=tox; v.oy=toy; v.init=true; return; }
+  v.scale += (ts-v.scale)*.14; v.ox += (tox-v.ox)*.14; v.oy += (toy-v.oy)*.14;
+}
+// 网格: step N/格, 每 major 格加深
+function drawGrid(c, v, step, major){
+  const [wx0,wy1] = s2w(v,0,CH), [wx1,wy0] = s2w(v,CW,0);
+  c.lineWidth = 1;
+  for(let gx=Math.floor(wx0/step)*step; gx<=wx1; gx+=step){
+    const x = w2s(v,gx,0)[0];
+    const k = Math.round(gx/step);
+    c.strokeStyle = ((k%major)+major)%major===0 ? C.gridM : C.grid;
+    c.beginPath(); c.moveTo(x,0); c.lineTo(x,CH); c.stroke();
+  }
+  for(let gy=Math.floor(wy1/step)*step; gy<=wy0; gy+=step){
+    const y = w2s(v,0,gy)[1];
+    const k = Math.round(gy/step);
+    c.strokeStyle = ((k%major)+major)%major===0 ? C.gridM : C.grid;
+    c.beginPath(); c.moveTo(0,y); c.lineTo(CW,y); c.stroke();
+  }
+}
+
+/* ================= 绘制原语 ================= */
+function arrow(c, x1,y1, x2,y2, col, w=3.5, dash=null, alpha=1){
+  const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy);
+  if(L<2) return;
+  const ux=dx/L, uy=dy/L;
+  const hl = Math.min(15, 6+w*2, L*.5);
+  const bx = x2-ux*hl, by = y2-uy*hl;
+  c.save(); c.globalAlpha = alpha;
+  c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round';
+  if(dash) c.setLineDash(dash);
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke();
+  c.setLineDash([]);
+  c.beginPath(); c.moveTo(x2,y2);
+  c.lineTo(bx-uy*hl*.44, by+ux*hl*.44);
+  c.lineTo(bx+uy*hl*.44, by-ux*hl*.44);
+  c.closePath(); c.fill();
+  c.restore();
+}
+function dot(c, x, y, r=4.5, col=C.txt, ring=false){
+  c.save();
+  if(ring){ c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+4,0,7); c.stroke(); }
+  c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,7); c.fill();
+  c.restore();
+}
+function label(c, x, y, text, col=C.txt, size=15, weight='bold', align='center', alpha=1){
+  c.save();
+  c.globalAlpha=alpha;
+  c.font = `${weight} ${size}px "Microsoft YaHei",sans-serif`;
+  c.textAlign=align; c.textBaseline='middle';
+  c.lineWidth=4; c.strokeStyle='rgba(255,253,249,.9)'; c.strokeText(text,x,y);
+  c.fillStyle=col; c.fillText(text,x,y);
+  c.restore();
+}
+// 矢量标签(自动放在箭头外侧)
+function vecLabel(c, v, ox,oy, name, magText, col){
+  const [ex,ey] = w2s(view4label, ox+v.m*Math.cos(v.a), oy+v.m*Math.sin(v.a));
+  const [o0] = w2s(view4label, ox, oy);
+  const ux = Math.cos(v.a), uy = -Math.sin(v.a);
+  const dist = Math.abs(ex-o0)+30;
+  label(c, ex+ux*24, ey+uy*24, `${name} = ${magText}`, col, 15.5);
+}
+let view4label = null; // vecLabel 借用当前视图
+// 角度弧(O 处, 从角 a1 到 a2, 世界半径 rn)
+function angleArc(c, v, ox,oy, a1, a2, col, txt, rn=.85, minR=34){
+  const [sx,sy] = w2s(v,ox,oy);
+  const r = Math.max(rn*v.scale, minR);   // 小 scale(大数值场景)时弧不小于 minR 像素
+  c.save(); c.strokeStyle=col; c.lineWidth=1.6;
+  c.beginPath(); c.arc(sx,sy,r, -a2, -a1, false); c.stroke();
+  const am=(a1+a2)/2;
+  c.restore();
+  label(c, sx+Math.cos(am)*(r+20), sy-Math.sin(am)*(r+20), txt, col, 14.5);
+}
+// 虚线段
+function seg(c, v, p1, p2, col, w=2.2, dash=[7,6], alpha=1){
+  const [x1,y1]=w2s(v,...p1), [x2,y2]=w2s(v,...p2);
+  c.save(); c.globalAlpha=alpha; c.strokeStyle=col; c.lineWidth=w; c.setLineDash(dash);
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.restore();
+}
+
+// 矢量标签(放在箭头外侧) vv:视图 o:起点世界 e:端点世界
+function vlab(c, vv, o, e, txt, col, alpha=1){
+  const [sx,sy]=w2s(vv,o[0],o[1]), [tx,ty]=w2s(vv,e[0],e[1]);
+  let ux=tx-sx, uy=ty-sy; const L=Math.hypot(ux,uy)||1; ux/=L; uy/=L;
+  label(c, tx+ux*27, ty+uy*27, txt, col, 15.5, 'bold', 'center', alpha);
+}
+// 动态网格步长(世界宽 → 合适的 N/格)
+const STEPS=[0.1,0.2,0.5,1,2,5,10,20,50,100,200];
+function niceStep(worldW){ for(const s of STEPS){ if(s*12>=worldW) return s; } return 200; }
+// 角归一化到 (-π, π]
+const normPI = a => (a%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;
+
+/* ================= 引导语 ================= */
+const guideEl = $('#guide');
+let guideCur = '';
+function setGuide(t){
+  if(t===guideCur) return;
+  guideCur = t;
+  guideEl.style.opacity = 0;
+  setTimeout(()=>{ guideEl.textContent = t; guideEl.style.opacity = 1; }, 180);
+}
+
+/* ================= 阶段注册与切换 ================= */
+const stages = {};
+function goStage(n){
+  if(S.stage === n) return;
+  const old = stages[S.stage];
+  old && old.leave && old.leave();
+  S.stage = n;
+  $$('.stages button').forEach(b=>b.classList.toggle('on', +b.dataset.st===n));
+  $$('.pstage').forEach(p=>p.classList.toggle('on', p.id==='ps'+n));
+  guideCur=''; 
+  stages[n].enter();
+  resize();
+}
+$('#nav').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-st]');
+  if(b) goStage(+b.dataset.st);
+});
+$('#btnFull').addEventListener('click', ()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(()=>{});
+});
+// 画布指针事件 → 当前阶段
+function evPos(e){
+  const r = cv.getBoundingClientRect();
+  return [e.clientX-r.left, e.clientY-r.top];
+}
+cv.addEventListener('pointerdown', e=>{
+  const st = stages[S.stage];
+  if(st && st.pd){ cv.setPointerCapture(e.pointerId); st.pd(...evPos(e), e); }
+});
+cv.addEventListener('pointermove', e=>{
+  const st = stages[S.stage];
+  if(st && st.pm) st.pm(...evPos(e), e);
+});
+cv.addEventListener('pointerup', e=>{
+  const st = stages[S.stage];
+  viewHold = false;   // 任何松手都解除视图冻结
+  if(st && st.up) st.up(...evPos(e), e);
+});
+cv.addEventListener('pointercancel', ()=>{
+  viewHold = false;   // 拖拽被打断(移出窗口等)时兜底解冻,避免视图永久卡死
+  const st = stages[S.stage];
+  if(st && st.up) st.up(0, 0, {});
+});
+
+/* ================= 主循环 ================= */
+// 单帧绘制(测试环境可在 rAF 冻结时手动驱动)
+function _drawOnce(t){
+  resize();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,CW,CH);
+  const st = stages[S.stage];
+  if(st) st.draw(ctx, t);
+}
+function frame(t){
+  _drawOnce(t);
+  requestAnimationFrame(frame);
+}
+window.__drawOnce = _drawOnce;
+
+/* ============================================================
+   阶段 1 · 等效替代
+============================================================ */
+stages[1] = (()=>{
+  let mode = 2;          // 2=两人提 1=一人提
+  let mix = 0;           // 0..1  0=全两人 1=全一人
+  let mixTarget = 0;
+  let beta = 60;         // 两力夹角(度)
+  const G = 40;
+  let dragged = false;
+
+  const F = () => G/(2*Math.cos(beta/2*D2R)); // 对称: F1=F2=G/(2cos(β/2))
+
+  function drawBasket(c, cx, cy){ // cy = 提手交汇点(即 O)
+    c.save(); c.strokeStyle=C.txt; c.fillStyle='#f5edd8'; c.lineWidth=2.5; c.lineJoin='round';
+    // 提手(两条弧到篮肩)
+    c.beginPath(); c.moveTo(cx-34, cy+78); c.quadraticCurveTo(cx-16, cy+18, cx, cy); c.stroke();
+    c.beginPath(); c.moveTo(cx+34, cy+78); c.quadraticCurveTo(cx+16, cy+18, cx, cy); c.stroke();
+    // 篮身(梯形)
+    c.beginPath();
+    c.moveTo(cx-44, cy+78); c.lineTo(cx+44, cy+78);
+    c.lineTo(cx+32, cy+148); c.lineTo(cx-32, cy+148); c.closePath();
+    c.fill(); c.stroke();
+    // 编织纹
+    c.lineWidth=1.2; c.strokeStyle='#c9b98d';
+    for(let i=1;i<4;i++){
+      const y=cy+78+i*17.5, shrink=(1-i/4.6)*0;
+      c.beginPath(); c.moveTo(cx-44+ i*3, y); c.lineTo(cx+44 - i*3, y); c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawTwoForces(c, alpha){
+    if(alpha<=0.01) return;
+    const cx=CW/2, cy=CH*0.40;
+    const hb = beta/2*D2R;
+    const L = F()*3.4;                       // 力箭头长度 px
+    // s=-1 → 左手 F₁(绿), 世界角 90°+β/2 偏西; s=+1 → 右手 F₂(蓝), 90°-β/2 偏东
+    for(const s of [-1,1]){
+      const a = Math.PI/2 - s*hb;
+      const ux=Math.cos(a), uy=-Math.sin(a);
+      const ex=cx+ux*L, ey=cy+uy*L;
+      const col = s<0?C.f1:C.f2;
+      arrow(c, cx, cy, ex, ey, col, 4, null, alpha);
+      // 标签放各自箭头外侧,避免两箭头端点接近时重叠
+      label(c, ex+(s<0?-54:54), ey-4, `F${s<0?'₁':'₂'} = ${fmtN(F())} N`,
+            col, 16, 'bold', s<0?'right':'left', alpha);
+    }
+    dot(c, cx, cy, 4, C.txt);
+    label(c, cx-20, cy-10, 'O', C.txt, 15);
+    // 分力方向参考虚线(竖直向上, 表示"单独一人"的方向)
+    c.save(); c.globalAlpha=alpha*.5; c.strokeStyle=C.dash; c.setLineDash([5,6]); c.lineWidth=1.4;
+    c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx,cy-150); c.stroke(); c.restore();
+  }
+
+  function drawOneForce(c, alpha){
+    if(alpha<=0.01) return;
+    const cx=CW/2, cy=CH*0.40;
+    arrow(c, cx, cy, cx, cy-170, C.fr, 4.5, null, alpha);
+    label(c, cx+52, cy-120, 'F = 40 N', C.fr, 16.5, 'bold', 'center', alpha);
+    dot(c, cx, cy, 4, C.txt);
+    label(c, cx-20, cy-10, 'O', C.txt, 15);
+  }
+
+  // ---- 控件(闭包内绑定) ----
+  $('#b1mode').addEventListener('click', ()=>{
+    mixTarget = mixTarget ? 0 : 1;
+    $('#b1mode').textContent = mixTarget ? '切换：两人提' : '切换：一人提';
+    setGuide(mixTarget
+      ? '一个力 F 也能让篮子静止：F 的效果与 F₁、F₂ 共同作用的效果相同 → F 就是它们的合力'
+      : '回到两人提：同一个效果，两种方案');
+  });
+  $('#r1beta').addEventListener('input', e=>{
+    beta = +e.target.value;
+    dragged = true;
+    $('#v1beta').textContent = beta+'°';
+    if(mixTarget) setGuide('切回两人提，再拖动夹角看看分力怎么变');
+    else setGuide('夹角越大，提起同一个篮子所需的分力越大——效果不变，用力在变');
+  });
+
+  return {
+    enter(){
+      mode=2; mix=0; mixTarget=0; dragged=false;
+      $('#b1mode').textContent = '切换：一人提';
+      setGuide('同一篮子，两种提法——只要篮子静止在原处，作用效果就相同');
+      $('#v1beta').textContent = beta+'°';
+    },
+    draw(c){
+      const cx=CW/2, cy=CH*0.40;
+      mix += (mixTarget-mix)*.12;
+      drawTwoForces(c, 1-Math.min(1,mix*1.35));
+      drawOneForce(c, Math.max(0,(mix-0.35)/0.65));
+      drawBasket(c, cx, cy);
+      // 读数
+      $('#n1f1').textContent = fmtN(F())+' N';
+      $('#n1f2').textContent = fmtN(F())+' N';
+      $('#n1f').textContent  = G+' N';
+    },
+    pd(){}, pm(){}, up(){},
+  };
+})();
+
+/* ============================================================
+   阶段 2 · 平行四边形定则
+============================================================ */
+stages[2] = (()=>{
+  const v = makeView();
+  let built=false, build=null, seq=null, seqDone=false, drag=null;
+  const BT=5.4, SEQ_T=4.4;   // 两个动画时长(秒)
+
+  const ep = ()=>{ const A=vec(S.F1), B=vec(S.F2); return {A, B, D:[A[0]+B[0],A[1]+B[1]]}; };
+
+  function relArc(c, a1, d, col, txt, rn, minR){
+    const s = d>=0 ? a1 : a1+d, e = d>=0 ? a1+d : a1;
+    angleArc(c, v, 0,0, s, e, col, txt, rn, minR);
+  }
+  // build 时间轴进度
+  const seg1 = e => clamp((e-0.5)/1.2, 0, 1);    // A→D 虚线
+  const seg2 = e => clamp((e-2.2)/1.2, 0, 1);    // B→D 虚线
+  const gf   = e => clamp((e-3.4)/1.4, 0, 1);    // 合力生长
+
+  function draw(c, t){
+    const A=vec(S.F1), B=vec(S.F2), R=result12();
+    const useF3=$('#c2f3').checked, F3e=vec(S.F3);
+    const TOT=[A[0]+B[0]+F3e[0], A[1]+B[1]+F3e[1]];
+    const pts=[A,B,[A[0]+B[0],A[1]+B[1]]];
+    if(useF3) pts.push(F3e, TOT);
+    fitView(v, pts);
+    const step = niceStep(v.worldW);
+    drawGrid(c, v, step, 2);
+
+    const [ox,oy]=w2s(v,0,0);
+    const [ax,ay]=w2s(v,...A), [bx,by]=w2s(v,...B);
+    const Dx=A[0]+B[0], Dy=A[1]+B[1], [dx,dy]=w2s(v,Dx,Dy);
+    // 原点
+    dot(c,ox,oy,4.5,C.txt);
+    label(c,ox-15,oy-13,'O',C.txt,14,'bold');
+
+    // ---- build / seq 动画进度 ----
+    let bA=0,bB=0,bF=0,bLab=0;
+    if(build){
+      const e=(t-build.t0)/1000;
+      bA=seg1(e); bB=seg2(e); bF=gf(e); bLab=clamp((e-4.8)/.6,0,1);
+      if(e>=BT){ build=null; built=true; bA=bB=bF=bLab=1;
+        setGuide('以 F₁、F₂ 为邻边作平行四边形——与两分力共点的那条对角线 OD，就是合力 F'); }
+    } else if(built){ bA=bB=bF=bLab=1; }
+
+    let s12=0, sMid=0, sTot=0;
+    if(seq){
+      const e=(t-seq.t0)/1000;
+      s12=clamp(e/1.2,0,1); sMid=clamp((e-1.2)/1.2,0,1); sTot=clamp((e-2.4)/1.2,0,1);
+      if(e>=SEQ_T){ seq=null; seqDone=true; built=true; s12=sMid=sTot=1;
+        setGuide('逐次合成：先求 F₁₂，再求 F₁₂ 与 F₃ 的合力——任意多个共点力都这样合'); }
+    } else if(seqDone){ s12=sMid=sTot=1; }
+
+    // ---- 平行四边形淡填充 ----
+    if((built&&!seq) || seqDone){
+      c.save(); c.fillStyle='rgba(32,98,212,.05)';
+      c.beginPath(); c.moveTo(ox,oy); c.lineTo(ax,ay); c.lineTo(dx,dy); c.lineTo(bx,by);
+      c.closePath(); c.fill(); c.restore();
+    }
+    // ---- 两个分力 ----
+    arrow(c,ox,oy,ax,ay,C.f1,4);
+    arrow(c,ox,oy,bx,by,C.f2,4);
+    vlab(c,v,[0,0],A,`F₁ = ${fmtN(S.F1.m)} N`,C.f1);
+    vlab(c,v,[0,0],B,`F₂ = ${fmtN(S.F2.m)} N`,C.f2);
+    dot(c,ax,ay,4,C.f1); dot(c,bx,by,4,C.f2);
+    label(c,ax+ (ax<ox?-18:18), ay+16,'A',C.sub,13.5,'bold');
+    label(c,bx+ (bx<ox?-18:18), by-16,'B',C.sub,13.5,'bold');
+    // 拖拽提示圈
+    if(drag==='F1') dot(c,ax,ay,4,C.f1,true);
+    if(drag==='F2') dot(c,bx,by,4,C.f2,true);
+
+    // ---- θ 弧 ----
+    const dth=normPI(S.F2.a-S.F1.a);
+    relArc(c, S.F1.a, dth, '#b0761d', `θ = ${Math.round(Math.abs(dth)/D2R)}°`, .8, 30);
+
+    // ---- 作图动画：两条虚线 + 合力 ----
+    if(bA>0){
+      const ex=lerp(A[0],Dx,ease(bA)), ey=lerp(A[1],Dy,ease(bA));
+      seg(c,v,A,[ex,ey],C.dash);
+      if(bA>=.6) label(c, (w2s(v,(A[0]+Dx)/2,(A[1]+Dy)/2))[0]-14, (w2s(v,(A[0]+Dx)/2,(A[1]+Dy)/2))[1], '∥F₂', C.sub, 12.5,'normal');
+      if(bA<1) dot(c,ax,ay,4,C.f1,true);
+    }
+    if(bB>0){
+      const ex=lerp(B[0],Dx,ease(bB)), ey=lerp(B[1],Dy,ease(bB));
+      seg(c,v,B,[ex,ey],C.dash);
+      if(bB>=.6) label(c, (w2s(v,(B[0]+Dx)/2,(B[1]+Dy)/2))[0]+20, (w2s(v,(B[0]+Dx)/2,(B[1]+Dy)/2))[1], '∥F₁', C.sub, 12.5,'normal');
+      if(bB<1) dot(c,bx,by,4,C.f2,true);
+    }
+    if(bF>0){
+      const gx=ox+(dx-ox)*ease(bF), gy=oy+(dy-oy)*ease(bF);
+      arrow(c,ox,oy,gx,gy,C.fr,4.5);
+      if(bLab>0){
+        label(c,(ox+dx)/2+34,(oy+dy)/2+2,`F = ${fmtN(R.m)} N`,C.fr,17,'bold');
+        dot(c,dx,dy,4,C.fr);
+        label(c, (w2s(v,Dx,Dy))[0]+16, (w2s(v,Dx,Dy))[1]-16, 'D', C.sub, 13.5,'bold');
+        // α 弧
+        const da=normPI(R.a-S.F1.a);
+        if(Math.abs(da)>2*D2R){
+          const s=da>=0?S.F1.a:S.F1.a+da, e2=da>=0?S.F1.a+da:S.F1.a;
+          angleArc(c,v,0,0,s,e2,'#9a6fd0',`α = ${Math.round(Math.abs(da)/D2R)}°`,1.55,52);
+        }
+      }
+    }
+
+    // ---- 另一条对角线(辨析) ----
+    if($('#c2diag').checked && built && !seq){
+      seg(c,v,A,B,'#c96a6a',2.2,[9,6]);
+      const [mx,my]=w2s(v,(A[0]+B[0])/2,(A[1]+B[1])/2);
+      label(c,mx+64,my,'AB 不是合力', '#c0392b', 13.5,'bold');
+      label(c,mx+64,my+19,'(不共点,是 F₁−F₂ 方向)', '#b06a6a', 12,'normal');
+    }
+
+    // ---- F₃ 与逐次合成 ----
+    if(useF3){
+      const [fx,fy]=w2s(v,...F3e), [tx,ty]=w2s(v,...TOT);
+      // F12 中间箭头
+      if(s12>0){
+        const gx=ox+(dx-ox)*ease(s12), gy=oy+(dy-oy)*ease(s12);
+        arrow(c,ox,oy,gx,gy,C.mid,3.5);
+        if(s12>=1) vlab(c,v,[0,0],[Dx,Dy],`F₁₂ = ${fmtN(R.m)} N`,C.mid);
+      }
+      if(sMid>0){
+        const A12=[Dx,Dy], B3=F3e;
+        const e1=[lerp(A12[0],TOT[0],ease(sMid)), lerp(A12[1],TOT[1],ease(sMid))];
+        const e2=[lerp(B3[0],TOT[0],ease(sMid)), lerp(B3[1],TOT[1],ease(sMid))];
+        seg(c,v,A12,e1,C.dash); seg(c,v,B3,e2,C.dash);
+      }
+      arrow(c,ox,oy,fx,fy,C.f3c,4);
+      vlab(c,v,[0,0],F3e,`F₃ = ${fmtN(S.F3.m)} N`,C.f3c);
+      if(sTot>0){
+        const gx=ox+(tx-ox)*ease(sTot), gy=oy+(ty-oy)*ease(sTot);
+        arrow(c,ox,oy,gx,gy,'#b91c1c',4.5);
+        if(sTot>=1){
+          vlab(c,v,[0,0],TOT,`F总 = ${fmtN(Math.hypot(TOT[0],TOT[1]))} N`,'#b91c1c');
+          dot(c,tx,ty,4,'#b91c1c');
+        }
+      }
+      if(drag==='F3') dot(c,fx,fy,4,C.f3c,true);
+    }
+
+    // ---- 读数 ----
+    $('#n2f1').textContent = fmtN(S.F1.m)+' N';
+    $('#n2f2').textContent = fmtN(S.F2.m)+' N';
+    $('#n2th').textContent = Math.round(Math.abs(dth)/D2R)+'°';
+    $('#n2f12').textContent = built||build||seq||seqDone ? fmtN(R.m)+' N' : '—';
+    $('#n2a').textContent = built||build||seq||seqDone
+      ? Math.round(Math.abs(normPI(R.a-S.F1.a))/D2R)+'°' : '—';
+    const cellT=$('#cell2tot');
+    if(useF3){
+      cellT.style.display='';
+      const tot=Math.hypot(TOT[0],TOT[1]);
+      $('#n2ftot').textContent = (sTot>=1||seqDone) ? fmtN(tot)+' N' : '—';
+    } else cellT.style.display='none';
+  }
+
+  // ---- 拖拽 ----
+  function hitTest(mx,my){
+    const useF3=$('#c2f3').checked;
+    const cand=[['F1',vec(S.F1)],['F2',vec(S.F2)]];
+    if(useF3) cand.push(['F3',vec(S.F3)]);
+    let best=null, bd=20;
+    for(const [k,p] of cand){
+      const [sx,sy]=w2s(v,p[0],p[1]);
+      const d=Math.hypot(mx-sx,my-sy);
+      if(d<bd){ bd=d; best=k; }
+    }
+    return best;
+  }
+  return {
+    enter(){
+      build=null; seq=null; built=false; seqDone=false; drag=null;
+      $('#c2diag').checked=false; $('#c2lock').checked=false; $('#c2f3').checked=false;
+      $('#row2f3').style.display='none';
+      setGuide('拖动 F₁、F₂ 的箭头端点，摆出两个共点力——然后点「作图」');
+    },
+    draw,
+    _play(){ seq=null; seqDone=false; build={t0:now()}; },
+    _clear(){ built=false; build=null; seq=null; seqDone=false; },
+    _resetF3(){ seq=null; seqDone=false; },
+    _seq(){ build=null; built=true; seqDone=false; seq={t0:now()}; },
+    pd(mx,my){
+      if(build||seq){ // 动画中点击 = 快进
+        if(build){ build=null; built=true; }
+        if(seq){ seq=null; seqDone=true; built=true; }
+        return;
+      }
+      drag=hitTest(mx,my);
+      if(drag) viewHold=true;
+    },
+    pm(mx,my){
+      if(!drag) return;
+      const [wx,wy]=s2w(v,mx,my);
+      const key=drag, F=S[key==='F1'?'F1':key==='F2'?'F2':'F3'];
+      if($('#c2lock').checked && key!=='F3'){ F.a=Math.atan2(wy,wx); }
+      else{
+        F.a=Math.atan2(wy,wx);
+        F.m=clamp(Math.hypot(wx,wy),0.5,620);
+      }
+    },
+    up(){
+      viewHold=false;
+      if(drag){ // 吸附
+        const F=S[drag==='F1'?'F1':drag==='F2'?'F2':'F3'];
+        F.m=Math.round(F.m*10)/10;
+        F.a=Math.round(F.a/D2R)*D2R;
+      }
+      drag=null;
+    },
+  };
+})();
+
+// 阶段2 控件
+$('#b2build').addEventListener('click', ()=>{ stages[2]._play(); });
+$('#b2clear').addEventListener('click', ()=>{
+  stages[2]._clear();
+  setGuide('已清除。重新摆两个力，再点「作图」');
+});
+$('#c2diag').addEventListener('change', e=>{
+  if(e.target.checked) setGuide('另一条对角线 AB 连的不是 O 点——合力必须是与两分力共点的那条对角线');
+});
+$('#c2f3').addEventListener('change', e=>{
+  $('#row2f3').style.display = e.target.checked ? '' : 'none';
+  stages[2]._resetF3();
+  setGuide(e.target.checked
+    ? '三个以上的力：先合两个，再把合力与下一个合成，逐次进行'
+    : '已移除 F₃');
+});
+$('#b2seq').addEventListener('click', ()=>{ stages[2]._seq(); });
+
+/* ============================================================
+   阶段 3 · 三角形定则
+============================================================ */
+stages[3] = (()=>{
+  const v = makeView();
+  let sh2=null, shifted2=false, sh3=null, shifted3=false, drag=null;
+  const T2=2.6, T3=2.4;
+
+  function draw(c,t){
+    const A=vec(S.F1), B=vec(S.F2), Dv=[A[0]+B[0],A[1]+B[1]];
+    const useF3=$('#c3f3').checked, F3e=vec(S.F3);
+    const TOT=[Dv[0]+F3e[0],Dv[1]+F3e[1]];
+    const pts=[A,B,Dv];
+    if(useF3) pts.push(F3e,TOT);
+    fitView(v,pts);
+    drawGrid(c,v,niceStep(v.worldW),2);
+
+    const [ox,oy]=w2s(v,0,0);
+    const [ax,ay]=w2s(v,...A), [bx,by]=w2s(v,...B), [dx,dy]=w2s(v,...Dv);
+    dot(c,ox,oy,4.5,C.txt);
+    label(c,ox-15,oy-13,'O',C.txt,14,'bold');
+
+    // ---- F₂ 平移动画进度 ----
+    let p2=0, pf2=0;
+    if(sh2){
+      const e=(t-sh2.t0)/1000;
+      p2=ease(clamp(e/1.6,0,1));
+      pf2=ease(clamp((e-1.6)/0.8,0,1));
+      if(e>=T2){ sh2=null; shifted2=true; p2=1; pf2=1;
+        setGuide('F₂ 平移到了 F₁ 的末端：首尾相接，从 F₁ 始端 O 指向 F₂ 末端 D 的有向线段就是合力'); }
+    } else if(shifted2){ p2=1; pf2=1; }
+    const g2 = 1-p2;   // F₂ 原位虚影透明度
+
+    // ---- F₃ 平移动画进度 ----
+    let p3=0, pf3=0;
+    if(sh3){
+      const e=(t-sh3.t0)/1000;
+      p3=ease(clamp(e/1.5,0,1));
+      pf3=ease(clamp((e-1.5)/0.8,0,1));
+      if(e>=T3){ sh3=null; shifted3=true; p3=1; pf3=1;
+        setGuide('多边形法则：几个力依次首尾相接，合力从第一个力的始端指向最后一个力的末端'); }
+    } else if(shifted3){ p3=1; pf3=1; }
+    const g3 = 1-p3;
+
+    // ---- 平行四边形参照(淡) ----
+    c.save(); c.fillStyle='rgba(32,98,212,.04)'; c.strokeStyle=C.dash;
+    c.lineWidth=1.8; c.setLineDash([7,6]);
+    c.beginPath(); c.moveTo(ox,oy); c.lineTo(ax,ay); c.lineTo(dx,dy); c.lineTo(bx,by);
+    c.closePath(); c.fill(); c.stroke();
+    c.restore();
+
+    // ---- 三角形淡填充 ----
+    if(p2>0.55){
+      c.save(); c.globalAlpha=(p2-0.55)/0.45*0.08;
+      c.fillStyle=C.fr;
+      c.beginPath(); c.moveTo(ox,oy); c.lineTo(ax,ay); c.lineTo(dx,dy); c.closePath(); c.fill();
+      c.restore();
+    }
+
+    // ---- F₁(常显) ----
+    arrow(c,ox,oy,ax,ay,C.f1,4);
+    vlab(c,v,[0,0],A,`F₁ = ${fmtN(S.F1.m)} N`,C.f1);
+    dot(c,ax,ay,4,C.f1);
+    label(c,ax+(ax<ox?-18:18),ay+16,'A',C.sub,13.5,'bold');
+
+    // ---- F₂ 虚影(原位) ----
+    if(g2>0.02){
+      arrow(c,ox,oy,bx,by,C.f2,4,[7,6],g2*.85);
+      vlab(c,v,[0,0],B,`F₂ = ${fmtN(S.F2.m)} N`,C.f2,g2*.9);
+      label(c,bx+(bx<ox?-18:18),by-16,'B',C.sub,13.5,'bold');
+    }
+    // ---- F₂ 实体(平移中/到位) ----
+    if(p2>0.01){
+      const sx=lerp(ox,ax,p2), sy=lerp(oy,ay,p2);
+      const ex=lerp(bx,ax+(bx-ox),p2), ey=lerp(by,ay+(by-oy),p2);
+      arrow(c,sx,sy,ex,ey,C.f2,4,null,Math.min(1,p2*1.6));
+      if(p2>=1){
+        vlab(c,v,[0,0],Dv,`F₂ = ${fmtN(S.F2.m)} N`,C.f2);
+        // 首尾相接高亮(A 点下方,避开箭头与 F₁ 标签)
+        dot(c,ax,ay,4,C.f2,true);
+        label(c,ax+2, ay+42,'首尾相接',C.f2,14,'bold');
+      }
+      // 拖拽提示
+      if(drag==='F2'&&g2>0.5) dot(c,bx,by,4,C.f2,true);
+    }
+
+    // ---- 合力 O→D ----
+    const R=result12();
+    if(pf2>0){
+      const gx=ox+(dx-ox)*pf2, gy=oy+(dy-oy)*pf2;
+      arrow(c,ox,oy,gx,gy,C.fr,4.5);
+      if(pf2>=1){
+        label(c,(ox+dx)/2+40,(oy+dy)/2,`F = ${fmtN(R.m)} N`,C.fr,17,'bold');
+        dot(c,dx,dy,4,C.fr);
+        label(c,(w2s(v,...Dv))[0]+17,(w2s(v,...Dv))[1]+15,'D',C.sub,13.5,'bold');
+      }
+    }
+
+    // ---- θ 弧 ----
+    const dth=normPI(S.F2.a-S.F1.a);
+    if(g2>0.3){
+      const s=dth>=0?S.F1.a:S.F1.a+dth, e2=dth>=0?S.F1.a+dth:S.F1.a;
+      c.save(); c.globalAlpha=g2;
+      angleArc(c,v,0,0,s,e2,'#b0761d',`θ = ${Math.round(Math.abs(dth)/D2R)}°`,.62);
+      c.restore();
+    }
+
+    // ---- F₃(多边形) ----
+    if(useF3){
+      const [fx,fy]=w2s(v,...F3e), [tx,ty]=w2s(v,...TOT);
+      if(g3>0.02){
+        arrow(c,ox,oy,fx,fy,C.f3c,4,[7,6],g3*.85);
+        vlab(c,v,[0,0],F3e,`F₃ = ${fmtN(S.F3.m)} N`,C.f3c,g3*.9);
+      }
+      if(p3>0.01){
+        const sx=lerp(ox,dx,p3), sy=lerp(oy,dy,p3);
+        const ex=lerp(fx,dx+(fx-ox),p3), ey=lerp(fy,dy+(fy-oy),p3);
+        arrow(c,sx,sy,ex,ey,C.f3c,4,null,Math.min(1,p3*1.6));
+      }
+      if(pf3>0){
+        const gx=ox+(tx-ox)*pf3, gy=oy+(ty-oy)*pf3;
+        arrow(c,ox,oy,gx,gy,'#b91c1c',4.5);
+        if(pf3>=1){
+          vlab(c,v,[0,0],TOT,`F总 = ${fmtN(Math.hypot(TOT[0],TOT[1]))} N`,'#b91c1c');
+          dot(c,tx,ty,4,'#b91c1c');
+        }
+      }
+      if(drag==='F3') dot(c,fx,fy,4,C.f3c,true);
+    }
+
+    // ---- 常见错画辨析 ----
+    if($('#c3wrong').checked){
+      seg(c,v,A,B,'#c0392b',2.4,[9,6]);
+      const [mx,my]=w2s(v,(A[0]+B[0])/2,(A[1]+B[1])/2);
+      label(c,mx-14,my-30,'A→B = F₂ − F₁','#c0392b',14.5,'bold','right');
+      label(c,mx-14,my-9,'(是"差",不是"和"!)','#c0392b',12.5,'normal','right');
+    }
+
+    // ---- 读数 ----
+    $('#n3f1').textContent = fmtN(S.F1.m)+' N';
+    $('#n3f2').textContent = fmtN(S.F2.m)+' N';
+    $('#n3f').textContent  = (pf2>=1) ? fmtN(R.m)+' N' : '—';
+  }
+
+  function hitTest(mx,my){
+    const useF3=$('#c3f3').checked;
+    const A=vec(S.F1), B=vec(S.F2);
+    const cand=[['F1',A],['F2',B]];
+    if(useF3) cand.push(['F3',vec(S.F3)]);
+    let best=null, bd=20;
+    for(const [k,p] of cand){
+      const [sx,sy]=w2s(v,p[0],p[1]);
+      const d=Math.hypot(mx-sx,my-sy);
+      if(d<bd){ bd=d; best=k; }
+    }
+    return best;
+  }
+  return {
+    enter(){
+      sh2=null; shifted2=false; sh3=null; shifted3=false; drag=null;
+      $('#c3f3').checked=false; $('#c3wrong').checked=false;
+      $('#row3f3').style.display='none';
+      $('#b3shift').disabled=false;
+      setGuide('同一组力，换一种画法——点「平移 F₂」，把它搬到 F₁ 的末端');
+    },
+    draw,
+    _shift2(){ sh3=null; shifted3=false; sh2={t0:now()}; },
+    _reset(){ sh2=null; shifted2=false; sh3=null; shifted3=false; },
+    _reset3(){ sh3=null; shifted3=false; },
+    _shift3(){ if(!shifted2){ sh2=null; shifted2=true; } sh3={t0:now()}; },
+    pd(mx,my){
+      if(sh2||sh3){ if(sh2){sh2=null;shifted2=true;} if(sh3){sh3=null;shifted3=true;} return; }
+      drag=hitTest(mx,my);
+      if(drag) viewHold=true;
+    },
+    pm(mx,my){
+      if(!drag) return;
+      const [wx,wy]=s2w(v,mx,my);
+      const F=S[drag];
+      F.a=Math.atan2(wy,wx);
+      F.m=clamp(Math.hypot(wx,wy),0.5,620);
+    },
+    up(){
+      viewHold=false;
+      if(drag){
+        const F=S[drag];
+        F.m=Math.round(F.m*10)/10;
+        F.a=Math.round(F.a/D2R)*D2R;
+      }
+      drag=null;
+    },
+  };
+})();
+
+// 阶段3 控件
+$('#b3shift').addEventListener('click', ()=>{ stages[3]._shift2(); });
+$('#b3reset').addEventListener('click', ()=>{
+  stages[3]._reset();
+  setGuide('已还原。再点「平移 F₂」重新演示');
+});
+$('#c3f3').addEventListener('change', e=>{
+  $('#row3f3').style.display = e.target.checked ? '' : 'none';
+  stages[3]._reset3();
+  setGuide(e.target.checked
+    ? 'F₃ 出现在 O 点(可拖动)。点「平移 F₃」把它接到链条末端'
+    : '已移除 F₃');
+});
+$('#b3shift3').addEventListener('click', ()=>{ stages[3]._shift3(); });
+$('#c3wrong').addEventListener('change', e=>{
+  setGuide(e.target.checked
+    ? '两力仍从同一点出发，直接连两个箭头端点——得到的是 F₂−F₁，是"差"，不是"合"！'
+    : '回到正确画法');
+});
+
+/* ============================================================
+   阶段 4 · 合力与夹角
+============================================================ */
+stages[4] = (()=>{
+  const v = makeView();
+  let th=60, tw=null, drag=null, gLock=0;
+  const cv4=$('#cv4'), c4=cv4.getContext('2d');
+  const eq = ()=>$('#c4eq').checked;
+
+  function niceMax(x){ for(const s of [1,2,5,10,20,50,100,200,500,1000,2000]) if(s>=x) return s; return 5000; }
+  function setTh(x, silent){
+    th=clamp(Math.round(x),0,180);
+    if(!silent) tw=null;
+    S.F2.a=th*D2R;
+    $('#r4th').value=th; $('#v4th').textContent=th+'°';
+  }
+  function syncM(){
+    $('#r4m1').value=S.F1.m; $('#v4m1').textContent=fmtN(S.F1.m)+' N';
+    $('#r4m2').value=S.F2.m; $('#v4m2').textContent=fmtN(S.F2.m)+' N';
+  }
+  function guideFor(){
+    const same=Math.abs(S.F1.m-S.F2.m)<0.05;
+    if(same && Math.abs(th-120)<=2) return '两力等大、夹角 120°：合力恰好等于每个分力(F₁=F₂=F)';
+    if(same && th===60)  return '等大 60°：F = √3·F₁ ≈ 1.73 F₁';
+    if(same && th===90)  return '等大 90°：F = √2·F₁';
+    if(th<15)  return 'θ→0°:两力同向，F → F₁+F₂(最大值)';
+    if(th>165) return 'θ→180°:两力近乎反向，F → |F₁−F₂|(最小值)';
+    if(th>=75&&th<=105) return 'θ=90°:平行四边形变成矩形，F = √(F₁²+F₂²)，勾股定理直接算';
+    return '0°~180° 内：夹角 θ 越大，合力 F 越小';
+  }
+  function tweenTo(target){
+    tw={from:th,to:clamp(target,0,180),t0:now(),dur:900};
+  }
+
+  // ---- 控件(闭包内绑定) ----
+  $('#r4th').addEventListener('input', e=>{ setTh(+e.target.value); });
+  $('#r4m1').addEventListener('input', e=>{
+    S.F1.m=+e.target.value;
+    if(eq()) S.F2.m=S.F1.m;
+    syncM();
+  });
+  $('#r4m2').addEventListener('input', e=>{ S.F2.m=+e.target.value; syncM(); });
+  $('#c4eq').addEventListener('change', e=>{
+    $('#r4m2').disabled=e.target.checked;
+    if(e.target.checked){ S.F2.m=S.F1.m; syncM(); }
+  });
+  $$('.specials .btn').forEach(b=>b.addEventListener('click', ()=>tweenTo(+b.dataset.th)));
+  $('#b4exam').addEventListener('click', ()=>{
+    $('#c4eq').checked=true; $('#r4m2').disabled=true;
+    S.F1.m=S.F2.m=600; syncM();
+    tweenTo(120);
+    gLock=now()+6500;
+    setGuide('教材例题:岸边两人拉小船,F₁=F₂=600 N,夹角 120°——合力多大?方向呢?(等大菱形:F=2F₁cos60°)');
+  });
+  $('#b4trap').addEventListener('click', ()=>{
+    $('#c4eq').checked=false; $('#r4m2').disabled=false;
+    S.F1.m=10; S.F2.m=8; syncM();
+    tweenTo(170);
+    gLock=now()+6500;
+    setGuide('F₁=10 N、F₂=8 N、θ=170°——看读数:合力比两个分力都小!合力不一定大于分力');
+  });
+  // 曲线点击/拖动设 θ
+  {
+    let down=false;
+    const toTh=e=>{
+      const r=cv4.getBoundingClientRect();
+      const L=40, Rr=34;
+      return clamp((e.clientX-r.left-L)/(r.width-L-Rr)*180,0,180);
+    };
+    cv4.addEventListener('pointerdown',e=>{ down=true; cv4.setPointerCapture(e.pointerId); setTh(toTh(e)); });
+    cv4.addEventListener('pointermove',e=>{ if(down) setTh(toTh(e)); });
+    cv4.addEventListener('pointerup',()=>down=false);
+  }
+  // 键盘微调
+  window.addEventListener('keydown', e=>{
+    if(S.stage!==4) return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      tw=null;
+      setTh(th+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?10:1));
+      e.preventDefault();
+    }
+  });
+
+  function Fval(tdeg){
+    const m1=S.F1.m, m2=S.F2.m;
+    return Math.sqrt(m1*m1 + m2*m2 + 2*m1*m2*Math.cos(tdeg*D2R));
+  }
+
+  // ---- F-θ 曲线 ----
+  function drawCurve(){
+    const W=cv4.clientWidth, H=cv4.clientHeight;
+    if(W<10) return;
+    if(cv4.width!==Math.round(W*DPR)){ cv4.width=Math.round(W*DPR); cv4.height=Math.round(H*DPR); }
+    c4.setTransform(DPR,0,0,DPR,0,0);
+    c4.clearRect(0,0,W,H);
+    const L=40, Rr=34, T=8, B=20;
+    const ymax=niceMax(S.F1.m+S.F2.m);
+    const X=t=>L+(W-L-Rr)*t/180, Y=f=>H-B-(H-T-B)*f/ymax;
+    // 轴
+    c4.strokeStyle='#c8bfa9'; c4.lineWidth=1;
+    c4.beginPath(); c4.moveTo(L,T); c4.lineTo(L,H-B); c4.lineTo(W-Rr,H-B); c4.stroke();
+    c4.fillStyle=C.sub; c4.font='10.5px "Microsoft YaHei"'; c4.textAlign='center';
+    for(const t of [0,45,90,135,180]) c4.fillText(t+'°',X(t),H-7);
+    c4.textAlign='right'; c4.fillText(fmtN(ymax),L-4,T+8); c4.fillText('0',L-4,H-B+3);
+    // 分力参考线
+    for(const [m,col,nm] of [[S.F1.m,C.f1,'F₁'],[S.F2.m,C.f2,'F₂']]){
+      c4.save(); c4.setLineDash([5,4]); c4.strokeStyle=col; c4.globalAlpha=.55; c4.lineWidth=1.2;
+      c4.beginPath(); c4.moveTo(L,Y(m)); c4.lineTo(W-Rr,Y(m)); c4.stroke(); c4.restore();
+      c4.fillStyle=col; c4.textAlign='left'; c4.globalAlpha=.8;
+      c4.fillText(nm, W-Rr+3, Y(m)+3.5); c4.globalAlpha=1;
+    }
+    // 曲线
+    c4.strokeStyle='#b91c1c'; c4.lineWidth=2.2; c4.beginPath();
+    for(let t=0;t<=180;t+=2){
+      const y=Y(Fval(t)); t===0?c4.moveTo(X(t),y):c4.lineTo(X(t),y);
+    }
+    c4.stroke();
+    // 当前点
+    const cxp=X(th), cyp=Y(Fval(th));
+    c4.save(); c4.setLineDash([4,4]); c4.strokeStyle=C.fr; c4.globalAlpha=.5;
+    c4.beginPath(); c4.moveTo(cxp,T); c4.lineTo(cxp,H-B); c4.stroke(); c4.restore();
+    c4.fillStyle=C.fr; c4.beginPath(); c4.arc(cxp,cyp,4.5,0,7); c4.fill();
+    c4.fillStyle=C.txt; c4.textAlign=cxp>W-70?'right':'left';
+    c4.fillText(`F=${fmtN(Fval(th))} N`, cxp+(cxp>W-70?-8:8), cyp-8);
+  }
+
+  function draw(c,t){
+    if(tw){
+      const p=ease(clamp((t-tw.t0)/tw.dur,0,1));
+      setTh(lerp(tw.from,tw.to,p), true);
+      if(p>=1) tw=null;
+    }
+    S.F1.a=0;
+    const A=[S.F1.m,0];
+    const B=[S.F2.m*Math.cos(th*D2R), S.F2.m*Math.sin(th*D2R)];
+    const Dv=[A[0]+B[0],A[1]+B[1]];
+    fitView(v,[A,B,Dv]);
+    drawGrid(c,v,niceStep(v.worldW),2);
+
+    const [ox,oy]=w2s(v,0,0);
+    const [ax,ay]=w2s(v,...A), [bx,by]=w2s(v,...B), [dx,dy]=w2s(v,...Dv);
+    dot(c,ox,oy,4.5,C.txt);
+    label(c,ox-15,oy-13,'O',C.txt,14,'bold');
+    // 平行四边形虚边
+    c.save(); c.strokeStyle=C.dash; c.lineWidth=1.8; c.setLineDash([7,6]);
+    c.beginPath(); c.moveTo(ax,ay); c.lineTo(dx,dy); c.lineTo(bx,by); c.stroke(); c.restore();
+    // 分力
+    arrow(c,ox,oy,ax,ay,C.f1,4);
+    arrow(c,ox,oy,bx,by,C.f2,4);
+    vlab(c,v,[0,0],A,`F₁ = ${fmtN(S.F1.m)} N`,C.f1);
+    vlab(c,v,[0,0],B,`F₂ = ${fmtN(S.F2.m)} N`,C.f2);
+    if(drag==='F1') dot(c,ax,ay,4,C.f1,true);
+    if(drag==='F2') dot(c,bx,by,4,C.f2,true);
+    // θ 弧
+    if(th>1) angleArc(c,v,0,0,0,th*D2R,'#b0761d',`θ = ${th}°`,.62,30);
+    // 合力
+    const R=result12();
+    arrow(c,ox,oy,dx,dy,C.fr,4.5);
+    label(c,(ox+dx)/2+44,(oy+dy)/2+26,`F = ${fmtN(R.m)} N`,C.fr,17,'bold');
+    const al=R.a/D2R;   // 世界坐标系下的方向角(屏幕 y 翻转,不能直接用屏幕差值)
+    if(al>3 && al<th-3) angleArc(c,v,0,0,0,al*D2R,'#9a6fd0',`α = ${Math.round(al)}°`,1.55,52);
+
+    // ---- 面板读数 ----
+    $('#n4f').textContent = fmtN(R.m)+' N';
+    $('#n4a').textContent = Math.round(al)+'°';
+    $('#n4max').textContent = fmtN(S.F1.m+S.F2.m)+' N';
+    $('#n4min').textContent = fmtN(Math.abs(S.F1.m-S.F2.m))+' N';
+    const rh=$('#f4rh');
+    rh.style.display = Math.abs(S.F1.m-S.F2.m)<0.05 ? '' : 'none';
+    // 范围条
+    const lo=Math.abs(S.F1.m-S.F2.m), hi=S.F1.m+S.F2.m;
+    if(hi>0.01){
+      $('#rbBand').style.left  = (lo/hi*100)+'%';
+      $('#rbBand').style.width = ((hi-lo)/hi*100)+'%';
+      $('#rbPin').style.left   = (clamp(R.m/hi,0,1)*100)+'%';
+    }
+    $('#rbLo').textContent = '|F₁−F₂| = '+fmtN(lo)+' N';
+    $('#rbHi').textContent = 'F₁+F₂ = '+fmtN(hi)+' N';
+    // 引导语(预设锁定期间不覆盖)
+    if(now()>gLock) setGuide(guideFor());
+    drawCurve();
+  }
+
+  function hitTest(mx,my){
+    const A=[S.F1.m,0], B=[S.F2.m*Math.cos(th*D2R), S.F2.m*Math.sin(th*D2R)];
+    const cand=[['F1',A],['F2',B]];
+    let best=null, bd=20;
+    for(const [k,p] of cand){
+      const [sx,sy]=w2s(v,p[0],p[1]);
+      const d=Math.hypot(mx-sx,my-sy);
+      if(d<bd){ bd=d; best=k; }
+    }
+    return best;
+  }
+  return {
+    enter(){
+      S.F1.a=0;
+      if(eq()) S.F2.m=S.F1.m;   // 等大勾选时进入先同步一次
+      setTh(th, true); syncM();
+      $('#r4m2').disabled=eq();
+      gLock=0; tw=null; drag=null;
+      setGuide(guideFor());
+    },
+    draw,
+    pd(mx,my){ drag=hitTest(mx,my); if(drag) viewHold=true; },
+    pm(mx,my){
+      if(!drag) return;
+      const [wx,wy]=s2w(v,mx,my);
+      if(drag==='F1'){
+        S.F1.m=clamp(Math.hypot(wx,wy),5,620);
+        if(eq()) S.F2.m=S.F1.m;
+      }else{
+        th=clamp(Math.atan2(Math.max(wy,0),Math.max(wx,0.001))/D2R,0,180);
+        S.F2.a=th*D2R;
+        S.F2.m=clamp(Math.hypot(wx,wy),5,620);
+        if(eq()) S.F1.m=S.F2.m;
+        $('#r4th').value=Math.round(th); $('#v4th').textContent=Math.round(th)+'°';
+      }
+      syncM();
+    },
+    up(){
+      viewHold=false;
+      if(drag){
+        const snap=x=> x<100 ? Math.round(x*2)/2 : Math.round(x/5)*5;
+        S.F1.m=snap(S.F1.m); if(eq()) S.F2.m=S.F1.m; else S.F2.m=snap(S.F2.m);
+        th=Math.round(th); S.F2.a=th*D2R;
+        syncM();
+      }
+      drag=null;
+    },
+  };
+})();
+/* ================= 启动 ================= */
+$$('.stages button')[0].classList.add('on');
+$('#ps1').classList.add('on');
+S.stage = 1;
+stages[1].enter();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

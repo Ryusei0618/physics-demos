@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>验证力的平行四边形定则｜高中物理实验</title>
+<style>
+:root{color-scheme:light;--ink:#142721;--muted:#40574e;--green:#115b46;--deep:#123f33;--edge:#c6d5cd;--paper:#fffefa;--mint:#e6f1ea;--red:#aa221a;--red-dark:#722530;--warm:#f6eddb;--ochre:#80521b}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{background:#172922;font:21px/1.4 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:var(--ink)}
+#deck{position:absolute;left:50%;top:50%;width:1440px;height:810px;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center;background:#f0f5ef;padding:25px 40px 17px;display:grid;grid-template-rows:76px 55px 536px 70px;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center}header .kicker{font-size:17px;line-height:1.1;font-weight:700;letter-spacing:.16em;color:var(--green);margin:0 0 5px}h1{font-size:42px;letter-spacing:.025em;line-height:1.12;margin:0;font-weight:800}header .keys{font-size:17px;color:var(--muted);margin-right:19px;white-space:nowrap}header .tools{display:flex;align-items:center}
+button{font:inherit;line-height:1;color:inherit;background:#fff;border:1px solid var(--edge);border-radius:9px;min-height:46px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;font-weight:650;transition:background .14s,border-color .14s,color .14s}button:hover:not(:disabled){background:#e3efe7;border-color:#58947e}button:disabled{color:#53645c;background:#e9efe9;cursor:default}button:focus-visible{outline:3px solid #0875aa;outline-offset:3px}.icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:stretch}nav button{justify-content:flex-start;gap:10px;padding:0 13px;font-size:21px}nav b{display:grid;place-items:center;width:33px;height:32px;border-radius:6px;background:#e4eee6;color:var(--deep);font:700 18px/1 Consolas,monospace}nav [aria-current="step"]{background:var(--deep);color:white;border-color:var(--deep)}nav [aria-current="step"]:hover:not(:disabled){background:#174f3f;color:white}nav [aria-current="step"] b{background:#bfe3cb;color:#113c30}
+main{display:grid;grid-template-columns:922px 420px;gap:18px;min-height:0}figure,aside{background:var(--paper);border:1px solid var(--edge);border-radius:14px;margin:0;overflow:hidden}figure{display:grid;grid-template-rows:54px 480px}figcaption{display:flex;align-items:center;justify-content:space-between;padding:0 21px;border-bottom:1px solid var(--edge);background:#fff;font-weight:750;color:var(--deep);font-size:22px}figcaption small{font-size:17px;color:var(--muted);font-weight:600;letter-spacing:.04em}#scene{width:920px;height:480px;display:block}svg text{font-family:inherit}.sv{font-size:22px;font-weight:700;fill:var(--ink);dominant-baseline:middle}.sv-small{font-size:18px;font-weight:700;fill:var(--muted);dominant-baseline:middle}.sv-force{font-size:31px;font-weight:700;font-family:"Times New Roman",serif;font-style:italic;dominant-baseline:middle}.sv-point{font-size:28px;font-weight:700;font-family:"Times New Roman",serif;font-style:italic;dominant-baseline:middle}
+aside{padding:24px 25px 22px;display:flex;flex-direction:column;border-top:5px solid #72a990}.eyebrow{display:flex;align-items:center;justify-content:space-between;color:var(--green);font-size:18px;font-weight:750;letter-spacing:.06em}.eyebrow b{font:700 19px/1 Consolas,monospace;letter-spacing:.02em}h2{margin:9px 0 15px;font-weight:800;font-size:39px;line-height:1.18;letter-spacing:.015em}#action{min-height:80px;margin:0;font-size:25px;line-height:1.52;font-weight:650}#action strong{color:var(--green);font-weight:800}var{font-family:"Times New Roman",serif;font-weight:700}#detail{margin:10px 0 12px;min-height:98px;color:var(--ink)}.list{display:grid;gap:12px;font-size:21px;font-weight:600}.list div{border-bottom:1px solid #dfebe2;padding:0 0 8px}.readings{display:grid;grid-template-columns:1fr 1fr;gap:8px}.readings.one{grid-template-columns:1fr}.readings div{border:1px solid #c9dbce;border-radius:9px;background:#edf5ee;padding:7px 11px;color:var(--deep);line-height:1.2;font-size:19px;font-weight:650}.readings b{display:block;margin-top:5px;font:700 32px/1.05 Consolas,"Microsoft YaHei",monospace;white-space:nowrap;letter-spacing:-.055em}.readings b small{font-size:21px;letter-spacing:0}.detailNote{font-size:18px;margin:8px 0 0;color:var(--muted)}.guide{margin-top:auto;padding:13px 15px 14px;border:1px solid #b9d6c4;background:var(--mint);border-radius:9px;font-size:22px;line-height:1.38;font-weight:750}.guide small{display:block;margin-bottom:5px;color:var(--green);font-size:17px;font-weight:800;letter-spacing:.075em}.guide.warning{background:var(--warm);border-color:#e4cda6}.guide.warning small{color:#694013}
+footer{display:grid;grid-template-rows:5px 54px;gap:10px;align-items:stretch}.track{height:5px;border-radius:3px;overflow:hidden;background:#d1e1d5}.track i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:#347f61}.controlbar{display:flex;align-items:center;gap:10px}.controlbar button{font-size:19px;min-height:50px}#play{min-width:138px;background:var(--deep);border-color:var(--deep);color:white}#play:hover{background:#1c604c}#mode,#speed{min-width:115px}.rightcontrols{display:flex;gap:10px;margin-left:auto}#status{color:var(--muted);font-size:18px;font-weight:650;padding-left:7px;white-space:nowrap}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
+.record-value{font-size:27px;font-weight:750;fill:var(--deep);dominant-baseline:middle;text-anchor:middle;font-variant-numeric:tabular-nums}.vector-length{font:750 20px "Microsoft YaHei",sans-serif;font-style:normal}
+/* Optional lesson notes; same 16:9 projection scale as the experiment. */
+#lectureOpen{margin-right:10px;color:var(--deep);border-color:#8fb19d;background:var(--mint)}
+#lecture{position:fixed;inset:50% auto auto 50%;margin:0;width:1284px;height:730px;max-width:none;max-height:none;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center;overflow:hidden;padding:0;border:1px solid #8eb69d;border-radius:17px;background:#f0f5ef;color:var(--ink);box-shadow:0 12px 48px #11271f48}
+#lecture::backdrop{background:#122a23bb}
+.lecture-shell{height:100%;display:grid;grid-template-rows:auto 50px minmax(0,1fr) auto;gap:12px;padding:25px 34px 18px}
+.lecture-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:4px}
+.lecture-kicker{margin:0 0 4px;color:var(--green);font-size:18px;font-weight:750;letter-spacing:.06em}
+#lectureTitle{margin:0;font-size:40px;line-height:1.12;color:var(--deep)}
+#lectureClose{min-height:48px;color:var(--deep)}
+.lecture-switch{display:flex;gap:10px;align-items:stretch;border-bottom:1px solid #b4ccbd;padding-bottom:6px}
+.lecture-switch button{font-size:22px;min-height:100%;padding-inline:20px}
+.lecture-switch button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:white}
+.lecture-switch button[aria-pressed="true"]:hover{background:#1c604c;border-color:#1c604c}
+.lecture-page{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-height:0}
+.lecture-lead{padding:14px 20px;background:#dceee2;border:1px solid #b7d4c0;border-radius:11px}
+.lecture-lead h3{margin:0 0 5px;color:var(--deep);font-size:32px;line-height:1.2;font-weight:800}
+.lecture-lead p{margin:0;font-size:24px;line-height:1.4;font-weight:650}
+.lecture-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.lecture-cards article{border:1px solid var(--edge);border-radius:11px;background:var(--paper);padding:15px 20px;display:flex;flex-direction:column;justify-content:center}
+.lecture-cards h4{margin:0 0 5px;font-size:27px;line-height:1.25;color:var(--deep)}
+.lecture-cards h4 span{display:inline-block;margin-right:6px;font:750 20px/1 Consolas,monospace;color:var(--green);vertical-align:2px}
+.lecture-cards p{margin:0;font-size:24px;line-height:1.4}
+.lecture-callout{margin:0;display:flex;gap:15px;align-items:baseline;padding:11px 16px;border:1px solid #e2c797;border-radius:10px;background:var(--warm);font-size:23px;line-height:1.35}
+.lecture-callout strong{color:#694013;white-space:nowrap}
+.lecture-results{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.lecture-results dl{display:flex;gap:10px;margin:0}
+.lecture-results dl div{padding:6px 12px;text-align:center;min-width:126px;background:#fff;border:1px solid #afcbb9;border-radius:8px;font-weight:750;color:var(--deep)}
+.lecture-results dt{font-size:18px}.lecture-results dd{margin:2px 0 0;font:750 33px/1.05 Consolas,monospace;white-space:nowrap}
+.lecture-source{margin:0;color:var(--muted);font-size:17px;line-height:1.3}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deck">
+<header>
+  <div><p class="kicker">高中物理实验 · 力的合成</p><h1>验证力的平行四边形定则</h1></div>
+  <div class="tools"><span class="keys">← / → 切换步骤　空格 暂停 / 播放</span><button id="lectureOpen" type="button" aria-haspopup="dialog" aria-controls="lecture"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg>实验讲解</button><button id="full" type="button" aria-label="进入全屏"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>全屏</span></button></div>
+</header>
+<nav id="steps" aria-label="实验步骤"></nav>
+<main>
+  <figure><figcaption><span id="figureTitle">实验木板</span><small id="figureTag">装置俯视 · 示意</small></figcaption>
+    <svg id="scene" viewBox="0 0 920 480" role="img" aria-labelledby="description">
+    <title id="description">实验装置：图钉固定橡皮筋，两条细线分别连接测力计。</title>
+    <defs>
+      <pattern id="timber" width="68" height="24" patternUnits="userSpaceOnUse"><path d="M0 5H68M0 19H68" stroke="#c9ae84" stroke-opacity=".27"/></pattern>
+      <linearGradient id="case" x2="0" y2="1"><stop stop-color="#e9f5ec"/><stop offset="1" stop-color="#abd0bc"/></linearGradient>
+    </defs>
+    <g id="paper">
+      <rect width="920" height="480" fill="#eef3eb"/>
+      <rect x="22" y="10" width="876" height="454" rx="18" fill="#d1b285" stroke="#aa8b62" stroke-width="2"/>
+      <rect x="22" y="10" width="876" height="454" rx="18" fill="url(#timber)"/>
+      <rect x="49" y="23" width="822" height="428" rx="4" fill="#a99071" opacity=".38"/>
+      <rect x="46" y="20" width="822" height="428" rx="4" fill="#fffefa" stroke="#e0d6c4"/>
+      <path d="M46 56V20h38M829 448h39v-36" fill="none" stroke="#8dac9d" stroke-width="3"/>
+      <circle id="targetRing" cx="374" cy="230" r="16" fill="none" stroke="#168157" stroke-width="2.5" stroke-dasharray="4 4"/>
+      <path id="targetCross" d="M367 230h14m-7-7v14" stroke="#168157" stroke-width="2"/>
+      <g id="targetLabel"><rect x="351" y="255" width="46" height="35" rx="7" fill="#deeee4"/><text x="374" y="273" text-anchor="middle" class="sv-point" fill="#115b46">O</text></g>
+    </g>
+    <g id="lab">
+      <g id="rubber"><line id="rubberEdge" x1="129" y1="230" x2="235" y2="230" stroke="#8d4e2a" stroke-width="10" stroke-linecap="round"/><line id="rubberCore" x1="129" y1="230" x2="235" y2="230" stroke="#db985b" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="129" cy="230" r="11" fill="#2b433a"/><circle cx="127" cy="227" r="3.2" fill="#d7eedf"/>
+      <g id="arm1"></g><g id="arm2"></g><g id="arm3"></g>
+      <circle id="joint" cx="235" cy="230" r="7" fill="#17392f" stroke="#fffefa" stroke-width="2"/>
+      <text id="jointLabel" class="sv-point" x="237" y="199" text-anchor="middle" fill="#1e392f">B</text>
+      <g id="setupLabels">
+        <path d="M129 219v-55 M165 235l23 66h31 M300 195l-19-50h-36v-17 M458 111l66-51h70" fill="none" stroke="#648a7b" stroke-width="2"/>
+        <text x="129" y="149" class="sv" text-anchor="middle">固定点 <tspan font-style="italic">A</tspan></text>
+        <text x="226" y="303" class="sv">橡皮筋</text><text x="245" y="112" class="sv" text-anchor="middle">细线</text><text x="603" y="60" class="sv">弹簧测力计</text>
+        <text x="694" y="409" class="sv-small">白纸平铺在木板上</text>
+      </g>
+      <text id="anchorLabel" x="128" y="201" text-anchor="middle" class="sv-point" fill="#1e392f">A</text>
+      <g id="markNote"><path id="markLeader" d="M463 168H586l27 34h57" fill="none" stroke="#648a7b" stroke-width="2" stroke-dasharray="4 4"/><rect id="markBG" x="666" y="178" width="183" height="44" rx="8" fill="#e3f0e6"/><text id="markText" x="757" y="201" class="sv" text-anchor="middle">沿细线标方向</text></g>
+    </g>
+    <g id="drawing" hidden>
+      <g id="vecGuides"><line id="ray1"/><line id="ray2"/><line id="ray3"/></g><polygon id="poly" fill="#dcece1" opacity="0"/>
+      <g id="edge1"></g><g id="edge2"></g><g id="vector1"></g><g id="vector2"></g><g id="theory"></g><g id="measured"></g>
+      <g id="guideLabel"><rect x="689" y="87" width="153" height="40" rx="7" fill="#e1eee5"/><text x="765" y="109" text-anchor="middle" class="sv-small">平行辅助线</text><path id="parallelLeader" stroke="#668d7b" stroke-width="2" fill="none"/></g>
+      <g id="scale"><path id="scaleBar" fill="none" stroke="#2f5043" stroke-width="3"/><text id="scaleLabel" y="403" text-anchor="middle" class="sv">1 cm = 1 N</text></g>
+      <g id="compareNote"><rect x="638" y="364" width="204" height="41" rx="8" fill="#f5e9dc"/><text x="740" y="385" text-anchor="middle" class="sv-small">等长，方向略有偏差</text></g>
+    </g>
+    <g id="paperMarks"><circle id="drawOrigin" r="6" fill="#203e34" opacity="0"/></g>
+    <g id="paperRecord" hidden>
+       <rect id="recordBg" x="73" y="43" width="398" height="83" rx="10" fill="#edf5ee" stroke="#afcbb9"/>
+       <text x="92" y="66" class="sv-small">纸上记录 · 模拟读数</text>
+     </g>
+     </svg>
+   </figure>
+  <aside aria-labelledby="stepTitle"><div class="eyebrow"><span id="category"></span><b id="count"></b></div><h2 id="stepTitle"></h2><p id="action"></p><div id="detail"></div><section class="guide" id="guide"><small id="guideLabelText"></small><span id="guidance"></span></section></aside>
+</main>
+<footer aria-label="演示控制">
+  <div class="track" aria-hidden="true"><i id="fill"></i></div>
+  <div class="controlbar">
+    <button id="prev" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>上一步</button>
+    <button id="play" type="button"></button>
+    <button id="next" type="button">下一步<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="replay" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6m-6 0a8 8 0 1 1 3 7"/></svg>重播本步</button>
+    <span id="status"></span>
+    <div class="rightcontrols"><button id="speed" type="button" aria-pressed="false">速度 1×</button><button id="mode" type="button" aria-pressed="false">自动连播</button></div>
+  </div>
+</footer>
+<noscript>此演示需要浏览器启用 JavaScript。</noscript>
+</div>
+<dialog id="lecture" aria-labelledby="lectureTitle" aria-describedby="lectureSubtitle">
+  <div class="lecture-shell">
+    <div class="lecture-head">
+      <div><p id="lectureSubtitle" class="lecture-kicker">高中物理实验 · 验证力的平行四边形定则</p><h2 id="lectureTitle">实验讲解</h2></div>
+      <button id="lectureClose" type="button" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>返回演示</button>
+    </div>
+    <div class="lecture-switch" role="group" aria-label="选择讲解内容">
+      <button id="lectureTips" type="button" aria-controls="lectureTipsPage" aria-pressed="true">讲解注意事项</button>
+      <button id="lectureErrors" type="button" aria-controls="lectureErrorsPage" aria-pressed="false">误差分析</button>
+    </div>
+    <section id="lectureTipsPage" class="lecture-page" aria-labelledby="lectureTipsTitle">
+      <div class="lecture-lead">
+        <h3 id="lectureTipsTitle">为什么两次都要拉到同一个 <var>O</var> 点？</h3>
+        <p>固定点不变，结点回到原位，橡皮筋的伸长量和方向才相同。这就是「等效替代」。</p>
+      </div>
+      <div class="lecture-cards">
+        <article><h4><span>01</span> 调零后，沿轴线拉</h4><p>测力计水平调零；拉力沿测力计轴线，细线与纸面平行。不超量程，不把橡皮筋拉得过长。</p></article>
+        <article><h4><span>02</span> 稳住结点，正视读数</h4><p>结点和指针稳定后，视线正对刻度。单拉回到原来的 <var>O</var> 点，不是拉到相同读数。</p></article>
+        <article><h4><span>03</span> 点记方向，两点拉开</h4><p>沿每根细线在纸上标两个相隔较远的点，撤去细线后再连线。两分力夹角不要求是 90°。</p></article>
+        <article><h4><span>04</span> 同起点、同标度，再作图</h4><p>从 <var>O</var> 点先画出三个测得的力。只用 <var>F</var>₁、<var>F</var>₂ 作平行四边形；单拉 <var>F</var>′ 留作对照。</p></article>
+      </div>
+      <p class="lecture-callout"><strong>易错提醒</strong> 不要拿单拉力 <var>F</var>′ 的箭头端当作平行四边形的顶点，否则就失去了独立对照。</p>
+    </section>
+    <section id="lectureErrorsPage" class="lecture-page lecture-errors" aria-labelledby="lectureErrorsTitle" hidden>
+      <div class="lecture-lead lecture-results">
+        <div><h3 id="lectureErrorsTitle">等长，不等于两个力完全相同</h3><p>模拟数据：作图 <var>F</var> 与单拉 <var>F</var>′ 要同时比较大小和方向。</p></div>
+        <dl><div><dt>大小差</dt><dd id="lectureDeltaN"></dd></div><div><dt>方向差</dt><dd id="lectureDeltaDeg"></dd></div></dl>
+      </div>
+      <div class="lecture-cards">
+        <article><h4><span>01</span> 结点没回到原位</h4><p>两次拉伸效果不同，不能直接比较。先固定白纸，再确认单拉时结点稳定在原 <var>O</var> 点。</p></article>
+        <article><h4><span>02</span> 测力计读数有偏差</h4><p>没调零、斜视或未稳就读，会使箭头画得偏长或偏短。调零后要等指针稳定并正视读数。</p></article>
+        <article><h4><span>03</span> 方向点不准或太近</h4><p>两点越近，同样的标点偏差越容易把方向画偏。沿绷紧的细线取相隔较远的两点。</p></article>
+        <article><h4><span>04</span> 标度不一或辅助线不平行</h4><p>都可能让对角线的长度或方向偏离。统一标度，用细笔、刻度尺和三角板作图。</p></article>
+      </div>
+      <p class="lecture-callout"><strong>怎样下结论</strong> 模拟偏差不是实验容差。实测应结合测量和作图精度判断，并改变拉力大小或夹角，多做几组。</p>
+    </section>
+    <p class="lecture-source">实验依据：鲁科版《物理》必修第一册（2019年版）第4章第1节，第98–99页</p>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ns = 'http://www.w3.org/2000/svg';
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+const state = {step:0,t:0,speed:1,auto:false,playing:false,raf:null,timer:null,last:null};
+const pad = n => String(n).padStart(2,'0');
+const clamp = n => Math.min(1,Math.max(0,n));
+const lerp = (a,b,p) => a+(b-a)*p;
+const ease = p => p*p*(3-2*p);
+const part = (t,a,b) => ease(clamp((t-a)/(b-a)));
+const rad = a => a*Math.PI/180;
+const V = (length,angle) => [length*Math.cos(rad(angle)),length*Math.sin(rad(angle))];
+const add = (a,b) => [a[0]+b[0],a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const times = (a,s) => [a[0]*s,a[1]*s];
+const length = a => Math.hypot(...a);
+const eq = (a,b) => Math.abs(a-b)<1e-8;
+const O=[374,230], A=[129,230], B=[235,230];
+const CM_PER_N=1, UNITS_PER_CM=77, SCALE=CM_PER_N*UNITS_PER_CM, TICK_N=1;
+// A 3–4–5 example with a small simulated direction error in the comparison.
+const theta=Math.atan2(3,4)*180/Math.PI, simulatedAngleError=3.5;
+const f1={n:4,angle:simulatedAngleError-theta,label:'F₁'},
+      f2={n:3,angle:simulatedAngleError-theta+90,label:'F₂'},
+      fRead={n:5,angle:0,label:'F′'};
+const DUAL_READ=2.98, SINGLE_READ=3.75;
+// Marks use paper coordinates, never the moving ends of the spring scales.
+const samples=[f1,f2,fRead];
+const markDistances=[49,86];
+const markPoints=samples.map(({angle})=>markDistances.map(distance=>add(O,V(distance,angle))));
+const v1=V(SCALE*f1.n,f1.angle),v2=V(SCALE*f2.n,f2.angle),vr=V(SCALE*fRead.n,fRead.angle);
+const vSum=add(v1,v2), P=add(O,v1), Q=add(O,v2), R=add(O,vSum), M=add(O,vr);
+const nSum=length(vSum)/SCALE, angleDiff=Math.abs(Math.atan2(vSum[1],vSum[0])*180/Math.PI-fRead.angle);
+const force1='<var>F</var>₁',force2='<var>F</var>₂',pred='<var>F</var>',obs='<var>F</var>′';
+const list=(...items)=>`<div class="list">${items.map(v=>`<div>${v}</div>`).join('')}</div>`;
+const fmt = n => String(Number(n.toFixed(2)));
+const cm = n => `${fmt(n*CM_PER_N)} cm`;
+const cards=(...items)=>`<div class="readings${items.length===1?' one':''}">${items.map(([label,val])=>`<div>${label}<b>${fmt(val)} <small>N</small></b></div>`).join('')}</div>`;
+const steps=[
+ {short:'安装调零',title:'安装与调零',phase:'准备器材',fig:'搭建实验装置',tag:'装置俯视 · 示意',time:3.6,hold:4.2,
+ action:'把橡皮筋的一端固定在 <var>A</var> 点，另一端在 <var>B</var> 点系上两根细线。',detail:list('两根细线各接一只弹簧测力计','测力计水平放置，不受拉时调零'),key:'操作提醒',tip:'白纸固定在水平木板上；橡皮筋不要拉得过长。',warning:true,
+ desc:'水平木板上铺有白纸。图钉把橡皮筋固定在 A 点，另一端结点 B 连着两根细线和两只弹簧测力计。'},
+ {short:'双计拉伸',title:'两只测力计拉伸',phase:'第一次测量',fig:'两股拉力共同作用',tag:'装置俯视 · 双拉',time:5.3,hold:4.8,
+ action:'沿木板平面向不同方向慢慢拉。结点稳定后，标出位置 <strong><var>O</var></strong>。',detail:list('等结点与指针都稳定，再读数'),key:'记录什么',tip:'记下两只测力计的示数，并沿每根细线标点，记录两个拉力的方向。',
+ desc:'两只测力计在水平木板内将结点 B 拉到 O 点。稳定后标记 O 点、两根细线的方向并记录两只测力计的示数。'},
+ {short:'单计复位',title:'一只测力计再拉',phase:'第二次测量',fig:'只用一个力，重现同一位置',tag:'装置俯视 · 单拉',time:5.2,hold:5.3,
+ action:'松开两只，再用一只测力计把结点拉回<strong>原来的 <var>O</var> 点</strong>。',detail:list('双拉的读数和方向点留在原纸上','单拉稳定后，再添一组记录'),key:'等效替代',tip:'同一个 <var>O</var> 点，橡皮筋的形变相同。再记下单拉的大小和方向。',
+ desc:'松开两只测力计后，结点退回。只用一只测力计将结点拉回原来标记的 O 点，再记录示数和细线方向。'},
+ {short:'画三个力',title:'从 O 点画三个力',phase:'作图 · 测得的力',fig:'把三组测量结果画在同一张纸上',tag:'作图纸 · 同一标度',time:5.1,hold:4.7,
+ action:`从 <var>O</var> 点沿各自的方向点，依次画出 ${force1}、${force2} 和 ${obs}。`,detail:list(`双拉 ${force1}：${f1.n} N → ${cm(f1.n)}`,`双拉 ${force2}：${f2.n} N → ${cm(f2.n)}`,`单拉 ${obs}：${fRead.n} N → ${cm(fRead.n)}`),key:'作图标度',tip:'1 cm 表示 1 N；每厘米一格，按读数数格画箭头。',
+ desc:'保留纸上的读数、O 点和三组方向点。按 1 厘米表示 1 牛，从 O 点依次画出两个分力 F₁、F₂ 和单拉力 F′，此步不画对角线。'},
+ {short:'作图求 F',title:'作平行四边形',phase:'作图 · 画对角线',fig:'用两个分力作邻边',tag:'作图纸 · 图解合力',time:4.4,hold:4.9,
+ action:'过每个分力的箭头端，作另一分力的平行线，两线相交。',detail:list(`从 <var>O</var> 指向交点画对角线 ${pred}`,'对角线的长度和方向给出作图结果'),key:'只用两个分力作图',tip:`单拉力 ${obs} 留在图上，不参与作平行四边形，留作对照。`,
+ desc:'三个测得的力保留在纸上。只从两个分力的箭头端分别画平行于另一个分力的虚线，从 O 到交点画对角线 F。'},
+ {short:'对比验证',title:'比较大小和方向',phase:'分析与结论',fig:'在同一图上比较 F 与 F′',tag:'作图纸 · 叠图对比',time:1.45,hold:6.8,
+ action:`实线 ${pred} 与虚线 ${obs}，先比箭头长度，再比箭头方向。`,detail:cards([`作图 ${pred} · 实线`,nSum],[`实测 ${obs} · 虚线`,fRead.n])+`<p class="detailNote">大小相同，方向相差约 ${fmt(angleDiff)}°</p>`,key:'实验结论',tip:'两者在实验误差允许范围内近似一致。可改变两拉力的大小或夹角，多做几组。',
+ desc:'比较纸上已有的作图合力 F 和单拉力 F′：二者箭头等长，方向略有偏差。此步不再作图。'}
+];
+function attr(el,values){Object.entries(values).forEach(([key,value])=>el.setAttribute(key,value));}
+function elem(tag,values,host){const el=document.createElementNS(ns,tag);attr(el,values);if(host)host.append(el);return el;}
+function line(el,a,b){attr(el,{x1:a[0],y1:a[1],x2:b[0],y2:b[1]});}
+function setPos(el,a){attr(el,{cx:a[0],cy:a[1]});}
+function show(el,opacity){el.setAttribute('opacity',opacity);}
+const springPointer = n => 39+n*20;
+function arm(id,index){
+ const root=$(id);
+ elem('line',{x1:0,y1:0,x2:94,y2:0,stroke:'#354e45','stroke-width':3.5,'stroke-linecap':'round'},root);
+ const meter=elem('g',{transform:'translate(94 0) scale(.68)'},root);
+ elem('path',{d:'M0 0c0-9 15-9 15 0H24M208 0h7',stroke:'#355d50','stroke-width':3,fill:'none'},meter);
+ elem('circle',{cx:224,cy:0,r:9,fill:'#fffefa',stroke:'#2f5d4e','stroke-width':3},meter);
+ elem('rect',{x:22,y:-20,width:186,height:40,rx:8,fill:'url(#case)',stroke:'#336653','stroke-width':2},meter);
+ elem('rect',{x:34,y:-13,width:113,height:26,rx:4,fill:'#fbfdf8',stroke:'#8ba99a'},meter);
+ for(let i=0;i<=50;i++){
+  const x=springPointer(i/10);
+  elem('line',{x1:x,y1:-9,x2:x,y2:i%10===0?5:i%5===0?0:-4,stroke:i%5===0?'#315247':'#7d9a90','stroke-width':i%10===0?1.45:.75},meter);
+ }
+ const pointer=elem('path',{fill:'#ab2116'},meter);
+ const display=elem('text',{x:176.5,y:1,'text-anchor':'middle','dominant-baseline':'middle',fill:'#153e32','font-size':13,'font-family':'Consolas,monospace','font-weight':700},meter);
+ display.textContent='0–5 N';
+ const name=elem('text',{class:'sv-force',fill:'#174b38',opacity:0},$('lab'));
+ name.textContent=samples[index].label;
+ return {root,pointer,name};
+}
+const arms=['arm1','arm2','arm3'].map(arm);
+function paintArm(index,point,angle,n,opacity){
+ const a=arms[index];show(a.root,opacity);show(a.name,opacity*(state.step===0?0:1));
+ if(opacity===0)return;
+ attr(a.root,{transform:`translate(${point[0]} ${point[1]}) rotate(${angle})`});
+ const x=springPointer(n);
+ attr(a.pointer,{d:`M${x} 1l-4 9h8z`});
+ const [lx,ly]=add(add(point,V(94+.68*218,angle)),[26,index===1?-5:0]);
+ attr(a.name,{x:lx,y:ly});
+
+
+}
+const paperDots=markPoints.map((points,i)=>{
+ const g=elem('g',{id:`direction${i+1}`,opacity:0},$('paperMarks'));
+ const dots=points.map(([cx,cy])=>elem('circle',{cx,cy,r:5},g));
+ return {g,dots};
+});
+setPos($('drawOrigin'),O);
+const recordValues=samples.map(({n,label},i)=>{
+ const box=$('paperRecord'), x=151+i*124;
+ const text=elem('text',{id:`recordValue${i+1}`,x,y:101,class:'record-value'},box);
+ text.textContent=`${label} = ${fmt(n)} N`;
+ if(i>0)elem('path',{d:`M${x-62} 87v28`,stroke:'#afcbb9', 'data-divider':i},box);
+ return text;
+});
+function recordFrame(t,s){
+ const count=s===0?0:s===1?(t>=DUAL_READ?2:0):s===2?(t>=SINGLE_READ?3:2):3;
+ $('paperRecord').toggleAttribute('hidden',count===0);
+ $('recordBg').setAttribute('width',count===2?274:398);
+ recordValues.forEach((el,i)=>el.toggleAttribute('hidden',i>=count));
+ $('paperRecord').querySelectorAll('[data-divider]').forEach(el=>el.toggleAttribute('hidden',+el.dataset.divider>=count));
+}
+function paperFrame(t,s){
+ recordFrame(t,s);
+ const o=s===0?0:s===1?part(t,2.48,2.93):1;
+ ['targetRing','targetCross','targetLabel'].forEach(id=>show($(id),o));
+ show($('drawOrigin'),s>=3?1:0);
+ const alphas=s===0?[0,0,0]:s===1?[part(t,3.35,3.78),part(t,3.8,4.25),0]:s===2?[1,1,part(t,4.25,4.65)]:[1,1,1];
+ paperDots.forEach(({g,dots},i)=>{
+   show(g,alphas[i]);
+   dots.forEach(d=>attr(d,s>=3
+    ?{fill:'none',stroke:'#216748','stroke-width':2.5,r:6}
+    :{fill:'#216748',stroke:'#fffefa','stroke-width':1.5,r:5}));
+ });
+ return o;
+}
+function labFrame(t,s,o){
+ let p,point,loading=0,notes=0;
+ if(s===0){
+   point=B; const setup=part(t,.25,1.6);
+   paintArm(0,point,lerp(-24,-28,setup),0,1);paintArm(1,point,lerp(24,30,setup),0,1);paintArm(2,point,0,0,0);
+ }else if(s===1){
+   p=part(t,.25,2.35);point=[lerp(B[0],O[0],p),B[1]];loading=p;
+   notes=part(t,4.17,4.62);
+   paintArm(0,point,lerp(-28,f1.angle,p),f1.n*p,1);
+   paintArm(1,point,lerp(30,f2.angle,p),f2.n*p,1);paintArm(2,point,0,0,0);
+ }else{
+   const back=1-part(t,.24,1.47),single=part(t,2.02,3.56),swap=part(t,1.48,1.98);
+   loading=t<2.02?back:single;point=[lerp(B[0],O[0],loading),B[1]];notes=part(t,4.55,5.05);
+   const fading=1-swap;
+   paintArm(0,point,lerp(-28,f1.angle,back),f1.n*back,fading);
+   paintArm(1,point,lerp(30,f2.angle,back),f2.n*back,fading);
+   paintArm(2,point,0,fRead.n*single,swap);
+ }
+ ['rubberEdge','rubberCore'].forEach(id=>attr($(id),{x2:point[0],y2:point[1],'stroke-width':id==='rubberEdge'?lerp(10,7,loading):lerp(5,3.5,loading)}));
+ setPos($('joint'),point); attr($('jointLabel'),{x:point[0],y:point[1]-32});show($('jointLabel'),1-o*part(point[0],335,365));
+ show($('setupLabels'),s===0?1:0);show($('anchorLabel'),s===0?0:1);
+ show($('markNote'),notes);
+ if(s===2){attr($('markNote'),{transform:'translate(0 119)'});attr($('markLeader'),{d:`M${markPoints[2][1][0]} ${markPoints[2][1][1]-119}V201H667`});}
+ else{attr($('markNote'),{transform:'translate(0 0)'});attr($('markLeader'),{d:`M${markPoints[0][1].join(' ')}l22 27H667`});}
+}
+const arrowColor='#aa221a', measuredColor='#722530';
+function makeVector(id,color,lab,d,dash,side){
+ const g=$(id), span=length(d), unit=times(d,1/span), normal=times([-unit[1],unit[0]],side);
+ const shaft=elem('line',{stroke:color,'stroke-width':5.5,'stroke-linecap':'round',...(dash?{'stroke-dasharray':'11 8'}:{})},g);
+ const tip=elem('polygon',{fill:color},g);
+ const text=elem('text',{class:'sv-force',fill:color},g);text.textContent=lab;
+  const measure=elem('tspan',{class:'vector-length',dx:7},text);measure.textContent=cm(span/SCALE);
+ const ticks=[];
+ for(let n=TICK_N;n*SCALE<span-1e-8;n+=TICK_N){
+   const distance=n*SCALE, point=add(O,times(unit,distance));
+   const group=elem('g',{'data-newtons':n,opacity:0},g);
+   const tick=elem('line',{stroke:color,'stroke-width':2.5},group);
+   line(tick,point,add(point,times(normal,13)));
+   const [x,y]=add(point,times(normal,dash?27:25));
+   const label=elem('text',{x,y,fill:color,'font-size':18,'font-weight':750,'dominant-baseline':'middle','text-anchor':'middle'},group);
+   label.textContent=n;
+   ticks.push({group,distance});
+ }
+ return {g,shaft,tip,text,ticks};
+}
+const paint1=makeVector('vector1',arrowColor,'F₁',v1,false,-1),paint2=makeVector('vector2',arrowColor,'F₂',v2,false,1),paintF=makeVector('theory',arrowColor,'F',vSum,false,1),paintR=makeVector('measured',measuredColor,'F′',vr,true,-1);
+const edge=(id)=>elem('line',{stroke:'#426b5b','stroke-width':3.2,'stroke-dasharray':'10 7','stroke-linecap':'round'},$(id));
+const ep=edge('edge1'),eq2=edge('edge2');
+function vector(v,a,d,p,offset){
+ show(v.g,p>0?1:0);if(p<=0)return;
+ const l=length(d);const unit=times(d,1/l),k=times([-unit[1],unit[0]],Math.min(8,l*p*.24));
+ const end=add(a,times(d,p)),base=sub(end,times(unit,Math.min(20,l*p*.65)));
+ line(v.shaft,a,add(base,times(unit,3)));
+ attr(v.tip,{points:[end,add(base,k),sub(base,k)].map(point=>point.join(',')).join(' ')});
+ v.ticks.forEach(({group,distance})=>show(group,part(l*p,distance,Math.min(distance+16,l))));
+ const tx=add(add(a,d),offset);attr(v.text,{x:tx[0],y:tx[1]});show(v.text,part(p,.76,1));
+}
+function edgeFrame(el,a,b,p){line(el,a,add(a,times(sub(b,a),p)));show(el,p>0?1:0);}
+function initDrawing(){
+ const rays=[$('ray1'),$('ray2'),$('ray3')];[v1,v2,vr].forEach((v,i)=>{line(rays[i],O,add(O,v));attr(rays[i],{stroke:'#6e8a7e','stroke-width':2,'stroke-dasharray':'4 7'});});
+ attr($('poly'),{points:[O,P,R,Q].map(p=>p.join(',')).join(' ')});
+ const mid=add(P,times(sub(R,P),.55));
+ attr($('parallelLeader'),{d:`M738 127L${mid.join(' ')}`});
+ const x=96, y=373;
+ attr($('scaleBar'),{d:`M${x} ${y-8}v16m0-8h${SCALE}m0-8v16`});
+ attr($('scaleLabel'),{x:x+SCALE/2});$('scaleLabel').textContent=`${CM_PER_N} cm = 1 N`;
+}
+function drawingFrame(t,s){
+ const measured=s===3?part(t,3.43,4.73):1;
+ const first=s===3?part(t,.62,1.74):1,second=s===3?part(t,1.95,3.22):1;
+ show($('vecGuides'),s===3?part(t,.24,.60)*(1-part(t,4.74,5.04))*.75:0);
+ vector(paint1,O,v1,first,[16,6]);vector(paint2,O,v2,second,[16,0]);
+ const p1=s===3?0:s===4?part(t,.28,1.45):1, p2=s===3?0:s===4?part(t,1.5,2.65):1;
+ edgeFrame(ep,P,R,p1);edgeFrame(eq2,Q,R,p2);
+ show($('poly'),s===3?0:s===4?part(t,2.45,2.95)*.55:.38);
+ show($('guideLabel'),s===4?part(t,2.24,2.73):0);
+ vector(paintF,O,vSum,s===3?0:s===4?part(t,2.75,3.88):1,[15,9]);
+ vector(paintR,O,vr,measured,[15,-10]);
+ show($('compareNote'),s===5?part(t,.42,1.18):0);
+ if(s===5)$('detail').style.visibility=t>=.42?'visible':'hidden';
+}
+const playSVG='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg>';
+const pauseSVG='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>';
+const end = () => steps[state.step].time;
+const stageLength = () => end()+(state.auto?steps[state.step].hold:0);
+function controlText(){
+ const playing=state.playing,done=state.t>=end();
+ const label=playing?'暂停':done?'播放本步':state.t>0?'继续':'播放本步';
+ $('play').innerHTML=(playing?pauseSVG:playSVG)+'<span>'+label+'</span>';
+ $('status').textContent=playing?(state.auto?'连续播放中':'本步播放中'):done?(state.step===steps.length-1?'演示结束':'本步已完成'):state.t>0?'已暂停':'教师逐步讲解';
+ $('prev').disabled=state.step===0;$('next').disabled=state.step===steps.length-1;
+ $('mode').setAttribute('aria-pressed',state.auto);$('mode').textContent=state.auto?'退出连播':'自动连播';
+ $('speed').textContent=state.speed===1?'速度 1×':'慢放 0.6×';$('speed').setAttribute('aria-pressed',state.speed!==1);
+}
+function content(){
+ const s=steps[state.step];
+ $('figureTitle').textContent=s.fig;$('figureTag').textContent=s.tag;$('description').textContent=s.desc;
+ $('stepTitle').textContent=s.title;$('category').textContent=s.phase;$('count').textContent=pad(state.step+1)+' / '+pad(steps.length);
+ $('action').innerHTML=s.action;$('detail').innerHTML=s.detail;$('detail').style.visibility='';$('guideLabelText').textContent=s.key;$('guidance').innerHTML=s.tip;$('guide').classList.toggle('warning',!!s.warning);
+ Array.from($('steps').children).forEach((b,i)=>{if(i===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+ $('lab').toggleAttribute('hidden',state.step>=3);$('drawing').toggleAttribute('hidden',state.step<3);
+}
+function render(){
+ const t=media.matches?end():Math.min(state.t,end());
+ const o=paperFrame(t,state.step);
+ if(state.step<3)labFrame(t,state.step,o);else drawingFrame(t,state.step);
+ $('fill').style.transform=`scaleX(${clamp(state.t/stageLength())})`;
+}
+function cancelFrame(){if(state.raf!==null)cancelAnimationFrame(state.raf);if(state.timer!==null)clearTimeout(state.timer);state.raf=null;state.timer=null;}
+function queueFrame(){const run=()=>{cancelFrame();tick(performance.now());};state.raf=requestAnimationFrame(run);state.timer=setTimeout(run,80);}
+function stop(){state.playing=false;state.last=null;cancelFrame();}
+function tick(now){
+ if(!state.playing)return;
+ if(state.last!==null)state.t+=Math.max(0,(now-state.last)/1000)*state.speed;
+ state.last=now;
+ if(state.t>=stageLength()){
+   state.t=stageLength();render();
+   if(state.auto && state.step<steps.length-1){state.step++;state.t=media.matches?end():0;content();controlText();render();}
+   else{state.auto=false;state.t=end();stop();controlText();render();return;}
+ }else render();
+ queueFrame();
+}
+function start(){
+ if(media.matches&&!state.auto){state.t=end();stop();render();controlText();return;}
+ if(state.playing)return;
+ state.playing=true;state.last=performance.now();queueFrame();controlText();
+}
+function go(i,play=true){
+ if(i<0 || i>=steps.length)return;
+ stop();state.step=i;state.t=media.matches?end():0;content();render();controlText();if(play)start();
+}
+function handlePlay(){
+ if(state.playing){stop();controlText();return;}
+ if(!state.auto&&state.t>=end())go(state.step);else start();
+}
+function replay(){go(state.step);}
+function setMode(){
+ if(state.auto){state.auto=false;stop();state.t=Math.min(end(),state.t);render();controlText();return;}
+ state.auto=true;
+ if(state.step===steps.length-1 && state.t>=end())go(0);
+ else {if(media.matches)state.t=end();start();render();}
+}
+const fullEl=() => document.fullscreenElement || document.webkitFullscreenElement;
+async function full(){
+ try{
+  if(fullEl()){const exit=document.exitFullscreen||document.webkitExitFullscreen;if(!exit)throw Error();await exit.call(document);}
+  else{const el=document.documentElement,enter=el.requestFullscreen||el.webkitRequestFullscreen;if(!enter)throw Error();await enter.call(el);}
+ }catch{ $('status').textContent='可按 F11 使用浏览器全屏'; }
+}
+function syncFull(){const active=Boolean(fullEl());$('full').setAttribute('aria-label',active?'退出全屏':'进入全屏');$('full').querySelector('span').textContent=active?'退出全屏':'全屏';}
+function fit(){document.documentElement.style.setProperty('--scale',Math.min(innerWidth/1440,innerHeight/810));}
+function auditGeometry(){
+ const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ const expect=(test,msg)=>{if(!test)throw Error('图示校验：'+msg);};
+ expect(eq(cross(sub(R,P),sub(Q,O)),0)&&eq(cross(sub(R,Q),sub(P,O)),0),'对边平行');
+ expect(eq(length(sub(P,O))/SCALE,f1.n)&&eq(length(sub(Q,O))/SCALE,f2.n)&&eq(length(sub(M,O))/SCALE,fRead.n),'统一标度');
+ expect(eq(cross(sub(O,A),V(1,fRead.angle)),0)&&eq(B[1],O[1]),'单拉共线、同一目标点');
+ markPoints.forEach((points,i)=>points.forEach((p,j)=>expect(eq(cross(sub(p,O),[v1,v2,vr][i]),0)&&eq(length(sub(p,O)),markDistances[j]),'纸面方向点与箭头共线')));
+ expect(CM_PER_N===1 && [f1,f2,fRead].every(f=>Number.isInteger(f.n)),'整数读数，每牛一厘米');
+  expect(eq(nSum,fRead.n) && angleDiff>0 && angleDiff<5,'等长，仅有小幅方向差');
+ [O,P,Q,R,M,...markPoints.flat()].forEach(p=>expect(p[0]>46&&p[0]<868&&p[1]>20&&p[1]<448,'作图在同一纸面内'));
+}
+auditGeometry();initDrawing();
+steps.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b aria-hidden="true">'+pad(i+1)+'</b>'+s.short;b.setAttribute('aria-label',`步骤 ${i+1}：${s.short}`);b.addEventListener('click',()=>go(i));$('steps').append(b);});
+$('play').addEventListener('click',handlePlay);$('replay').addEventListener('click',replay);$('prev').addEventListener('click',()=>go(state.step-1));$('next').addEventListener('click',()=>go(state.step+1));
+$('speed').addEventListener('click',()=>{state.speed=state.speed===1?.6:1;controlText();});$('mode').addEventListener('click',setMode);$('full').addEventListener('click',full);
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',syncFull);document.addEventListener('webkitfullscreenchange',syncFull);
+media.addEventListener('change',()=>{if(media.matches){state.t=end();if(!state.auto)stop();}render();controlText();});
+const lecture=$('lecture');
+function selectLecture(showErrors){
+ const items=[['lectureTips','lectureTipsPage'],['lectureErrors','lectureErrorsPage']];
+ items.forEach(([button,panel],i)=>{
+   const selected=Boolean(i)===showErrors;
+   $(button).setAttribute('aria-pressed',selected);
+   $(panel).hidden=!selected;
+ });
+}
+$('lectureDeltaN').textContent=`${fmt(Math.abs(nSum-fRead.n))} N`;
+$('lectureDeltaDeg').textContent=`约 ${fmt(angleDiff)}°`;
+$('lectureOpen').addEventListener('click',()=>{
+ if(lecture.open)return;
+ if(state.playing){stop();controlText();}
+ selectLecture(state.step===steps.length-1 && state.t>=end());
+ lecture.showModal();
+});
+$('lectureTips').addEventListener('click',()=>selectLecture(false));
+$('lectureErrors').addEventListener('click',()=>selectLecture(true));
+$('lectureClose').addEventListener('click',()=>lecture.close());
+lecture.addEventListener('close',()=>{if(!lecture.open)$('lectureOpen').focus();});
+addEventListener('keydown',e=>{
+ if(lecture.open)return;
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.defaultPrevented||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
+ if(e.key==='ArrowLeft'){e.preventDefault();go(state.step-1);}
+ else if(e.key==='ArrowRight'){e.preventDefault();go(state.step+1);}
+ else if(e.code==='Space'&&!e.target.closest('button:focus-visible')){e.preventDefault();handlePlay();}
+ else if(e.key.toLowerCase()==='r'){e.preventDefault();replay();}
+});
+fit();go(0,false);
+</script>
+<!-- 教材依据：鲁科版《物理》必修第一册（2019）第 4 章第 1 节，印刷页 98–99、102。教材以 F 记单拉实测合力；本演示按验证法区分作图 F 和实测 F′。装置为自行绘制的俯视示意；读数为便于示范的整数模拟值，方向保留小幅模拟误差；屏幕按视口缩放，不能用实物直尺直接量屏。 -->
+</body>
+</html>

@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共点力的平衡 · 交互演示</title>
+<style>
+/* ================= 设计 tokens ================= */
+:root{
+  --stage-w:1440; --stage-h:810;
+  --c-primary:#0F172A;
+  --c-secondary:#334155;
+  --c-accent:#0369A1;
+  --c-accent-soft:#F0F9FF;
+  --c-accent-line:#BAE6FD;
+  --c-on-accent:#FFFFFF;
+  --c-bg:#F8FAFC;
+  --c-fg:#020617;
+  --c-card:#FFFFFF;
+  --c-muted:#E8ECF1;
+  --c-muted-fg:#475569;
+  --c-border:#E2E8F0;
+  --c-f1:#0072B2;
+  --c-f2:#C2410C;
+  --c-f3:#047857;
+  --c-fr:#7C3AED;
+  --c-ff:#B45309;
+  --c-ok:#15803D;
+  --c-ok-bg:#ECFDF5;
+  --c-err:#B91C1C;
+  --c-err-bg:#FEF2F2;
+  --font-cn:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Micro Hei",sans-serif;
+  --font-math:"Cambria Math","STIX Two Text","Times New Roman",serif;
+  --font-num:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --sp-1:8px; --sp-2:16px; --sp-3:24px; --sp-4:32px; --sp-5:48px;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-spring:cubic-bezier(.34,1.4,.64,1);
+  --dur-1:160ms; --dur-2:260ms; --dur-3:420ms;
+  --shadow-card:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0B1220;overflow:hidden;font-family:var(--font-cn);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1440px;height:810px;position:relative;overflow:hidden;overflow:clip;background:var(--c-bg);color:var(--c-fg);
+  transform-origin:50% 50%;transition:transform 380ms var(--ease-out);
+  box-shadow:0 0 0 1px rgba(148,163,184,.35),0 24px 60px rgba(0,0,0,.45)}
+
+/* ================= 顶栏 / 底栏 ================= */
+.topbar{position:absolute;inset:0 0 auto 0;height:84px;display:flex;align-items:center;gap:20px;padding:0 40px;
+  background:var(--c-card);border-bottom:1px solid var(--c-border);z-index:3}
+.topbar .chapter{font-size:22px;font-weight:600;color:var(--c-accent);letter-spacing:.04em;white-space:nowrap}
+.topbar .sep{width:1px;height:32px;background:var(--c-border);flex:none}
+.topbar h1{margin:0;font-size:40px;font-weight:700;color:var(--c-primary);letter-spacing:.01em;white-space:nowrap}
+.topbar .spacer{flex:1}
+.topbar .step{font-size:22px;color:var(--c-muted-fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.navbar{position:absolute;inset:auto 0 0 0;height:60px;display:flex;align-items:center;gap:16px;padding:0 40px;
+  background:var(--c-card);border-top:1px solid var(--c-border);z-index:3}
+.dots{display:flex;gap:4px;flex:1}
+.dots button{width:40px;height:32px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.dots button i{display:block;width:32px;height:6px;border-radius:3px;background:var(--c-muted);
+  transition:background var(--dur-1) var(--ease-out),width var(--dur-2) var(--ease-spring)}
+.dots button[aria-current="true"] i{background:var(--c-accent);width:48px}
+.dots button:hover i{background:#94A3B8}
+.dots button[aria-current="true"]:hover i{background:var(--c-accent)}
+.navbtn{width:46px;height:40px;border-radius:var(--r-sm);border:1px solid var(--c-border);background:var(--c-card);color:var(--c-secondary);
+  cursor:pointer;display:grid;place-items:center;transition:background var(--dur-1) var(--ease-out)}
+.navbtn:hover{background:var(--c-muted)}
+.navbtn svg{width:24px;height:24px}
+.navhint{font-size:21px;color:var(--c-muted-fg);white-space:nowrap}
+
+/* ================= 屏布局 ================= */
+.slides{position:absolute;top:84px;bottom:60px;left:0;right:0}
+.slide{position:absolute;inset:0;padding:20px 36px;display:grid;grid-template-columns:660px 1fr;column-gap:32px;
+  opacity:0;visibility:hidden;transform:translateX(40px);
+  transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-3) var(--ease-out),visibility 0s linear var(--dur-3)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.slide.leaving{opacity:0;transform:translateX(-40px)}
+.col-text{display:flex;flex-direction:column;gap:8px;min-height:0}
+.col-fig{position:relative;background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card);overflow:hidden}
+.col-fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+
+/* 进入动画：左栏元素错峰滑入，画布随后淡入 */
+.slide.active .col-text>*,.slide.active .col-fig{animation:rise 560ms var(--ease-out) both}
+.slide.active .col-text>*:nth-child(1){animation-delay:90ms}
+.slide.active .col-text>*:nth-child(2){animation-delay:150ms}
+.slide.active .col-text>*:nth-child(3){animation-delay:210ms}
+.slide.active .col-text>*:nth-child(4){animation-delay:270ms}
+.slide.active .col-text>*:nth-child(5){animation-delay:330ms}
+.slide.active .col-text>*:nth-child(6){animation-delay:390ms}
+.slide.active .col-text>*:nth-child(7){animation-delay:450ms}
+.slide.active .col-fig{animation-delay:160ms}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ================= 文字与卡片 ================= */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:12px 18px;box-shadow:var(--shadow-card)}
+.card p{margin:0;font-size:28px;line-height:1.5;color:var(--c-secondary)}
+.card p b{color:var(--c-primary);font-weight:700}
+#s8-eq-text,#s9-eq-text,#s9b-eq-text{white-space:pre-line}
+.card.key{background:var(--c-accent-soft);border-color:var(--c-accent-line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.card.key .klabel{font-size:24px;font-weight:700;color:var(--c-accent);border:2px solid var(--c-accent-line);background:#fff;border-radius:var(--r-sm);padding:5px 12px}
+.card.key .ktext{font-size:27px;color:var(--c-primary);font-weight:600}
+.formula{font-family:var(--font-math);font-size:46px;color:var(--c-primary);line-height:1.2;white-space:nowrap}
+.formula i,.q{font-family:var(--font-math);font-style:italic}
+.formula sub,.card sub,.tip sub{font-size:.78em;font-style:normal;font-family:var(--font-cn);vertical-align:-.22em;line-height:0}
+.formula .op{font-style:normal;padding:0 .12em}
+.tip{margin:0;font-size:24px;line-height:1.45;color:var(--c-muted-fg)}
+.q{font-size:1.08em}
+.u{font-family:var(--font-math)}
+
+/* 步骤列表：2×2 网格，文字包在 .txt 里（下标需要 inline 上下文） */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:26px;line-height:1.25;color:var(--c-muted-fg);
+  padding:5px 10px;border-radius:var(--r-md);border:1px solid transparent;transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+.steps li .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c-muted);color:var(--c-secondary);
+  font-family:var(--font-num);font-weight:700;font-size:21px;display:grid;place-items:center}
+.steps li .txt{flex:1;min-width:0}
+.steps li.on{background:var(--c-accent-soft);border-color:var(--c-accent-line);color:var(--c-primary);font-weight:600}
+.steps li.on .n{background:var(--c-accent);color:#fff}
+.steps li.done{color:var(--c-secondary)}
+.steps li.done .n{background:var(--c-ok);color:#fff}
+.steps.single{grid-template-columns:1fr}
+/* 奇数项时最后一项跨两列，避免留下半格 */
+.steps li:last-child:nth-child(odd){grid-column:1/-1}
+#s9b-eq{min-height:152px}
+
+/* 读数 */
+.readouts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.readouts.three{grid-template-columns:repeat(3,1fr)}
+.readouts.four{grid-template-columns:repeat(4,1fr)}
+.readouts.four .readout{padding:8px 10px}
+.readouts.four .value{font-size:36px}
+.readout{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);padding:8px 14px}
+.readout .label{display:block;font-size:24px;color:var(--c-muted-fg);margin-bottom:2px;white-space:nowrap}
+.readout .value{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:40px;font-weight:700;color:var(--c-primary)}
+.readout .value.hold{color:var(--c-ok)}
+.readout .unit{font-family:var(--font-math);font-size:27px;color:var(--c-secondary);margin-left:6px}
+.readout.wide{grid-column:1/-1}
+
+/* 状态 */
+.status{display:flex;align-items:center;gap:12px;min-height:52px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:28px;font-weight:700;padding:8px 18px;border-radius:999px;border:2px solid;white-space:nowrap}
+.badge.ok{color:var(--c-ok);background:var(--c-ok-bg);border-color:var(--c-ok)}
+.badge.err{color:var(--c-err);background:var(--c-err-bg);border-color:var(--c-err)}
+.badge{transition:background var(--dur-2) var(--ease-out),color var(--dur-2) var(--ease-out),border-color var(--dur-2) var(--ease-out)}
+.badge.pop{animation:badgepop 460ms var(--ease-spring)}
+@keyframes badgepop{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+.badge .ico{width:26px;height:26px;flex:none}
+.status-text{font-size:26px;color:var(--c-secondary);line-height:1.35}
+
+/* ================= 控件 ================= */
+.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:25px;color:var(--c-secondary)}
+.ctl-head label{font-weight:600}
+.ctl-head output{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:32px;font-weight:700;color:var(--c-accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--c-muted)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+  background:var(--c-accent);border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,.35);margin-top:-10px;transition:transform 140ms var(--ease-out)}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.14)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.24)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--c-muted)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--c-accent);border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,.35)}
+input[type=range]:focus-visible{outline:3px solid var(--c-accent);outline-offset:2px;border-radius:var(--r-sm)}
+
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:25px;font-weight:600;padding:10px 20px;border-radius:var(--r-md);border:2px solid var(--c-accent);
+  background:var(--c-accent);color:var(--c-on-accent);cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),transform 120ms var(--ease-out)}
+.btn.ghost{background:transparent;color:var(--c-accent)}
+.btn:active{transform:scale(.96)}
+.btn:hover{background:#075985;border-color:#075985;color:#fff}
+.btn.ghost:hover{background:var(--c-accent-soft);color:var(--c-accent);border-color:var(--c-accent)}
+.btn:focus-visible,.seg button:focus-visible,.dots button:focus-visible,.navbtn:focus-visible{
+  outline:3px solid var(--c-primary);outline-offset:2px}
+.btn .ico{width:22px;height:22px;flex:none}
+.seg{display:inline-flex;border:2px solid var(--c-border);border-radius:var(--r-md);overflow:hidden;background:var(--c-card)}
+.seg button{font:inherit;font-size:24px;font-weight:600;padding:10px 16px;border:0;border-right:1px solid var(--c-border);
+  background:transparent;color:var(--c-secondary);cursor:pointer;white-space:nowrap;
+  transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--c-muted)}
+.seg button[aria-pressed="true"]{background:var(--c-accent);color:#fff}
+
+/* ================= SVG 图形 ================= */
+.force-line{stroke-width:5.5;stroke-linecap:butt}
+.force-line.thin{stroke-width:4}
+.force-line.dash{stroke-dasharray:12 9}
+.force-line.ghost{opacity:.28}
+.ground{stroke:var(--c-primary);stroke-width:3.5;stroke-linecap:round}
+.hatch{stroke:var(--c-muted-fg);stroke-width:2}
+.wall{fill:var(--c-muted);stroke:var(--c-primary);stroke-width:3.5;stroke-linejoin:round}
+.block{fill:#fff;stroke:var(--c-primary);stroke-width:3.5}
+.block.soft{fill:#F1F5F9}
+.ghost-shape{fill:rgba(148,163,184,.16);stroke:#94A3B8;stroke-width:2;stroke-dasharray:5 5}
+.guide{stroke:var(--c-muted-fg);stroke-width:2;stroke-dasharray:7 6;fill:none}
+.axis{stroke:var(--c-secondary);stroke-width:2.5}
+.arc{fill:none;stroke:var(--c-secondary);stroke-width:2.5}
+.rope{stroke:var(--c-primary);stroke-width:3.5;stroke-linecap:round}
+.beam{stroke:var(--c-primary);stroke-width:11;stroke-linecap:round}
+.lbl{font-family:var(--font-math);font-style:italic;font-weight:600}
+.lbl .sub{font-style:normal;font-size:.72em}
+.cn{font-family:var(--font-cn);font-weight:600}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:700}
+/* 标签加白色描边，压在线条上也清晰（箭头本身不加描边） */
+.lbl,.cn,.num{paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
+.hot{fill:none;stroke:var(--c-accent);stroke-width:3;stroke-dasharray:4 4}
+.handle{fill:transparent;cursor:grab;touch-action:none}
+.handle:active{cursor:grabbing}
+/* 吸附反馈：进入正确位置附近时，手柄外圈脉冲一圈绿环 */
+.snap-ring{fill:none;stroke:var(--c-ok);stroke-width:3.5;pointer-events:none;opacity:0;
+  transform-box:fill-box;transform-origin:center}
+.snap-ring.on{animation:snappulse 760ms var(--ease-out) infinite}
+@keyframes snappulse{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.42)}}
+.node{fill:var(--c-primary)}
+.node.hollow{fill:#fff;stroke:var(--c-primary);stroke-width:2.5}
+
+/* ================= SVG 入场动画 =================
+   .scene.enter 只在"入场渲染"时加上（切屏、点按钮、推进步骤）；
+   拖拽/滑块/循环动画的重绘不带 enter，因此不会反复重播。 */
+.scene.enter .force-line:not(.dash){stroke-dasharray:1;stroke-dashoffset:1;
+  animation:draw 520ms var(--ease-out) both;animation-delay:calc(var(--d,0)*90ms + 180ms)}
+.scene.enter .force-line.dash{opacity:0;animation:fadein 380ms var(--ease-out) both;animation-delay:calc(var(--d,0)*90ms + 360ms)}
+.scene.enter .force-head{opacity:0;transform-box:fill-box;transform-origin:center;
+  animation:pop 260ms var(--ease-spring) both;animation-delay:calc(var(--d,0)*90ms + 620ms)}
+.scene.enter text{opacity:0;animation:fadein 340ms var(--ease-out) both;animation-delay:calc(var(--d,0)*90ms + 480ms)}
+.scene.enter .block,.scene.enter .wall,.scene.enter .ground,.scene.enter .hatch,.scene.enter .ghost-shape,
+.scene.enter .node,.scene.enter .guide,.scene.enter .axis,.scene.enter .arc,.scene.enter .rope,.scene.enter .beam,
+.scene.enter .hot{opacity:0;animation:fadein 300ms var(--ease-out) both;animation-delay:120ms}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes fadein{to{opacity:1}}
+/* 步骤推进时只让新增的元素出现 */
+.fresh{opacity:0;animation:freshin 460ms var(--ease-out) both;animation-delay:calc(var(--d,0)*90ms + 60ms)}
+@keyframes freshin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 整个画布的轻微闪动：切换情形、换题时用 */
+.col-fig.flash{animation:flash 300ms var(--ease-out)}
+@keyframes flash{from{opacity:.35}to{opacity:1}}
+
+/* ================= 封面 ================= */
+.slide.cover{grid-template-columns:1fr 600px;align-items:center;padding:0 40px}
+.cover-kicker{font-size:26px;font-weight:600;color:var(--c-accent);letter-spacing:.06em;margin:0 0 18px}
+.cover-title{font-size:96px;font-weight:800;color:var(--c-primary);margin:0;letter-spacing:.02em;line-height:1.1}
+.cover-sub{font-size:32px;color:var(--c-secondary);margin:18px 0 30px}
+.cover-tags{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:0 0 38px}
+.cover-tags li{font-size:24px;font-weight:600;color:var(--c-accent);background:var(--c-accent-soft);border:1px solid var(--c-accent-line);
+  border-radius:999px;padding:8px 16px}
+.cover-hint{font-size:23px;color:var(--c-muted-fg);margin:0}
+.cover-fig{position:relative;height:626px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}
+}
+/* ================= 定角力的三力平衡 ================= */
+.slide.fixed-angle-slide{grid-template-columns:438px minmax(0,1fr);column-gap:20px}
+#s9e .col-text{gap:12px}
+#s9e .card p{font-size:25px;line-height:1.43}
+#s9e .card.key b{color:var(--c-accent)}
+#s9e .ctl{gap:2px}
+#s9e .ctl-head{font-size:23px}
+#s9e .ctl-head output{font-size:30px}
+#s9e .readout .value{font-size:36px}
+#s9e .fa-left{color:var(--c-f1)}
+#s9e .fa-right{color:var(--c-f2)}
+#s9e .btn{font-size:22px;padding:7px 16px}
+#fig9e .fa-track{fill:none;stroke:#64748B;stroke-width:3;stroke-linecap:round}
+#fig9e .fa-track-hit{fill:none;stroke:transparent;stroke-width:34;cursor:pointer}
+#fig9e .fa-grip{fill:transparent;cursor:grab}
+#fig9e.is-dragging .fa-grip,#fig9e.is-dragging .fa-track-hit{cursor:grabbing}
+#fig9e .fa-ring{fill:#fff;stroke:var(--c-accent);stroke-width:3;pointer-events:none}
+#fig9e .fa-angle{stroke:var(--c-accent);stroke-width:3;fill:none}
+
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <header class="topbar">
+    <span class="chapter">第 4 章 力与平衡 · 第 3 节</span>
+    <span class="sep" aria-hidden="true"></span>
+    <h1 id="topTitle">共点力的平衡</h1>
+    <span class="spacer"></span>
+    <span class="step" id="topStep">1 / 14</span>
+  </header>
+
+  <main class="slides" id="slides">
+
+    <!-- ============ 1 封面 ============ -->
+    <section class="slide cover" id="s1" data-title="共点力的平衡">
+      <div class="cover-left">
+        <p class="cover-kicker">高中物理 · 必修第一册 · 第 4 章 第 3 节</p>
+        <h2 class="cover-title">共点力的平衡</h2>
+        <p class="cover-sub">静止的巨石、匀速的扶梯：为什么"动中取静"？</p>
+        <ul class="cover-tags">
+          <li>平衡状态</li><li>共点力</li><li>平衡条件</li><li>三力平衡</li><li>正交分解</li>
+        </ul>
+        <p class="cover-hint">← → 或空格翻页　·　数字键直达　·　R 重置本屏</p>
+      </div>
+      <div class="cover-fig">
+        <svg id="fig1" viewBox="0 0 600 626" role="img" aria-label="三个共点力首尾相接构成封闭三角形，表示合力为零"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 2 平衡状态 ============ -->
+    <section class="slide" id="s2" data-title="平衡状态">
+      <div class="col-text">
+        <div class="card">
+          <p>物体<b>静止</b>或做<b>匀速直线运动</b>时所处的状态，称为平衡状态。</p>
+        </div>
+        <div class="card key">
+          <span class="klabel">判据</span>
+          <span class="formula"><i>a</i> = 0</span>
+          <span class="ktext">看加速度，不看速度</span>
+        </div>
+        <div class="seg" role="group" aria-label="选择运动情形" id="s2-seg">
+          <button type="button" data-case="rest" aria-pressed="true">静止的书</button>
+          <button type="button" data-case="uniform" aria-pressed="false">匀速行驶</button>
+          <button type="button" data-case="accel" aria-pressed="false">匀加速起步</button>
+          <button type="button" data-case="toss" aria-pressed="false">上抛到最高点</button>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="label">速度 <span class="q">v</span></span><span class="value" id="s2-v">0.0</span><span class="unit">m/s</span></div>
+          <div class="readout"><span class="label">加速度 <span class="q">a</span></span><span class="value" id="s2-a">0.0</span><span class="unit">m/s²</span></div>
+        </div>
+        <div class="status">
+          <span class="badge ok" id="s2-badge"></span>
+          <span class="status-text" id="s2-note"></span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn ghost" id="s2-play"><span id="s2-play-text">暂停</span></button>
+        </div>
+        <p class="tip">图中的浅色轮廓是频闪记录：每 0.5 s 记录一次位置。间距相等说明速度不变。</p>
+      </div>
+      <div class="col-fig">
+        <svg id="fig2" viewBox="0 0 660 626" role="img" aria-label="四种运动情形的频闪示意图与速度、加速度箭头"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 3 共点力 ============ -->
+    <section class="slide" id="s3" data-title="共点力">
+      <div class="col-text">
+        <div class="card">
+          <p>几个力作用在物体的<b>同一点</b>，或<b>作用线相交于同一点</b>，就称为共点力。</p>
+        </div>
+        <div class="card key">
+          <span class="klabel">动手</span>
+          <span class="ktext">拖动 <span class="q">F</span><sub>2</sub> 的箭头，让它的作用线经过交点 <span class="q">O</span></span>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s3-th"><span class="q">F</span><sub>2</sub> 的方向（与水平方向夹角）</label><output id="s3-out">135.0°</output></div>
+          <input type="range" id="s3-th" min="60" max="150" step="0.5" value="135">
+        </div>
+        <div class="status">
+          <span class="badge err" id="s3-badge"></span>
+          <span class="status-text" id="s3-note"></span>
+        </div>
+        <p class="tip">力的作用点可以沿作用线平移，所以"作用在同一点"和"作用线交于同一点"说的是同一件事。</p>
+      </div>
+      <div class="col-fig">
+        <svg id="fig3" viewBox="0 0 660 626" role="img" aria-label="物块受三个力，作用线延长后是否交于一点 O"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 4 平衡条件 ============ -->
+    <section class="slide" id="s4" data-title="共点力的平衡条件">
+      <div class="col-text">
+        <ol class="steps single" id="s4-chain">
+          <li class="on"><span class="n">1</span><span class="txt">多个共点力，两两合成</span></li>
+          <li><span class="n">2</span><span class="txt">最终等效为两个力</span></li>
+          <li><span class="n">3</span><span class="txt">二力平衡：等大、反向</span></li>
+        </ol>
+        <div class="card key">
+          <span class="klabel">平衡条件</span>
+          <span class="formula"><i>F</i><sub>合</sub> = 0</span>
+        </div>
+        <div class="ctl-pair">
+          <div class="ctl">
+            <div class="ctl-head"><label for="s4-th2"><span class="q">F</span><sub>2</sub> 的方向</label><output id="s4-out2">90°</output></div>
+            <input type="range" id="s4-th2" min="30" max="150" step="1" value="90">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s4-th3"><span class="q">F</span><sub>3</sub> 的方向</label><output id="s4-out3">200.0°</output></div>
+            <input type="range" id="s4-th3" min="180" max="270" step="0.1" value="200">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s4-balance">配平</button>
+          <button type="button" class="btn ghost" id="s4-reset">重置</button>
+        </div>
+        <div class="readouts">
+          <div class="readout wide"><span class="label">合力大小 <span class="q">F</span><sub>合</sub></span><span class="value" id="s4-val">2.26</span><span class="unit">N</span></div>
+        </div>
+        <div class="status">
+          <span class="badge err" id="s4-badge"></span>
+          <span class="status-text" id="s4-note"></span>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig4" viewBox="0 0 660 626" role="img" aria-label="三个共点力逐步合成，合力随 F3 方向变化"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 5 封闭多边形 ============ -->
+    <section class="slide" id="s5" data-title="力的封闭多边形">
+      <div class="col-text">
+        <div class="card">
+          <p>物体平衡时，平移各力的作用线，使它们<b>首尾相接</b>，必然构成一个<b>封闭多边形</b>。</p>
+        </div>
+        <div class="card key">
+          <span class="klabel">判据</span>
+          <span class="ktext">封闭多边形 ⇔ 合力为零 ⇔ 平衡</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s5-play">首尾相接</button>
+          <button type="button" class="btn ghost" id="s5-reset">重置</button>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s5-th3"><span class="q">F</span><sub>3</sub> 的方向</label><output id="s5-out3">216.9°</output></div>
+          <input type="range" id="s5-th3" min="180" max="270" step="0.1" value="216.9">
+        </div>
+        <div class="readouts">
+          <div class="readout wide"><span class="label">缺口长度（合力大小）</span><span class="value" id="s5-val">0.00</span><span class="unit">N</span></div>
+        </div>
+        <div class="status">
+          <span class="badge ok" id="s5-badge"></span>
+          <span class="status-text" id="s5-note"></span>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig5" viewBox="0 0 660 626" role="img" aria-label="把三个力平移成首尾相接，观察是否构成封闭三角形"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 6 三力平衡 ============ -->
+    <section class="slide" id="s6" data-title="三力平衡">
+      <div class="col-text">
+        <div class="card">
+          <p>三力平衡时，<b>任意两个力的合力</b>与<b>第三个力</b>大小相等、方向相反。</p>
+        </div>
+        <div class="card key">
+          <span class="klabel">关系</span>
+          <span class="formula"><i>F</i><sub>12</sub> = −<i>F</i><sub>3</sub></span>
+        </div>
+        <div class="ctl-pair">
+          <div class="ctl">
+            <div class="ctl-head"><label for="s6-f3"><span class="q">F</span><sub>3</sub> 的大小</label><output id="s6-outf">6.0 N</output></div>
+            <input type="range" id="s6-f3" min="0" max="10" step="0.1" value="6">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s6-th3"><span class="q">F</span><sub>3</sub> 的方向</label><output id="s6-outt">270°</output></div>
+            <input type="range" id="s6-th3" min="180" max="360" step="1" value="270">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s6-balance">平衡</button>
+          <button type="button" class="btn ghost" id="s6-break">不平衡</button>
+        </div>
+        <div class="readouts three">
+          <div class="readout"><span class="label"><span class="q">F</span><sub>12</sub> 大小</span><span class="value" id="s6-v12">6.00</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label"><span class="q">F</span><sub>3</sub> 大小</span><span class="value" id="s6-v3">6.00</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">两者夹角</span><span class="value" id="s6-ang">180°</span></div>
+        </div>
+        <div class="status">
+          <span class="badge ok" id="s6-badge"></span>
+          <span class="status-text" id="s6-note"></span>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig6" viewBox="0 0 660 626" role="img" aria-label="F1 与 F2 的平行四边形对角线 F12 与 F3 的关系"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 7 正交分解 ============ -->
+    <section class="slide" id="s7" data-title="正交分解法">
+      <div class="col-text">
+        <div class="card">
+          <p>把各个力沿两个<b>互相垂直</b>的方向分解，<span class="q">x</span>、<span class="q">y</span> 方向的合力必须<b>同时为零</b>。</p>
+        </div>
+        <div class="card key">
+          <span class="formula">Σ<i>F</i><sub>x</sub> = 0</span>
+          <span class="formula">Σ<i>F</i><sub>y</sub> = 0</span>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s7-th">斜面倾角 <span class="q">θ</span></label><output id="s7-out">20.0°</output></div>
+          <input type="range" id="s7-th" min="10" max="60" step="0.5" value="20">
+        </div>
+        <div class="readouts four">
+          <div class="readout"><span class="label"><span class="q">G</span><sub>1</sub> = <span class="q">G</span> sin<span class="q">θ</span></span><span class="value" id="s7-g1">6.70</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label"><span class="q">G</span><sub>2</sub> = <span class="q">G</span> cos<span class="q">θ</span></span><span class="value" id="s7-g2">18.42</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">摩擦力 <span class="q">f</span></span><span class="value" id="s7-f">6.70</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">支持力 <span class="q">N</span></span><span class="value" id="s7-n">18.42</span><span class="unit">N</span></div>
+        </div>
+        <div class="status">
+          <span class="badge ok" id="s7-badge"></span>
+          <span class="status-text" id="s7-note"></span>
+        </div>
+        <p class="tip"><span class="q">m</span> = 2 kg，<span class="q">g</span> = 9.8 m/s²，<span class="q">μ</span> = 0.5；临界角 tan<span class="q">θ</span> = <span class="q">μ</span>，<span class="q">θ</span><sub>c</sub> ≈ 26.6°。</p>
+      </div>
+      <div class="col-fig">
+        <svg id="fig7" viewBox="0 0 660 626" role="img" aria-label="斜面上的物块，重力按沿斜面和垂直斜面方向正交分解"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 8 例题 ============ -->
+    <section class="slide" id="s8" data-title="例题：悬挂的鸟笼">
+      <div class="col-text">
+        <div class="card">
+          <p>用绳子把鸟笼挂在一根横梁上。鸟笼重 <b>19.6 N</b>，求绳子 <span class="q">OA</span>、<span class="q">OB</span> 对结点 <span class="q">O</span> 的拉力。</p>
+        </div>
+        <ol class="steps" id="s8-steps">
+          <li><span class="n">1</span><span class="txt">研究对象：结点 <span class="q">O</span></span></li>
+          <li><span class="n">2</span><span class="txt">受力分析：<span class="q">T</span>、<span class="q">F</span><sub>1</sub>、<span class="q">F</span><sub>2</sub></span></li>
+          <li><span class="n">3</span><span class="txt">列平衡方程</span></li>
+          <li><span class="n">4</span><span class="txt">求解并讨论</span></li>
+        </ol>
+        <div class="card" id="s8-eq"><p id="s8-eq-text"></p></div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s8-al"><span class="q">OA</span> 与横梁的夹角 <span class="q">α</span></label><output id="s8-out">60°</output></div>
+          <input type="range" id="s8-al" min="20" max="80" step="1" value="60">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s8-next">下一步</button>
+          <button type="button" class="btn ghost" id="s8-prev">上一步</button>
+          <button type="button" class="btn ghost" id="s8-all">全部显示</button>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="label"><span class="q">OA</span> 的拉力 <span class="q">F</span><sub>1</sub></span><span class="value" id="s8-f1">17.0</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label"><span class="q">OB</span> 的拉力 <span class="q">F</span><sub>2</sub></span><span class="value" id="s8-f2">9.8</span><span class="unit">N</span></div>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig8" viewBox="0 0 660 626" role="img" aria-label="鸟笼挂在横梁上，结点 O 受三个力"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 9 解题策略 ============ -->
+    <section class="slide" id="s9" data-title="解题策略">
+      <div class="col-text">
+        <div class="card">
+          <p>灯笼用轻绳悬挂在 <span class="q">O</span> 点，受恒定水平风力倾斜，悬绳与竖直夹角 <b>30°</b>，质量 0.2 kg，求绳的拉力。</p>
+        </div>
+        <ol class="steps" id="s9-steps">
+          <li><span class="n">1</span><span class="txt">研究对象：灯笼</span></li>
+          <li><span class="n">2</span><span class="txt">受力分析：三个力</span></li>
+          <li><span class="n">3</span><span class="txt">列平衡方程</span></li>
+          <li><span class="n">4</span><span class="txt">求解</span></li>
+        </ol>
+        <div class="card" id="s9-eq"><p id="s9-eq-text"></p></div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s9-th">悬绳与竖直方向的夹角 <span class="q">θ</span></label><output id="s9-out">30°</output></div>
+          <input type="range" id="s9-th" min="0" max="60" step="1" value="30">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s9-next">下一步</button>
+          <button type="button" class="btn ghost" id="s9-prev">上一步</button>
+          <button type="button" class="btn ghost" id="s9-all">全部显示</button>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="label">绳的拉力 <span class="q">T</span></span><span class="value" id="s9-t">2.26</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">风力 <span class="q">F</span></span><span class="value" id="s9-f">1.13</span><span class="unit">N</span></div>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig9" viewBox="0 0 660 626" role="img" aria-label="灯笼在水平风力作用下倾斜，悬绳拉力与竖直方向夹角为 θ"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 9a 动态平衡 ============ -->
+    <section class="slide" id="s9a" data-title="动态平衡">
+      <div class="col-text">
+        <div class="card">
+          <p>小球夹在竖直墙与木板之间。木板绕 <span class="q">O</span> 点缓慢转到水平，<span class="q">N</span><sub>1</sub>、<span class="q">N</span><sub>2</sub> 怎么变？</p>
+        </div>
+        <ol class="steps single" id="s9a-steps">
+          <li class="on"><span class="n">1</span><span class="txt">三力平衡：<span class="q">G</span>、<span class="q">N</span><sub>1</sub>、<span class="q">N</span><sub>2</sub></span></li>
+          <li><span class="n">2</span><span class="txt">首尾相接，成封闭三角形</span></li>
+          <li><span class="n">3</span><span class="txt">顶点沿水平线移动 ⇒ 两力都变小</span></li>
+        </ol>
+        <div class="card key">
+          <span class="klabel">关键</span>
+          <span class="ktext"><span class="q">G</span> 边不动，<span class="q">N</span><sub>1</sub> 边始终水平</span>
+        </div>
+        <div class="ctl">
+          <div class="ctl-head"><label for="s9a-th">木板与墙的夹角 <span class="q">θ</span></label><output id="s9a-out">30°</output></div>
+          <input type="range" id="s9a-th" min="30" max="90" step="1" value="30">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s9a-fly">三力平移</button>
+          <button type="button" class="btn ghost" id="s9a-play">缓慢转动</button>
+        </div>
+        <div class="readouts three">
+          <div class="readout"><span class="label">墙的压力 <span class="q">N</span><sub>1</sub></span><span class="value" id="s9a-n1">17.3</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">木板的压力 <span class="q">N</span><sub>2</sub></span><span class="value" id="s9a-n2">20.0</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">夹角 <span class="q">θ</span></span><span class="value" id="s9a-ang">30</span><span class="unit">°</span></div>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig9a" viewBox="0 0 660 626" role="img" aria-label="小球夹在竖直墙与木板之间，右侧为 G、N1、N2 三个力首尾相接构成的三角形"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 9d 相似三角形法 ============ -->
+    <section class="slide" id="s9d" data-title="相似三角形法">
+      <div class="col-text">
+        <div class="card">
+          <p>小球放在固定的光滑半球面上，绳绕过球心正上方的小滑轮把它拉住。缓慢拉绳，小球沿球面移动，绳的拉力 <span class="q">T</span> 和球面的支持力 <span class="q">N</span> 怎么变？</p>
+        </div>
+        <ol class="steps" id="s9d-steps">
+          <li class="on"><span class="n">1</span><span class="txt">研究对象：小球 <span class="q">P</span></span></li>
+          <li><span class="n">2</span><span class="txt">三力接成封闭三角形</span></li>
+          <li><span class="n">3</span><span class="txt">三力方向 ∥ 三边</span></li>
+          <li><span class="n">4</span><span class="txt">力三角形 ∽ <span class="q">△AOP</span></span></li>
+        </ol>
+        <div class="card key">
+          <span class="klabel">相似</span>
+          <span class="ktext"><span class="q">N</span>/<span class="q">G</span> = <span class="q">OP</span>/<span class="q">AO</span>（定值）　<span class="q">T</span>/<span class="q">G</span> = <span class="q">AP</span>/<span class="q">AO</span></span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s9d-next">下一步</button>
+          <button type="button" class="btn" id="s9d-prev">上一步</button>
+          <button type="button" class="btn ghost" id="s9d-all">全部显示</button>
+        </div>
+        <div class="readouts three">
+          <div class="readout"><span class="label">绳的拉力 <span class="q">T</span></span><span class="value" id="s9d-t">14.2</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">球面支持力 <span class="q">N</span></span><span class="value" id="s9d-n">13.0</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label">小球位置 <span class="q">φ</span></span><span class="value" id="s9d-ph">45</span><span class="unit">°</span></div>
+        </div>
+        <p class="tip">拖动小球：绳越短，拉力 <span class="q">T</span> 越小；支持力 <span class="q">N</span> 始终不变。</p>
+      </div>
+      <div class="col-fig">
+        <svg id="fig9d" viewBox="0 0 660 626" role="img" aria-label="小球靠在光滑半球面上，绳绕过球心正上方的小滑轮拉住它，右上为力三角形与几何三角形 AOP 的相似对照"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 9b 晾衣架模型 ============ -->
+    <section class="slide" id="s9b" data-title="晾衣架模型">
+      <div class="col-text">
+        <ol class="steps" id="s9b-steps">
+          <li><span class="n">1</span><span class="txt">研究对象：挂钩</span></li>
+          <li><span class="n">2</span><span class="txt">受力分析：三个力</span></li>
+          <li><span class="n">3</span><span class="txt">两段绳等大 → 等角</span></li>
+          <li><span class="n">4</span><span class="txt">几何：sinθ = d/L</span></li>
+          <li><span class="n">5</span><span class="txt">列平衡方程求 T</span></li>
+        </ol>
+        <div class="card" id="s9b-eq"><p id="s9b-eq-text"></p></div>
+        <div class="ctl-pair">
+          <div class="ctl">
+            <div class="ctl-head"><label for="s9b-d">两杆距离 <span class="q">d</span></label><output id="s9b-d-out">30 cm</output></div>
+            <input type="range" id="s9b-d" min="30" max="42" step="1" value="30">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s9b-l">绳长 <span class="q">L</span></label><output id="s9b-l-out">60 cm</output></div>
+            <input type="range" id="s9b-l" min="55" max="65" step="1" value="60">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="s9b-next">下一步</button>
+          <button type="button" class="btn ghost" id="s9b-prev">上一步</button>
+          <button type="button" class="btn ghost" id="s9b-all">全部显示</button>
+          <button type="button" class="btn" id="s9b-play" style="display:none">看变化</button>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="label">绳与竖直夹角 <span class="q">θ</span></span><span class="value" id="s9b-th">？</span><span class="unit">°</span></div>
+          <div class="readout"><span class="label">绳中张力 <span class="q">T</span></span><span class="value" id="s9b-t">？</span><span class="unit">N</span></div>
+        </div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig9b" viewBox="0 0 660 626" role="img" aria-label="晾衣架模型：光滑挂钩挂在晾衣绳上，两段绳与竖直方向夹角相等，挂钩受三个力平衡"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 9c 活结死结与动杆定杆 ============ -->
+    <section class="slide" id="s9c" data-title="活结与死结、动杆与定杆">
+      <div class="col-text">
+        <div class="seg" role="group" aria-label="选择模型" id="s9c-seg">
+          <button type="button" data-k="live" aria-pressed="true">活结</button>
+          <button type="button" data-k="dead" aria-pressed="false">死结</button>
+          <button type="button" data-k="move" aria-pressed="false">动杆</button>
+          <button type="button" data-k="fix" aria-pressed="false">定杆</button>
+        </div>
+        <div class="card"><p id="s9c-note"></p></div>
+        <div class="card key">
+          <span class="klabel" id="s9c-klabel">判据</span>
+          <span class="ktext" id="s9c-ktext"></span>
+        </div>
+        <div class="readouts three">
+          <div class="readout"><span class="label" id="s9c-l1">绳 1 张力</span><span class="value" id="s9c-v1">20.0</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label" id="s9c-l2">绳 2 张力</span><span class="value" id="s9c-v2">20.0</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label" id="s9c-l3">绳与竖直夹角</span><span class="value" id="s9c-v3">46.7</span><span class="unit" id="s9c-u3">°</span></div>
+        </div>
+        <div class="status">
+          <span class="badge ok" id="s9c-badge"></span>
+        </div>
+        <p class="tip" id="s9c-tip"></p>
+      </div>
+      <div class="col-fig">
+        <svg id="fig9c" viewBox="0 0 660 626" role="img" aria-label="活结与死结、动杆与定杆四种模型的受力对比"></svg>
+      </div>
+    </section>
+
+    <!-- ============ 定角力的三力平衡 ============ -->
+    <section class="slide fixed-angle-slide" id="s9e" data-title="定角力的三力平衡">
+      <div class="col-text">
+        <div class="card"><p><b>沿圆弧拖动 <span class="q">M</span> 点。</b><br>夹角不变，两拉力的大小怎么变？</p></div>
+        <div class="fa-controls">
+          <div class="ctl">
+            <div class="ctl-head"><label for="s9e-position">点 <span class="q">M</span> 的位置</label><output id="s9e-position-out" for="s9e-position">37%</output></div>
+            <input id="s9e-position" type="range" min="0" max="100" step="0.1" value="36.8">
+          </div>
+          <div class="ctl-pair">
+            <div class="ctl">
+              <div class="ctl-head"><label for="s9e-alpha">夹角 <span class="q">α</span></label><output id="s9e-alpha-out" for="s9e-alpha">120°</output></div>
+              <input id="s9e-alpha" type="range" min="60" max="140" step="1" value="120">
+            </div>
+            <div class="ctl">
+              <div class="ctl-head"><label for="s9e-weight">重力 <span class="q">G</span></label><output id="s9e-weight-out" for="s9e-weight">4.0 N</output></div>
+              <input id="s9e-weight" type="range" min="3" max="5" step="0.1" value="4">
+            </div>
+          </div>
+        </div>
+        <div class="readouts">
+          <div class="readout"><span class="label fa-left">左侧拉力 <span class="q">F</span><sub>1</sub></span><span class="value fa-left" id="s9e-f1">4.41</span><span class="unit">N</span></div>
+          <div class="readout"><span class="label fa-right">右侧拉力 <span class="q">F</span><sub>2</sub></span><span class="value fa-right" id="s9e-f2">3.39</span><span class="unit">N</span></div>
+        </div>
+        <div class="card key"><p><b>定弦定角：</b><span class="q">G</span> 和 <span class="q">α</span> 不变时，弦 <span class="q">AB</span> 及其所对的圆周角都不变，顶点 <span class="q">C</span> 沿同一圆弧移动。</p></div>
+        <div class="btn-row"><button type="button" class="btn ghost" id="s9e-reset">重置本屏</button></div>
+      </div>
+      <div class="col-fig">
+        <svg id="fig9e" viewBox="0 0 908 624" role="img" aria-label="左图可沿圆弧拖动受力点 M，重力竖直向下，两拉力夹角保持不变；右图三力首尾相接，力三角形顶点 C 沿虚线圆移动。"></svg>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="navbar">
+    <button type="button" class="navbtn" id="prevBtn" aria-label="上一屏">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="navbtn" id="nextBtn" aria-label="下一屏">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="dots" id="dots" role="tablist" aria-label="演示进度"></div>
+    <span class="navhint">← → 翻页 · R 重置</span>
+  </footer>
+
+</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= 基础工具 ================= */
+const NS = 'http://www.w3.org/2000/svg';
+const DEG = Math.PI / 180;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const rm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // 实时读取，系统设置变了也生效
+const C = {
+  f1: 'var(--c-f1)', f2: 'var(--c-f2)', f3: 'var(--c-f3)', fr: 'var(--c-fr)', ff: 'var(--c-ff)',
+  ink: 'var(--c-primary)', sec: 'var(--c-secondary)', mute: 'var(--c-muted-fg)',
+  ok: 'var(--c-ok)', err: 'var(--c-err)', accent: 'var(--c-accent)'
+};
+
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function line(g, x1, y1, x2, y2, cls, extra) { return el('line', Object.assign({ x1, y1, x2, y2, class: cls }, extra || {}), g); }
+function rect(g, x, y, w, h, cls, extra) { return el('rect', Object.assign({ x, y, width: w, height: h, class: cls }, extra || {}), g); }
+function circle(g, cx, cy, r, cls, extra) { return el('circle', Object.assign({ cx, cy, r, class: cls }, extra || {}), g); }
+function path(g, d, cls, extra) { return el('path', Object.assign({ d, class: cls }, extra || {}), g); }
+function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+function pol(len, deg) { return { x: len * Math.cos(deg * DEG), y: -len * Math.sin(deg * DEG) }; }
+function fx(v, d) { const z = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v; return z.toFixed(d); }
+
+/* 当前动画层级：arrow() 设定后，紧随其后的标签沿用同一层级；FRESH 标记"本次新增的元素" */
+let LVL = 0;
+let FRESH = false;
+/* 箭头：线段 + 实心头部，不加描边 */
+function arrow(g, x1, y1, x2, y2, color, o) {
+  o = o || {};
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 1.5) return null;
+  const hl = Math.min(o.head || 18, len * 0.6), hw = o.headW || 12;
+  const ux = dx / len, uy = dy / len, bx = x2 - ux * hl, by = y2 - uy * hl;
+  LVL = o.d || 0;
+  const grp = el('g', { class: FRESH ? 'force fresh' : 'force', style: `--d:${LVL}` }, g);
+  const ln = { x1, y1, x2: bx, y2: by, stroke: color, class: 'force-line' + (o.dash ? ' dash' : '') + (o.thin ? ' thin' : '') };
+  if (!o.dash) ln.pathLength = 1;   /* 描绘动画用；虚线不能设 pathLength（会破坏 dasharray） */
+  el('line', ln, grp);
+  el('polygon', { points: `${x2},${y2} ${bx - uy * hw / 2},${by + ux * hw / 2} ${bx + uy * hw / 2},${by - ux * hw / 2}`, fill: color, class: 'force-head' }, grp);
+  return grp;
+}
+function dashed(g, x1, y1, x2, y2, color, w) {
+  return el('line', { x1, y1, x2, y2, stroke: color, class: 'force-line dash' + (w === 'thin' ? ' thin' : '') + (FRESH ? ' fresh' : ''), style: `--d:${LVL}` + (w === 'thin' ? ';stroke-width:2' : '') }, g);
+}
+/* 物理量标签：符号斜体，下标正体 */
+function lab(g, x, y, sym, sub, color, anchor, size) {
+  size = size || 26;
+  const t = el('text', { x, y, 'text-anchor': anchor || 'middle', 'dominant-baseline': 'central', class: 'lbl' + (FRESH ? ' fresh' : ''), fill: color, 'font-size': size, style: `--d:${LVL}` }, g);
+  el('tspan', null, t).textContent = sym;
+  if (sub) el('tspan', { class: 'sub', dy: (size * 0.2).toFixed(1) }, t).textContent = sub;
+  return t;
+}
+function cn(g, x, y, str, fill, anchor, size, cls) {
+  const t = el('text', { x, y, 'text-anchor': anchor || 'middle', 'dominant-baseline': 'central', class: (cls || 'cn') + (FRESH ? ' fresh' : ''), fill: fill || C.sec, 'font-size': size || 18, style: `--d:${LVL}` }, g);
+  t.textContent = str;
+  return t;
+}
+function num(g, x, y, str, fill, anchor, size) { return cn(g, x, y, str, fill || C.ink, anchor || 'start', size || 24, 'num'); }
+/* 标签放在箭头中段的一侧 */
+function labOn(g, x1, y1, x2, y2, sym, sub, color, side, dist, size) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const d = dist || 24;
+  return lab(g, mx - dy / len * side * d, my + dx / len * side * d, sym, sub, color, 'middle', size);
+}
+/* 标签放在箭头末端外侧 */
+function labEnd(g, x1, y1, x2, y2, sym, sub, color, dist, size) {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const d = dist || 20, ux = dx / len, uy = dy / len;
+  const anchor = ux > 0.35 ? 'start' : (ux < -0.35 ? 'end' : 'middle');
+  return lab(g, x2 + ux * d, y2 + uy * d, sym, sub, color, anchor, size);
+}
+function arcPath(cx, cy, r, a1, a2) {
+  const p1x = cx + r * Math.cos(a1 * DEG), p1y = cy - r * Math.sin(a1 * DEG);
+  const p2x = cx + r * Math.cos(a2 * DEG), p2y = cy - r * Math.sin(a2 * DEG);
+  return `M${p1x.toFixed(1)},${p1y.toFixed(1)} A${r},${r} 0 ${(a2 - a1) > 180 ? 1 : 0} 0 ${p2x.toFixed(1)},${p2y.toFixed(1)}`;
+}
+function hatch(g, x1, x2, y, len, step) {
+  len = len || 14; step = step || 18;
+  for (let x = x1 + step * 0.6; x < x2; x += step) line(g, x, y, x - len * 0.7, y + len, 'hatch');
+}
+function toSvg(svg, e) {
+  const p = svg.createSVGPoint();
+  p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+/* ================= 舞台缩放与导航 ================= */
+const stage = $('#stage');
+function fit() {
+  const s = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+  stage.style.transform = `translateY(0px) scale(${s})`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+/* ================= 补间（按钮触发的状态变化平滑过渡） ================= */
+const TWEENS = new Set();
+function tweenObj(obj, to, dur, onUpdate) {
+  const keys = Object.keys(to), from = {};
+  keys.forEach(k => { from[k] = obj[k]; });
+  const apply = (e) => { keys.forEach(k => { obj[k] = from[k] + (to[k] - from[k]) * e; }); onUpdate(); };
+  if (rm()) { apply(1); return; }
+  const t0 = performance.now();
+  const tw = {
+    step(now) {
+      const u = Math.min(1, (now - t0) / dur);
+      apply(1 - Math.pow(1 - u, 3));
+      if (u >= 1) TWEENS.delete(tw);
+    }
+  };
+  TWEENS.add(tw);
+}
+
+const SLIDES = $$('.slide');
+const IDS = SLIDES.map(s => s.id);
+let current = 0;
+
+const dotsWrap = $('#dots');
+SLIDES.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('role', 'tab');
+  b.setAttribute('aria-label', `第 ${i + 1} 屏：${s.dataset.title}`);
+  b.innerHTML = '<i></i>';
+  b.addEventListener('click', () => go(i));
+  dotsWrap.appendChild(b);
+});
+const DOT_BTNS = $$('#dots button');
+
+function go(i, fromHash) {
+  i = Math.max(0, Math.min(SLIDES.length - 1, i));
+  if (i !== current) { SLIDES[current].classList.remove('active'); SLIDES[current].classList.add('leaving'); }
+  SLIDES[i].classList.add('active');
+  SLIDES[i].classList.remove('leaving');
+  stage.scrollLeft = 0; stage.scrollTop = 0;   // 锚点跳转可能让舞台滚动，回位
+  DOT_BTNS.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  current = i;
+  $('#topTitle').textContent = SLIDES[i].dataset.title;
+  $('#topStep').textContent = `${i + 1} / ${SLIDES.length}`;
+  const fn = SCREENS[IDS[i]];
+  if (fn) { if (fn.reset) fn.reset(); fn.draw(true); }
+  if (!fromHash) history.replaceState(null, '', '#' + IDS[i]);
+}
+
+/* ================= 图形容器 ================= */
+const FIGS = {};
+function makeFig(id, clipId) {
+  const svg = $('#' + id);
+  if (clipId) {
+    const defs = el('defs', null, svg);
+    const cp = el('clipPath', { id: clipId }, defs);
+    const vb = svg.viewBox.baseVal;
+    el('rect', { x: vb.x, y: vb.y, width: vb.width, height: vb.height }, cp);
+  }
+  const scene = el('g', { class: 'scene' }, svg);
+  const layer = el('g', null, svg);
+  const fig = { svg, scene, layer, handles: [] };
+  FIGS[id] = fig;
+  return fig;
+}
+function addHandle(fig, getPos, onDrag, onReset) {
+  const h = el('circle', { r: 24, class: 'handle' }, fig.layer);
+  const ring = el('circle', { r: 36, class: 'snap-ring' }, fig.layer);
+  h.addEventListener('pointerdown', e => {
+    h.setPointerCapture(e.pointerId);
+    h.__drag = true;
+    if (onReset) onReset();
+    e.preventDefault();
+  });
+  h.addEventListener('pointermove', e => { if (h.__drag) onDrag(toSvg(fig.svg, e)); });
+  const api = {
+    node: h,
+    setSnap(on) { ring.classList.toggle('on', !!on); },
+    endSnap() { ring.classList.remove('on'); }
+  };
+  const end = e => { h.__drag = false; api.endSnap(); try { h.releasePointerCapture(e.pointerId); } catch (_) {} };
+  h.addEventListener('pointerup', end);
+  h.addEventListener('pointercancel', end);
+  fig.handles.push({ node: h, ring, getPos });
+  return api;
+}
+function syncHandles(fig) {
+  fig.handles.forEach(h => {
+    const p = h.getPos();
+    const x = p.x === undefined ? p[0] : p.x, y = p.y === undefined ? p[1] : p.y;
+    h.node.setAttribute('cx', x.toFixed(1));
+    h.node.setAttribute('cy', y.toFixed(1));
+    if (h.ring) { h.ring.setAttribute('cx', x.toFixed(1)); h.ring.setAttribute('cy', y.toFixed(1)); }
+  });
+}
+function dragRing(g, x, y, r) { circle(g, x, y, r || 11, 'hot'); }
+/* 开始一次重绘：enter=true 播放入场动画（1.7 s 后自动撤掉），false 为即时重绘（拖拽/滑块） */
+function begin(fig, enter) {
+  clear(fig.scene);
+  FRESH = false; LVL = 0;
+  clearTimeout(fig.timer);
+  if (enter) {
+    fig.scene.classList.add('enter');
+    fig.timer = setTimeout(() => fig.scene.classList.remove('enter'), 1700);
+  } else {
+    fig.scene.classList.remove('enter');
+  }
+}
+function entering(id) { const f = FIGS['fig' + id.slice(1)]; return !!f && f.scene.classList.contains('enter'); }
+function flashFig(fig) {
+  const box = fig.svg.parentElement;
+  box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+}
+
+const ICON_OK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON_NO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+function setBadge(node, ok, text) {
+  const sig = (ok ? '1' : '0') + text;
+  if (node.dataset.sig === sig) return;
+  const changed = node.dataset.sig !== undefined;
+  node.dataset.sig = sig;
+  node.className = 'badge ' + (ok ? 'ok' : 'err');
+  node.innerHTML = (ok ? ICON_OK : ICON_NO) + '<span>' + text + '</span>';
+  if (changed && !rm()) { node.classList.remove('pop'); void node.offsetWidth; node.classList.add('pop'); }
+}
+function bindRange(id, key, outId, fmtFn) {
+  const input = $('#' + id), out = $('#' + outId);
+  const [obj, prop] = key.split('.');   // key 形如 's4.th3'
+  input.addEventListener('input', () => {
+    STATE[obj][prop] = parseFloat(input.value);
+    out.textContent = fmtFn(STATE[obj][prop]);
+    SCREENS[input.closest('.slide').id].draw(false);
+  });
+  return { set(v) { STATE[obj][prop] = v; input.value = v; out.textContent = fmtFn(v); } };
+}
+const STATE = {};
+
+/* ================= 屏 1：封面 ================= */
+makeFig('fig1');
+let coverT = 0;
+function drawS1(enter) {
+  const g = FIGS.fig1.scene;
+  begin(FIGS.fig1, enter);
+  const O = [300, 350];
+  const k = 40 + (rm() ? 0 : 1.6 * Math.sin(coverT * 1.6));
+  const F = [[5, 30, '1', C.f1], [5, 150, '2', C.f2], [5, 270, '3', C.f3]];
+  const pts = F.map(f => { const d = pol(f[0] * k, f[1]); return [O[0] + d.x, O[1] + d.y]; });
+  path(g, `M${O[0]},${O[1]} L${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)} Z`,
+    '', { fill: 'rgba(3,105,161,.06)', stroke: 'none' });
+  dashed(g, pts[0][0], pts[0][1], pts[1][0], pts[1][1], C.mute);
+  dashed(g, pts[1][0], pts[1][1], pts[2][0], pts[2][1], C.mute);
+  F.forEach((f, i) => {
+    arrow(g, O[0], O[1], pts[i][0], pts[i][1], f[3], { d: i + 1 });
+    labOn(g, O[0], O[1], pts[i][0], pts[i][1], 'F', f[2], f[3], i === 0 ? -1 : 1, 34, 34);
+  });
+  circle(g, O[0], O[1], 7, 'node');
+  lab(g, O[0] - 26, O[1] + 6, 'O', '', C.ink, 'end', 34);
+  LVL = 4;
+  lab(g, O[0] - 14, O[1] - 60, 'F', '合', C.fr, 'end', 36);
+  cn(g, O[0] - 8, O[1] - 59, '= 0', C.fr, 'start', 36, 'num');
+}
+/* ================= 屏 2：平衡状态 ================= */
+makeFig('fig2');
+const PX2 = 18;              // 竖直方向比例（1 m = 18 px）
+const GY2 = 540;             // 地面 y
+const T2 = (n, f) => Array.from({ length: n }, (_, i) => i * 0.5).map(f);
+const CASES = {
+  rest: {
+    T: 3, v: () => 0, a: () => 0, pos: () => ({ x: 0, y: 0 }),
+    strobe: () => [{ t: 0, x: 0, y: 0 }], shape: 'book', balanced: true,
+    note: '速度为零，加速度也为零 → 平衡状态'
+  },
+  uniform: {
+    T: 5.5, px: 14, v: () => 6, a: () => 0, pos: t => ({ x: 6 * t, y: 0 }),
+    strobe: () => T2(11, t => ({ t, x: 6 * t, y: 0 })), shape: 'car', balanced: true,
+    note: '速度不变，加速度为零 → 平衡状态'
+  },
+  accel: {
+    T: 4.8, holdAt: 4, hold: 0.8, px: 30, v: t => 2 * t, a: () => 2, pos: t => ({ x: t * t, y: 0 }),
+    strobe: () => T2(9, t => ({ t, x: t * t, y: 0 })), shape: 'car', balanced: false,
+    note: '速度在变，加速度不为零 → 不是平衡状态'
+  },
+  toss: {
+    T: 5.2, holdAt: 2, hold: 1.2, v: t => 19.6 - 9.8 * t, a: () => -9.8, pos: t => ({ x: 0, y: 19.6 * t - 4.9 * t * t }),
+    strobe: () => T2(9, t => ({ t, x: 0, y: 19.6 * t - 4.9 * t * t })), shape: 'ball', balanced: false,
+    note: '最高点速度为零，但加速度仍为 g → 不是平衡状态'
+  }
+};
+STATE.s2 = { kase: 'rest', tau: 0, paused: false };
+function physT(c, tau) {
+  if (c.holdAt === undefined) return tau;
+  if (tau < c.holdAt) return tau;
+  if (tau < c.holdAt + c.hold) return c.holdAt;
+  return tau - c.hold;
+}
+function drawShape(g, kind, cx, cy, ghost) {
+  const cls = ghost ? 'ghost-shape' : 'block';
+  if (kind === 'book') {
+    rect(g, cx - 66, cy - 41, 132, 82, cls, { rx: 3 });
+    if (!ghost) { line(g, cx - 66, cy - 26, cx + 66, cy - 26, 'axis', { style: 'stroke-width:2' }); line(g, cx - 66, cy + 26, cx + 66, cy + 26, 'axis', { style: 'stroke-width:2' }); }
+  } else if (kind === 'car') {
+    rect(g, cx - 74, cy - 41, 148, 48, cls, { rx: 12 });
+    circle(g, cx - 43, cy + 22, 18, cls);
+    circle(g, cx + 43, cy + 22, 18, cls);
+  } else {
+    circle(g, cx, cy, 28, cls);
+  }
+}
+function drawS2(enter) {
+  const g = FIGS.fig2.scene, s = STATE.s2, c = CASES[s.kase];
+  begin(FIGS.fig2, enter);
+  line(g, 40, GY2, 660, GY2, 'ground');
+  hatch(g, 40, 660, GY2);
+  cn(g, 40, 52, '浅色轮廓 = 频闪记录', C.mute, 'start', 26);
+  const X0 = 85, midX = 330;
+  const px = c.px || PX2;
+  const place = p => c.shape === 'ball' ? [midX, GY2 - 28 - p.y * PX2] : (c.shape === 'book' ? [midX, GY2 - 41] : [X0 + p.x * px, GY2 - 40]);
+  const t = physT(c, s.tau % c.T);
+  // 频闪残影：随时间依次出现
+  c.strobe().filter(p => p.t <= t + 1e-6).forEach(p => { const q = place(p); drawShape(g, c.shape, q[0], q[1], true); });
+  const p = c.pos(t), q = place(p);
+  drawShape(g, c.shape, q[0], q[1], false);
+  const v = c.v(t), a = c.a(t);
+  // 速度箭头（蓝）
+  if (Math.abs(v) > 0.05) {
+    const L = Math.abs(v) * 7;
+    const ex = q[0] + (c.shape === 'ball' ? 0 : L), ey = q[1] - (c.shape === 'ball' ? Math.sign(v) * L : 0);
+    arrow(g, q[0], q[1], ex, ey, C.f1, { d: 1 });
+    lab(g, ex + 24, ey, 'v', '', C.f1, 'start', 30);
+  } else {
+    cn(g, q[0] + 26, q[1] - 74, 'v = 0', C.f1, 'start', 28, 'num');
+  }
+  // 加速度箭头（紫）
+  if (Math.abs(a) > 0.05) {
+    const L = Math.abs(a) * 10;
+    if (c.shape === 'ball') {
+      arrow(g, q[0] - 74, q[1], q[0] - 74, q[1] + L, C.fr, { d: 2 });
+      lab(g, q[0] - 98, q[1] + L / 2, 'a', '', C.fr, 'end', 30);
+    } else {
+      arrow(g, q[0], q[1] - 74, q[0] + L, q[1] - 74, C.fr, { d: 2 });
+      lab(g, q[0] + L + 22, q[1] - 74, 'a', '', C.fr, 'start', 30);
+    }
+  } else {
+    cn(g, q[0] - 26, q[1] - 74, 'a = 0', C.fr, 'end', 28, 'num');
+  }
+  if (c.shape === 'ball' && Math.abs(v) <= 0.05) {
+    cn(g, q[0] + 72, q[1] - 40, '最高点', C.ink, 'start', 28);
+    cn(g, q[0] + 72, q[1] - 6, 'v = 0，a = g 向下', C.err, 'start', 26);
+  }
+  // 读数
+  $('#s2-v').textContent = fx(Math.abs(v), 1);
+  $('#s2-a').textContent = fx(Math.abs(a), 1);
+  setBadge($('#s2-badge'), c.balanced, c.balanced ? '平衡' : '不平衡');
+  $('#s2-note').textContent = c.note;
+}
+const s2PlayText = $('#s2-play-text');
+$('#s2-play').addEventListener('click', () => {
+  STATE.s2.paused = !STATE.s2.paused;
+  s2PlayText.textContent = STATE.s2.paused ? '继续' : '暂停';
+});
+$$('#s2-seg button').forEach(b => b.addEventListener('click', () => {
+  $$('#s2-seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  STATE.s2.kase = b.dataset.case;
+  STATE.s2.tau = 0;
+  flashFig(FIGS.fig2);
+  drawS2(false);
+}));
+
+/* ================= 屏 3：共点力 ================= */
+const F3 = makeFig('fig3', 'clip3');
+STATE.s3 = { th2: 135 };
+const P3 = { p1: [286, 400], p2: [350, 400], p3: [414, 400], O: [350, 161], k: 24 };
+function s3End() { const d = pol(4 * P3.k, STATE.s3.th2); return [P3.p2[0] + d.x, P3.p2[1] + d.y]; }
+function s3Dist() {
+  const d = pol(1, STATE.s3.th2);
+  return Math.abs((P3.O[0] - P3.p2[0]) * d.y - (P3.O[1] - P3.p2[1]) * d.x);
+}
+function drawS3(enter) {
+  const g = F3.scene, s = STATE.s3;
+  begin(F3, enter);
+  line(g, 80, 540, 580, 540, 'ground');
+  hatch(g, 80, 580, 540);
+  rect(g, 230, 400, 240, 140, 'block soft');
+  const clipped = el('g', { 'clip-path': 'url(#clip3)' }, g);
+  const forces = [
+    { p: P3.p1, th: 75, n: 3, sym: '1', color: C.f1 },
+    { p: P3.p2, th: s.th2, n: 4, sym: '2', color: C.f2 },
+    { p: P3.p3, th: 105, n: 5, sym: '3', color: C.f3 }
+  ];
+  forces.forEach(f => {
+    const d = pol(1, f.th);
+    line(clipped, f.p[0] - d.x * 900, f.p[1] - d.y * 900, f.p[0] + d.x * 900, f.p[1] + d.y * 900, 'guide');
+  });
+  const ok = s3Dist() < 3;
+  circle(g, P3.O[0], P3.O[1], ok ? 9 : 7, ok ? 'node' : 'node hollow');
+  lab(g, P3.O[0] + 24, P3.O[1] - 24, 'O', '', C.ink, 'start', 32);
+  forces.forEach((f, i) => {
+    const d = pol(f.n * P3.k, f.th);
+    const ex = f.p[0] + d.x, ey = f.p[1] + d.y;
+    arrow(g, f.p[0], f.p[1], ex, ey, f.color, { d: i + 1 });
+    circle(g, f.p[0], f.p[1], 5, 'node');
+    const side = f.sym === '2' ? 1 : (f.sym === '1' ? -1 : 1);
+    labOn(g, f.p[0], f.p[1], ex, ey, 'F', f.sym, f.color, side, 44, 32);
+  });
+  dragRing(g, ...s3End());
+  syncHandles(F3);
+  setBadge($('#s3-badge'), ok, ok ? '共点力' : '不是共点力');
+  $('#s3-note').textContent = ok ? '三条作用线都经过 O 点' : 'F₂ 的作用线没有经过 O 点';
+}
+let s3Snap = false, s3First = true;
+const s3Handle = addHandle(F3, s3End, p => {
+  let raw = Math.atan2(-(p.y - P3.p2[1]), p.x - P3.p2[0]) / DEG;
+  raw = Math.max(60, Math.min(150, Math.round(raw * 2) / 2));
+  if (s3First) { s3First = false; s3Snap = false; }
+  else if (!s3Snap && Math.abs(raw - 90) <= 2) s3Snap = true;
+  else if (s3Snap && Math.abs(raw - 90) > 3) s3Snap = false;
+  s3Ctl.set(s3Snap ? 90 : raw);
+  drawS3(false);
+  s3Handle.setSnap(s3Snap);
+}, () => { s3Snap = false; s3First = true; });
+const s3Ctl = bindRange('s3-th', 's3.th2', 's3-out', v => fx(v, 1) + '°');
+
+/* ================= 屏 4：平衡条件 ================= */
+const F4 = makeFig('fig4');
+STATE.s4 = { th2: 90, th3: 200 };
+const O4 = [330, 330], K4 = 40;
+function s4Vecs() {
+  const s = STATE.s4;
+  const f1 = { x: 4, y: 0 }, f2 = pol(3, s.th2), f3 = pol(5, s.th3);
+  const f12 = { x: f1.x + f2.x, y: f1.y + f2.y };
+  const fr = { x: f12.x + f3.x, y: f12.y + f3.y };
+  return { f1, f2, f3, f12, fr, mag: Math.hypot(fr.x, fr.y) };
+}
+function s4End() { const v = s4Vecs(); return [O4[0] + v.f3.x * K4, O4[1] + v.f3.y * K4]; }
+function drawS4(enter) {
+  const g = F4.scene, v = s4Vecs();
+  begin(F4, enter);
+  // pol() 已给出 SVG 坐标（y 向下为正），这里直接相加
+  const P = p => [O4[0] + p.x * K4, O4[1] + p.y * K4];
+  const a1 = P(v.f1), a2 = P(v.f2), a12 = P(v.f12), a3 = P(v.f3), ar = P(v.fr);
+  const ok = v.mag < 0.05;
+  // 第一个平行四边形（F1、F2 → F12）
+  LVL = 2;
+  dashed(g, a1[0], a1[1], a12[0], a12[1], C.mute, 'thin');
+  dashed(g, a2[0], a2[1], a12[0], a12[1], C.mute, 'thin');
+  arrow(g, O4[0], O4[1], a12[0], a12[1], C.fr, { dash: true, d: 2 });
+  labOn(g, O4[0], O4[1], a12[0], a12[1], 'F', '12', C.fr, -1, 30, 30);
+  // 第二个平行四边形（F12、F3 → F合）
+  if (!ok) {
+    dashed(g, a12[0], a12[1], ar[0], ar[1], C.mute, 'thin');
+    dashed(g, a3[0], a3[1], ar[0], ar[1], C.mute, 'thin');
+    arrow(g, O4[0], O4[1], ar[0], ar[1], C.fr, { head: 20, headW: 14, d: 3 });
+    labEnd(g, O4[0], O4[1], ar[0], ar[1], 'F', '合', C.fr, 26, 32);
+  }
+  arrow(g, O4[0], O4[1], a1[0], a1[1], C.f1, { d: 1 });
+  labOn(g, O4[0], O4[1], a1[0], a1[1], 'F', '1', C.f1, -1, 32, 32);
+  arrow(g, O4[0], O4[1], a2[0], a2[1], C.f2, { d: 1 });
+  labOn(g, O4[0], O4[1], a2[0], a2[1], 'F', '2', C.f2, 1, 32, 32);
+  arrow(g, O4[0], O4[1], a3[0], a3[1], C.f3, { d: 2 });
+  labOn(g, O4[0], O4[1], a3[0], a3[1], 'F', '3', C.f3, 1, 34, 32);
+  circle(g, O4[0], O4[1], 7, 'node');
+  lab(g, O4[0] + 22, O4[1] + 38, 'O', '', C.ink, 'start', 32);
+  if (ok) { LVL = 3; cn(g, O4[0] + 34, O4[1] + 76, 'F合 = 0', C.fr, 'start', 30, 'num'); }
+  dragRing(g, ...s4End());
+  syncHandles(F4);
+  $('#s4-val').textContent = fx(v.mag, 2);
+  setBadge($('#s4-badge'), ok, ok ? '平衡' : '不平衡');
+  $('#s4-note').textContent = ok ? '合力为零，三个力互相抵消' : '合力不为零，物体不能保持平衡';
+}
+let s4Snap = false, s4First = true;
+const s4Handle = addHandle(F4, s4End, p => {
+  let raw = Math.atan2(-(p.y - O4[1]), p.x - O4[0]) / DEG;
+  if (raw < 90) raw += 360;
+  raw = Math.max(180, Math.min(270, Math.round(raw * 10) / 10));
+  const v = s4Vecs();
+  const target = Math.round((180 + Math.atan2(-v.f2.y, 4 + v.f2.x) / DEG) * 10) / 10;
+  if (s4First) { s4First = false; s4Snap = false; }
+  else if (!s4Snap && Math.abs(raw - target) <= 2) s4Snap = true;
+  else if (s4Snap && Math.abs(raw - target) > 3) s4Snap = false;
+  s4Ctl3.set(s4Snap ? target : raw);
+  drawS4(false);
+  s4Handle.setSnap(s4Snap);
+}, () => { s4Snap = false; s4First = true; });
+const s4Ctl2 = bindRange('s4-th2', 's4.th2', 's4-out2', v => fx(v, 0) + '°');
+const s4Ctl3 = bindRange('s4-th3', 's4.th3', 's4-out3', v => fx(v, 1) + '°');
+$('#s4-balance').addEventListener('click', () => {
+  const s = STATE.s4, f2 = pol(3, s.th2);
+  // F3 必须与 F12 等大反向；pol() 的 y 是 SVG 坐标，取反后才是数学坐标
+  const a = Math.round((180 + Math.atan2(-f2.y, 4 + f2.x) / DEG) * 10) / 10;
+  tweenObj(s, { th3: a }, 640, () => { s4Ctl3.set(s.th3); drawS4(false); });
+});
+$('#s4-reset').addEventListener('click', () => {
+  tweenObj(STATE.s4, { th2: 90, th3: 200 }, 640, () => { s4Ctl2.set(STATE.s4.th2); s4Ctl3.set(STATE.s4.th3); drawS4(false); });
+});
+
+/* ================= 屏 5：封闭多边形 ================= */
+const F5 = makeFig('fig5');
+STATE.s5 = { th3: 216.9, p: 0, playing: false };
+const O5 = [230, 313], S5 = [430, 393], K5 = 52;
+function s5Vecs() {
+  const f1 = { x: 4, y: 0 }, f2 = pol(3, 90), f3 = pol(5, STATE.s5.th3);
+  return { f1, f2, f3, fr: { x: f1.x + f2.x + f3.x, y: f1.y + f2.y + f3.y } };
+}
+function s5End() { const v = s5Vecs(); return [O5[0] + v.f3.x * K5, O5[1] + v.f3.y * K5]; }
+function drawS5(enter) {
+  const g = F5.scene, v = s5Vecs(), s = STATE.s5;
+  begin(F5, enter);
+  // pol() 已给出 SVG 坐标（y 向下为正）
+  const P0 = p => [O5[0] + p.x * K5, O5[1] + p.y * K5];
+  const a1 = P0(v.f1), a2 = P0(v.f2), a3 = P0(v.f3);
+  const b1 = [S5[0] + v.f1.x * K5, S5[1] + v.f1.y * K5];
+  const b2 = [b1[0] + v.f2.x * K5, b1[1] + v.f2.y * K5];
+  const b3 = [b2[0] + v.f3.x * K5, b2[1] + v.f3.y * K5];
+  // 原位（淡色）
+  const ghost = el('g', { opacity: 0.3 }, g);
+  arrow(ghost, O5[0], O5[1], a1[0], a1[1], C.f1, { thin: true, d: 1 });
+  arrow(ghost, O5[0], O5[1], a2[0], a2[1], C.f2, { thin: true, d: 1 });
+  arrow(ghost, O5[0], O5[1], a3[0], a3[1], C.f3, { thin: true, d: 1 });
+  circle(g, O5[0], O5[1], 6, 'node');
+  lab(g, O5[0] + 20, O5[1] + 32, 'O', '', C.ink, 'start', 30);
+  cn(g, O5[0], O5[1] - 190, '共点的三个力', C.mute, 'middle', 26);
+  // 目标位置虚影（尚未平移时提示）
+  if (s.p < 0.05) {
+    path(g, `M${S5[0]},${S5[1]} L${b1[0].toFixed(1)},${b1[1].toFixed(1)} L${b2[0].toFixed(1)},${b2[1].toFixed(1)} L${b3[0].toFixed(1)},${b3[1].toFixed(1)}`, 'guide');
+    cn(g, (S5[0] + b1[0]) / 2, b2[1] - 60, '平移后首尾相接', C.mute, 'middle', 26);
+  }
+  // 平移插值
+  const e1 = Math.min(1, s.p / 0.45), e3 = Math.max(0, Math.min(1, (s.p - 0.45) / 0.45));
+  const ez = t => t * t * (3 - 2 * t);
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const m1 = lerp([O5[0], O5[1]], S5, ez(e1));
+  const m2 = lerp([O5[0], O5[1]], b1, ez(e1));
+  const m3 = lerp([O5[0], O5[1]], b2, ez(e3));
+  const n1 = [m1[0] + v.f1.x * K5, m1[1] + v.f1.y * K5];
+  const n2 = [m2[0] + v.f2.x * K5, m2[1] + v.f2.y * K5];
+  const n3 = [m3[0] + v.f3.x * K5, m3[1] + v.f3.y * K5];
+  arrow(g, m1[0], m1[1], n1[0], n1[1], C.f1, { d: 2 });
+  labOn(g, m1[0], m1[1], n1[0], n1[1], 'F', '1', C.f1, -1, 30, 30);
+  arrow(g, m2[0], m2[1], n2[0], n2[1], C.f2, { d: 3 });
+  labOn(g, m2[0], m2[1], n2[0], n2[1], 'F', '2', C.f2, 1, 30, 30);
+  arrow(g, m3[0], m3[1], n3[0], n3[1], C.f3, { d: 4 });
+  labOn(g, m3[0], m3[1], n3[0], n3[1], 'F', '3', C.f3, -1, 32, 30);
+  circle(g, S5[0], S5[1], 7, 'node hollow');
+  cn(g, S5[0], S5[1] + 46, '起点', C.mute, 'middle', 26);
+  const mag = Math.hypot(v.fr.x, v.fr.y), ok = mag < 0.05;
+  if (s.p >= 0.9) {
+    LVL = 5;
+    if (ok) {
+      circle(g, S5[0], S5[1], 15, '', { fill: 'none', stroke: C.ok, 'stroke-width': 3 });
+      cn(g, (S5[0] + b1[0]) / 2, b2[1] - 60, '回到起点：闭合', C.ok, 'middle', 28);
+    } else {
+      arrow(g, b3[0], b3[1], S5[0], S5[1], C.err, { dash: true });
+      cn(g, (b3[0] + S5[0]) / 2 - 22, (b3[1] + S5[1]) / 2, '缺口 = 合力', C.err, 'end', 26);
+    }
+  }
+  dragRing(g, ...s5End());
+  syncHandles(F5);
+  $('#s5-val').textContent = fx(mag, 2);
+  setBadge($('#s5-badge'), ok, ok ? '封闭：平衡' : '不封闭：不平衡');
+  $('#s5-note').textContent = ok ? '三个力首尾相接回到起点' : '回不到起点，缺口就是合力';
+}
+let s5Snap = false, s5First = true;
+const s5Handle = addHandle(F5, s5End, p => {
+  let raw = Math.atan2(-(p.y - O5[1]), p.x - O5[0]) / DEG;
+  if (raw < 90) raw += 360;
+  raw = Math.max(180, Math.min(270, Math.round(raw * 10) / 10));
+  if (s5First) { s5First = false; s5Snap = false; }
+  else if (!s5Snap && Math.abs(raw - 216.9) <= 2) s5Snap = true;
+  else if (s5Snap && Math.abs(raw - 216.9) > 3) s5Snap = false;
+  s5Ctl.set(s5Snap ? 216.9 : raw);
+  drawS5(false);
+  s5Handle.setSnap(s5Snap);
+}, () => { s5Snap = false; s5First = true; });
+const s5Ctl = bindRange('s5-th3', 's5.th3', 's5-out3', v => fx(v, 1) + '°');
+$('#s5-play').addEventListener('click', () => {
+  if (rm()) { STATE.s5.p = 1; STATE.s5.playing = false; drawS5(false); return; }
+  STATE.s5.p = 0; STATE.s5.playing = true;
+});
+$('#s5-reset').addEventListener('click', () => {
+  STATE.s5.p = 0; STATE.s5.playing = false;
+  tweenObj(STATE.s5, { th3: 216.9 }, 560, () => { s5Ctl.set(STATE.s5.th3); drawS5(false); });
+});
+
+/* ================= 屏 6：三力平衡 ================= */
+const F6 = makeFig('fig6');
+STATE.s6 = { f3: 6, th3: 270 };
+const O6 = [330, 372], K6 = 26;
+function s6Vecs() {
+  const f1 = pol(6, 150), f2 = pol(6, 30), f3 = pol(STATE.s6.f3, STATE.s6.th3);
+  const f12 = { x: f1.x + f2.x, y: f1.y + f2.y };
+  const fr = { x: f12.x + f3.x, y: f12.y + f3.y };
+  let ang = Math.abs(STATE.s6.th3 - 90);
+  if (ang > 180) ang = 360 - ang;
+  return { f1, f2, f3, f12, fr, m12: Math.hypot(f12.x, f12.y), m3: STATE.s6.f3, ang };
+}
+function s6End() { const v = s6Vecs(); return [O6[0] + v.f3.x * K6, O6[1] + v.f3.y * K6]; }
+function drawS6(enter) {
+  const g = F6.scene, v = s6Vecs();
+  begin(F6, enter);
+  // pol() 已给出 SVG 坐标（y 向下为正）
+  const P = p => [O6[0] + p.x * K6, O6[1] + p.y * K6];
+  const a1 = P(v.f1), a2 = P(v.f2), a12 = P(v.f12), a3 = P(v.f3);
+  const ok = Math.abs(v.m12 - v.m3) < 0.05 && Math.abs(v.ang - 180) < 0.5;
+  LVL = 2;
+  dashed(g, a1[0], a1[1], a12[0], a12[1], C.mute, 'thin');
+  dashed(g, a2[0], a2[1], a12[0], a12[1], C.mute, 'thin');
+  if (ok) {
+    dashed(g, a12[0], a12[1], O6[0], O6[1], C.fr, 'thin');
+    cn(g, O6[0] + 38, O6[1] - 132, '等大反向', C.fr, 'start', 28);
+  }
+  arrow(g, O6[0], O6[1], a12[0], a12[1], C.fr, { d: 2 });
+  labEnd(g, O6[0], O6[1], a12[0], a12[1], 'F', '12', C.fr, 26, 32);
+  arrow(g, O6[0], O6[1], a1[0], a1[1], C.f1, { d: 1 });
+  labOn(g, O6[0], O6[1], a1[0], a1[1], 'F', '1', C.f1, 1, 32, 32);
+  arrow(g, O6[0], O6[1], a2[0], a2[1], C.f2, { d: 1 });
+  labOn(g, O6[0], O6[1], a2[0], a2[1], 'F', '2', C.f2, -1, 32, 32);
+  if (v.m3 > 0.05) {
+    arrow(g, O6[0], O6[1], a3[0], a3[1], C.f3, { d: 3 });
+    labOn(g, O6[0], O6[1], a3[0], a3[1], 'F', '3', C.f3, -1, 34, 32);
+  }
+  if (!ok) {
+    const ar = P(v.fr);
+    arrow(g, O6[0], O6[1], ar[0], ar[1], C.err, { dash: true, head: 20, headW: 14, d: 4 });
+    labEnd(g, O6[0], O6[1], ar[0], ar[1], 'F', '合', C.err, 26, 30);
+  }
+  circle(g, O6[0], O6[1], 7, 'node');
+  lab(g, O6[0] - 28, O6[1] + 36, 'O', '', C.ink, 'end', 32);
+  // 夹角弧（F12 与 F3 之间，取不超过 180° 的那一侧）
+  if (v.m3 > 0.05) {
+    let lo = 90, hi = STATE.s6.th3;
+    if (hi - lo > 180) { lo = hi; hi = 450; }
+    path(g, arcPath(O6[0], O6[1], 54, lo, hi), 'arc');
+    const d = pol(104, (lo + hi) / 2);
+    cn(g, O6[0] + d.x, O6[1] + d.y, fx(hi - lo, 0) + '°', C.sec, 'middle', 27, 'num');
+  }
+  dragRing(g, ...s6End());
+  syncHandles(F6);
+  $('#s6-v12').textContent = fx(v.m12, 2);
+  $('#s6-v3').textContent = fx(v.m3, 2);
+  $('#s6-ang').textContent = fx(v.ang, 0) + '°';
+  setBadge($('#s6-badge'), ok, ok ? '平衡' : '不平衡');
+  $('#s6-note').textContent = ok ? 'F12 与 F3 等大反向' : (Math.abs(v.ang - 180) < 0.5 ? '大小不相等' : '方向不相反');
+}
+let s6Snap = false, s6First = true;
+const s6Handle = addHandle(F6, s6End, p => {
+  const dx = p.x - O6[0], dy = -(p.y - O6[1]);
+  let rawA = Math.atan2(dy, dx) / DEG; if (rawA < 0) rawA += 360;
+  rawA = Math.max(180, Math.min(360, Math.round(rawA)));
+  let rawM = Math.max(0, Math.min(10, Math.round(Math.hypot(dx, dy) / K6 * 10) / 10));
+  const dA = Math.abs(rawA - 270), dM = Math.abs(rawM - 6);
+  if (s6First) { s6First = false; s6Snap = false; }
+  else if (!s6Snap && dA <= 2.5 && dM <= 0.25) s6Snap = true;
+  else if (s6Snap && (dA > 4 || dM > 0.5)) s6Snap = false;
+  if (s6Snap) { rawA = 270; rawM = 6; }
+  s6CtlT.set(rawA); s6CtlF.set(rawM);
+  drawS6(false);
+  s6Handle.setSnap(s6Snap);
+}, () => { s6Snap = false; s6First = true; });
+const s6CtlF = bindRange('s6-f3', 's6.f3', 's6-outf', v => fx(v, 1) + ' N');
+const s6CtlT = bindRange('s6-th3', 's6.th3', 's6-outt', v => fx(v, 0) + '°');
+$('#s6-balance').addEventListener('click', () => {
+  tweenObj(STATE.s6, { f3: 6, th3: 270 }, 600, () => { s6CtlF.set(STATE.s6.f3); s6CtlT.set(STATE.s6.th3); drawS6(false); });
+});
+$('#s6-break').addEventListener('click', () => {
+  tweenObj(STATE.s6, { f3: 5, th3: 270 }, 600, () => { s6CtlF.set(STATE.s6.f3); s6CtlT.set(STATE.s6.th3); drawS6(false); });
+});
+
+/* ================= 屏 7：正交分解 ================= */
+const F7 = makeFig('fig7');
+STATE.s7 = { theta: 20, tau: 0 };
+const G7 = 19.6, MU7 = 0.5, B7 = [70, 560], L7 = 540, K7 = 8, PPM7 = 100;
+function s7Data() {
+  const th = STATE.s7.theta, sin = Math.sin(th * DEG), cos = Math.cos(th * DEG);
+  const g1 = G7 * sin, g2 = G7 * cos;
+  const slide = Math.tan(th * DEG) > MU7 + 1e-9;
+  const a = slide ? 9.8 * (sin - MU7 * cos) : 0;
+  const f = slide ? MU7 * g2 : g1;
+  return { th, sin, cos, g1, g2, slide, a, f, n: g2 };
+}
+function s7S() {
+  const d = s7Data(), s0 = L7 * 0.55;
+  if (!d.slide) return L7 * 0.5;
+  const ds = 0.25 * (L7 / PPM7);
+  const tmax = Math.sqrt(2 * ds / Math.max(d.a, 0.02));
+  const T = tmax + 0.7, tau = STATE.s7.tau % T;
+  const t = Math.min(tau, tmax);
+  return s0 - 0.5 * d.a * t * t * PPM7;
+}
+function drawS7(enter) {
+  const g = F7.scene, d = s7Data();
+  begin(F7, enter);
+  const u = [d.cos, -d.sin], n = [-d.sin, -d.cos];
+  const T = [B7[0] + u[0] * L7, B7[1] + u[1] * L7];
+  line(g, 40, B7[1], 660, B7[1], 'ground');
+  hatch(g, 40, 660, B7[1]);
+  path(g, `M${B7[0]},${B7[1]} L${T[0].toFixed(1)},${T[1].toFixed(1)} L${T[0].toFixed(1)},${B7[1]} Z`, 'wall');
+  line(g, B7[0], B7[1], T[0], T[1], 'ground');
+  // 倾角
+  path(g, arcPath(B7[0], B7[1], 84, 0, d.th), 'arc');
+  lab(g, B7[0] + 100, B7[1] - 36, 'θ', '', C.sec, 'end', 28);
+  cn(g, B7[0] + 106, B7[1] - 35, '= ' + fx(d.th, 1) + '°', C.sec, 'start', 27, 'num');
+  // 物块：旋转矩形，半高贴斜面，底边压在斜面线上
+  const s = s7S();
+  const C0 = [B7[0] + u[0] * s + n[0] * 50, B7[1] + u[1] * s + n[1] * 50];
+  rect(g, C0[0] - 90, C0[1] - 50, 180, 100, 'block soft', { transform: `rotate(${-d.th} ${C0[0].toFixed(1)} ${C0[1].toFixed(1)})` });
+  const at = (len, dir) => [C0[0] + dir[0] * len, C0[1] + dir[1] * len];
+  const gEnd = at(G7 * K7, [0, 1]);
+  const g1End = at(d.g1 * K7, [-u[0], -u[1]]);
+  const g2End = at(d.g2 * K7, [-n[0], -n[1]]);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  // 平行四边形：G 为对角线，G1、G2 为邻边
+  LVL = 2;
+  dashed(g, g1End[0], g1End[1], gEnd[0], gEnd[1], C.mute, 'thin');
+  dashed(g, g2End[0], g2End[1], gEnd[0], gEnd[1], C.mute, 'thin');
+  arrow(g, C0[0], C0[1], g1End[0], g1End[1], C.f1, { d: 1 });
+  labEnd(g, C0[0], C0[1], g1End[0], g1End[1], 'G', '1', C.f1, 24, 30);
+  cn(g, g1End[0] + n[0] * 60, g1End[1] + n[1] * 60, '邻边', C.f1, 'middle', 26);
+  arrow(g, C0[0], C0[1], g2End[0], g2End[1], C.f2, { d: 1 });
+  const m2 = mid(C0, g2End);
+  lab(g, m2[0] - u[0] * 34, m2[1] - u[1] * 34, 'G', '2', C.f2, 'end', 30);
+  arrow(g, C0[0], C0[1], gEnd[0], gEnd[1], C.ink, { d: 2 });
+  lab(g, C0[0] + (gEnd[0] - C0[0]) * 0.45 + 30, C0[1] + (gEnd[1] - C0[1]) * 0.45, 'G', '', C.ink, 'start', 32);
+  cn(g, C0[0] + (gEnd[0] - C0[0]) * 0.8 + 20, C0[1] + (gEnd[1] - C0[1]) * 0.8, '对角线', C.ink, 'start', 26);
+  // 支持力、摩擦力
+  const nEnd = at(d.n * K7, n);
+  arrow(g, C0[0], C0[1], nEnd[0], nEnd[1], C.sec, { d: 3 });
+  labEnd(g, C0[0], C0[1], nEnd[0], nEnd[1], 'N', '', C.sec, 22, 30);
+  if (d.f > 0.05) {
+    const fEnd = at(d.f * K7, u);
+    arrow(g, C0[0], C0[1], fEnd[0], fEnd[1], C.ff, { d: 3 });
+    labEnd(g, C0[0], C0[1], fEnd[0], fEnd[1], 'f', '', C.ff, 22, 30);
+  }
+  // 坐标轴（从物块右上角外侧出发）
+  const A0 = [C0[0] + u[0] * 118 + n[0] * 28, C0[1] + u[1] * 118 + n[1] * 28];
+  const ax = [A0[0] + u[0] * 84, A0[1] + u[1] * 84], ay = [A0[0] + n[0] * 84, A0[1] + n[1] * 84];
+  arrow(g, A0[0], A0[1], ax[0], ax[1], C.mute, { thin: true, head: 12, headW: 8, d: 3 });
+  arrow(g, A0[0], A0[1], ay[0], ay[1], C.mute, { thin: true, head: 12, headW: 8, d: 3 });
+  lab(g, ax[0] + u[0] * 20, ax[1] + u[1] * 20, 'x', '', C.mute, 'middle', 28);
+  lab(g, ay[0] + n[0] * 20, ay[1] + n[1] * 20, 'y', '', C.mute, 'middle', 28);
+  circle(g, C0[0], C0[1], 5, 'node');
+  // 读数与状态
+  $('#s7-g1').textContent = fx(d.g1, 2);
+  $('#s7-g2').textContent = fx(d.g2, 2);
+  $('#s7-f').textContent = fx(d.f, 2);
+  $('#s7-n').textContent = fx(d.n, 2);
+  setBadge($('#s7-badge'), !d.slide, d.slide ? '下滑：不平衡' : '静止：平衡');
+  $('#s7-note').textContent = d.slide
+    ? `G sinθ − μN = ma，a = ${fx(d.a, 2)} m/s²`
+    : 'G sinθ = f；N = G cosθ';
+}
+const s7Ctl = bindRange('s7-th', 's7.theta', 's7-out', v => fx(v, 1) + '°');
+
+/* ================= 屏 8：例题 ================= */
+const F8 = makeFig('fig8');
+STATE.s8 = { alpha: 60, step: 0, prev: 0, peek: false };
+const A8 = [150, 110], B8 = [550, 110], BE8 = 30, G8 = 19.6, K8 = 6.4;
+function s8Data() {
+  const al = STATE.s8.alpha, be = BE8;
+  const AB = B8[0] - A8[0];
+  const OA = AB * Math.sin(be * DEG) / Math.sin((al + be) * DEG);
+  const O = [A8[0] + OA * Math.cos(al * DEG), A8[1] + OA * Math.sin(al * DEG)];
+  const f1 = G8 * Math.cos(be * DEG) / Math.sin((al + be) * DEG);
+  const f2 = G8 * Math.cos(al * DEG) / Math.sin((al + be) * DEG);
+  return { al, be, O, f1, f2 };
+}
+function drawS8(enter) {
+  const g = F8.scene, d = s8Data(), st = STATE.s8.step;
+  begin(F8, enter);
+  const prev = STATE.s8.prev, fresh = st > prev;
+  const isNew = (layer) => { FRESH = fresh && layer > prev && layer <= st; };
+  const O = d.O;
+  line(g, A8[0] - 40, A8[1], B8[0] + 40, B8[1], 'beam');
+  line(g, A8[0], A8[1], O[0], O[1], 'rope');
+  line(g, B8[0], B8[1], O[0], O[1], 'rope');
+  lab(g, A8[0] - 26, A8[1] - 34, 'A', '', C.ink, 'middle', 32);
+  lab(g, B8[0] + 26, B8[1] - 34, 'B', '', C.ink, 'middle', 32);
+  // 鸟笼
+  const cy = O[1] + 130;
+  line(g, O[0], O[1], O[0], cy, 'rope');
+  path(g, `M${O[0] - 22},${cy} L${O[0] + 22},${cy} L${O[0] + 55},${cy + 30} L${O[0] - 55},${cy + 30} Z`, 'block soft');
+  rect(g, O[0] - 55, cy + 30, 110, 100, 'block soft', { rx: 4 });
+  line(g, O[0], cy + 30, O[0], cy + 130, 'axis', { style: 'stroke-width:2' });
+  cn(g, O[0], cy + 160, 'G = 19.6 N', C.mute, 'middle', 27, 'num');
+  // 角度
+  path(g, arcPath(A8[0], A8[1], 74, -d.al, 0), 'arc');
+  cn(g, A8[0] + 102, A8[1] + 26, fx(d.al, 0) + '°', C.sec, 'middle', 27, 'num');
+  path(g, arcPath(B8[0], B8[1], 74, 180, 180 + d.be), 'arc');
+  cn(g, B8[0] - 102, B8[1] + 26, fx(d.be, 0) + '°', C.sec, 'middle', 27, 'num');
+  // 结点 O（题图上本来就有；第 1 步时高亮）
+  isNew(1);
+  if (st === 1) circle(g, O[0], O[1], 18, 'hot');
+  circle(g, O[0], O[1], 7, 'node');
+  lab(g, O[0] - 30, O[1] + 34, 'O', '', C.ink, 'end', 32);
+  const u1 = [(A8[0] - O[0]), (A8[1] - O[1])], l1 = Math.hypot(u1[0], u1[1]);
+  const u2 = [(B8[0] - O[0]), (B8[1] - O[1])], l2 = Math.hypot(u2[0], u2[1]);
+  const e1 = [O[0] + u1[0] / l1 * d.f1 * K8, O[1] + u1[1] / l1 * d.f1 * K8];
+  const e2 = [O[0] + u2[0] / l2 * d.f2 * K8, O[1] + u2[1] / l2 * d.f2 * K8];
+  const eT = [O[0], O[1] + G8 * K8];
+  isNew(3);
+  if (st >= 3) {
+    dashed(g, e1[0], e1[1], O[0], O[1] - G8 * K8, C.mute, 'thin');
+    dashed(g, e2[0], e2[1], O[0], O[1] - G8 * K8, C.mute, 'thin');
+    arrow(g, O[0], O[1], O[0], O[1] - G8 * K8, C.fr, { dash: true });
+    lab(g, O[0] + 26, O[1] - G8 * K8 + 16, 'F', '', C.fr, 'start', 30);
+  }
+  isNew(2);
+  if (st >= 2) {
+    arrow(g, O[0], O[1], eT[0], eT[1], C.ink, { d: 1 });
+    lab(g, eT[0] + 24, eT[1] - 18, 'T', '', C.ink, 'start', 32);
+    arrow(g, O[0], O[1], e1[0], e1[1], C.f1, { d: 2 });
+    labOn(g, O[0], O[1], e1[0], e1[1], 'F', '1', C.f1, -1, 32, 32);
+    arrow(g, O[0], O[1], e2[0], e2[1], C.f2, { d: 3 });
+    labOn(g, O[0], O[1], e2[0], e2[1], 'F', '2', C.f2, 1, 32, 32);
+  }
+  FRESH = false;
+  // 步骤与方程
+  $$('#s8-steps li').forEach((li, i) => {
+    li.classList.toggle('on', i === st - 1);
+    li.classList.toggle('done', i < st - 1);
+  });
+  const eq = $('#s8-eq-text');
+  const al = fx(d.al, 0), be = fx(d.be, 0);
+  const eqs = [
+    `读题：鸟笼重 19.6 N，OA 与横梁夹角 ${al}°，OB 与横梁夹角 ${be}°。`,
+    '以结点 O 为研究对象：它受鸟笼向下的拉力 T，和两段绳的拉力 F₁、F₂。',
+    `水平：F₁ cos ${al}° = F₂ cos ${be}°\n竖直：F₁ sin ${al}° + F₂ sin ${be}° = T = G`,
+    `F₁ = G cos ${be}° / sin(${al}° + ${be}°) = ${fx(d.f1, 1)} N\nF₂ = G cos ${al}° / sin(${al}° + ${be}°) = ${fx(d.f2, 1)} N`
+  ];
+  eq.textContent = eqs[Math.max(0, st - 1)];
+  const show = st >= 4 || STATE.s8.peek;
+  $('#s8-f1').textContent = show ? fx(d.f1, 1) : '？';
+  $('#s8-f2').textContent = show ? fx(d.f2, 1) : '？';
+  STATE.s8.prev = st;
+}
+const s8Ctl = bindRange('s8-al', 's8.alpha', 's8-out', v => fx(v, 0) + '°');
+$('#s8-al').addEventListener('input', () => { STATE.s8.peek = true; drawS8(false); });
+$('#s8-next').addEventListener('click', () => { STATE.s8.step = Math.min(4, STATE.s8.step + 1); drawS8(false); });
+$('#s8-prev').addEventListener('click', () => { STATE.s8.step = Math.max(0, STATE.s8.step - 1); drawS8(false); });
+$('#s8-all').addEventListener('click', () => { STATE.s8.step = 4; drawS8(false); });
+
+/* ================= 屏 9：解题策略 ================= */
+const F9 = makeFig('fig9');
+STATE.s9 = { theta: 30, step: 0, prev: 0, peek: false };
+const O9 = [400, 110], L9 = 240, M9 = 0.2, G9 = 9.8, K9 = 48;
+function s9Data() {
+  const th = STATE.s9.theta;
+  const mg = M9 * G9;
+  return { th, mg, T: mg / Math.cos(th * DEG), F: mg * Math.tan(th * DEG) };
+}
+function s9Center() {
+  const th = STATE.s9.theta;
+  return [O9[0] - L9 * Math.sin(th * DEG), O9[1] + L9 * Math.cos(th * DEG)];
+}
+function drawS9(enter) {
+  const g = F9.scene, d = s9Data(), st = STATE.s9.step;
+  begin(F9, enter);
+  const prev = STATE.s9.prev, fresh = st > prev;
+  const isNew = (layer) => { FRESH = fresh && layer > prev && layer <= st; };
+  const Cc = s9Center();
+  line(g, O9[0] - 90, O9[1], O9[0] + 90, O9[1], 'beam');
+  line(g, O9[0], O9[1], Cc[0], Cc[1], 'rope');
+  circle(g, O9[0], O9[1], 7, 'node');
+  lab(g, O9[0] + 26, O9[1] - 26, 'O', '', C.ink, 'start', 32);
+  // 竖直参考线与夹角
+  dashed(g, O9[0], O9[1], O9[0], O9[1] + L9 + 40, C.mute, 'thin');
+  if (d.th > 0.5) {
+    path(g, arcPath(O9[0], O9[1], 74, 270 - d.th, 270), 'arc');
+    cn(g, O9[0] + 14, O9[1] + 106, 'θ = ' + fx(d.th, 0) + '°', C.sec, 'start', 27, 'num');
+  }
+  // 灯笼
+  isNew(1);
+  if (st === 1) circle(g, Cc[0], Cc[1], 74, 'hot');
+  circle(g, Cc[0], Cc[1], 48, 'block soft');
+  line(g, Cc[0] - 32, Cc[1] - 16, Cc[0] + 32, Cc[1] - 16, 'axis', { style: 'stroke-width:2' });
+  line(g, Cc[0] - 36, Cc[1] + 12, Cc[0] + 36, Cc[1] + 12, 'axis', { style: 'stroke-width:2' });
+  line(g, Cc[0], Cc[1] + 48, Cc[0], Cc[1] + 74, 'rope');
+  if (st === 0) cn(g, 330, 548, '灯笼静止：它受几个力？', C.mute, 'middle', 28);
+  // 力
+  const ux = (O9[0] - Cc[0]) / L9, uy = (O9[1] - Cc[1]) / L9;
+  isNew(2);
+  if (st >= 2) {
+    const eG = [Cc[0], Cc[1] + d.mg * K9];
+    const eF = [Cc[0] - d.F * K9, Cc[1]];
+    const eT = [Cc[0] + ux * d.T * K9, Cc[1] + uy * d.T * K9];
+    arrow(g, Cc[0], Cc[1], eG[0], eG[1], C.ink, { d: 1 });
+    lab(g, eG[0] + 26, eG[1] - 10, 'mg', '', C.ink, 'start', 30);
+    if (d.F > 0.05) {
+      arrow(g, Cc[0], Cc[1], eF[0], eF[1], C.f3, { d: 2 });
+      lab(g, eF[0] - 10, eF[1] - 28, 'F', '', C.f3, 'middle', 30);
+    }
+    arrow(g, Cc[0], Cc[1], eT[0], eT[1], C.f2, { d: 3 });
+    labOn(g, Cc[0], Cc[1], eT[0], eT[1], 'T', '', C.f2, -1, 66, 32);
+    isNew(3);
+    if (st >= 3) {
+      // T 的正交分解：两条分力用实线矢量箭头画出，与 T 构成完整平行四边形（矩形）。
+      // Ty = T cosθ（竖直向上，大小等于 mg），Tx = T sinθ（水平向右，大小等于 F）。
+      const vy = [Cc[0], eT[1]], hx = [eT[0], Cc[1]];
+      arrow(g, Cc[0], Cc[1], vy[0], vy[1], C.fr, { thin: true, head: 16, headW: 10, d: 3 });
+      if (d.F > 0.05) arrow(g, Cc[0], Cc[1], hx[0], hx[1], C.fr, { thin: true, head: 16, headW: 10, d: 3 });
+      // 补齐平行四边形的另外两条边
+      dashed(g, vy[0], vy[1], eT[0], eT[1], C.mute, 'thin');
+      dashed(g, hx[0], hx[1], eT[0], eT[1], C.mute, 'thin');
+      path(g, `M${vy[0] + 10},${vy[1]} L${vy[0] + 10},${vy[1] + 10} L${vy[0]},${vy[1] + 10}`, 'arc');
+      // 分力符号
+      lab(g, Cc[0] - 16, eT[1] - 22, 'T', 'y', C.fr, 'end', 28);
+      lab(g, hx[0] + 6, Cc[1] + 30, 'T', 'x', C.fr, 'start', 28);
+    }
+  }
+  isNew(3);
+  if (st >= 3) {
+    cn(g, 36, 566, 'T cosθ = mg', C.fr, 'start', 30, 'num');
+    cn(g, 36, 606, 'T sinθ = F', C.fr, 'start', 30, 'num');
+  }
+  FRESH = false;
+  dragRing(g, Cc[0], Cc[1], 62);
+  syncHandles(F9);
+  // 步骤与方程
+  $$('#s9-steps li').forEach((li, i) => {
+    li.classList.toggle('on', i === st - 1);
+    li.classList.toggle('done', i < st - 1);
+  });
+  const eqs = [
+    `读题：灯笼质量 0.2 kg，悬绳与竖直方向夹角 ${fx(d.th, 0)}°，处于静止。`,
+    '灯笼受三个力：重力 mg（竖直向下）、风力 F（水平向左）、绳的拉力 T（沿绳指向 O）。',
+    '水平方向：T sinθ = F\n竖直方向：T cosθ = mg',
+    `T = mg / cosθ = ${fx(d.mg, 2)} / cos${fx(d.th, 0)}° = ${fx(d.T, 2)} N\nF = mg tanθ = ${fx(d.F, 2)} N`
+  ];
+  $('#s9-eq-text').textContent = eqs[Math.max(0, st - 1)];
+  const show = st >= 4 || STATE.s9.peek;
+  $('#s9-t').textContent = show ? fx(d.T, 2) : '？';
+  $('#s9-f').textContent = show ? fx(d.F, 2) : '？';
+  STATE.s9.prev = st;
+}
+let s9Snap = false, s9First = true;
+const s9Handle = addHandle(F9, s9Center, p => {
+  const dx = O9[0] - p.x, dy = p.y - O9[1];
+  let raw = Math.atan2(dx, dy) / DEG;
+  raw = Math.max(0, Math.min(60, Math.round(raw)));
+  if (s9First) { s9First = false; s9Snap = false; }
+  else if (!s9Snap && Math.abs(raw - 30) <= 2) s9Snap = true;
+  else if (s9Snap && Math.abs(raw - 30) > 3) s9Snap = false;
+  s9Ctl.set(s9Snap ? 30 : raw);
+  drawS9(false);
+  s9Handle.setSnap(s9Snap);
+}, () => { s9Snap = false; s9First = true; });
+const s9Ctl = bindRange('s9-th', 's9.theta', 's9-out', v => fx(v, 0) + '°');
+$('#s9-th').addEventListener('input', () => { STATE.s9.peek = true; drawS9(false); });
+$('#s9-next').addEventListener('click', () => { STATE.s9.step = Math.min(4, STATE.s9.step + 1); drawS9(false); });
+$('#s9-prev').addEventListener('click', () => { STATE.s9.step = Math.max(0, STATE.s9.step - 1); drawS9(false); });
+$('#s9-all').addEventListener('click', () => { STATE.s9.step = 4; drawS9(false); });
+
+/* ================= 屏 9a：动态平衡（图解法） ================= */
+const F9A = makeFig('fig9a');
+STATE.s9a = { th: 30, p: 0 };
+const S9A = { G: 10, K: 7, r: 54, Ox: 116, Oy: 560, Lb: 210 };
+function s9aData() {
+  const thD = STATE.s9a.th, th = thD * DEG;
+  const sin = Math.sin(th), cos = Math.cos(th);
+  const N2 = S9A.G / sin, N1 = S9A.G * cos / sin;
+  return { thD, th, sin, cos, N1, N2, cx: S9A.Ox + S9A.r, cy: S9A.Oy - S9A.r * (1 + cos) / sin };
+}
+let s9aFlyTok = 0;
+function s9aFlyTri() {
+  const tok = ++s9aFlyTok;
+  STATE.s9a.p = 0;
+  const run = () => {
+    if (rm()) { STATE.s9a.p = 1; drawS9a(false); return; }
+    const t0 = performance.now(), dur = 780;
+    const step = (now) => {
+      if (tok !== s9aFlyTok) return;
+      const u = Math.min(1, (now - t0) / dur);
+      STATE.s9a.p = 1 - Math.pow(1 - u, 3);
+      drawS9a(false);
+      if (u < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  setTimeout(() => { if (tok === s9aFlyTok) run(); }, 260);
+}
+function drawS9a(enter) {
+  const g = F9A.scene;
+  begin(F9A, enter);
+  const d = s9aData(), thD = d.thD;
+  const O = [S9A.Ox, S9A.Oy], K = S9A.K;
+  const P = (len, dir) => [d.cx + dir[0] * len, d.cy + dir[1] * len];
+
+  // 装置：竖直墙、地面、绕 O 转动的木板（可拖）、夹在中间的小球
+  rect(g, S9A.Ox - 20, 90, 20, S9A.Oy - 90, 'wall');
+  line(g, 20, S9A.Oy, 348, S9A.Oy, 'ground');
+  hatch(g, 20, 348, S9A.Oy);
+  const tipP = [O[0] + S9A.Lb * d.sin, O[1] - S9A.Lb * d.cos];
+  line(g, O[0], O[1], tipP[0], tipP[1], 'beam');
+  circle(g, O[0], O[1], 8, 'node');
+  cn(g, O[0] - 28, O[1] + 30, 'O', C.ink, 'end', 28);
+  path(g, arcPath(O[0], O[1], 74, 90 - thD, 90), 'arc');
+  circle(g, d.cx, d.cy, S9A.r, 'block');
+  circle(g, d.cx, d.cy, 5, 'node');
+  lab(g, O[0] - 32, O[1] - 64, 'θ', '', C.sec, 'end', 32);
+
+  // 小球受的三个力（与右侧三角形用同一比例尺）
+  const eG = P(S9A.G * K, [0, 1]);
+  arrow(g, d.cx, d.cy, eG[0], eG[1], C.ink, { d: 1 });
+  lab(g, eG[0] + 26, eG[1] - 32, 'G', '', C.ink, 'start', 30);
+  if (d.N1 > 0.4) {
+    const e1 = P(d.N1 * K, [1, 0]);
+    arrow(g, d.cx, d.cy, e1[0], e1[1], C.f1, { d: 2 });
+    lab(g, d.cx + Math.max(42, d.N1 * K - 12), d.cy - 24, 'N', '1', C.f1, 'middle', 30);
+  }
+  const e2 = P(d.N2 * K, [-d.cos, -d.sin]);
+  arrow(g, d.cx, d.cy, e2[0], e2[1], C.f3, { d: 3 });
+  labOn(g, d.cx, d.cy, e2[0], e2[1], 'N', '2', C.f3, 1, 26, 30);
+  dragRing(g, tipP[0], tipP[1], 24);
+
+  // 右侧：力三角形——同一比例尺，边长就是力的大小；进屏时三力从球心平移过来拼成
+  line(g, 352, 110, 352, 560, 'axis', { style: 'stroke-width:1.5;stroke-dasharray:7 9;opacity:.42' });
+  const A9 = [412, 270], B9 = [412, 270 + S9A.G * K];
+  const n1px = d.N1 * K;
+  const C9 = [B9[0] + n1px, B9[1]];
+  const fp = STATE.s9a.p;
+  const lp = (from, to) => [from[0] + (to[0] - from[0]) * fp, from[1] + (to[1] - from[1]) * fp];
+  const c0 = [d.cx, d.cy];
+  if (fp <= 0.5) {
+    cn(g, 512, 300, '点「三力平移」', C.mute, 'middle', 25);
+    cn(g, 512, 336, '把三个力拼成三角形', C.mute, 'middle', 22);
+  }
+  if (fp > 0.5) {
+    cn(g, 512, 172, '力三角形', C.accent, 'middle', 28);
+    cn(g, 512, 212, '与左图同一比例尺', C.mute, 'middle', 22);
+    cn(g, 512, 240, 'G 边不动，N₁ 边水平', C.mute, 'middle', 22);
+    dashed(g, B9[0], B9[1], 644, B9[1], C.mute, 'thin');
+  }
+  if (fp > 0.02) {
+    // G 边：从球心竖下来 → 移到右侧竖边
+    const gA = lp(c0, A9), gB = lp([c0[0], c0[1] + S9A.G * K], B9);
+    arrow(g, gA[0], gA[1], gB[0], gB[1], C.ink, { thin: true, head: 17, headW: 11, d: 1 });
+    lab(g, gA[0] - 26, (gA[1] + gB[1]) / 2, 'G', '', C.ink, 'end', 30);
+    if (n1px > 2.8) {
+      const n1A = lp(c0, B9), n1B = lp([c0[0] + n1px, c0[1]], C9);
+      arrow(g, n1A[0], n1A[1], n1B[0], n1B[1], C.f1, { thin: true, head: 17, headW: 11, d: 2 });
+      lab(g, (n1A[0] + n1B[0]) / 2, n1B[1] + 26, 'N', '1', C.f1, 'middle', 30);
+      const n2A = lp(c0, C9), n2B = lp([c0[0] - d.cos * d.N2 * K, c0[1] - d.sin * d.N2 * K], A9);
+      arrow(g, n2A[0], n2A[1], n2B[0], n2B[1], C.f3, { thin: true, head: 17, headW: 11, d: 3 });
+      labOn(g, n2A[0], n2A[1], n2B[0], n2B[1], 'N', '2', C.f3, 1, 26, 30);
+      if (fp > 0.9) {
+        if (n1px > 14) {
+          line(g, B9[0] + 20, B9[1], B9[0] + 20, B9[1] - 20, 'axis', { style: 'stroke-width:2' });
+          line(g, B9[0], B9[1] - 20, B9[0] + 20, B9[1] - 20, 'axis', { style: 'stroke-width:2' });
+        }
+        circle(g, C9[0], C9[1], 6, 'node');
+      }
+    } else if (fp > 0.9) {
+      // θ 趋近 90°：N₁ ≈ 0，N₂ 与 G 等大反向，稍向右错开画避免完全重合
+      const off = 10;
+      arrow(g, B9[0] + off, B9[1], A9[0] + off, A9[1], C.f3, { thin: true, head: 17, headW: 11, d: 3 });
+      lab(g, A9[0] + off + 24, A9[1] + 18, 'N', '2', C.f3, 'start', 28);
+      cn(g, 500, B9[1] + 66, 'N₁ ≈ 0，N₂ 与 G 等大反向', C.ok, 'middle', 22);
+    }
+  }
+  FRESH = false;
+
+  const step = thD < 50 ? 1 : (thD < 75 ? 2 : 3);
+  const tips = [
+    'N₁ 水平、N₂ 垂直木板　—　也可直接拖木板',
+    '三力首尾相接，围成封闭三角形',
+    'θ 变大 ⇒ N₁ 边变短 ⇒ 斜边 N₂ 也变短'
+  ];
+  cn(g, 330, 606, tips[step - 1], C.fr, 'middle', 24);
+  $$('#s9a-steps li').forEach((li, i) => {
+    li.classList.toggle('on', i === step - 1);
+    li.classList.toggle('done', i < step - 1);
+  });
+  $('#s9a-n1').textContent = fx(d.N1, 1);
+  $('#s9a-n2').textContent = fx(d.N2, 1);
+  $('#s9a-ang').textContent = fx(thD, 0);
+  $('#s9a-out').textContent = fx(thD, 0) + '°';
+  $('#s9a-th').value = thD;
+  syncHandles(F9A);
+}
+const s9aCtl = bindRange('s9a-th', 's9a.th', 's9a-out', v => fx(v, 0) + '°');
+// 直接拖木板自由端：绕 O 转动，三角形同步跟着变
+const h9a = addHandle(F9A, () => {
+  const d = s9aData();
+  return [S9A.Ox + S9A.Lb * d.sin, S9A.Oy - S9A.Lb * d.cos];
+}, p => {
+  const a = Math.atan2(p.x - S9A.Ox, S9A.Oy - p.y) / DEG;
+  STATE.s9a.th = Math.max(30, Math.min(90, a));
+  s9aTok++; s9aFlyTok++; STATE.s9a.p = 1;
+  $('#s9a-play').textContent = '缓慢转动';
+  drawS9a(false);
+});
+let s9aTok = 0;
+$('#s9a-fly').addEventListener('click', () => { s9aFlyTri(); });
+$('#s9a-th').addEventListener('input', () => { s9aTok++; s9aFlyTok++; STATE.s9a.p = 1; $('#s9a-play').textContent = '缓慢转动'; });
+$('#s9a-play').addEventListener('click', () => {
+  s9aFlyTok++; STATE.s9a.p = 1;
+  const to = STATE.s9a.th > 85 ? 30 : 90;
+  const dur = Math.max(700, Math.abs(to - STATE.s9a.th) * 44);
+  const tok = ++s9aTok;
+  $('#s9a-play').textContent = to === 90 ? '转动中…' : '转回中…';
+  if (rm()) {
+    STATE.s9a.th = to; s9aCtl.set(to); drawS9a(false);
+    $('#s9a-play').textContent = '缓慢转动';
+    return;
+  }
+  tweenObj(STATE.s9a, { th: to }, dur, () => drawS9a(false));
+  setTimeout(() => { if (tok === s9aTok) $('#s9a-play').textContent = '缓慢转动'; }, dur + 80);
+});
+
+/* ================= 屏 9d：相似三角形法 ================= */
+const F9D = makeFig('fig9d');
+STATE.s9d = { ph: 45, step: 1, prev: 0, tg: 0, tn: 0, tt: 0, tri: 0 };
+// A 滑轮、O 半球心、P 小球球心：AO 竖直、OP 是球心距（R+r）、AP 是绳；力的三角形与 △AOP 相似
+const S9D = { G: 20, K: 5.5, Ax: 250, Ay: 100, Ox: 250, Oy: 330, R: 150, r: 14, pmin: 20, pmax: 70 };
+function s9dData() {
+  const ph = STATE.s9d.ph * DEG;
+  const AO = S9D.Oy - S9D.Ay;
+  const A = [S9D.Ax, S9D.Ay], O = [S9D.Ox, S9D.Oy];
+  // 球心沿半径 R+r 的圆弧移动，小球外缘正好贴在半球面上
+  const OP = S9D.R + S9D.r;
+  const P = [O[0] + OP * Math.sin(ph), O[1] - OP * Math.cos(ph)];
+  const AP = Math.hypot(A[0] - P[0], A[1] - P[1]);
+  const T = S9D.G * AP / AO;              // T/G = AP/AO，随位置变
+  const N = S9D.G * OP / AO;              // N/G = OP/AO（球心距），与位置无关
+  return { A, O, P, AP, T, N, AO, OP, ph: STATE.s9d.ph, uN: [Math.sin(ph), -Math.cos(ph)] };
+}
+function drawS9d(enter) {
+  const g = F9D.scene;
+  begin(F9D, enter);
+  const st = STATE.s9d.step, prev = STATE.s9d.prev, fresh = st > prev;
+  const isNew = (layer) => { FRESH = fresh && layer > prev && layer <= st; };
+  const d = s9dData(), K = S9D.K, G = S9D.G;
+  const O = d.O, A = d.A, P = d.P, R = S9D.R;
+
+  // 第 3 步起：把几何三角形 AOP 铺一层淡色（描边与标注画在最上层，见后）
+  if (st >= 3) {
+    const fo = Math.max(0, (STATE.s9d.tri - 0.45) / 0.55) * 0.13;
+    if (fo > 0.003) {
+      path(g, `M${A[0]},${A[1]} L${O[0]},${O[1]} L${P[0]},${P[1]} Z`, null,
+        { style: `fill:rgba(34,96,170,${fo.toFixed(3)});stroke:none` });
+    }
+  }
+  // 天花板与半球面
+  line(g, 30, 70, 460, 70, 'ground');
+  for (let x = 52; x < 460; x += 22) line(g, x, 70, x - 11, 52, 'hatch');
+  line(g, A[0], 70, A[0], A[1] - 8, 'axis', { style: 'stroke-width:2' });
+  path(g, `M${O[0] - R},${O[1]} A${R},${R} 0 0 1 ${O[0] + R},${O[1]}`, 'block soft');
+  circle(g, O[0], O[1], 4, 'node');
+  cn(g, O[0] - 20, O[1] + 32, 'O', C.ink, 'end', 26);
+  // 滑轮、绳、小球
+  circle(g, A[0], A[1], 10, 'block soft');
+  circle(g, A[0], A[1], 3.5, 'node');
+  cn(g, A[0] - 22, A[1] + 34, 'A', C.ink, 'end', 26);
+  line(g, P[0], P[1], A[0], A[1], 'rope');
+  circle(g, P[0], P[1], S9D.r, 'block');
+  circle(g, P[0], P[1], 3.5, 'node');
+  cn(g, P[0] + 20, P[1] + 28, 'P', C.ink, 'start', 26);
+  dragRing(g, P[0], P[1], S9D.r + 9);
+
+  // 三力从 P 点画出：G 竖直、N 沿半径向外、T 沿绳（同一比例尺 K）
+  isNew(1);
+  arrow(g, P[0], P[1], P[0], P[1] + G * K, C.ink, { d: 1 });
+  lab(g, P[0] + 18, P[1] + G * K - 8, 'G', '', C.ink, 'start', 28);
+  const eN = [P[0] + d.uN[0] * d.N * K, P[1] + d.uN[1] * d.N * K];
+  arrow(g, P[0], P[1], eN[0], eN[1], C.f1, { d: 2 });
+  labOn(g, P[0], P[1], eN[0], eN[1], 'N', '', C.f1, 1, 26, 28);
+  const uT = [(A[0] - P[0]) / d.AP, (A[1] - P[1]) / d.AP];
+  const eT = [P[0] + uT[0] * d.T * K, P[1] + uT[1] * d.T * K];
+  arrow(g, P[0], P[1], eT[0], eT[1], C.f3, { d: 3 });
+  labOn(g, P[0], P[1], eT[0], eT[1], 'T', '', C.f3, -1, 26, 28);
+
+  // 几何三角形的轮廓：绕 A→O→P→A 一圈一笔画出，画在最上层免得被球面填充盖住
+  if (st >= 3) {
+    const t = STATE.s9d.tri;
+    if (t > 0.003) {
+      path(g, `M${A[0]},${A[1]} L${O[0]},${O[1]} L${P[0]},${P[1]} Z`, null, {
+        pathLength: 1,
+        style: `fill:none;stroke:${C.sec};stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:${(1 - t).toFixed(3)}`
+      });
+    }
+    cn(g, 272, 232, '△AOP', C.sec, 'middle', 24);
+  }
+
+  // 右侧：力三角形——三个力从 P 点平移过来，首尾相接拼成
+  if (st >= 2) {
+    isNew(2);
+    const Q1 = [530, 170], Q2 = [530, 170 + G * K];
+    const Q3 = [Q2[0] + d.uN[0] * d.N * K, Q2[1] + d.uN[1] * d.N * K];
+    cn(g, 530, 142, '力三角形', C.accent, 'start', 24);
+    // 平移进度 0→1：箭头保持自身方向不变，只把作用点挪过去
+    const fly = (pg, x1, y1, x2, y2, ax, ay, col, d) => {
+      if (pg <= 0.002) return;
+      arrow(g, x1 + ax * pg, y1 + ay * pg, x2 + ax * pg, y2 + ay * pg, col,
+        { thin: true, head: 15, headW: 10, d });
+    };
+    fly(STATE.s9d.tg, P[0], P[1], P[0], P[1] + G * K, Q1[0] - P[0], Q1[1] - P[1], C.ink, 2);
+    fly(STATE.s9d.tn, P[0], P[1], eN[0], eN[1], Q2[0] - P[0], Q2[1] - P[1], C.f1, 3);
+    fly(STATE.s9d.tt, P[0], P[1], eT[0], eT[1], Q3[0] - P[0], Q3[1] - P[1], C.f3, 4);
+    if (st >= 4) {
+      isNew(4);
+      // 三边与三力的对应关系：斜排的平行号（两条斜线）代替竖直的 "∥"
+      cn(g, 500, 402, '对应边 / cm', C.mute, 'start', 21);
+      const cm = (px) => fx(px / 10, 1);       // 图上 10 px 记作 1 cm
+      [['G', 'AO', d.AO, C.ink], ['N', 'OP', d.OP, C.f1], ['T', 'AP', d.AP, C.f3]].forEach(([a, b, len, col], i) => {
+        const y = 438 + i * 32;
+        lab(g, 500, y, a, '', col, 'start', 23);
+        line(g, 524, y + 5, 531, y - 9, null, { style: `stroke:${col};stroke-width:2.6;stroke-linecap:round` });
+        line(g, 531, y + 5, 538, y - 9, null, { style: `stroke:${col};stroke-width:2.6;stroke-linecap:round` });
+        cn(g, 548, y, b, col, 'start', 23);
+        cn(g, 648, y, cm(len), C.mute, 'end', 21);
+      });
+    }
+  }
+  FRESH = false;
+
+  const tips = [
+    '拖动小球：绳越短，拉力 T 越小',
+    '三力首尾相接，围成与 △AOP 形状相同的三角形',
+    'G ∥ AO，N ∥ OP，T ∥ AP —— 三边两两平行',
+    'N/G = OP/AO 是定值 ⇒ 支持力与小球位置无关'
+  ];
+  cn(g, 300, 590, tips[st - 1], C.fr, 'middle', 24);
+
+  $$('#s9d-steps li').forEach((li, i) => {
+    li.classList.toggle('on', i === st - 1);
+    li.classList.toggle('done', i < st - 1);
+  });
+  $('#s9d-t').textContent = fx(d.T, 1);
+  $('#s9d-n').textContent = fx(d.N, 1);
+  $('#s9d-ph').textContent = fx(d.ph, 0);
+  STATE.s9d.prev = st;
+  syncHandles(F9D);
+}
+// 拖小球沿球面滑动
+const h9d = addHandle(F9D, () => s9dData().P, p => {
+  const ang = Math.atan2(p.x - S9D.Ox, S9D.Oy - p.y) / DEG;
+  STATE.s9d.ph = Math.max(S9D.pmin, Math.min(S9D.pmax, ang));
+  drawS9d(false);
+});
+let s9dTok = 0;
+// 进入第 2 步时，三个力依次从 P 点平移到右侧，首尾相接地拼出力三角形
+function s9dFlyTri() {
+  const tok = ++s9dTok;
+  STATE.s9d.tg = 0; STATE.s9d.tn = 0; STATE.s9d.tt = 0;
+  [['tg', 60], ['tn', 380], ['tt', 700]].forEach(([k, delay]) => {
+    setTimeout(() => {
+      if (tok !== s9dTok) return;
+      tweenObj(STATE.s9d, { [k]: 1 }, 520, () => drawS9d(false));
+    }, delay);
+  });
+}
+// 进入第 3 步时，△AOP 一笔画出
+function s9dDrawTri() {
+  const tok = ++s9dTok;
+  STATE.s9d.tri = 0;
+  setTimeout(() => {
+    if (tok !== s9dTok) return;
+    tweenObj(STATE.s9d, { tri: 1 }, 760, () => drawS9d(false));
+  }, 40);
+}
+$('#s9d-next').addEventListener('click', () => {
+  const was = STATE.s9d.step;
+  STATE.s9d.step = Math.min(4, STATE.s9d.step + 1);
+  if (was < 2 && STATE.s9d.step >= 2) { drawS9d(false); s9dFlyTri(); }
+  else if (was < 3 && STATE.s9d.step >= 3) { STATE.s9d.tri = 0; drawS9d(false); s9dDrawTri(); }
+  else drawS9d(false);
+});
+$('#s9d-prev').addEventListener('click', () => {
+  STATE.s9d.step = Math.max(1, STATE.s9d.step - 1);
+  s9dTok++;
+  if (STATE.s9d.step < 2) { STATE.s9d.tg = 0; STATE.s9d.tn = 0; STATE.s9d.tt = 0; }
+  if (STATE.s9d.step < 3) STATE.s9d.tri = 0;
+  drawS9d(false);
+});
+$('#s9d-all').addEventListener('click', () => {
+  s9dTok++;
+  STATE.s9d.step = 4;
+  STATE.s9d.tg = 1; STATE.s9d.tn = 1; STATE.s9d.tt = 1; STATE.s9d.tri = 1;
+  drawS9d(false);
+});
+
+/* ================= 屏 9b：晾衣架模型 ================= */
+const F9B = makeFig('fig9b');
+const S9B = { mg: 19.6, K: 8, KCM: 8, yA: 90, xC: 330, yTop: 50, yFloor: 566, yBmin: 70, yBmax: 220, d0: 30, l0: 60 };
+STATE.s9b = { d: 30, L: 60, yB: 110, step: 0, prev: 0, peek: false, demo: false, f1: 0, f2: 0, f3: 0 };
+/* 几何：sinθ = d/L 只由水平距离与绳长决定；挂钩位置由两侧绳段长度 a、b 定出 */
+function s9bGeo() {
+  const st = STATE.s9b;
+  const dpx = st.d * S9B.KCM, lpx = st.L * S9B.KCM;
+  const xA = S9B.xC - dpx / 2, xB = S9B.xC + dpx / 2, yA = S9B.yA, yB = st.yB;
+  const sin = Math.max(0.02, Math.min(0.99, dpx / lpx));
+  const th = Math.asin(sin), cos = Math.cos(th);
+  let a = (lpx + (yB - yA) / cos) / 2;
+  a = Math.max(lpx * 0.1, Math.min(lpx * 0.9, a));
+  const b = lpx - a;
+  return { xA, xB, yA, yB, lpx, dpx, sin, cos, th, a, b, O: [xA + a * sin, yA + a * cos] };
+}
+function syncS9bCtl() {
+  const st = STATE.s9b, dv = Math.round(st.d), lv = Math.round(st.L);
+  const dIn = $('#s9b-d'), lIn = $('#s9b-l');
+  if (dIn && +dIn.value !== dv) dIn.value = dv;
+  if (lIn && +lIn.value !== lv) lIn.value = lv;
+  $('#s9b-d-out').textContent = dv + ' cm';
+  $('#s9b-l-out').textContent = lv + ' cm';
+}
+function drawS9b(enter) {
+  const g = F9B.scene;
+  begin(F9B, enter);
+  const G = s9bGeo(), stt = STATE.s9b;
+  const st = stt.step, prev = stt.prev, fresh = st > prev;
+  const isNew = (layer) => { FRESH = fresh && layer > prev && layer <= st; };
+  const thDeg = G.th / DEG;
+  const T = S9B.mg / (2 * G.cos);
+  const LT = T * S9B.K;            // 张力矢量长度（与重力同一比例尺）
+  const mgL = S9B.mg * S9B.K;
+  const O = G.O;
+  const moving = Math.abs(stt.yB - S9B.yA) > 6;
+
+  // 装置：地面、两根竖直杆、绳、挂钩与衣服（这些始终在场）
+  line(g, 26, S9B.yFloor, 634, S9B.yFloor, 'ground');
+  hatch(g, 26, 634, S9B.yFloor);
+  rect(g, G.xA - 11, S9B.yTop, 22, S9B.yFloor - S9B.yTop, 'wall');
+  rect(g, G.xB - 11, S9B.yTop, 22, S9B.yFloor - S9B.yTop, 'wall');
+  circle(g, G.xA, G.yA, 9, 'node');
+  lab(g, G.xA - 27, G.yA - 26, 'A', '', C.ink, 'middle', 30);
+  circle(g, G.xB, G.yB, 10, 'block soft');
+  lab(g, G.xB + 28, G.yB - 26, 'B', '', C.ink, 'middle', 30);
+  line(g, G.xA, G.yA, O[0], O[1], 'rope');
+  line(g, G.xB, G.yB, O[0], O[1], 'rope');
+  circle(g, O[0], O[1], 13, 'block soft');
+  path(g, `M${O[0] - 48},${O[1] + 62} L${O[0]},${O[1] + 14} L${O[0] + 48},${O[1] + 62}`, 'rope', { style: 'fill:none' });
+  line(g, O[0] - 48, O[1] + 62, O[0] + 48, O[1] + 62, 'rope');
+  path(g, `M${O[0] - 60},${O[1] + 72} Q${O[0]},${O[1] + 48} ${O[0] + 60},${O[1] + 72} L${O[0] + 66},${O[1] + 125} L${O[0] - 66},${O[1] + 125} Z`, 'block soft');
+
+  // 第 1 步：确定研究对象 = 挂钩
+  isNew(1);
+  if (st === 1) {
+    circle(g, O[0], O[1], 38, 'hot');
+    cn(g, O[0] + 56, O[1] - 62, '研究对象', C.accent, 'start', 28);
+    cn(g, O[0] + 56, O[1] - 26, '衣架钩', C.accent, 'start', 28);
+  }
+  if (st >= 1) lab(g, O[0] - 29, O[1] + 44, 'O', '', C.ink, 'end', 30);
+
+  // 第 2 步：受力分析——两段绳的张力等大，分别沿两段绳指向悬点；重力竖直向下
+  isNew(2);
+  if (st >= 2) {
+    const uA = [(G.xA - O[0]) / G.a, (G.yA - O[1]) / G.a];
+    const uB = [(G.xB - O[0]) / G.b, (G.yB - O[1]) / G.b];
+    arrow(g, O[0], O[1], O[0] + uA[0] * LT, O[1] + uA[1] * LT, C.f2, { d: 1 });
+    labOn(g, O[0], O[1], O[0] + uA[0] * LT, O[1] + uA[1] * LT, 'T', '1', C.f2, -1, 26, 28);
+    arrow(g, O[0], O[1], O[0] + uB[0] * LT, O[1] + uB[1] * LT, C.f2, { d: 2 });
+    labOn(g, O[0], O[1], O[0] + uB[0] * LT, O[1] + uB[1] * LT, 'T', '2', C.f2, 1, 26, 28);
+    arrow(g, O[0], O[1], O[0], O[1] + mgL, C.ink, { d: 3 });
+    lab(g, O[0] + 22, O[1] + mgL - 12, 'mg', '', C.ink, 'start', 28);
+  }
+
+  // 第 3 步：等大 → 等角（弧半径随力箭头长度自适应，弧始终包在箭头外）
+  isNew(3);
+  if (st >= 3) {
+    const rArc = LT + 22;
+    dashed(g, O[0], O[1], O[0], O[1] - Math.max(170, rArc + 48), C.mute, 'thin');
+    path(g, arcPath(O[0], O[1], rArc, 90, 90 + thDeg), 'arc', { style: 'stroke-width:4.5' });
+    path(g, arcPath(O[0], O[1], rArc, 90 - thDeg, 90), 'arc', { style: 'stroke-width:4.5' });
+    const amL = (90 + thDeg / 2) * DEG, amR = (90 - thDeg / 2) * DEG, rLab = rArc + 32;
+    lab(g, O[0] + rLab * Math.cos(amL), O[1] - rLab * Math.sin(amL), 'θ', '1', C.sec, 'middle', 32);
+    lab(g, O[0] + rLab * Math.cos(amR), O[1] - rLab * Math.sin(amR), 'θ', '2', C.sec, 'middle', 32);
+    cn(g, 26, 30, '同一根绳 ⇒ T₁ = T₂ ⇒ θ₁ = θ₂', C.ok, 'start', 25);
+  }
+
+  // 第 4 步：几何推导——标出绳段 L₁、L₂，两杆间距 d，以及两段绳的水平投影
+  isNew(4);
+  if (st >= 4) {
+    const u1 = [-G.sin, -G.cos], u2 = [G.sin, -G.cos];
+    const l1 = [O[0] + 0.66 * G.a * u1[0] - Math.cos(G.th) * 30, O[1] + 0.66 * G.a * u1[1] + Math.sin(G.th) * 30];
+    const l2 = [O[0] + 0.66 * G.b * u2[0] + Math.cos(G.th) * 30, O[1] + 0.66 * G.b * u2[1] + Math.sin(G.th) * 30];
+    lab(g, l1[0], l1[1], 'L', '1', C.sec, 'middle', 26);
+    lab(g, l2[0], l2[1], 'L', '2', C.sec, 'middle', 26);
+    // 两段绳的水平投影
+    dashed(g, G.xA, O[1], O[0] - 15, O[1], C.fr, 'thin');
+    dashed(g, O[0] + 15, O[1], G.xB, O[1], C.fr, 'thin');
+    cn(g, (G.xA + O[0]) / 2, O[1] - 22, 'L₁sinθ', C.fr, 'middle', 21);
+    cn(g, (O[0] + G.xB) / 2, O[1] - 22, 'L₂sinθ', C.fr, 'middle', 21);
+    // 两杆水平距离 d
+    const yD = S9B.yFloor - 26;
+    dashed(g, G.xA, yD, G.xB, yD, C.sec, 'thin');
+    line(g, G.xA, yD - 11, G.xA, yD + 11, 'axis', { style: 'stroke-width:2' });
+    line(g, G.xB, yD - 11, G.xB, yD + 11, 'axis', { style: 'stroke-width:2' });
+    lab(g, S9B.xC, yD - 19, 'd', '', C.sec, 'middle', 28);
+  }
+
+  // 第 5 步：力三角形（T₁ + mg + T₂ = 0，首尾相接，两腰等长）
+  isNew(5);
+  if (st >= 5) {
+    const cx0 = 612, cy0 = 250;
+    const a0 = [cx0, cy0], a1 = [cx0 - LT * G.sin, cy0 - LT * G.cos], a2 = [cx0 - LT * G.sin, cy0 + LT * G.cos];
+    const uA2 = [(G.xA - O[0]) / G.a, (G.yA - O[1]) / G.a];
+    const uB2 = [(G.xB - O[0]) / G.b, (G.yB - O[1]) / G.b];
+    const mv = (f, t, pr) => [f[0] + (t[0] - f[0]) * pr, f[1] + (t[1] - f[1]) * pr];
+    const f1 = stt.f1, f2 = stt.f2, f3 = stt.f3;
+    // 三个力各自从挂钩 O 点平移到右边，首尾相接
+    const s1 = mv(O, a0, f1), e1 = mv([O[0] + uA2[0] * LT, O[1] + uA2[1] * LT], a1, f1);
+    const s2 = mv(O, a1, f2), e2 = mv([O[0], O[1] + mgL], a2, f2);
+    const s3 = mv(O, a2, f3), e3 = mv([O[0] + uB2[0] * LT, O[1] + uB2[1] * LT], a0, f3);
+    if (f1 > 0.002) {
+      arrow(g, s1[0], s1[1], e1[0], e1[1], C.f2, { thin: true, head: 17, headW: 11, d: 1 });
+      labOn(g, s1[0], s1[1], e1[0], e1[1], 'T', '1', C.f2, 1, 24, 25);
+    }
+    if (f2 > 0.002) {
+      arrow(g, s2[0], s2[1], e2[0], e2[1], C.ink, { thin: true, head: 17, headW: 11, d: 2 });
+      labOn(g, s2[0], s2[1], e2[0], e2[1], 'mg', '', C.ink, -1, 26, 25);
+    }
+    if (f3 > 0.002) {
+      arrow(g, s3[0], s3[1], e3[0], e3[1], C.f2, { thin: true, head: 17, headW: 11, d: 3 });
+      labOn(g, s3[0], s3[1], e3[0], e3[1], 'T', '2', C.f2, -1, 24, 25);
+    }
+    if (f3 > 0.6) {
+      cn(g, 650, cy0 - mgL / 2 - 30, '三力首尾相接', C.mute, 'end', 24);
+      cn(g, 650, cy0 + mgL / 2 + 44, '两腰等长', C.ok, 'end', 25);
+    }
+  }
+  FRESH = false;
+
+  // 画布底部：随步骤推进的提示，走到最后一步才讲"上下移动不改变什么"
+  const tips = [
+    '先看装置：一根绳被衣架压成 V 形',
+    '研究对象是挂钩，看它受哪几个力',
+    '三个力共点：T₁、T₂ 与 mg',
+    '张力等大，两个角必然相等',
+    '两段水平投影相加 = 两杆间距 ⇒ sinθ = d/L',
+    '两段绳对称外张，合力恰好等于 mg'
+  ];
+  if (st >= 5 && moving) cn(g, S9B.xC, 604, '只上下移动 B 端：θ 不变，T 也不变', C.ok, 'middle', 26);
+  else cn(g, S9B.xC, 604, tips[Math.min(5, st)], st >= 4 ? C.fr : C.mute, 'middle', 25);
+
+  dragRing(g, G.xB, G.yB, 26);
+  syncHandles(F9B);
+
+  // 左栏：步骤高亮、公式、读数（读数到第 4 步才揭晓，拖动时可提前看）
+  $$('#s9b-steps li').forEach((li, i) => {
+    li.classList.toggle('on', i === st - 1);
+    li.classList.toggle('done', i < st - 1);
+  });
+  const eqs = [
+    '晾衣绳两端固定在两根竖直杆上，衣架钩光滑，挂上衣服后静止。绳被压成 V 形，求绳中张力。',
+    '研究对象是挂钩。它受两个张力和一个重力，先看清这三个力的方向。',
+    '三个力共点：T₁、T₂ 沿两段绳指向悬点，mg 竖直向下。',
+    '挂钩光滑，两段又是同一根绳，所以 T₁ = T₂。两个等大的力才能与重力平衡，于是它们与竖直方向的夹角必然相等：θ₁ = θ₂。',
+    '设 AO = L₁、OB = L₂，则 L₁ + L₂ = L。两段绳的水平投影分别是 L₁sinθ 和 L₂sinθ，加起来正好是两杆间距 d，所以 L sinθ = d，即 sinθ = d/L。',
+    `竖直方向：2T cosθ = mg ⇒ T = ${fx(T, 2)} N　（此时 sinθ = ${fx(stt.d, 0)}/${fx(stt.L, 0)}，θ = ${fx(thDeg, 1)}°）`
+  ];
+  $('#s9b-eq-text').textContent = eqs[Math.min(eqs.length - 1, st)];
+  const show = st >= 5 || stt.peek;
+  $('#s9b-th').textContent = show ? fx(thDeg, 1) : '？';
+  $('#s9b-t').textContent = show ? fx(T, 2) : '？';
+  $('#s9b-th').classList.toggle('hold', show && moving);
+  $('#s9b-t').classList.toggle('hold', show && moving);
+  $('#s9b-play').style.display = st >= 5 ? '' : 'none';
+  stt.prev = st;
+  syncS9bCtl();
+}
+let s9bSnapEq = false, s9bFirst = true;
+const h9b = addHandle(F9B, () => { const G = s9bGeo(); return [G.xB, G.yB]; }, p => {
+  let raw = Math.max(S9B.yBmin, Math.min(S9B.yBmax, p.y));
+  if (s9bFirst) { s9bFirst = false; s9bSnapEq = false; }
+  else if (!s9bSnapEq && Math.abs(raw - S9B.yA) <= 5) s9bSnapEq = true;
+  else if (s9bSnapEq && Math.abs(raw - S9B.yA) > 8) s9bSnapEq = false;
+  STATE.s9b.yB = s9bSnapEq ? S9B.yA : raw;
+  STATE.s9b.peek = true;
+  drawS9b(false);
+  h9b.setSnap(s9bSnapEq);
+}, () => { s9bSnapEq = false; s9bFirst = true; });
+const s9bCtlD = bindRange('s9b-d', 's9b.d', 's9b-d-out', v => fx(v, 0) + ' cm');
+const s9bCtlL = bindRange('s9b-l', 's9b.L', 's9b-l-out', v => fx(v, 0) + ' cm');
+$('#s9b-d').addEventListener('input', () => { STATE.s9b.peek = true; if (STATE.s9b.demo) s9bStop(true); });
+$('#s9b-l').addEventListener('input', () => { STATE.s9b.peek = true; if (STATE.s9b.demo) s9bStop(true); });
+function s9bFlyTri() {
+  const tok = ++s9bTok;
+  STATE.s9b.f1 = 0; STATE.s9b.f2 = 0; STATE.s9b.f3 = 0;
+  drawS9b(false);
+  [[ 'f1', 80 ], [ 'f2', 400 ], [ 'f3', 720 ]].forEach(([k, dly]) => {
+    setTimeout(() => { if (tok === s9bTok) s9bTween({ [k]: 1 }, 480, tok); }, dly);
+  });
+}
+$('#s9b-next').addEventListener('click', () => {
+  const was = STATE.s9b.step;
+  STATE.s9b.step = Math.min(5, STATE.s9b.step + 1);
+  if (was < 5 && STATE.s9b.step >= 5) { drawS9b(false); s9bFlyTri(); }
+  else drawS9b(false);
+});
+$('#s9b-prev').addEventListener('click', () => {
+  STATE.s9b.step = Math.max(0, STATE.s9b.step - 1);
+  s9bTok++;
+  if (STATE.s9b.step < 5) { STATE.s9b.f1 = 0; STATE.s9b.f2 = 0; STATE.s9b.f3 = 0; }
+  drawS9b(false);
+});
+$('#s9b-all').addEventListener('click', () => {
+  s9bTok++; STATE.s9b.step = 5; STATE.s9b.f1 = 1; STATE.s9b.f2 = 1; STATE.s9b.f3 = 1; drawS9b(false);
+});
+$('#s9b-play').addEventListener('click', () => { s9bPlay(); });
+
+/* 演示时间轴：把 tween 串成一条可以随时打断的时间线 */
+let s9bTok = 0;
+const s9bWait = (ms) => new Promise(r => setTimeout(r, ms));
+function s9bTween(to, dur, tok) {
+  const keys = Object.keys(to), from = {};
+  keys.forEach(k => { from[k] = STATE.s9b[k]; });
+  return new Promise(res => {
+    const done = () => { drawS9b(false); res(); };
+    if (rm()) { keys.forEach(k => { STATE.s9b[k] = to[k]; }); done(); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      if (tok !== s9bTok) { res(); return; }
+      const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3);
+      keys.forEach(k => { STATE.s9b[k] = from[k] + (to[k] - from[k]) * e; });
+      drawS9b(false);
+      if (u >= 1) res(); else setTimeout(() => step(performance.now()), 16);
+    };
+    step(performance.now());
+  });
+}
+function s9bStop(keep) {
+  s9bTok++;
+  STATE.s9b.demo = false;
+  $('#s9b-play').textContent = '看变化';
+  if (!keep) {
+    STATE.s9b.d = S9B.d0; STATE.s9b.L = S9B.l0; STATE.s9b.yB = S9B.yA;
+    STATE.s9b.step = 0; STATE.s9b.prev = 0; STATE.s9b.peek = false;
+    syncS9bCtl(); drawS9b(false);
+  }
+}
+async function s9bPlay() {
+  if (STATE.s9b.demo) { s9bStop(true); return; }
+  STATE.s9b.demo = true;
+  STATE.s9b.peek = true;
+  $('#s9b-play').textContent = '停止';
+  STATE.s9b.d = S9B.d0; STATE.s9b.L = S9B.l0; STATE.s9b.yB = S9B.yA;
+  syncS9bCtl(); drawS9b(false);
+  const tok = ++s9bTok;
+  const alive = () => tok === s9bTok && STATE.s9b.demo;
+  await s9bWait(620); if (!alive()) return;
+  await s9bTween({ yB: S9B.yBmax }, 1500, tok); if (!alive()) return;   // 只上下移动 B：θ、T 都不变
+  await s9bWait(760); if (!alive()) return;
+  await s9bTween({ yB: S9B.yA }, 1100, tok); if (!alive()) return;
+  await s9bWait(520); if (!alive()) return;
+  await s9bTween({ d: 42 }, 1800, tok); if (!alive()) return;           // 两杆拉远：θ 变大，T 变大
+  await s9bWait(820); if (!alive()) return;
+  await s9bTween({ d: S9B.d0 }, 1500, tok); if (!alive()) return;
+  s9bStop(true);
+}
+
+/* ================= 屏 9c：活结死结与动杆定杆 ================= */
+const F9C = makeFig('fig9c');
+STATE.s9c = { k: 'live', px: 346, py: 288, rodA: 0, cy: 160 };
+const S9C = { G: 20, K: 5 };
+const S9C_TEXT = {
+  live: {
+    note: '一根绳跨过光滑滑轮，或者绳上挂一个光滑挂钩。绳虽然弯成了两段，但始终是同一根绳。',
+    kl: '活结',
+    kt: '两段绳张力一定相等：T₁ = T₂',
+    l1: '绳 1 张力 T₁', l2: '绳 2 张力 T₂',
+    bad: '同一根绳 ⇒ T₁ = T₂',
+    tip: '活结两侧是同一根绳，张力处处相等；两段绳拉力的合力沿它们夹角的平分线。'
+  },
+  dead: {
+    note: '两段绳在这一点打了个结，各自成了独立的绳。两侧张力不再有任何相等的关系。',
+    kl: '死结',
+    kt: 'T₁ 与 T₂ 一般不相等，要分开列方程',
+    l1: 'AO 绳张力 T₁', l2: 'BO 绳张力 T₂',
+    bad: '两根绳 ⇒ T₁ ≠ T₂',
+    tip: '死结两侧是两根绳，张力必须由水平、竖直两个平衡方程分别解出，不能想当然认为相等。'
+  },
+  move: {
+    note: '轻杆一端用铰链连在墙上，能绕铰链转动；另一端受绳的拉力和重物的拉力。',
+    kl: '动杆',
+    kt: '弹力方向一定沿杆，否则杆会转起来',
+    l1: '绳的张力 T', l2: '杆的弹力 F',
+    bad: '铰链可转 ⇒ 弹力沿杆',
+    tip: '用铰链、转轴连接的杆，平衡时只能受沿杆方向的力；一旦出现垂直杆的分量，杆就会转动，平衡不成立。'
+  },
+  fix: {
+    note: '轻杆一端插入墙里被牢牢固定，杆不会转动；另一端装一个光滑小滑轮，绳绕过滑轮。',
+    kl: '定杆',
+    kt: '弹力方向由其他力的合力反推，不沿杆',
+    l1: '两段绳拉力的合力', l2: '杆的弹力 F',
+    bad: '杆被固定 ⇒ 弹力不沿杆',
+    tip: '被固定住的杆不满足"弹力沿杆"，它的方向要由滑轮处其他力的合力反推：先求两段绳的合力，杆的弹力与之等大反向。拖动墙上固定点，可以看到绳的角度一变，合力的大小和方向都变了，而 F 始终不沿杆。'
+  }
+};
+function s9cCeil(g) {
+  line(g, 56, 96, 604, 96, 'ground');
+  for (let x = 76; x < 604; x += 22) line(g, x, 96, x - 11, 78, 'hatch');
+}
+const ROD = { O: [118, 400], L: 352, A: [118, 160], hmin: -3 * DEG, hmax: 35 * DEG };
+function s9cRodB() {
+  const a = STATE.s9c.rodA;
+  return [ROD.O[0] + ROD.L * Math.cos(a), ROD.O[1] - ROD.L * Math.sin(a)];
+}
+// 活结：拖滑轮本身，两段张力仍相等
+const h9cLive = addHandle(F9C, () => [STATE.s9c.px, STATE.s9c.py], p => {
+  STATE.s9c.px = Math.max(250, Math.min(460, p.x));
+  STATE.s9c.py = Math.max(190, Math.min(340, p.y));
+  drawS9c(false);
+});
+// 动杆：拖杆端，杆绕铰链转，弹力始终沿杆
+const h9cMove = addHandle(F9C, s9cRodB, p => {
+  const ang = Math.atan2(ROD.O[1] - p.y, p.x - ROD.O[0]);
+  STATE.s9c.rodA = Math.max(ROD.hmin, Math.min(ROD.hmax, ang));
+  drawS9c(false);
+});
+// 定杆：拖绳在墙上的固定点，绳与杆的夹角改变，F 的大小与方向随之变，且始终不沿杆
+const S9C_WALLX = 118;                       // 墙面右缘，绳的固定点只能沿这条线上下移动
+const h9cFix = addHandle(F9C, () => [S9C_WALLX, STATE.s9c.cy], p => {
+  STATE.s9c.cy = Math.max(104, Math.min(310, p.y));   // 再低绳就贴住杆，受力箭头会与杆重叠
+  drawS9c(false);
+});
+function drawS9c(enter) {
+  const g = F9C.scene;
+  begin(F9C, enter);
+  const k = STATE.s9c.k, TX = S9C_TEXT[k], K = S9C.K, G = S9C.G;
+  let v1 = G, v2 = G, v3 = 0, l3 = '绳与竖直夹角', u3 = '°';
+  const seg = (p1, p2, color, f1, f2, d) => {
+    const ax = p1[0] + (p2[0] - p1[0]) * f1, ay = p1[1] + (p2[1] - p1[1]) * f1;
+    const bx = p1[0] + (p2[0] - p1[0]) * f2, by = p1[1] + (p2[1] - p1[1]) * f2;
+    arrow(g, ax, ay, bx, by, color, { d, head: 15, headW: 10, thin: true });
+  };
+
+  if (k === 'live') {
+    s9cCeil(g);
+    const A = [168, 96], R = 26, Cc = [STATE.s9c.px, STATE.s9c.py];
+    const dAP = Math.hypot(Cc[0] - A[0], Cc[1] - A[1]);
+    const phi = Math.atan2(A[1] - Cc[1], A[0] - Cc[0]);
+    const del = Math.acos(Math.min(1, R / dAP));
+    const aT = phi + del;                        // 斜段切点：落在滑轮右上方
+    const pT = [Cc[0] + R * Math.cos(aT), Cc[1] + R * Math.sin(aT)];
+    const pB = [Cc[0] + R, Cc[1]];               // 竖直段切点：圆的最右点
+    const len1 = Math.hypot(pT[0] - A[0], pT[1] - A[1]);
+    const hd = Math.max(70, Math.min(250, 444 - dAP));   // 绳长不变 ⇒ 垂下段随滑轮位置变
+    const gy = Cc[1] + hd;
+    // 绳搭在滑轮上半圆：切线进 → 绕弧 → 从最右点竖直垂下
+    line(g, A[0], A[1], pT[0], pT[1], 'rope');
+    circle(g, Cc[0], Cc[1], R, 'block soft');
+    path(g, `M${pT[0].toFixed(1)},${pT[1].toFixed(1)} A${R},${R} 0 0 1 ${pB[0]},${pB[1].toFixed(1)}`, 'rope', { style: 'fill:none' });
+    line(g, pB[0], pB[1], pB[0], gy, 'rope');
+    circle(g, A[0], A[1], 9, 'node');
+    circle(g, Cc[0], Cc[1], 4, 'node');
+    rect(g, pB[0] - 40, gy, 80, 62, 'block soft');
+    cn(g, pB[0], gy + 31, 'G', C.ink, 'middle', 30, 'num');
+    cn(g, Cc[0] - 34, Cc[1] - 18, '光滑滑轮', C.mute, 'end', 21);
+    seg(A, pT, C.f2, 0.38, 0.38 + G * K / len1, 1);
+    labOn(g, A[0], A[1], pT[0], pT[1], 'T', '1', C.f2, -1, 26, 27);
+    seg(pB, [pB[0], gy], C.f2, 0.18, 0.18 + Math.min(0.6, G * K / hd), 2);
+    labOn(g, pB[0], pB[1], pB[0], gy, 'T', '2', C.f2, -1, 26, 27);
+    cn(g, 330, 600, '拖动滑轮：两段张力仍都是 20 N', C.ok, 'middle', 25);
+    dragRing(g, Cc[0], Cc[1], R + 12);
+    v3 = Math.acos(Math.max(-1, Math.min(1, (Cc[1] - A[1]) / dAP))) / DEG;
+    l3 = '绳与竖直夹角'; u3 = '°';
+    v1 = G; v2 = G;
+  } else if (k === 'dead') {
+    s9cCeil(g);
+    const A = [140, 96], B = [600, 96], On = [286, 320];
+    const aL = Math.hypot(On[0] - A[0], On[1] - A[1]);
+    const bL = Math.hypot(B[0] - On[0], B[1] - On[1]);
+    const sa = (On[0] - A[0]) / aL, ca = (On[1] - A[1]) / aL;
+    const sb = (B[0] - On[0]) / bL, cb = (On[1] - B[1]) / bL;
+    v1 = G / (ca + sa * cb / sb);
+    v2 = v1 * sa / sb;
+    v3 = v1 / v2; l3 = '张力比 T₁ / T₂'; u3 = '倍';
+    line(g, A[0], A[1], On[0], On[1], 'rope');
+    line(g, B[0], B[1], On[0], On[1], 'rope');
+    line(g, On[0], On[1], On[0], 420, 'rope');
+    circle(g, A[0], A[1], 8, 'node');
+    circle(g, B[0], B[1], 8, 'node');
+    rect(g, On[0] - 40, 420, 80, 62, 'block soft');
+    cn(g, On[0], 451, 'G', C.ink, 'middle', 30, 'num');
+    const uA = [(A[0] - On[0]) / aL, (A[1] - On[1]) / aL];
+    const uB = [(B[0] - On[0]) / bL, (B[1] - On[1]) / bL];
+    arrow(g, On[0], On[1], On[0] + uA[0] * v1 * K, On[1] + uA[1] * v1 * K, C.f2, { d: 1 });
+    labOn(g, On[0], On[1], On[0] + uA[0] * v1 * K, On[1] + uA[1] * v1 * K, 'T', '1', C.f2, -1, 24, 27);
+    arrow(g, On[0], On[1], On[0] + uB[0] * v2 * K, On[1] + uB[1] * v2 * K, C.f2, { d: 2 });
+    labOn(g, On[0], On[1], On[0] + uB[0] * v2 * K, On[1] + uB[1] * v2 * K, 'T', '2', C.f2, 1, 24, 27);
+    arrow(g, On[0], On[1], On[0], On[1] + G * K, C.ink, { d: 3 });
+    lab(g, On[0] + 22, On[1] + G * K - 22, 'G', '', C.ink, 'start', 30);
+    circle(g, On[0], On[1], 9, 'node');
+    cn(g, On[0] - 26, On[1] + 30, '打结', C.err, 'end', 24);
+    cn(g, 330, 578, '两根独立的绳 ⇒ 张力不必相等', C.err, 'middle', 26);
+  } else if (k === 'move') {
+    rect(g, 96, 100, 22, 470, 'wall');
+    const O = ROD.O, A = ROD.A, Km = 3;
+    const ang = STATE.s9c.rodA;
+    const cR = Math.cos(ang), sR = Math.sin(ang);
+    const B = [O[0] + ROD.L * cR, O[1] - ROD.L * sR];
+    const aL = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    const uA = [(A[0] - B[0]) / aL, (A[1] - B[1]) / aL];
+    const uF = [cR, -sR];                        // 杆的方向（O → B），弹力必与它共线
+    // B 点三力平衡：T 沿 BA、G 竖直向下、F 沿杆
+    v1 = -G / (uA[1] + uA[0] * sR / cR);
+    v2 = -v1 * uA[0] / cR;
+    line(g, O[0], O[1], B[0], B[1], 'beam');
+    line(g, B[0], B[1], A[0], A[1], 'rope');
+    line(g, B[0], B[1], B[0], B[1] + 100, 'rope');
+    rect(g, B[0] - 40, B[1] + 100, 80, 62, 'block soft');
+    cn(g, B[0], B[1] + 131, 'G', C.ink, 'middle', 30, 'num');
+    circle(g, O[0], O[1], 11, 'node hollow');
+    circle(g, B[0], B[1], 9, 'node');
+    circle(g, A[0], A[1], 8, 'node');
+    cn(g, O[0] + 28, O[1] + 38, '铰链', C.accent, 'start', 24);
+    arrow(g, B[0], B[1], B[0] + uA[0] * v1 * Km, B[1] + uA[1] * v1 * Km, C.f2, { d: 1 });
+    labOn(g, B[0], B[1], B[0] + uA[0] * v1 * Km, B[1] + uA[1] * v1 * Km, 'T', '', C.f2, 1, 28, 30);
+    arrow(g, B[0], B[1], B[0] + uF[0] * v2 * Km, B[1] + uF[1] * v2 * Km, C.f1, { d: 2 });
+    lab(g, B[0] + uF[0] * v2 * Km + 18, B[1] + uF[1] * v2 * Km - 22, 'F', '', C.f1, 'start', 30);
+    arrow(g, B[0], B[1], B[0], B[1] + G * Km, C.ink, { d: 3 });
+    lab(g, B[0] - 26, B[1] + G * Km * 0.6, 'G', '', C.ink, 'end', 30);
+    cn(g, 330, 600, '拖动杆端：杆绕铰链转，弹力 F 始终沿杆', C.ok, 'middle', 25);
+    dragRing(g, B[0], B[1], 26);
+    v3 = ang / DEG;
+    l3 = '杆与水平夹角'; u3 = '°';
+  } else {
+    rect(g, 96, 100, 22, 470, 'wall');
+    const A = [118, 380], B = [470, 380], Cc = [S9C_WALLX, STATE.s9c.cy], R = 24;
+    const cL = Math.hypot(B[0] - Cc[0], B[1] - Cc[1]);
+    const uC = [(Cc[0] - B[0]) / cL, (Cc[1] - B[1]) / cL];
+    const fx1 = G * K * uC[0], fy1 = G * K * (uC[1] + 1);
+    line(g, A[0], A[1], B[0], B[1], 'beam');
+    for (let i = 0; i < 4; i++) line(g, A[0] + 2, A[1] - 26 + i * 17, A[0] + 22, A[1] - 40 + i * 17, 'hatch');
+    // 绳同样切着滑轮上半圆绕过去，从最右点垂下
+    const dBC = Math.hypot(Cc[0] - B[0], Cc[1] - B[1]);
+    const phiC = Math.atan2(Cc[1] - B[1], Cc[0] - B[0]);
+    const aTC = phiC + Math.acos(Math.min(1, R / dBC));
+    const pTC = [B[0] + R * Math.cos(aTC), B[1] + R * Math.sin(aTC)];
+    const pBC = [B[0] + R, B[1]];
+    line(g, Cc[0], Cc[1], pTC[0], pTC[1], 'rope');
+    circle(g, B[0], B[1], R, 'block soft');
+    path(g, `M${pTC[0].toFixed(1)},${pTC[1].toFixed(1)} A${R},${R} 0 0 1 ${pBC[0]},${pBC[1].toFixed(1)}`, 'rope', { style: 'fill:none' });
+    line(g, pBC[0], pBC[1], pBC[0], 470, 'rope');
+    circle(g, Cc[0], Cc[1], 8, 'node');
+    dragRing(g, Cc[0], Cc[1], 20);
+    rect(g, pBC[0] - 40, 470, 80, 62, 'block soft');
+    cn(g, pBC[0], 505, 'G', C.ink, 'middle', 30, 'num');
+    circle(g, B[0], B[1], 4, 'node');
+    cn(g, A[0] + 4, A[1] + 32, '固定', C.accent, 'start', 24);
+    arrow(g, B[0], B[1], B[0] + uC[0] * G * K, B[1] + uC[1] * G * K, C.f2, { d: 1, thin: true, head: 15, headW: 10 });
+    arrow(g, B[0], B[1], B[0], B[1] + G * K, C.f2, { d: 2, thin: true, head: 15, headW: 10 });
+    const mag = Math.hypot(fx1, fy1);
+    arrow(g, B[0], B[1], B[0] - fx1, B[1] - fy1, C.f1, { d: 3 });
+    lab(g, B[0] - fx1 + 14, B[1] - fy1 + 20, 'F', '', C.f1, 'start', 28);
+    dashed(g, B[0], B[1], 632, B[1], C.mute, 'thin');
+    const ang = Math.atan2(-fy1, -fx1) / DEG;
+    cn(g, B[0] - fx1, B[1] - fy1 - 32, `与杆成 ${fx(Math.abs(ang), 1)}°`, C.err, 'middle', 23);
+    cn(g, 330, 596, '拖墙上固定点：弹力 F 始终不沿杆', C.ok, 'middle', 26);
+    v1 = mag / K; v2 = mag / K;
+    v3 = Math.abs(ang); l3 = '弹力与杆夹角'; u3 = '°';
+  }
+  FRESH = false;
+  F9C.handles.forEach((h, i) => {
+    const on = (i === 0 && k === 'live') || (i === 1 && k === 'move') || (i === 2 && k === 'fix');
+    h.node.style.display = on ? '' : 'none';
+    if (h.ring) h.ring.style.display = on ? '' : 'none';
+    if (!on) h.node.__drag = false;
+  });
+  syncHandles(F9C);
+
+  $('#s9c-note').textContent = TX.note;
+  $('#s9c-klabel').textContent = TX.kl;
+  $('#s9c-ktext').textContent = TX.kt;
+  $('#s9c-l1').textContent = TX.l1;
+  $('#s9c-l2').textContent = TX.l2;
+  $('#s9c-l3').textContent = l3;
+  $('#s9c-v1').textContent = fx(v1, 1);
+  $('#s9c-v2').textContent = fx(v2, 1);
+  $('#s9c-v3').textContent = fx(v3, 1);
+  $('#s9c-u3').textContent = u3;
+  $('#s9c-tip').textContent = TX.tip;
+  setBadge($('#s9c-badge'), true, TX.bad);
+}
+$$('#s9c-seg button').forEach(b => b.addEventListener('click', () => {
+  STATE.s9c.k = b.dataset.k;
+  $$('#s9c-seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  drawS9c(true);
+}));
+
+/* ================= 定角力的三力平衡 ================= */
+const FA = { margin: 12, ox: 104, oy: 320, trackR: 120, forceK: 25, triK: 36, ax: 618, cy: 323, split: 451 };
+const faFig = makeFig('fig9e');
+const faPosition = $('#s9e-position'), faAngle = $('#s9e-alpha'), faWeight = $('#s9e-weight');
+const faOut = Object.fromEntries(['position-out', 'alpha-out', 'weight-out', 'f1', 'f2'].map(k => [k, $('#s9e-' + k)]));
+const faInitialTheta = Math.atan2(-3.391752620686106, 3.6736921700203657) / DEG;
+const faState = { alpha: 120, weight: 4, theta: faInitialTheta };
+let faDrag = null;
+
+// GeoGebra: M 在以 O 为圆心的弧上，O′ 是 O 绕 M 顺时针转 α 得到的点。
+// F₁ 沿 MO，F₂ 沿 MO′。φ 是 F₁ 与向上的夹角，限定在 (0, α) 内才都是拉力。
+function fixedAngleData(theta = faState.theta) {
+  const { alpha, weight } = faState;
+  const phi = theta + 90, lo = FA.margin - 90, hi = alpha - FA.margin - 90;
+  const a1 = theta + 180, a2 = a1 - alpha, sin = d => Math.sin(d * DEG);
+  const f1 = weight * sin(alpha - phi) / sin(alpha), f2 = weight * sin(phi) / sin(alpha);
+  const add = (p, v) => ({ x: p.x + v.x, y: p.y + v.y });
+  const O = { x: FA.ox, y: FA.oy }, M = add(O, pol(FA.trackR, theta));
+  const P = add(M, pol(FA.trackR, a2));
+  const T = add(M, pol(f1 * FA.forceK, a1)), F = add(M, pol(f2 * FA.forceK, a2));
+  const G = add(M, { x: 0, y: weight * FA.forceK }), R = add(M, { x: 0, y: -weight * FA.forceK });
+  // 右图 G、F₂、F₁ 首尾相接，ACB 为 α 的补角，故 C 落在以 AB 为定弦的圆上。
+  const length = weight * FA.triK;
+  const A = { x: FA.ax, y: FA.cy - length / 2 }, B = add(A, { x: 0, y: length });
+  const Q = add(B, pol(f2 * FA.triK, a2)); // C（用 Q 区分已有的配色常量 C）
+  const radius = length / (2 * sin(alpha));
+  const center = { x: FA.ax - radius * Math.cos(alpha * DEG), y: FA.cy };
+  return { alpha, weight, theta, lo, hi, a1, a2, f1, f2, O, M, P, T, F, G, R, A, B, Q, center, radius };
+}
+
+// 用这组 α、G 下 M 的整段运动范围定镜头。拖动 M 时不缩放，力的长短可直接比较。
+let faFrame = null;
+function faForceFrame(alpha, weight) {
+  if (faFrame?.alpha === alpha && faFrame.weight === weight) return faFrame;
+  let xMin = Infinity, yMin = Infinity, xMax = -Infinity, yMax = -Infinity;
+  const lo = FA.margin - 90, hi = alpha - FA.margin - 90;
+  for (let i = 0; i <= 48; i++) {
+    const { O, M, P, T, F, G, R } = fixedAngleData(lo + (hi - lo) * i / 48);
+    for (const { x, y } of [O, M, P, T, F, G, R]) {
+      xMin = Math.min(xMin, x); xMax = Math.max(xMax, x);
+      yMin = Math.min(yMin, y); yMax = Math.max(yMax, y);
+    }
+  }
+  // 在端点包络外给标注、角弧、线宽预留空间；从标题下方对齐，避免图形沉在下半部。
+  const s = Math.min(1.65, (FA.split - 24) / (xMax - xMin + 88), 510 / (yMax - yMin + 44));
+  const x = FA.split / 2 - s * (xMin + xMax) / 2;
+  const y = 66 + (34 - yMin) * s;
+  return faFrame = { alpha, weight, x, y, s, transform: `translate(${x} ${y}) scale(${s})` };
+}
+
+// 按同一 α 下最大 G 对应的外接圆留出空间，调节 G 时仍能看出边长和半径变化。
+function faTriangleTransform(alpha, center) {
+  const width = faFig.svg.viewBox.baseVal.width - FA.split;
+  const maxDiameter = Number(faWeight.max) * FA.triK / Math.sin(alpha * DEG);
+  const s = Math.min(1.95, (width - 22) / (maxDiameter + 60));
+  const x = FA.split + width / 2 - 8 - s * center.x;
+  const y = 316 - s * center.y;
+  return `translate(${x} ${y}) scale(${s})`;
+}
+
+// 拖拽层独立于每帧重绘的 scene，保证指针捕获在整个拖动中有效。
+const faTrackHit = path(faFig.layer, '', 'fa-track-hit', { 'aria-hidden': 'true' });
+const faGrip = circle(faFig.layer, 0, 0, 26, 'fa-grip', { 'aria-hidden': 'true' });
+function drawS9e() {
+  begin(faFig, false);
+  const d = fixedAngleData();
+  let g = faFig.scene;
+  const { alpha, weight, theta, lo, hi, a1, a2, f1, f2, O, M, P, T, F, G, R, A, B, Q, center, radius } = d;
+  const xy = (p, q) => [p.x, p.y, q.x, q.y];
+  const vec = (p, q, col, style) => arrow(g, ...xy(p, q), col, style);
+  const guide = (p, q) => dashed(g, ...xy(p, q), '#64748B', 'thin');
+  const label = (p, sym, dx, dy) => lab(g, p.x + dx, p.y + dy, sym, '', C.ink, 'middle', 27);
+  const forceLabel = (p, q, sym, sub, col, side, dist = 20) => labOn(g, ...xy(p, q), sym, sub, col, side, dist, 28);
+  const Rho = (theta - lo) / (hi - lo) * 100;
+  faPosition.value = Rho;
+  faOut['position-out'].textContent = `${fx(Rho, 0)}%`;
+  faOut['alpha-out'].textContent = `${alpha}°`;
+  faOut['weight-out'].textContent = `${fx(weight, 1)} N`;
+  faOut.f1.textContent = fx(f1, 2);
+  faOut.f2.textContent = fx(f2, 2);
+  faFig.svg.dataset.theta = theta;
+
+  line(g, FA.split, 28, FA.split, 596, '', { stroke: 'var(--c-border)', 'stroke-width': 2 });
+  cn(g, 225, 46, '共点受力图', C.ink, 'middle', 27);
+  cn(g, 680, 46, '封闭的力三角形（放大）', C.ink, 'middle', 27);
+  cn(g, 225, 595, '两拉力的合力与重力等大反向', C.sec, 'middle', 21);
+  cn(g, 680, 595, `∠ACB = 180° − α = ${180 - alpha}°`, C.sec, 'middle', 26, 'num');
+
+  const frame = faForceFrame(alpha, weight);
+  g = el('g', { class: 'fa-forces', transform: frame.transform }, faFig.scene);
+  faFig.layer.setAttribute('transform', frame.transform);
+  const track = arcPath(O.x, O.y, FA.trackR, lo, hi);
+  path(g, track, 'fa-track');
+  faTrackHit.setAttribute('d', track);
+  faGrip.setAttribute('cx', M.x);
+  faGrip.setAttribute('cy', M.y);
+  guide(M, O); guide(M, P);
+  guide(T, R); guide(F, R);
+  vec(M, R, C.fr, { dash: true, thin: true, head: 13 });
+  path(g, arcPath(M.x, M.y, 35, a2, a1), 'fa-angle');
+  vec(M, G, C.ink);
+  vec(M, T, C.f1);
+  vec(M, F, C.f2);
+  circle(g, O.x, O.y, 4.5, 'node');
+  circle(g, P.x, P.y, 4.5, 'node');
+  circle(g, G.x, G.y, 3.5, 'node');
+  circle(g, M.x, M.y, 9.5, 'fa-ring');
+  label(O, 'O', -24, -16);
+  label(P, 'O′', 27, -12);
+  // 左拉力接近水平或斜向下时，让 M 标注避开左侧短箭头。
+  label(M, 'M', theta > -10 ? 25 : -25, 16);
+  forceLabel(M, G, 'G', '', C.ink, -1, 22);
+  lab(g, R.x, R.y - 18, 'G′', '', C.fr, 'middle', 25);
+  // 拉力指向下方时，标签逐渐移到箭头外端，避免遮住短箭头和 M。
+  [[T, '1', C.f1, -1], [F, '2', C.f2, 1]].forEach(([end, sub, color, side]) => {
+    const dx = end.x - M.x, dy = end.y - M.y, len = Math.hypot(dx, dy);
+    const t = Math.max(0, Math.min(1, 3 * dy / len));
+    const midX = M.x + dx / 2 - dy / len * side * 20;
+    const midY = M.y + dy / 2 + dx / len * side * 20;
+    lab(g, midX * (1 - t) + (end.x + side * 22) * t,
+      midY * (1 - t) + (end.y + 16) * t, 'F', sub, color, 'middle', 28);
+  });
+  const al = pol(54, (a1 + a2) / 2);
+  lab(g, M.x + al.x, M.y + al.y, 'α', '', C.accent, 'middle', 27);
+
+  g = el('g', { class: 'fa-triangle', transform: faTriangleTransform(alpha, center) }, faFig.scene);
+  circle(g, center.x, center.y, radius, 'guide', { 'stroke-dasharray': '7 7' });
+  path(g, arcPath(center.x, center.y, radius, 2 * FA.margin - alpha, alpha - 2 * FA.margin), 'fa-track');
+  const smallArc = Math.min(28, Math.min(f1, f2) * FA.triK * 0.62);
+  path(g, arcPath(Q.x, Q.y, smallArc, a1, a2 + 180), 'fa-angle');
+  vec(A, B, C.ink); vec(B, Q, C.f2); vec(Q, A, C.f1);
+  [A, B].forEach(p => circle(g, p.x, p.y, 3.5, 'node'));
+  circle(g, Q.x, Q.y, 5, 'node hollow', { style: 'stroke:var(--c-accent)' });
+  label(A, 'A', -19, -15); label(B, 'B', -19, 16);
+  const outward = 18 / radius;
+  label(Q, 'C', (Q.x - center.x) * outward + 5, (Q.y - center.y) * outward);
+  forceLabel(A, B, 'G', '', C.ink, 1, 25);
+  forceLabel(B, Q, 'F', '2', C.f2, 1);
+  forceLabel(Q, A, 'F', '1', C.f1, 1);
+}
+
+function faSetTheta(theta) {
+  const lo = FA.margin - 90, hi = faState.alpha - FA.margin - 90;
+  faState.theta = Math.max(lo, Math.min(hi, theta));
+  drawS9e();
+}
+function faPointerTheta(event) {
+  const p = faFig.svg.createSVGPoint();
+  p.x = event.clientX; p.y = event.clientY;
+  const q = p.matrixTransform(faFig.layer.getScreenCTM().inverse());
+  if (Math.hypot(q.x - FA.ox, q.y - FA.oy) < 1) return null;
+  return Math.atan2(FA.oy - q.y, q.x - FA.ox) / DEG;
+}
+function faFollowPointer(event) {
+  const theta = faPointerTheta(event);
+  if (theta === null) return;
+  // 沿主角度的连续分支计算，跨过 −180°/180° 时不会跳到另一端。
+  faDrag.angle += ((theta - faDrag.last + 540) % 360) - 180;
+  faDrag.last = theta;
+  faSetTheta(faDrag.angle);
+}
+faFig.svg.addEventListener('pointerdown', event => {
+  if ((event.target !== faGrip && event.target !== faTrackHit) || faDrag || event.button !== 0) return;
+  const theta = faPointerTheta(event);
+  if (theta === null) return;
+  const fromHandle = event.target === faGrip;
+  faDrag = { id: event.pointerId, angle: fromHandle ? faState.theta : theta, last: theta };
+  faFig.svg.setPointerCapture(event.pointerId);
+  faFig.svg.classList.add('is-dragging');
+  if (!fromHandle) faSetTheta(theta);
+  event.preventDefault();
+});
+faFig.svg.addEventListener('pointermove', event => {
+  if (faDrag && faDrag.id === event.pointerId) faFollowPointer(event);
+});
+function faReleasePointer() {
+  if (!faDrag) return;
+  const id = faDrag.id;
+  faDrag = null;
+  faFig.svg.classList.remove('is-dragging');
+  if (faFig.svg.hasPointerCapture(id)) faFig.svg.releasePointerCapture(id);
+}
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => faFig.svg.addEventListener(type, event => {
+  if (faDrag && faDrag.id === event.pointerId) faReleasePointer();
+}));
+faPosition.addEventListener('input', () => faSetTheta(FA.margin - 90 + (+faPosition.value / 100) * (faState.alpha - 2 * FA.margin)));
+faAngle.addEventListener('input', () => {
+  const pos = (faState.theta - FA.margin + 90) / (faState.alpha - 2 * FA.margin);
+  faState.alpha = +faAngle.value;
+  faSetTheta(FA.margin - 90 + pos * (faState.alpha - 2 * FA.margin));
+});
+faWeight.addEventListener('input', () => { faState.weight = +faWeight.value; drawS9e(); });
+[faPosition, faAngle, faWeight].forEach(input => input.addEventListener('keydown', event => {
+  // 上下和左右均由原生滑块处理，不被原课件的翻页键抢走。
+  if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) event.stopPropagation();
+}));
+function resetS9e() {
+  faReleasePointer();
+  faState.alpha = 120; faState.weight = 4; faState.theta = faInitialTheta;
+  faAngle.value = 120; faWeight.value = 4;
+}
+$('#s9e-reset').addEventListener('click', () => { resetS9e(); drawS9e(); });
+
+/* ================= 屏注册与主循环 ================= */
+const SCREENS = {
+  s9e: { draw: drawS9e, reset: resetS9e },
+  s1: { draw: drawS1, reset() { coverT = 0; } },
+  s2: { draw: drawS2, reset() { STATE.s2.tau = 0; } },
+  s3: { draw: drawS3, reset() { s3Ctl.set(135); } },
+  s4: { draw: drawS4, reset() { s4Ctl2.set(90); s4Ctl3.set(200); } },
+  s5: { draw: drawS5, reset() { STATE.s5.p = 0; STATE.s5.playing = false; s5Ctl.set(216.9); } },
+  s6: { draw: drawS6, reset() { s6CtlF.set(6); s6CtlT.set(270); } },
+  s7: { draw: drawS7, reset() { STATE.s7.tau = 0; s7Ctl.set(20); } },
+  s8: { draw: drawS8, reset() { STATE.s8.step = 0; STATE.s8.prev = 0; STATE.s8.peek = false; s8Ctl.set(60); } },
+  s9: { draw: drawS9, reset() { STATE.s9.step = 0; STATE.s9.prev = 0; STATE.s9.peek = false; s9Ctl.set(30); } },
+  s9a: { draw: drawS9a, reset() {
+    s9aTok++; s9aFlyTok++; STATE.s9a.th = 30; STATE.s9a.p = 0; s9aCtl.set(30);
+    $('#s9a-play').textContent = '缓慢转动';
+  } },
+  s9d: { draw: drawS9d, reset() { s9dTok++; STATE.s9d.ph = 45; STATE.s9d.step = 1; STATE.s9d.prev = 0; STATE.s9d.tg = 0; STATE.s9d.tn = 0; STATE.s9d.tt = 0; STATE.s9d.tri = 0; } },
+  s9b: { draw: drawS9b, reset() { s9bStop(false); } },
+  s9c: { draw: drawS9c, reset() {
+    STATE.s9c.k = 'live';
+    STATE.s9c.px = 346; STATE.s9c.py = 288; STATE.s9c.rodA = 0; STATE.s9c.cy = 160;
+    $$('#s9c-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === 'live' ? 'true' : 'false'));
+  } },
+};
+
+let last = performance.now();
+function tick() {
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const id = IDS[current];
+  TWEENS.forEach(tw => tw.step(now));
+  if (!rm() && !entering(id)) {
+    if (id === 's1') { coverT += dt; drawS1(false); }
+    else if (id === 's2') { if (!STATE.s2.paused) STATE.s2.tau += dt; drawS2(false); }
+    else if (id === 's5' && STATE.s5.playing) {
+      STATE.s5.p = Math.min(1, STATE.s5.p + dt / 1.8);
+      if (STATE.s5.p >= 1) STATE.s5.playing = false;
+      drawS5(false);
+    }
+    else if (id === 's7' && s7Data().slide) { STATE.s7.tau += dt; drawS7(false); }
+  }
+  setTimeout(tick, 16);
+}
+setTimeout(tick, 16);
+
+/* ================= 键盘、按钮、hash ================= */
+function resetCurrent() {
+  const fn = SCREENS[IDS[current]];
+  if (fn && fn.reset) { fn.reset(); fn.draw(true); }
+}
+$('#prevBtn').addEventListener('click', () => go(current - 1));
+$('#nextBtn').addEventListener('click', () => go(current + 1));
+window.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  const inCtl = tag === 'input' || tag === 'button' || tag === 'textarea' || tag === 'select';
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !inCtl)) { e.preventDefault(); go(current + 1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { if (tag !== 'input') { e.preventDefault(); go(current - 1); } }
+  else if (k === 'Home') { e.preventDefault(); go(0); }
+  else if (k === 'End') { e.preventDefault(); go(SLIDES.length - 1); }
+  else if (k === 'r' || k === 'R') { resetCurrent(); }
+  else if (k === 'p' || k === 'P') { if (IDS[current] === 's2') $('#s2-play').click(); }
+  else if (/^[0-9]$/.test(k)) { const n = k === '0' ? 10 : +k - 1; if (n < SLIDES.length) go(n); }
+});
+window.addEventListener('hashchange', () => {
+  const i = IDS.indexOf(location.hash.slice(1));
+  if (i >= 0 && i !== current) go(i, true);
+});
+const i0 = IDS.indexOf(location.hash.slice(1));
+go(i0 >= 0 ? i0 : 0, true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>瞬时速度 · 课堂演示</title>
+<style>
+  :root{
+    --bg:#F7F9FC; --panel:#FFFFFF; --panel2:#EEF2F7; --line:#DDE3EC; --border:#C2CCDA;
+    --fg:#0F172A; --muted:#475467; --dim:#667085;
+    --cyan:#0F766E; --amber:#B45309; --red:#D92D20; --violet:#6D28D9;
+    --mono:Consolas,"Cascadia Mono","JetBrains Mono",monospace;
+    --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:var(--bg);overflow:hidden;}
+  body{font-family:var(--sans);color:var(--fg);}
+
+  #stage{
+    position:absolute;left:50%;top:50%;
+    width:1920px;height:1080px;
+    transform:translate(-50%,-50%);
+    transform-origin:center center;
+    background:var(--bg);
+    overflow:hidden;
+  }
+  #cv{position:absolute;left:0;top:0;z-index:0;}
+
+  .slide{
+    position:absolute;inset:0;z-index:1;
+    display:none;
+  }
+  .slide.on{display:block;animation:fade .30s ease;}
+  @keyframes fade{from{opacity:.25}to{opacity:1}}
+
+  /* 标题 */
+  .h1{
+    position:absolute;left:90px;top:42px;
+    font-size:58px;font-weight:700;letter-spacing:.5px;color:#0B1220;
+  }
+  .h1 .num{
+    font-family:var(--mono);font-size:30px;color:var(--dim);
+    margin-right:20px;vertical-align:5px;letter-spacing:1px;font-weight:600;
+  }
+  .sub{
+    position:absolute;left:92px;top:122px;
+    font-size:31px;color:var(--muted);letter-spacing:.3px;
+  }
+  .tag{
+    position:absolute;right:90px;top:62px;
+    font-size:22px;color:var(--dim);letter-spacing:2px;font-family:var(--mono);
+  }
+
+  /* 面板 */
+  .card{
+    position:absolute;background:var(--panel);
+    border:1.5px solid var(--border);border-radius:16px;
+    box-shadow:0 2px 10px rgba(16,24,40,.05);
+  }
+  .prow{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:0 28px;height:70px;
+  }
+  .prow .k{font-size:27px;color:var(--muted);}
+  .prow .k i{font-style:italic;font-family:Georgia,serif;font-size:29px;color:var(--fg);}
+  .prow .v{font-family:var(--mono);font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;color:#0B1220;}
+  .prow .u{font-family:var(--mono);font-size:24px;color:var(--dim);margin-left:8px;font-weight:400;}
+
+  /* 控件 */
+  .ctrl{position:absolute;}
+  .ctrl .lab{
+    font-size:27px;color:var(--muted);margin-bottom:18px;
+    display:flex;justify-content:space-between;
+  }
+  .ctrl .lab b{font-family:var(--mono);color:var(--cyan);font-weight:700;font-size:31px;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:5px;
+    background:linear-gradient(90deg,#C2CCDA,#94A3B8);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:38px;height:38px;border-radius:50%;
+    background:var(--cyan);border:4px solid #FFFFFF;cursor:grab;
+    box-shadow:0 1px 6px rgba(16,24,40,.25);
+  }
+  input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.06);}
+  input[type=range]:focus-visible{box-shadow:0 0 0 4px rgba(15,118,110,.28);}
+
+  /* 按钮 */
+  .btn{
+    position:absolute;height:78px;padding:0 40px;border-radius:12px;
+    background:var(--panel);border:1.5px solid var(--border);
+    color:var(--fg);font-size:30px;font-family:var(--sans);font-weight:500;
+    cursor:pointer;transition:background .18s,border-color .18s,transform .1s;
+    display:flex;align-items:center;gap:16px;
+    box-shadow:0 2px 6px rgba(16,24,40,.05);
+  }
+  .btn:hover{background:#F0F4FA;border-color:#93A2B8;}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;}
+  .btn.primary{background:rgba(15,118,110,.10);border-color:rgba(15,118,110,.55);color:var(--cyan);font-weight:600;}
+  .btn.primary:hover{background:rgba(15,118,110,.17);}
+  .btn:disabled{opacity:.34;cursor:default;transform:none;}
+  .btn .kbd{
+    font-family:var(--mono);font-size:19px;color:var(--dim);font-weight:400;
+    border:1px solid var(--border);border-radius:5px;padding:2px 9px;
+  }
+
+  /* 提示行 */
+  .hint{
+    position:absolute;left:90px;
+    font-size:26px;line-height:1.8;color:var(--muted);
+  }
+  .hint b{color:#0B1220;font-weight:600;}
+
+  /* 屏二表格 */
+  table{
+    position:absolute;border-collapse:separate;border-spacing:0;
+    font-family:var(--mono);font-size:28px;font-variant-numeric:tabular-nums;font-weight:600;
+  }
+  th,td{padding:14px 18px;text-align:right;border-bottom:1.5px solid var(--line);}
+  th{font-family:var(--sans);font-size:21px;color:var(--muted);font-weight:500;letter-spacing:1px;}
+  th:first-child,td:first-child{text-align:left;}
+  td:first-child{font-family:var(--sans);font-size:22px;color:var(--muted);font-weight:400;}
+  tr td{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s,background .3s;}
+  tr.on td{opacity:1;transform:none;}
+  tr.hot td{background:rgba(15,118,110,.07);}
+
+  /* 导航 */
+  #nav{
+    position:absolute;left:50%;bottom:32px;transform:translateX(-50%);
+    display:flex;gap:18px;z-index:3;
+  }
+  #nav button{
+    width:16px;height:16px;border-radius:50%;border:2px solid #94A3B8;
+    background:transparent;cursor:pointer;padding:0;transition:.22s;
+  }
+  #nav button:hover{border-color:var(--muted);transform:scale(1.18);}
+  #nav button.on{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 4px rgba(15,118,110,.16);}
+  #nav button:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;}
+
+  #keys{
+    position:absolute;right:90px;bottom:24px;z-index:3;
+    font-size:19px;color:#98A2B3;font-family:var(--mono);letter-spacing:1px;
+  }
+
+  #nav button.aux{width:15px;height:15px;background:#94A3B8;border:1.5px solid #7C8DA4;}
+  #nav button{flex:0 0 auto;}
+  #nav button.aux.on{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 4px rgba(180,83,9,.14);}
+  #nav .navsep{width:20px;height:2px;background:#C2CCDA;margin:0 6px;align-self:center;}
+
+  /* 屏五：判断按钮 */
+  .qbtn{
+    position:absolute;left:1150px;width:70px;height:70px;border-radius:50%;
+    background:var(--panel);border:2.5px dashed #94A3B8;
+    font-size:34px;font-weight:700;color:#94A3B8;font-family:var(--mono);
+    cursor:pointer;transition:.2s;z-index:2;
+  }
+  .qbtn:hover{border-color:var(--amber);color:var(--amber);background:#FFFBEB;}
+  .qbtn.open{border-style:solid;border-color:var(--amber);color:var(--amber);background:#FFFBEB;}
+  .qbtn:focus-visible{outline:3px solid var(--amber);outline-offset:4px;}
+  .qans{
+    position:absolute;left:1250px;width:580px;min-height:96px;
+    display:none;flex-direction:column;justify-content:center;gap:7px;
+    padding:16px 26px;border-radius:14px;background:#FFFBEB;
+    border:2px solid rgba(180,83,9,.35);z-index:2;
+  }
+  .qans.on{display:flex;}
+  .qans b{font-size:30px;color:#7C2D12;}
+  .qans span{font-size:22px;color:#7C2D12;opacity:.88;}
+
+  /* 屏九：实验操作 */
+  #s9card{left:1300px;top:190px;width:540px;min-height:340px;padding:24px 28px;}
+  #s9card .h{font-size:33px;font-weight:700;color:#0B1220;margin-bottom:16px;line-height:1.32;}
+  #s9card .d{font-size:25px;line-height:1.72;color:var(--muted);}
+  #s9card .d b{color:var(--fg);font-weight:600;}
+  #s9card .w{margin-top:15px;padding-top:14px;border-top:1.5px solid var(--line);
+             font-size:24px;line-height:1.66;color:#B42318;}
+  #s9card .w b{font-weight:700;}
+
+  .steplist{position:absolute;left:1300px;top:640px;width:540px;
+            display:flex;flex-direction:column;gap:7px;}
+  .steplist div{
+    display:flex;align-items:center;gap:14px;height:50px;padding:0 16px;
+    border-radius:9px;border:1.5px solid var(--line);background:var(--panel);
+  }
+  .steplist div i{font-family:var(--mono);font-style:normal;font-size:21px;
+                  font-weight:700;color:#98A2B3;width:20px;}
+  .steplist div span{font-size:24px;color:var(--dim);}
+  .steplist div.done i{color:var(--cyan);}
+  .steplist div.done span{color:var(--muted);}
+  .steplist div.on{border-color:rgba(180,83,9,.55);background:#FFFBEB;}
+  .steplist div.on i{color:var(--amber);}
+  .steplist div.on span{color:#7C2D12;font-weight:600;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+
+  <!-- ============ 屏一 ============ -->
+  <section class="slide on" id="s1">
+    <div class="h1"><span class="num">01</span>点距，就是速度</div>
+    <div class="sub">纸带上任意相邻两点之间的时间都是 0.02 s —— 所以两点之间的距离，就是这 0.02 s 里走过的路</div>
+    <div class="tag">2.4 科学测量</div>
+
+    <div class="card" id="p1" style="left:1330px;top:243px;width:322px;padding:14px 0;">
+      <div class="prow"><span class="k">周期 <i>T</i></span><span class="v">0.02<span class="u">s</span></span></div>
+      <div class="prow"><span class="k">计数 5<i>T</i></span><span class="v">0.10<span class="u">s</span></span></div>
+      <div style="height:1px;background:var(--line);margin:10px 22px;"></div>
+      <div class="prow"><span class="k">段长 <i>s</i>₁</span><span class="v" id="v1s1">2.40<span class="u">cm</span></span></div>
+      <div class="prow"><span class="k">段长 <i>s</i>₂</span><span class="v" id="v1s2">3.20<span class="u">cm</span></span></div>
+    </div>
+
+    <div class="ctrl" id="s1ctl" style="left:96px;top:866px;width:660px;">
+      <div class="lab"><span>把它想成小车跑得有多快</span><b id="kv">1.0×</b></div>
+      <input type="range" id="spd" min="0.5" max="2" step="0.1" value="1" aria-label="速度倍率">
+    </div>
+
+    <div class="hint" style="top:968px;left:96px;font-size:21px;width:1720px;">
+      <b>拖一下滑块：</b>点距整体变疏或变密，但每一个点仍然是 0.02 s —— <b>点越疏，这段时间走的路越长，就越快。</b>
+    </div>
+
+    <button class="btn primary" id="n1" style="left:1560px;top:960px;width:270px;justify-content:center;">
+      下一步 <span class="kbd">空格</span>
+    </button>
+  </section>
+
+  <!-- ============ 屏四 ============ -->
+  <section class="slide" id="s4">
+    <div class="h1"><span class="num">02</span>从纸带到图像</div>
+    <div class="sub">每 5 个点取一个计数点，量出段长，算出各点速度，描到图上</div>
+    <div class="tag">收口</div>
+
+    <table id="tab" style="left:90px;top:480px;">
+      <tr><th>计数点</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+      <tr id="tr1"><td>t / s</td><td>0.10</td><td>0.20</td><td>0.30</td><td>0.40</td></tr>
+      <tr id="tr2"><td>v / (m/s)</td><td>0.298</td><td>0.342</td><td>0.422</td><td>0.538</td></tr>
+    </table>
+
+    <button class="btn primary" id="n4" style="left:90px;top:690px;">
+      填表 <span class="kbd">空格</span>
+    </button>
+    <button class="btn" id="r4" style="left:280px;top:690px;display:none;">描点</button>
+    <button class="btn" id="r5" style="left:90px;top:690px;display:none;">连线</button>
+  </section>
+
+  <!-- ============ 屏五：四条纸带 ============ -->
+  <section class="slide" id="s5">
+    <div class="h1"><span class="num">03</span>四条纸带，是什么运动</div>
+    <div class="sub">点距怎么变，速度就怎么变 —— 先自己判断，再点开看</div>
+    <div class="tag" style="color:var(--amber)">选讲 · 判读</div>
+
+    <button class="qbtn" id="q0" style="top:239px;">?</button>
+    <button class="qbtn" id="q1" style="top:409px;">?</button>
+    <button class="qbtn" id="q2" style="top:579px;">?</button>
+    <button class="qbtn" id="q3" style="top:749px;">?</button>
+
+    <div class="qans" id="a0" style="top:226px;"><b>匀速直线运动</b><span>点距处处相等，每 0.02 s 走一样远</span></div>
+    <div class="qans" id="a1" style="top:396px;"><b>匀加速直线运动</b><span>点距均匀变长，每段比上一段多同样的量</span></div>
+    <div class="qans" id="a2" style="top:566px;"><b>先加速，后匀速</b><span>点距先变长，到某处不再变 —— 最容易漏的一种</span></div>
+    <div class="qans" id="a3" style="top:736px;"><b>匀减速直线运动</b><span>点距均匀变短，越往后越挤</span></div>
+  </section>
+
+  <!-- ============ 屏七：逐差法 ============ -->
+  <section class="slide" id="s7">
+    <div class="h1"><span class="num">04</span>逐差法：把六段都用上</div>
+    <div class="sub">从「相邻相减」的白忙活开始，眼看着数据被消掉 —— 再一步步全部救回来</div>
+    <div class="tag" style="color:var(--amber)">选讲 · 拓展一步</div>
+
+    <button class="btn primary" id="n7" style="left:90px;top:850px;">
+      下一步 <span class="kbd">空格</span>
+    </button>
+    <button class="btn" id="r7" style="left:440px;top:850px;display:none;">再掷一次误差</button>
+  </section>
+
+  <!-- ============ 屏八：打点计时器 ============ -->
+  <section class="slide" id="s8">
+    <div class="h1"><span class="num">05</span>点是怎么打出来的</div>
+    <div class="sub">振针每 0.02 s 压一次复写纸，纸带被拉着走，就在上面留下一串点</div>
+    <div class="tag" style="color:var(--amber)">选讲 · 原理</div>
+
+    <div class="ctrl" style="left:90px;top:830px;width:700px;">
+      <div class="lab"><span>纸带被拉动的速度</span><b id="k8">1.0×</b></div>
+      <input type="range" id="spd8" min="0" max="10" step="1" value="4" aria-label="纸带速度">
+    </div>
+
+    <button class="btn primary" id="t8" style="left:840px;top:830px;">暂停</button>
+
+    <div class="hint" style="top:930px;font-size:23px;">
+      振动周期 0.02 s（50 Hz 交流电）—— 点距只由纸带走多快决定
+    </div>
+  </section>
+
+  <!-- ============ 屏九：实验操作 ============ -->
+  <section class="slide" id="s9">
+    <div class="h1"><span class="num">06</span>动手：从器材到纸带</div>
+    <div class="sub">教材的五个实验步骤，一步一个动作 —— 先看清楚，待会儿自己上台做</div>
+    <div class="tag" style="color:var(--amber)">选讲 · 实验操作</div>
+
+    <div class="card" id="s9card">
+      <div class="h" id="s9h">把计时器固定住，垫高这一端</div>
+      <div class="d" id="s9d">计时器用 U 形夹固定在长木板一端，在这一端下面垫上木块，让长木板形成斜面。小车从高端滑向低端。</div>
+      <div class="w" id="s9w">垫稳 —— 释放小车时木板一晃，纸带就废了</div>
+    </div>
+
+    <div class="steplist" id="s9list">
+      <div><i>1</i><span>固定计时器 · 垫高端</span></div>
+      <div><i>2</i><span>穿纸带 · 系小车 · 挂钩码</span></div>
+      <div><i>3</i><span>先开开关 · 释放小车 · 关开关</span></div>
+      <div><i>4</i><span>挑纸带 · 避开密集段 · 定 0</span></div>
+      <div><i>5</i><span>算 t · 量 s · 填表</span></div>
+    </div>
+
+    <button class="btn primary" id="n9" style="left:1300px;top:940px;width:540px;justify-content:center;">
+      下一步 <span class="kbd">空格</span>
+    </button>
+  </section>
+
+  <div id="nav">
+    <button class="on" aria-label="第一屏"></button>
+    <button aria-label="从纸带到图像"></button>
+    <button class="aux" aria-label="纸带判读"></button>
+    <button class="aux" aria-label="逐差法"></button>
+    <button class="aux" aria-label="打点计时器"></button>
+    <span class="navsep"></span>
+    <button class="aux" aria-label="实验操作"></button>
+  </div>
+  <div id="keys">← → 切屏　1–6 直达　F 全屏</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------
+   基础：舞台缩放、画布、绘图工具
+   ------------------------------------------------------------ */
+const W = 1920, H = 1080;
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * DPR; cv.height = H * DPR;
+cv.style.width = W + 'px'; cv.style.height = H + 'px';
+ctx.scale(DPR, DPR);
+
+function fit(){
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+const C = {
+  bg:'#F7F9FC', panel:'#FFFFFF', line:'#DDE3EC', border:'#C2CCDA',
+  fg:'#0B1220', muted:'#475467', dim:'#667085',
+  cyan:'#0F766E', amber:'#B45309', red:'#D92D20', violet:'#6D28D9',
+  blue:'#1D4ED8',
+  paper:'#F0E6D0', paperEdge:'#CBBB97', dot:'#413E36'
+};
+
+function T(str, x, y, o){
+  o = o || {};
+  const size = o.size || 24;
+  ctx.save();
+  ctx.globalAlpha = (o.alpha === undefined ? 1 : o.alpha);
+  ctx.fillStyle = o.color || C.fg;
+  ctx.font = (o.weight || 400) + ' ' + size + 'px ' +
+    (o.mono ? 'Consolas,"Cascadia Mono",monospace' : '"Microsoft YaHei",sans-serif');
+  ctx.textAlign = o.align || 'left';
+  ctx.textBaseline = o.base || 'middle';
+  ctx.fillText(str, x, y);
+  ctx.restore();
+}
+
+// 分段着色的一行文字（用于把“消掉的项”画灰）
+function segText(parts, x, y, size){
+  ctx.save();
+  ctx.font = '400 ' + size + 'px Consolas,"Cascadia Mono",monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  let cx = x;
+  parts.forEach(function(p){
+    ctx.globalAlpha = (p.a === undefined ? 1 : p.a);
+    ctx.fillStyle = p.c;
+    ctx.fillText(p.t, cx, y);
+    const w = ctx.measureText(p.t).width;
+    if(p.strike){
+      ctx.strokeStyle = p.c;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx+1, y); ctx.lineTo(cx+w-1, y); ctx.stroke();
+    }
+    cx += w;
+  });
+  ctx.restore();
+}
+
+function line(x1,y1,x2,y2,color,w,dash){
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = w || 2;
+  if(dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.restore();
+}
+
+function rrect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+// 双箭头标注
+function dim(x1,x2,y,label,color,dy){
+  const a = 9;
+  line(x1,y,x2,y,color,2);
+  line(x1,y-a,x1,y+a,color,2);
+  line(x2,y-a,x2,y+a,color,2);
+  T(label,(x1+x2)/2, y + (dy === undefined ? -26 : dy),
+    {size:26,mono:true,color:color,align:'center'});
+}
+
+/* ------------------------------------------------------------
+   物理量
+   ------------------------------------------------------------ */
+const P1 = { v0:0.20, a:0.80, T:0.10, dt:0.02 };      // 屏一、屏二共用
+function posIdeal(t){ return P1.v0*t + 0.5*P1.a*t*t; } // 屏一纸带落点（m）
+function velIdeal(t){ return P1.v0 + P1.a*t; }
+
+/* ------------------------------------------------------------
+   状态
+   ------------------------------------------------------------ */
+let cur = 0;
+let dirty = true;
+const s1 = { k:1, kT:1, step:0, a:0 };
+const s4 = { step:0 };
+const s5 = { open:[false,false,false,false] };
+const s7 = { step:0, k2:0, k3:0, fx:[0,0,0,0], ln:[0,0,0],
+             barU:0, resU:0, roll:null, pts:[] };
+const s8 = { run:true, phase:0, k:0.40, kT:0.40, dots:[], gunX:1320 };
+const s9 = { step:0, u:0, run:false, phase:0 };
+
+const slides = [document.getElementById('s1'),document.getElementById('s4'),
+                document.getElementById('s5'),document.getElementById('s7'),
+                document.getElementById('s8'),document.getElementById('s9')];
+const dots = Array.from(document.querySelectorAll('#nav button'));
+
+function go(n){
+  n = Math.max(0, Math.min(5, n));
+  if(n === cur) return;
+  cur = n;
+  slides.forEach((el,i)=> el.classList.toggle('on', i===n));
+  dots.forEach((d,i)=> d.classList.toggle('on', i===n));
+  if(n===0) setS1(0);
+  if(n===1) setS4(0);
+  if(n===3) setS7(0);
+  if(n===5) setS9(0);
+  dirty = true;
+}
+
+/* ---- 屏一：三步推进 ---- */
+function setS1(step){
+  s1.step = step;
+  // 第 1 步：纸带 + 点距；第 2 步：阶梯距离；第 3 步：求某点速度
+  const btn = document.getElementById('n1');
+  btn.innerHTML = (step >= 2 ? '重看一遍' : '下一步') +
+    (step >= 2 ? '' : ' <span class="kbd">空格</span>');
+  // 滑块只在第 1、2 步可用（第 3 步视线转到右下）
+  const ctl = document.getElementById('s1ctl');
+  ctl.style.opacity = (step >= 2) ? '.35' : '1';
+  ctl.style.pointerEvents = (step >= 2) ? 'none' : 'auto';
+  dirty = true;
+}
+
+function setS4(step){
+  s4.step = step;
+  document.getElementById('tr1').classList.toggle('on', step>=1);
+  document.getElementById('tr2').classList.toggle('on', step>=1);
+  document.getElementById('tr2').classList.toggle('hot', step>=2);
+  document.getElementById('n4').style.display = step>=1 ? 'none' : 'flex';
+  document.getElementById('r4').style.display = step>=1 && step<2 ? 'flex' : 'none';
+  document.getElementById('r5').style.display = step>=2 ? 'flex' : 'none';
+  document.getElementById('r5').textContent = step>=4 ? '重置' : (step===3 ? '画趋势线' : '连线');
+  dirty = true;
+}
+
+function setS5(i, v){
+  s5.open[i] = v;
+  const q = document.getElementById('q'+i);
+  const a = document.getElementById('a'+i);
+  q.classList.toggle('open', v);
+  q.textContent = v ? '✓' : '?';
+  a.classList.toggle('on', v);
+}
+
+function setS7(step){
+  s7.step = step;
+  // 子步状态：离开该步即视为完成，直达（hash/回跳）则从头演示
+  if(step < 2) s7.k2 = 0;
+  if(step > 2) s7.k2 = 4;
+  if(step < 3) s7.k3 = 0;
+  if(step > 3) s7.k3 = 3;
+  if(step !== 2 && s7.k2 >= 4 && s7.fx.some(v => v < 1)) s7.fx = [1,1,1,1];
+  if(step !== 3 && s7.k3 >= 3 && s7.ln.some(v => v < 1)) s7.ln = [1,1,1];
+  if(step === 5){
+    if(!s7.roll) s7.roll = s7roll();
+  } else {
+    s7.roll = null; s7.pts = [];
+  }
+  const n = document.getElementById('n7');
+  const r = document.getElementById('r7');
+  let lab = '下一步', kbd = true;
+  if(step === 2 && s7.k2 < 4) lab = '消去一对';
+  else if(step === 3 && s7.k3 < 3) lab = '连一组';
+  else if(step >= 6){ lab = '重看一遍'; kbd = false; }
+  n.style.display = 'flex';
+  n.innerHTML = lab + (kbd ? ' <span class="kbd">空格</span>' : '');
+  r.style.display = (step === 5) ? 'flex' : 'none';
+  dirty = true;
+}
+
+/* 屏七推进：消去 / 连线是步内子步，走完才进入下一步 */
+function advanceS7(){
+  if(s7.step === 2 && s7.k2 < 4){
+    s7.k2++;
+    if(s7.k2 >= 4) document.getElementById('n7').innerHTML =
+      '下一步 <span class="kbd">空格</span>';
+    dirty = true; return;
+  }
+  if(s7.step === 3 && s7.k3 < 3){
+    s7.k3++;
+    if(s7.k3 >= 3) document.getElementById('n7').innerHTML =
+      '下一步 <span class="kbd">空格</span>';
+    dirty = true; return;
+  }
+  setS7(s7.step >= 6 ? 0 : s7.step + 1);
+}
+
+/* 屏五掷骰：每段 ±0.12 cm 的读数误差（cm） */
+function s7roll(){
+  const e = [];
+  for(let i = 0; i < 6; i++) e.push((Math.random()*2 - 1)*0.12);
+  return e;
+}
+
+/* ---- 屏九：实验操作 ---- */
+const S9 = [
+  { h:'① 固定计时器，把这一端垫高',
+    d:'把打点计时器固定在长木板一端，并将<b>该端垫高</b>，使长木板形成斜面。小车从高端滑向低端。',
+    w:'垫稳 —— 释放小车时木板一晃，纸带就废了' },
+  { h:'② 穿纸带、系小车、挂钩码',
+    d:'将长 <b>60 cm</b> 左右的纸带一端穿过打点计时器，另一端固定于小车，尽量让小车<b>靠近打点计时器</b>，再挂上适当的钩码。',
+    w:'先推近 —— 纸带要留够长度，别等小车跑到一半纸带就绷到头' },
+  { h:'③ 先开开关，再释放小车',
+    d:'<b>先打开打点计时器开关</b>，稍后（打点稳定后）释放小车；待小车滑到斜面底端时<b>止住</b>小车，<b>关闭开关</b>。取下纸带检查点迹，有问题就换上新纸带，调试后重复上述步骤。',
+    w:'顺序不能反：先通电后放手 —— 反了会漏掉开头一小段' },
+  { h:'④ 挑纸带，避开密集段，定下点 0',
+    d:'选择点迹清晰的纸带，<b>避开点迹密集部分</b>，从距打点的开始端<b>几厘米</b>处选择一个点记为点 <b>0</b>。在该点后面，依次标出间隔时间相等的计数点 1、2、3…',
+    w:'开头那段点挤在一起 —— 小车刚启动，速度小，点太密量不准' },
+  { h:'⑤ 算时刻 t，量间距 s，填表',
+    d:'根据打点计时器的周期，计算各计数点到点 0 对应的<b>时间 t</b>；测量各计数点与<b>下一相邻计数点</b>的间距 s。把 t 和 s 的相应数据填入表中。',
+    w:'T 不是 0.02 s —— 每 5 个点取一个，T = 0.10 s，这里是丢分重灾区' }
+];
+
+function setS9(step){
+  s9.step = step;
+  const it = S9[step];
+  document.getElementById('s9h').textContent = it.h;
+  document.getElementById('s9d').innerHTML = it.d;
+  document.getElementById('s9w').innerHTML = it.w;
+  const rows = document.querySelectorAll('#s9list div');
+  rows.forEach(function(r,i){
+    r.classList.toggle('done', i < step);
+    r.classList.toggle('on', i === step);
+  });
+  const b = document.getElementById('n9');
+  b.innerHTML = (step >= 4 ? '重看一遍' : '下一步') +
+    (step >= 4 ? '' : ' <span class="kbd">空格</span>');
+
+  // 状态：0-1 静止在起点，2 播放下滑，3-4 停在终点
+  s9.phase = step < 2 ? 0 : (step >= 3 ? S9END : 0);
+  s9.u = step < 2 ? 0 : (step >= 3 ? 1 : 0);
+  s9.run = (step === 2);
+  dirty = true;
+}
+
+/* ------------------------------------------------------------
+   屏一绘制
+   ------------------------------------------------------------ */
+const BAND = { x0:120, x1:1290, y:290, h:190 };
+const CM2PX = 50;
+
+function drawS1(){
+  const yMid = BAND.y + BAND.h/2;
+  const k = s1.k;
+  const step = s1.step;
+  const LAB = ['O','A','B','C','D','E','F'];
+
+  /* ===== 第一幕：纸带与点距 ===== */
+  // 第三幕公式卡从 x=848 起，纸带要收短，避免被压住
+  const bx1 = (s1.step >= 2) ? 820 : BAND.x1;
+  ctx.save();
+  rrect(BAND.x0, BAND.y, bx1-BAND.x0, BAND.h, 8);
+  ctx.fillStyle = C.paper;
+  ctx.fill();
+  ctx.strokeStyle = C.paperEdge; ctx.lineWidth = 2; ctx.stroke();
+  line(BAND.x0+10, BAND.y+4, bx1-10, BAND.y+4, 'rgba(255,255,255,.8)', 2);
+  line(BAND.x0+10, BAND.y+BAND.h-4, bx1-10, BAND.y+BAND.h-4, 'rgba(0,0,0,.07)', 2);
+  ctx.restore();
+
+  const xOf = t => BAND.x0 + 20 + posIdeal(t)*100*CM2PX*k;
+  for(let n=0; n<=40; n++){
+    const t = n*P1.dt;
+    const x = xOf(t);
+    if(x > bx1-16) break;
+    const big = (n % 5 === 0);
+    if(big){
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x,yMid,17,0,7); ctx.fillStyle='rgba(15,118,110,.16)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x,yMid,10,0,7); ctx.fillStyle=C.cyan; ctx.fill();
+      ctx.restore();
+      T(LAB[n/5], x, BAND.y+BAND.h+32, {size:32,mono:true,color:C.cyan,align:'center'});
+    } else {
+      ctx.beginPath(); ctx.arc(x,yMid,4.6,0,7); ctx.fillStyle=C.dot; ctx.fill();
+    }
+  }
+
+  T('沿运动方向 →', bx1-20, BAND.y-22, {size:22,color:C.dim,align:'right'});
+
+  // 第一幕的提示：只讲「点距就是速度」
+  if(step === 0){
+    T('任意相邻两点，时间都是 0.02 s', BAND.x0, BAND.y-26,
+      {size:25,color:C.cyan});
+    T('点距大 → 这段走得快　　点距小 → 这段走得慢', BAND.x0, BAND.y+BAND.h+104,
+      {size:27,color:C.fg});
+    T('问：整段的平均速度好算，可我要的是「某一点」呢？', BAND.x0, BAND.y+BAND.h+156,
+      {size:25,color:C.amber});
+    return;
+  }
+
+  /* ===== 第二幕：各点到 O 的距离（阶梯） ===== */
+  const x0 = xOf(0);
+  const stY0 = 600, stGap = 38;
+  const col = 'rgba(71,84,103,.8)';
+
+  if(step === 1){
+    line(x0, BAND.y+BAND.h+42, x0, stY0 + 5*stGap + 8, 'rgba(71,84,103,.55)', 2);
+
+    for(let i=1;i<=6;i++){
+      const y = stY0 + (i-1)*stGap;
+      const x = xOf(i*P1.T);
+      if(x > BAND.x1-16) break;
+      line(x, BAND.y+BAND.h+42, x, y, 'rgba(71,84,103,.28)', 1.4, [5,5]);
+      line(x0, y, x, y, col, 1.8);
+      line(x0, y-7, x0, y+7, col, 1.8);
+      line(x, y-7, x, y+7, col, 1.8);
+      T((posIdeal(i*P1.T)*100*k).toFixed(2), (x0+x)/2, y-16,
+        {size:20,mono:true,color:C.fg,align:'center'});
+    }
+
+    // 段长括注：每条线右端凸出的一段就是 s（第一条与数值同位，放线下方）
+    const S1SUBS = ['₁','₂','₃','₄','₅','₆'];
+    for(let i=1;i<=6;i++){
+      const y = stY0 + (i-1)*stGap;
+      const xa = (i===1) ? x0 : xOf((i-1)*P1.T);
+      const xb = xOf(i*P1.T);
+      if(xb > BAND.x1-16) break;
+      T('s'+S1SUBS[i-1], (xa+xb)/2, (i===1) ? y+16 : y-15,
+        {size:19,mono:true,color:C.amber,align:'center'});
+    }
+
+    T('各点到点 O 的距离（cm）—— 相邻两条之差，就是段长 s', 92, stY0 + 5*stGap + 46,
+      {size:22,color:C.dim});
+    T('段长 s 有了 —— 那「某一点」的速度呢？', 760, 662,
+      {size:26,color:C.amber});
+    return;
+  }
+
+  /* ===== 第三幕：求某一点的瞬时速度（阶梯收起） ===== */
+  drawS1HowTo();
+}
+
+/* 屏一右下角：以点 B 为例，演示 v_B = (s1 + s2)/2T */
+function drawS1HowTo(){
+  /* ---- 上：缩小版纸带 O A B C E（按真实段长排，不搞等分） ---- */
+  const TX = 96, TY = 676, TW = 700, TH = 64;
+
+  // 与主纸带同一组数：s₁..s₄ = 2.40 / 3.20 / 4.00 / 4.80 cm
+  const SS = [2.40, 3.20, 4.00];                 // 只排到 C（O→A→B→C）
+  const sum = SS.reduce(function(a,b){ return a+b; }, 0);
+  const k = TW / sum;                             // cm → px
+
+  const xs = [TX];
+  for(let i=0;i<3;i++) xs.push(xs[i] + SS[i]*k);
+
+  // 纸带画到最后一个点 + 一点余量
+  ctx.save();
+  rrect(TX, TY, (xs[3]-TX) + 28, TH, 7);
+  ctx.fillStyle = C.paper; ctx.fill();
+  ctx.strokeStyle = C.paperEdge; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  const nodes = ['O','A','B','C'];
+  const ny = TY + TH/2;
+  const nx = i => xs[i];
+
+  for(let i=0;i<=3;i++){
+    ctx.beginPath(); ctx.arc(nx(i), ny, i===2?8:6, 0, 7);
+    ctx.fillStyle = i===2 ? C.amber : C.cyan; ctx.fill();
+    T(nodes[i], nx(i), TY - 15, {size:21,mono:true,
+      color:i===2?C.amber:C.cyan, align:'center'});
+  }
+
+  // s₂、s₃ 高亮（B 前后各一段 = A→B、B→C），s₁ 灰
+  // v_B 必须用 B 两侧的两段，不能用 s₁ + s₂ —— 那是点 A 的速度
+  const DY = TY + TH + 28;
+  [['s₁',0,1,false],['s₂',1,2,true],['s₃',2,3,true]].forEach(function(a){
+    dim(nx(a[1]), nx(a[2]), DY, a[0], a[3] ? C.amber : 'rgba(71,84,103,.45)');
+    // 段长数值
+    T((SS[a[1]]).toFixed(2), (nx(a[1])+nx(a[2]))/2, DY + 26,
+      {size:19,mono:true,color:a[3]?C.amber:'rgba(71,84,103,.6)',align:'center'});
+  });
+
+  T('求点 B 的瞬时速度 —— 取它前后对称的两段',
+    TX + (xs[3]-TX)/2, DY + 84, {size:22,color:C.amber,align:'center'});
+
+  /* ---- 右：算式卡（宽度避开右上角数值面板） ---- */
+  const CX = 848, CY = 236, CW = 470, CH = 400;
+  ctx.save();
+  rrect(CX, CY, CW, CH, 16);
+  ctx.fillStyle = C.panel; ctx.fill();
+  ctx.strokeStyle = 'rgba(180,83,9,.42)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  T('这一步的答案', CX+28, CY+36, {size:21,color:C.dim});
+
+  // v_B = (s₂ + s₃) / 2T（下标单独画小字）
+  T('v', CX+28, CY+84, {size:31,mono:true,color:C.fg});
+  T('B', CX+46, CY+95, {size:20,mono:true,color:C.fg});
+  T('= (s₂ + s₃) / 2T', CX+70, CY+84, {size:31,mono:true,color:C.fg});
+
+  T('= (3.20 + 4.00) cm', CX+28, CY+142, {size:24,mono:true,color:C.fg});
+  T('÷ (2 × 0.10 s)', CX+28, CY+180, {size:24,mono:true,color:C.fg});
+  T('= 0.360 m/s', CX+28, CY+228, {size:29,mono:true,color:C.cyan});
+
+  line(CX+28, CY+262, CX+CW-28, CY+262, 'rgba(203,213,225,.9)', 1.4);
+
+  const notes = [
+    '取两段：B 在正中，平均速度落在 B 的时刻',
+    '用的必须是 B 左右那两段（s₂、s₃），不是 s₁+s₂',
+    'T 是计数点间隔：5 × 0.02 s = 0.10 s'
+  ];
+  notes.forEach(function(s, i){
+    const y = CY+296 + i*32;
+    ctx.beginPath(); ctx.arc(CX+34, y, 3.4, 0, 7);
+    ctx.fillStyle = C.amber; ctx.fill();
+    T(s, CX+48, y, {size:18,color:C.muted});
+  });
+}
+
+/* ------------------------------------------------------------
+   屏四绘制
+   ------------------------------------------------------------ */
+function drawS4(){
+  const st = s4.step;
+
+  /* 纸带缩略 */
+  const BX = 90, BY = 230, BW = 520, BH = 130;
+  ctx.save();
+  rrect(BX,BY,BW,BH,7); ctx.fillStyle=C.paper; ctx.fill();
+  ctx.strokeStyle=C.paperEdge; ctx.lineWidth=2; ctx.stroke();
+  ctx.restore();
+
+  const maxX = posIdeal(0.5);
+  const bx = t => BX + 18 + (posIdeal(t)/maxX)*(BW-36);
+  const yMid = BY + BH/2;
+
+  for(let n=0;n<=25;n++){
+    const t = n*P1.dt, x = bx(t);
+    const big = (n%5===0);
+    if(big){
+      ctx.beginPath(); ctx.arc(x,yMid,7,0,7); ctx.fillStyle=C.cyan; ctx.fill();
+      T(String(n/5), x, BY+BH+24, {size:23,mono:true,color:C.cyan,align:'center'});
+    } else {
+      ctx.beginPath(); ctx.arc(x,yMid,3.4,0,7); ctx.fillStyle=C.dot; ctx.fill();
+    }
+  }
+
+  if(st>=1){
+    const subs = ['₁','₂','₃','₄','₅'];
+    for(let i=0;i<5;i++){
+      const ta = i*P1.T, tb = (i+1)*P1.T;
+      dim(bx(ta), bx(tb), BY+BH+58, 's'+subs[i], C.amber, 28);
+    }
+  }
+  T('一条完整的纸带', BX, BY-30, {size:26,color:C.dim});
+
+  /* 图表 */
+  const GX = 790, GY = 680, GW = 1020, GH = 440;
+  const tx = t => GX + (t/0.45)*GW;
+  const vy = v => GY - ((v-0.15)/(0.65-0.15))*GH;
+
+  line(GX, GY, GX+GW+8, GY, C.border, 2);
+  line(GX, GY, GX, GY-GH-8, C.border, 2);
+
+  ctx.save();
+  ctx.strokeStyle='rgba(194,204,218,.85)'; ctx.lineWidth=1;
+  for(let t=0.1;t<=0.4;t+=0.1){
+    ctx.beginPath(); ctx.moveTo(tx(t),GY); ctx.lineTo(tx(t),GY-GH); ctx.stroke();
+    T(t.toFixed(2), tx(t), GY+26, {size:23,mono:true,color:C.dim,align:'center'});
+  }
+  for(let v=0.2;v<=0.6;v+=0.1){
+    ctx.beginPath(); ctx.moveTo(GX,vy(v)); ctx.lineTo(GX+GW,vy(v)); ctx.stroke();
+    T(v.toFixed(1), GX-14, vy(v), {size:23,mono:true,color:C.dim,align:'right'});
+  }
+  ctx.restore();
+  T('t / s', GX+GW+10, GY+26, {size:23,color:C.dim,align:'right'});
+  T('v / (m·s⁻¹)', GX-4, GY-GH-26, {size:23,color:C.dim,align:'left'});
+
+  const data = [[0.1,0.298],[0.2,0.342],[0.3,0.422],[0.4,0.538]];
+  const fit = t => 0.20 + 0.80*t;
+
+  // step3：先连成折线 —— 错误示范
+  if(st===3){
+    ctx.save();
+    ctx.beginPath();
+    data.forEach(function(p,i){
+      const X = tx(p[0]), Y = vy(p[1]);
+      i ? ctx.lineTo(X,Y) : ctx.moveTo(X,Y);
+    });
+    ctx.strokeStyle = 'rgba(217,45,32,.75)'; ctx.lineWidth = 2.6;
+    ctx.setLineDash([9,6]); ctx.stroke();
+    ctx.restore();
+    T('四个点不在同一条直线上 —— 连成折线是错的', 830, 322,
+      {size:29,color:C.red});
+    T('真实的测量数据，本来就不会刚好共线', 830, 364,
+      {size:24,color:C.muted});
+  }
+
+  // step4：趋势线
+  if(st>=4){
+    // 残差竖线：在线上方红、下方蓝
+    data.forEach(function(p){
+      const X = tx(p[0]);
+      const up = p[1] > fit(p[0]);
+      line(X, vy(p[1]), X, vy(fit(p[0])), up ? C.red : C.blue, 4.6);
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(tx(0.05), vy(fit(0.05)));
+    ctx.lineTo(tx(0.45), vy(fit(0.45)));
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.restore();
+
+    // 斜率三角
+    line(tx(0.1), vy(fit(0.1)), tx(0.4), vy(fit(0.1)), 'rgba(180,83,9,.6)', 2, [6,5]);
+    line(tx(0.4), vy(fit(0.1)), tx(0.4), vy(fit(0.4)), 'rgba(180,83,9,.6)', 2, [6,5]);
+    T('Δt = 0.30 s', (tx(0.1)+tx(0.4))/2, vy(fit(0.1))+32,
+      {size:23,mono:true,color:C.amber,align:'center'});
+    T('Δv = 0.240 m/s', tx(0.4)-16, (vy(fit(0.1))+vy(fit(0.4)))/2,
+      {size:23,mono:true,color:C.amber,align:'right'});
+    T('a = Δv/Δt = 0.80 m/s²', tx(0.45), vy(0.60), {size:31,mono:true,color:C.cyan,align:'right'});
+
+    T('直线从点群中间穿过，两侧的点大致一样多', 830, 322, {size:29,color:C.cyan});
+    T('这条线的斜率，就是加速度', 830, 364, {size:24,color:C.muted});
+  }
+
+  // 描点
+  if(st>=2){
+    data.forEach(function(p,i){
+      const X = tx(p[0]), Y = vy(p[1]);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(X,Y,6.5,0,7); ctx.fillStyle = C.fg; ctx.fill();
+      ctx.restore();
+      T(p[1].toFixed(3), X, Y-24, {size:23,mono:true,color:C.muted,align:'center'});
+    });
+  }
+}
+
+/* ------------------------------------------------------------
+   屏五：四条纸带判读
+   ------------------------------------------------------------ */
+function drawS5(){
+  const GAPS = [
+    [72,72,72,72,72,72,72,72,72,72,72,72],
+    [44,49,54,59,64,69,74,79,84,89,94,99],
+    [44,54,64,74,84,84,84,84,84,84,84,84],
+    [99,94,89,84,79,74,69,64,59,54,49,44]
+  ];
+  const labels = ['(a)','(b)','(c)','(d)'];
+  const BW = 1010, BX = 100, BH = 92, GAPY = 78;
+
+  T('时间 →', 1112, 196, {size:25,color:C.dim,align:'right'});
+  T('点一下右边的 ? 揭晓答案', 1550, 196, {size:24,color:C.dim,align:'center'});
+
+  for(let r=0;r<4;r++){
+    const y = 228 + r*(BH+GAPY);
+    const ym = y + BH/2;
+
+    rrect(BX, y, BW, BH, 8);
+    ctx.fillStyle = C.paper; ctx.fill();
+    ctx.strokeStyle = C.paperEdge; ctx.lineWidth = 2; ctx.stroke();
+
+    let x = BX + 34;
+    for(let i=0;i<=GAPS[r].length;i++){
+      if(x > BX+BW-28) break;
+      ctx.beginPath();
+      ctx.arc(x, ym, i===0 ? 9 : 8, 0, 7);
+      ctx.fillStyle = C.dot;
+      ctx.fill();
+      x += (GAPS[r][i] || 0);
+    }
+
+    T(labels[r], 42, ym, {size:34,mono:true,color:C.muted});
+  }
+}
+
+/* ------------------------------------------------------------
+   屏七：逐差法（重做版）
+   0 开场 → 1 邻差 Δs=aT² → 2 逐对抵消 → 3 对半分组连线
+   → 4 三组平均 9T² → 5 误差掷骰对比 → 6 总结
+   ------------------------------------------------------------ */
+const S7S = [2.40, 3.20, 4.00, 4.80, 5.60, 6.40];
+const S7SUB = ['₁','₂','₃','₄','₅','₆'];
+const S7G = { BX:240, BL:570, BH:46, BG:15, Y0:214,
+              CX:950, CY:200, CW:880, CH:640, TX:1000 };
+/* 展开式的十项：s₂..s₅ 各出现两次（正负各一） */
+const S7T = ['+s₂','−s₁','+s₃','−s₂','+s₄','−s₃','+s₅','−s₄','+s₆','−s₅'];
+const S7P = [[0,3],[2,5],[4,7],[6,9]];        // 抵消配对（项下标）
+
+/* 由六段误差算四个 a：单组 a₁a₂a₃ + 逐差平均（m/s²） */
+function s7aval(e){
+  const D = 0.03;                             // 3T² = 3×0.01 s²
+  const a1 = ((S7S[3]+e[3]) - (S7S[0]+e[0])) / 100 / D;
+  const a2 = ((S7S[4]+e[4]) - (S7S[1]+e[1])) / 100 / D;
+  const a3 = ((S7S[5]+e[5]) - (S7S[2]+e[2])) / 100 / D;
+  return [a1, a2, a3, (a1+a2+a3)/3];
+}
+
+function s7card(title){
+  ctx.save();
+  rrect(S7G.CX, S7G.CY, S7G.CW, S7G.CH, 16);
+  ctx.fillStyle = C.panel; ctx.fill();
+  ctx.strokeStyle = C.border; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  if(title) T(title, S7G.TX, S7G.CY+50, {size:26,color:C.dim});
+}
+
+/* 左侧：六段条形图（各步共用）。返回每条右端 x */
+function s7bars(){
+  const st = s7.step;
+  const grouped = st >= 3;
+  const vals = (st === 5 && s7.roll) ? S7S.map((v,i)=>v+s7.roll[i]) : S7S;
+
+  T('纸带上的六段位移 / cm', 96, 180, {size:24,color:C.dim});
+
+  if(grouped){
+    ctx.save();
+    rrect(150, S7G.Y0, 6, 3*S7G.BH+2*S7G.BG, 3);
+    ctx.fillStyle = C.amber; ctx.fill();
+    rrect(150, S7G.Y0+3*(S7G.BH+S7G.BG), 6, 3*S7G.BH+2*S7G.BG, 3);
+    ctx.fillStyle = C.cyan; ctx.fill();
+    ctx.restore();
+    // 标签与竖条中线同高，避开左上角的标题文字
+    T('A 组', 96, S7G.Y0+S7G.BH+S7G.BG+S7G.BH/2,
+      {size:23,mono:true,color:C.amber});
+    T('B 组', 96, S7G.Y0+4*(S7G.BH+S7G.BG)+S7G.BH/2,
+      {size:23,mono:true,color:C.cyan});
+  }
+
+  const xEnd = [];
+  for(let i=0;i<6;i++){
+    const y = S7G.Y0 + i*(S7G.BH+S7G.BG);
+    const w = vals[i]/6.40*S7G.BL;
+    const pw = i ? vals[i-1]/6.40*S7G.BL : 0;
+    ctx.save();
+    if(st === 2) ctx.globalAlpha = .32;
+    rrect(S7G.BX, y, w, S7G.BH, 6);
+    ctx.fillStyle = grouped ? (i<3 ? 'rgba(180,83,9,.20)' : 'rgba(15,118,110,.20)')
+                            : 'rgba(15,118,110,.13)';
+    ctx.fill();
+    ctx.strokeStyle = grouped ? (i<3 ? 'rgba(180,83,9,.85)' : 'rgba(15,118,110,.80)')
+                              : 'rgba(15,118,110,.75)';
+    ctx.lineWidth = 2; ctx.stroke();
+    if(st === 1 && i){
+      rrect(S7G.BX+pw, y, w-pw, S7G.BH, 4);
+      ctx.fillStyle = 'rgba(180,83,9,.28)'; ctx.fill();
+      ctx.strokeStyle = C.amber; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+    T('s'+S7SUB[i], S7G.BX-46, y+S7G.BH/2,
+      {size:24,mono:true,color:C.muted,align:'right'});
+    T(vals[i].toFixed(2), S7G.BX+16, y+S7G.BH/2,
+      {size:23,mono:true,color: st===5 ? C.amber : C.cyan});
+    xEnd.push(S7G.BX+w);
+  }
+
+  if(st === 1){
+    T('每一段都比前一段多出 0.80 cm —— 右端凸出的那一小块',
+      96, S7G.Y0+6*(S7G.BH+S7G.BG)+6, {size:25,color:C.amber});
+  }
+  if(st === 0){
+    T('六段等时，每段 T = 0.10 s —— 长度就是这 0.10 s 里走过的位移',
+      96, S7G.Y0+6*(S7G.BH+S7G.BG)+6, {size:24,color:C.dim});
+  }
+
+  /* 对应项连线：A 第 i 条 → B 第 i 条，差 = 3aT² */
+  if(grouped){
+    for(let i=0;i<3;i++){
+      const p = s7.ln[i];
+      if(p < .02) continue;
+      const yA = S7G.Y0 + i*(S7G.BH+S7G.BG) + S7G.BH/2;
+      const yB = S7G.Y0 + (i+3)*(S7G.BH+S7G.BG) + S7G.BH/2;
+      const xA = xEnd[i], xB = xEnd[i+3];
+      ctx.save();
+      ctx.globalAlpha = p;
+      ctx.strokeStyle = C.violet; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(xA, yA);
+      ctx.bezierCurveTo(xA+120, yA, xA+120, yB, xB, yB);
+      ctx.stroke();
+      T('Δs'+S7SUB[i]+' = 3aT²', xB+18, yB,
+        {size:20,mono:true,color:C.violet});
+      ctx.restore();
+    }
+  }
+}
+
+/* 数据利用率条：allOn=false 时只有 s₁ s₆ 亮，其余红叉 */
+function s7util(y, allOn, p){
+  if(p < .02) return;
+  ctx.save();
+  ctx.globalAlpha = p;
+  T('数据利用率', S7G.TX, y-32, {size:22,color:C.dim});
+  for(let i=0;i<6;i++){
+    const x = S7G.TX + i*110;
+    const used = allOn || i===0 || i===5;
+    rrect(x, y, 94, 52, 8);
+    ctx.fillStyle = used ? 'rgba(15,118,110,.13)' : '#EAEEF4';
+    ctx.fill();
+    ctx.strokeStyle = used ? 'rgba(15,118,110,.70)' : '#C6CEDA';
+    ctx.lineWidth = 1.8; ctx.stroke();
+    if(!used){
+      // 红叉垫底，段名压在上面，格子不至于糊成一团
+      line(x+32, y+13, x+62, y+39, 'rgba(217,45,32,.45)', 3);
+      line(x+62, y+13, x+32, y+39, 'rgba(217,45,32,.45)', 3);
+    }
+    T('s'+S7SUB[i], x+47, y+26, {size:23,mono:true,align:'center',
+      color: used ? C.cyan : '#98A2B3'});
+  }
+  const RX = S7G.TX + 6*110 + 24;
+  T(allOn ? '6 / 6' : '2 / 6', RX, y+26,
+    {size:34,mono:true,weight:700,color:allOn?C.cyan:C.red});
+  T(allOn ? '全部参与' : '只剩两个', RX, y+26+40,
+    {size:21,color:allOn?C.dim:C.red});
+  ctx.restore();
+}
+
+/* step2：五个差展开成一行，逐对抵消 */
+function s7cancel(){
+  const size = 33, gap = 10;
+  const yNum = 350, yMid = 388;
+  ctx.save();
+  ctx.font = '400 '+size+'px Consolas,"Cascadia Mono",monospace';
+  const ws = S7T.map(t => ctx.measureText(t).width);
+  ctx.restore();
+
+  const xs = [];
+  let cx = S7G.TX;
+  for(let i=0;i<S7T.length;i++){ xs.push(cx); cx += ws[i] + gap; }
+  const totalW = cx - gap - S7G.TX;
+
+  // 全部消完后原式淡化，让位给下面的结果行
+  const done = s7.k2 >= 4;
+  const fade = 1 - .62*s7.resU;
+
+  for(let i=0;i<S7T.length;i++){
+    const pr = S7P.findIndex(q => q.includes(i));
+    const f = pr >= 0 ? s7.fx[pr] : 0;
+    ctx.save();
+    ctx.globalAlpha = (1 - .86*f) * fade;
+    ctx.font = '400 '+size+'px Consolas,"Cascadia Mono",monospace';
+    ctx.fillStyle = f > 0 ? C.dim : C.fg;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(S7T[i], xs[i], yNum);
+    if(f > .3){
+      ctx.strokeStyle = 'rgba(217,45,32,.65)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xs[i]+2, yNum); ctx.lineTo(xs[i]+ws[i]-2, yNum); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 正在消的那一对：红弧 + “= 0”
+  const act = s7.fx.findIndex(f => f > .03 && f < .97);
+  if(act >= 0){
+    const pr = S7P[act];
+    const c1 = xs[pr[0]] + ws[pr[0]]/2, c2 = xs[pr[1]] + ws[pr[1]]/2;
+    ctx.save();
+    ctx.globalAlpha = Math.sin(s7.fx[act]*Math.PI) * .85;
+    ctx.strokeStyle = C.red; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(c1, yNum-22);
+    ctx.quadraticCurveTo((c1+c2)/2, yNum-66, c2, yNum-22);
+    ctx.stroke();
+    T('= 0', (c1+c2)/2, yNum-80,
+      {size:21,mono:true,color:C.red,align:'center',weight:600});
+    ctx.restore();
+  }
+
+  // 分数线与分母
+  ctx.save();
+  ctx.globalAlpha = fade;
+  line(S7G.TX-8, yMid, S7G.TX+totalW+8, yMid, C.fg, 2.2);
+  T('5T²', S7G.TX+totalW/2, yMid+40,
+    {size:size,mono:true,color:C.fg,align:'center'});
+  ctx.restore();
+
+  // 结果行
+  if(s7.resU > .02){
+    ctx.save();
+    ctx.globalAlpha = s7.resU;
+    T('ā = (s₆ − s₁) / 5T²', S7G.TX, 500,
+      {size:34,mono:true,color:C.cyan,weight:600});
+    T('= 0.0400 m ÷ 0.05 s² = 0.80 m/s²', S7G.TX, 552,
+      {size:29,mono:true,color:C.cyan});
+    T('中间四段两两抵消 —— 4 个数据白测了', S7G.TX, 618, {size:29,color:C.red});
+    T('取了平均，却等于只测了两个数据', S7G.TX, 660, {size:29,color:C.red});
+    ctx.restore();
+  }
+  s7util(724, false, s7.barU);
+}
+
+/* 静态分式（step4 用） */
+function s7frac(numStr, denStr, yMid, size){
+  ctx.save();
+  ctx.font = '400 '+size+'px Consolas,"Cascadia Mono",monospace';
+  const w = ctx.measureText(numStr).width;
+  ctx.restore();
+  T(numStr, S7G.TX, yMid-38, {size:size,mono:true,color:C.fg});
+  line(S7G.TX-6, yMid, S7G.TX+w+6, yMid, C.fg, 2.2);
+  T(denStr, S7G.TX+w/2, yMid+40,
+    {size:size,mono:true,color:C.fg,align:'center'});
+}
+
+function drawS7(){
+  const st = s7.step;
+  s7bars();
+
+  if(st === 0){
+    s7card('手里有什么');
+    T('一条纸带，量出 6 段位移（左图）', S7G.TX, 322, {size:29,color:C.fg});
+    T('小车匀变速，计数点间隔 T = 0.10 s', S7G.TX, 382, {size:25,color:C.muted});
+    line(S7G.TX, 436, S7G.TX+800, 436, C.line, 1.5);
+    T('目标：算出加速度 a', S7G.TX, 498, {size:29,color:C.fg,weight:600});
+    T('5 个相邻差都能算 a —— 这 6 个数据怎么用才不浪费？',
+      S7G.TX, 568, {size:27,color:C.amber});
+    T('空格推进 · ← → 切屏', S7G.TX, 706, {size:22,color:C.dim});
+  }
+
+  if(st === 1){
+    s7card('相邻两段之差 —— 每一对都相等');
+    T('s₂−s₁ = 3.20 − 2.40 = 0.80 cm', S7G.TX, 322, {size:30,mono:true,color:C.fg});
+    T('s₃−s₂ = 4.00 − 3.20 = 0.80 cm', S7G.TX, 380, {size:30,mono:true,color:C.fg});
+    T('⋯　s₆−s₅ = 6.40 − 5.60 = 0.80 cm', S7G.TX, 438, {size:30,mono:true,color:C.dim});
+    T('差恒定 —— Δs = aT²，匀变速的标志', S7G.TX, 508, {size:29,color:C.fg});
+    T('a = Δs/T² = 0.0080 m ÷ 0.010 s² = 0.80 m/s²',
+      S7G.TX, 566, {size:30,mono:true,color:C.cyan});
+    T('5 个差 → 5 个 a。全用上、取平均，是不是更稳？',
+      S7G.TX, 668, {size:27,color:C.amber});
+    T('空格：看看「取平均」到底平均出了什么', S7G.TX, 728, {size:22,color:C.dim});
+  }
+
+  if(st === 2){
+    s7card('把五个差加起来，取平均');
+    s7cancel();
+  }
+
+  if(st === 3){
+    s7card('对半分两组：前 3 段、后 3 段，对应相减');
+    for(let i=0;i<3;i++){
+      const y = 330 + i*72;
+      ctx.save();
+      ctx.globalAlpha = s7.ln[i];
+      T('Δs'+S7SUB[i]+' = s'+S7SUB[i+3]+' − s'+S7SUB[i]+' = 2.40 cm = 3aT²',
+        S7G.TX, y, {size:29,mono:true,color:C.violet});
+      T('a'+S7SUB[i]+' = 0.80', S7G.TX+640, y,
+        {size:26,mono:true,color:C.cyan});
+      ctx.restore();
+    }
+    T('跨 3 段相减：时间差是 3T，所以差值 = 3·(aT²)',
+      S7G.TX, 566, {size:25,color:C.violet});
+    T('每一段只用一次 —— 不会再两两抵消',
+      S7G.TX, 626, {size:26,color:C.red});
+    if(s7.k3 >= 3){
+      T('三组都是 0.80 —— 6 段数据全保住了',
+        S7G.TX, 700, {size:26,color:C.amber});
+    }
+  }
+
+  if(st === 4){
+    s7card('三组差再取平均 —— 这才是「逐差法」');
+    s7frac('(s₄−s₁) + (s₅−s₂) + (s₆−s₃)', '3 × 3T²', 360, 31);
+    T('3 组取平均 × 每组跨 3T —— 分母 9T²',
+      S7G.TX, 448, {size:22,color:C.dim});
+    T('= [(s₄+s₅+s₆) − (s₁+s₂+s₃)] / 9T²',
+      S7G.TX, 505, {size:29,mono:true,color:C.fg});
+    T('= (16.80 − 9.60) cm ÷ 0.09 s² = 0.80 m/s²',
+      S7G.TX, 562, {size:30,mono:true,color:C.cyan});
+    s7util(648, true, 1);
+    T('同样的 0.80 m/s² —— 但这一次，六段读数全在干活',
+      S7G.TX, 760, {size:27,color:C.cyan});
+  }
+
+  if(st === 5){
+    s7card('给每段读数加上 ±0.12 cm 的随机误差');
+    const av = s7aval(s7.roll);
+    for(let i=0;i<3;i++){
+      T('a'+S7SUB[i]+' = '+av[i].toFixed(3),
+        S7G.TX + i*280, 318, {size:29,mono:true,color:C.amber});
+    }
+    T('逐差平均 ā = '+av[3].toFixed(3)+' m/s²',
+      S7G.TX, 388, {size:35,mono:true,color:C.cyan,weight:600});
+
+    // 散点轴
+    const AX0 = S7G.TX, AX1 = S7G.TX+760, AY = 545;
+    const ax = v => AX0 + (v-0.64)/0.32*(AX1-AX0);
+    line(AX0, AY, AX1, AY, C.border, 2);
+    [0.7,0.8,0.9].forEach(function(v){
+      line(ax(v), AY-6, ax(v), AY+6, C.border, 2);
+      T(v.toFixed(1), ax(v), AY+30, {size:20,mono:true,color:C.dim,align:'center'});
+    });
+    line(ax(0.8), AY-52, ax(0.8), AY+22, 'rgba(15,118,110,.55)', 2, [6,5]);
+    T('真值 0.80', ax(0.8), AY+56, {size:20,mono:true,color:C.cyan,align:'center'});
+
+    const n = s7.pts.length;
+    s7.pts.forEach(function(p, k){
+      const al = .22 + .78*(k+1)/n;
+      p.r.forEach(function(v){
+        ctx.save(); ctx.globalAlpha = al;
+        ctx.beginPath(); ctx.arc(ax(v), AY-16, 5.5, 0, 7);
+        ctx.fillStyle = C.red; ctx.fill(); ctx.restore();
+      });
+      ctx.save(); ctx.globalAlpha = al;
+      ctx.beginPath(); ctx.arc(ax(p.avg), AY+16, 6.5, 0, 7);
+      ctx.fillStyle = C.cyan; ctx.fill(); ctx.restore();
+    });
+
+    T('红点散、青点稳 —— 取平均把偶然误差摊薄了',
+      S7G.TX, 680, {size:27,color:C.amber});
+    T('按钮「再掷一次误差」，多掷几次看分布', S7G.TX, 740, {size:22,color:C.dim});
+  }
+
+  if(st === 6){
+    s7card('逐差法 · 三句话带走');
+    const rows = [
+      '对半分组，后组对应减前组 —— 每组差 = 3aT²',
+      '三组取平均：ā = [(s₄+s₅+s₆) − (s₁+s₂+s₃)] / 9T²',
+      '六个数据全部参与 —— 偶然误差被摊薄'
+    ];
+    rows.forEach(function(s, i){
+      const y = 325 + i*73;
+      ctx.beginPath(); ctx.arc(S7G.TX+16, y, 15, 0, 7);
+      ctx.fillStyle = C.cyan; ctx.fill();
+      T(String(i+1), S7G.TX+16, y+1, {size:21,mono:true,color:'#FFFFFF',align:'center',weight:700});
+      T(s, S7G.TX+48, y, {size:26,mono:i===1, color:C.fg});
+    });
+    line(S7G.TX, 548, S7G.TX+800, 548, C.line, 1.5);
+    T('纸带只有 5 段（奇数）？舍去第一段，剩下 4 段对半分组照做',
+      S7G.TX, 592, {size:24,color:C.muted});
+    T('教材节练习第 4 题正是 5 段数据：舍 s₁，a = [(s₄−s₂)+(s₅−s₃)] / 4T²',
+      S7G.TX, 636, {size:22,color:C.dim});
+  }
+}
+
+/* ------------------------------------------------------------
+   屏八：打点计时器
+   ------------------------------------------------------------ */
+function drawS8(){
+  const TY = 596, TH = 76;
+
+  ctx.save();
+  rrect(180, TY, 1360, TH, 6);
+  ctx.fillStyle = C.paper; ctx.fill();
+  ctx.strokeStyle = C.paperEdge; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  s8.dots.forEach(function(d){
+    if(d.x < 192 || d.x > 1528) return;
+    ctx.beginPath(); ctx.arc(d.x, TY+TH/2, 7, 0, 7);
+    ctx.fillStyle = C.dot; ctx.fill();
+  });
+
+  const GX = 1200, GY = 336, GW = 240, GH = 260;
+  ctx.save();
+  rrect(GX, GY, GW, GH, 14);
+  ctx.fillStyle = '#EDF1F7'; ctx.fill();
+  ctx.strokeStyle = '#8FA0B8'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.restore();
+
+  const cx = GX + GW/2;
+
+  // 复写纸
+  ctx.beginPath(); ctx.arc(cx, TY-8, 30, 0, 7);
+  ctx.fillStyle = 'rgba(70,70,70,.72)'; ctx.fill();
+
+  // 振针
+  const dip = Math.abs(Math.sin(s8.phase));
+  const ny = GY + 58 + dip*202;
+  line(cx, GY+24, cx, ny, '#64748B', 8);
+  ctx.beginPath(); ctx.arc(cx, ny, 7, 0, 7); ctx.fillStyle = '#334155'; ctx.fill();
+
+  T('电磁打点计时器', cx, GY-32, {size:26,color:C.dim,align:'center'});
+  T('复写纸', cx+44, TY-64, {size:23,color:C.dim,align:'left'});
+  T('纸带', 210, TY-40, {size:24,color:C.dim});
+  T('← 纸带向左拉', 210, TY+TH+46, {size:26,color:C.amber});
+  T('振针每 0.02 s 压一次', cx, TY+TH+46, {size:25,color:C.dim,align:'center'});
+}
+
+
+/* ------------------------------------------------------------
+   屏九：实验操作
+   ------------------------------------------------------------ */
+const S9G = {
+  x0:190, y0:404, x1:1090, y1:762,     // 木板顶面两端（左高右低）
+  th:26,                                // 板厚
+  gunT:0.090,                           // 计时器中心（沿板参数）
+  car0:0.350, car1:0.850                // 小车中心起、终位置
+};
+S9G.len = Math.hypot(S9G.x1-S9G.x0, S9G.y1-S9G.y0);
+S9G.ang = Math.atan2(S9G.y1-S9G.y0, S9G.x1-S9G.x0);
+S9G.GW = 168;                            // 计时器盒宽（px）
+const S9DESK = 762;                      // 桌面 y
+
+// 沿板参数 t ∈ [0,1] → 屏幕点（顶面，off 为法向偏移，正方向朝上）
+function s9pt(t, off){
+  off = off || 0;
+  const x = S9G.x0 + (S9G.x1-S9G.x0)*t;
+  const y = S9G.y0 + (S9G.y1-S9G.y0)*t;
+  return { x: x + Math.sin(S9G.ang)*off, y: y - Math.cos(S9G.ang)*off };
+}
+
+/* 小车尺寸（局部坐标，y=0 处是车轮着地面） */
+const S9WHEEL = 17, S9AXLE = 6;
+const S9CARW = 156, S9CARH = 62;
+const S9GROUND = S9AXLE + S9WHEEL;             // 轮底到车心的竖直距离 = 23
+const S9CARL = S9CARW / S9G.len;               // 车长（参数）
+
+/* 小车位移模型（示意，加速度放大让点距在投影上看得见） */
+const S9V = 0.18, S9A = 0.60, S9END = 0.70;
+function s9disp(tt){ return S9V*tt + S9A*tt*tt; }
+const S9K = (S9G.car1 - S9G.car0) / s9disp(S9END);   // 米 → 沿板参数
+
+/* 纸带展开图（第 3~5 步） */
+const S9TAPE = { x0:300, x1:1160, y:742, h:82, ss:[2.40, 3.20, 4.00, 4.80, 5.60, 6.40] };
+S9TAPE.sum = S9TAPE.ss.reduce(function(a,b){ return a+b; }, 0);
+S9TAPE.k = (S9TAPE.x1 - S9TAPE.x0) / S9TAPE.sum;   // px / cm
+S9TAPE.left = 150;                                 // 纸带左端（含开头密集段）
+
+function drawS9(){
+  const st = s9.step;
+  const tapePhase = (st >= 3);
+
+  /* ---------- 装置（纸带环节缩小并压暗当背景） ---------- */
+  ctx.save();
+  if(tapePhase){
+    ctx.globalAlpha = 0.28;
+    ctx.translate(0, 22);
+    ctx.scale(0.62, 0.62);
+  }
+  drawRig(st);
+  ctx.restore();
+
+  if(tapePhase) drawTape(st);
+}
+
+/* 装置本体（画在 0~1920 坐标里，缩放在外层完成） */
+function drawRig(st){
+  /* ---- 桌面（画到板末端之前，让钩码垂在桌外） ---- */
+  line(88, S9DESK, 1042, S9DESK, '#C5CFDC', 3.5);
+  line(1042, S9DESK, 1042, S9DESK + 96, '#D7DEE8', 2.5);
+
+  /* ---- 垫块（撑住木板高端） ---- */
+  const bkHot = st === 0;
+  const bTop = s9pt(0, -S9G.th).y + 6;
+  ctx.save();
+  rrect(106, bTop, 134, S9DESK - bTop, 5);
+  ctx.fillStyle = bkHot ? '#FBE7C6' : '#EFE4D2';
+  ctx.fill();
+  ctx.strokeStyle = bkHot ? C.amber : '#CDBFA6';
+  ctx.lineWidth = bkHot ? 3.4 : 2;
+  ctx.stroke();
+  ctx.restore();
+  T('垫块', 173, bTop + 44, {size:21,color:bkHot?C.amber:C.dim,align:'center'});
+
+  /* ---- 长木板 ---- */
+  ctx.save();
+  const p0 = s9pt(0, 0), p1 = s9pt(1, 0);
+  const q0 = s9pt(0, -S9G.th), q1 = s9pt(1, -S9G.th);
+  ctx.beginPath();
+  ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y);
+  ctx.lineTo(q1.x,q1.y); ctx.lineTo(q0.x,q0.y);
+  ctx.closePath();
+  ctx.fillStyle = '#E8D9BE'; ctx.fill();
+  ctx.strokeStyle = '#BFA980'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.restore();
+
+  /* ---- 纸带（计时器出口 → 车尾） ---- */
+  const carT = S9G.car0 + S9K*s9disp(s9.phase);
+  const gunR = S9G.gunT + 74/S9G.len;           // 限位框右边缘
+  const tailT = carT - S9CARL/2;
+  const PB_OFF = 14, PB_HALF = 9;
+
+  const curbHot = st === 1 || st === 2;
+  const pe = s9pt(gunR, PB_OFF), pt = s9pt(tailT, PB_OFF);
+
+  if(st >= 1 && tailT > gunR){
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pe.x, pe.y-PB_HALF); ctx.lineTo(pt.x, pt.y-PB_HALF);
+    ctx.lineTo(pt.x, pt.y+PB_HALF); ctx.lineTo(pe.x, pe.y+PB_HALF);
+    ctx.closePath();
+    ctx.fillStyle = C.paper; ctx.fill();
+    ctx.strokeStyle = curbHot ? 'rgba(180,83,9,.9)' : C.paperEdge;
+    ctx.lineWidth = curbHot ? 2.6 : 1.6; ctx.stroke();
+    ctx.restore();
+    const dNow = s9disp(s9.phase);
+    for(let n=0; n<=70; n++){
+      const tn = n*P1.dt;
+      if(tn > s9.phase) break;
+      const tt = gunR + (dNow - s9disp(tn)) * S9K;
+      if(tt > tailT - 0.004) continue;
+      const pp = s9pt(tt, PB_OFF);
+      const big = (n % 5 === 0);
+      ctx.beginPath(); ctx.arc(pp.x, pp.y, big?4.4:2.6, 0, 7);
+      ctx.fillStyle = big ? C.cyan : C.dot; ctx.fill();
+    }
+  }
+
+  /* ---- 小车：轮底正好压在板面上 ---- */
+  const carHot = st === 1;
+  const cp = s9pt(carT, S9GROUND);
+  ctx.save();
+  ctx.translate(cp.x, cp.y);
+  ctx.rotate(S9G.ang);
+  rrect(-S9CARW/2, -S9CARH - 8, S9CARW, S9CARH, 9);
+  ctx.fillStyle = '#DCE6F4'; ctx.fill();
+  ctx.strokeStyle = carHot ? C.amber : '#7E93B4';
+  ctx.lineWidth = carHot ? 3.4 : 2.2; ctx.stroke();
+  rrect(-48, -S9CARH + 2, 54, 26, 5);
+  ctx.fillStyle = 'rgba(120,150,190,.35)'; ctx.fill();
+  [-44, 44].forEach(function(dx){
+    ctx.beginPath(); ctx.arc(dx, S9AXLE, S9WHEEL, 0, 7);
+    ctx.fillStyle = '#4A5568'; ctx.fill();
+    ctx.beginPath(); ctx.arc(dx, S9AXLE, 6, 0, 7);
+    ctx.fillStyle = '#CBD5E1'; ctx.fill();
+  });
+  ctx.restore();
+  T('小车', cp.x + 14, cp.y - 108, {size:23,color:carHot?C.amber:C.dim,align:'left'});
+
+  /* ---- 钩码：细线沿板面 → 板末端定滑轮 → 竖直悬挂 ----
+     只在第 2、3 步画：第 4 步起纸带已取下，装置退成背景，不再画悬挂部分 */
+  if(st === 1 || st === 2){
+    const hkHot = st === 1;
+    const hkCol = hkHot ? 'rgba(180,83,9,.9)' : '#8C99AC';
+    const R = 15;                                  // 滑轮半径
+    const LN = 17;                                 // 细线离板面的高度（两端同值 ⇒ 严格平行板面）
+    const pC = s9pt(1.012, LN - R);                // 滑轮圆心：让上切点正好在 LN 高度
+    const pHead = s9pt(carT + S9CARL/2 - 0.004, LN);   // 车头系线点
+
+    // 小车前进多少，钩码就下降多少（绳长守恒）。
+    // 画面上按 0.30 压缩行程，否则钩码会掉出画布 —— 示意，只表方向与同步。
+    const dropPx = s9disp(s9.phase) * S9K * S9G.len * 0.30;
+    const weightTop = pC.y + R + 26 + dropPx;
+
+    // 线的落点在滑轮右缘（切点），不是圆心
+    const tTop = { x: pC.x, y: pC.y - R };          // 上切点（来自板面）
+    const tRgt = { x: pC.x + R, y: pC.y };          // 右切点（垂下去）
+    const wX = pC.x + R;                            // 竖直段的 x
+
+    // ① 先画滑轮本体，线随后压在上面
+    ctx.beginPath(); ctx.arc(pC.x, pC.y, R, 0, 7);
+    ctx.fillStyle = hkHot ? '#FDF0D5' : '#E7EBF2'; ctx.fill();
+    ctx.strokeStyle = hkHot ? C.amber : '#8C99AC';
+    ctx.lineWidth = hkHot ? 3 : 2; ctx.stroke();
+
+    // ② 沿板面的那段线：两端同 off，天然平行
+    line(pHead.x, pHead.y, tTop.x, tTop.y, hkCol, 2.2);
+    // ③ 绕过滑轮右侧 1/4 圆弧（贴着轮缘走）
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pC.x, pC.y, R, -Math.PI/2, 0);
+    ctx.strokeStyle = hkCol; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.restore();
+    // ④ 竖直下垂，正好从右缘切点出发
+    line(wX, tRgt.y, wX, weightTop, hkCol, 2.2);
+
+    // ⑤ 轴心最后画，避免被线穿过
+    ctx.beginPath(); ctx.arc(pC.x, pC.y, 4, 0, 7);
+    ctx.fillStyle = hkHot ? C.amber : '#8C99AC'; ctx.fill();
+
+    // ⑥ 码块（挂在右缘正下方，跟着下降）
+    ctx.save();
+    rrect(wX - 22, weightTop, 44, 40, 4);
+    ctx.fillStyle = hkHot ? '#FDF0D5' : '#E7EBF2'; ctx.fill();
+    ctx.strokeStyle = hkHot ? C.amber : '#8C99AC';
+    ctx.lineWidth = hkHot ? 2.8 : 1.8; ctx.stroke();
+    ctx.restore();
+
+    T('定滑轮', pC.x + R + 12, pC.y, {size:20,color:hkHot?C.amber:C.dim,align:'left'});
+    T('钩码', wX + 30, weightTop + 20,
+      {size:21,color:hkHot?C.amber:C.dim,align:'left'});
+
+    // 下降方向提示（第 3 步运动时）—— 画在方块左侧留出间距，别贴着边框
+    if(st === 2 && s9.phase > 0.02){
+      const ax = wX - 46;                            // 箭头轴线（方块左边再往左 24px）
+      const ay0 = weightTop + 4, ay1 = weightTop + 44;
+      line(ax, ay0, ax, ay1, C.amber, 2.6);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ax, ay1 + 10);
+      ctx.lineTo(ax - 7, ay1 - 2);
+      ctx.lineTo(ax + 7, ay1 - 2);
+      ctx.closePath();
+      ctx.fillStyle = C.amber; ctx.fill();
+      ctx.restore();
+      T('v', ax - 12, (ay0+ay1)/2, {size:19,mono:true,color:C.amber,align:'right'});
+    }
+  }
+
+  /* ---- 打点计时器 ---- */
+  const gunHot = st === 0 || st === 2;
+  const gp = s9pt(S9G.gunT, 4);
+  ctx.save();
+  ctx.translate(gp.x, gp.y);
+  ctx.rotate(S9G.ang);
+  rrect(-S9G.GW/2, -84, S9G.GW, 84, 10);
+  ctx.fillStyle = '#E2E8F1'; ctx.fill();
+  ctx.strokeStyle = gunHot ? C.amber : '#8FA0B8';
+  ctx.lineWidth = gunHot ? 3.4 : 2.2; ctx.stroke();
+  ctx.beginPath(); ctx.rect(10, -26, 64, 26);
+  ctx.fillStyle = '#CBD5E1'; ctx.fill();
+  ctx.strokeStyle = '#93A3B8'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -60, 14, 0, 7);
+  ctx.fillStyle = 'rgba(60,60,60,.5)'; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, -46); ctx.lineTo(0, -26);
+  ctx.strokeStyle = '#64748B'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(-58, -54, 10, 0, 7); ctx.fillStyle = '#B42318'; ctx.fill();
+  ctx.beginPath(); ctx.arc(-30, -54, 10, 0, 7); ctx.fillStyle = '#1D2939'; ctx.fill();
+  ctx.restore();
+
+  T('打点计时器', gp.x - 4, gp.y - 136, {size:24,color:gunHot?C.amber:C.dim,align:'center'});
+  T('接 4~6 V 交流电源', gp.x - 4, gp.y - 106,
+    {size:21,color:st===2?C.amber:C.dim,align:'center'});
+}
+
+/* 纸带展开（第 3~5 步） */
+function drawTape(st){
+  const TX0 = S9TAPE.x0, TY = 648, TH = 58;
+
+  T('取下的纸带，展开铺平（时间向右）', 96, 556, {size:25,color:C.fg});
+
+  ctx.save();
+  rrect(S9TAPE.left, TY - TH/2, (S9TAPE.x1 - S9TAPE.left) + 26, TH, 7);
+  ctx.fillStyle = C.paper; ctx.fill();
+  ctx.strokeStyle = C.paperEdge; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.restore();
+
+  /* 位置模型：点 0 时刻记 t=0，此后 x(t) = v₀t + ½at²（cm）
+     v₀ = 20 cm/s，a = 80 cm/s² —— 与 s₁..s₆ = 2.40/3.20/…/6.40 完全自洽 */
+  const V0 = 20, ACC = 80;
+  const xc = tt => V0*tt + 0.5*ACC*tt*tt;            // cm
+  const px = tt => TX0 + xc(tt)*S9TAPE.k;            // 屏幕坐标
+
+  const xs = [TX0];
+  for(let i=0;i<6;i++) xs.push(xs[i] + S9TAPE.ss[i]*S9TAPE.k);
+
+  /* 第 3 步：只截纸带前一段放大看。
+     整条 0~0.60 s 铺满一屏时后段相邻点距只差 1 px，看上去就是等距；
+     放大到 0~0.38 s 后点距从 31 px 拉到 73 px，渐疏一眼可辨。 */
+  if(st === 3){
+    const L = 96, R = 1256;
+    const tA = -0.16, tB = 0.36;                     // 末点留出半径余量，不被右缘裁掉
+    const kk = (R - L) / (xc(tB) - xc(tA));          // px/cm（约放 2.4 倍）
+    const pxF = tt => L + (xc(tt) - xc(tA)) * kk;
+
+    ctx.save();
+    rrect(L, TY - TH/2, R - L, TH, 7);
+    ctx.fillStyle = C.paper; ctx.fill();
+    ctx.strokeStyle = C.paperEdge; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.restore();
+
+    for(let tt = tA; tt <= tB + 1e-9; tt += 0.02){
+      const x = pxF(tt);
+      const dense = (tt < 0);                        // 被圈掉的那段
+      ctx.beginPath(); ctx.arc(x, TY, dense ? 2.4 : 3.6, 0, 7);
+      ctx.fillStyle = C.dot; ctx.fill();
+    }
+
+    // 圈出开头密集段（t ∈ [−0.16, 0)）
+    const xa = pxF(tA) + 8, xb = pxF(0) - 16;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(217,45,32,.85)'; ctx.lineWidth = 2.4;
+    ctx.setLineDash([6,5]);
+    ctx.beginPath();
+    ctx.ellipse((xa+xb)/2, TY, (xb-xa)/2, 32, 0, 0, 7);
+    ctx.stroke();
+    ctx.restore();
+    T('这段不要', (xa+xb)/2, TY - 58, {size:22,color:C.red,align:'center'});
+
+    // 点 0 以后的计数点（每 5 个点一个）
+    for(let n=0; n*0.10 <= tB + 1e-9; n++){
+      const x = pxF(n*0.10);
+      line(x, TY - TH/2 - 10, x, TY - TH/2 - 2, 'rgba(15,118,110,.5)', 2);
+      T(String(n), x, TY - TH/2 - 26,
+        {size:21,mono:true,color:C.cyan,align:'center'});
+    }
+
+    T('开头点迹密集 —— 小车刚启动，速度小，点挤成一团',
+      96, TY + TH/2 + 46, {size:23,color:C.muted});
+    T('从清晰处起，记一个点为点 0；往后点距越来越疏 —— 小车在加速',
+      96, TY + TH/2 + 84, {size:23,color:C.cyan});
+    return;
+  }
+
+  /* 第 4 步起：按同一模型画全部点，再标出每 5 个点里的那个计数点 */
+  for(let tt = 0.02; tt <= 0.60 + 1e-9; tt += 0.02){
+    ctx.beginPath(); ctx.arc(px(tt), TY, 2.6, 0, 7);
+    ctx.fillStyle = C.dot; ctx.fill();
+  }
+
+  /* 计数点：用同一模型定位，坐标不再是等分猜测 */
+  for(let i=0;i<=6;i++){
+    ctx.beginPath(); ctx.arc(xs[i], TY, 6.5, 0, 7);
+    ctx.fillStyle = C.cyan; ctx.fill();
+    T(String(i), xs[i], TY - 28, {size:22,mono:true,color:C.cyan,align:'center'});
+  }
+
+  if(st === 3){
+    T('每 5 个点取 1 个计数点　T = 5 × 0.02 s = 0.10 s', TX0, TY + TH/2 + 36,
+      {size:22,color:C.fg});
+
+    /* 第 4 步：量段长 */
+    const DY = TY + TH/2 + 102;
+    for(let i=0;i<6;i++){
+      dim(xs[i], xs[i+1], DY, 's' + '₁₂₃₄₅₆'[i], C.amber);
+      T(S9TAPE.ss[i].toFixed(2), (xs[i]+xs[i+1])/2, DY + 34,
+        {size:21,mono:true,color:C.amber,align:'center'});
+    }
+    T('单位：cm', S9TAPE.x1 + 34, DY + 34, {size:20,color:C.dim});
+  } else {
+    /* 第 5 步：直接填表（段长已在上一屏量过） */
+    drawS9Table(TY + TH/2 + 52);
+  }
+}
+
+/* 表 2-2 */
+function drawS9Table(TOP){
+  const X = 96, Y = TOP, RH = 44;
+  const C0 = 132, CW = 126;                       // 首列只放符号 + 单位，够用即可
+  const N = 7;                                    // 计数点 0~6
+
+  const rows = [
+    { sym:'t',   unit:'s',        v:['0','0.10','0.20','0.30','0.40','0.50','0.60'], hot:false },
+    { sym:'s',   unit:'cm',       v:['2.40','3.20','4.00','4.80','5.60','6.40','—'], hot:true  },
+    { sym:'v',   unit:'m·s⁻¹',    v:['—','0.28','0.36','0.44','0.52','0.60','—'],    hot:false }
+  ];
+  const W = C0 + CW*N;
+
+  // 表头
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,118,110,.10)';
+  ctx.fillRect(X, Y, W, RH);
+  ctx.restore();
+  T('计数点', X + 18, Y + RH/2, {size:21,color:C.muted});
+  for(let i=0;i<N;i++){
+    T(String(i), X + C0 + CW*i + CW/2, Y + RH/2,
+      {size:26,mono:true,color:C.cyan,align:'center'});
+  }
+
+  rows.forEach(function(r, ri){
+    const ry = Y + RH*(ri+1);
+    if(r.hot){
+      ctx.save();
+      ctx.fillStyle = 'rgba(180,83,9,.075)';
+      ctx.fillRect(X, ry, W, RH);
+      ctx.restore();
+    }
+    // 符号与单位同一行：符号斜体靠左，单位小字紧跟其后（基线略低）
+    ctx.save();
+    ctx.font = 'italic 27px Georgia,"Times New Roman",serif';
+    ctx.fillStyle = r.hot ? C.amber : C.fg;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(r.sym, X + 20, ry + RH/2);
+    const sw = ctx.measureText(r.sym).width;
+    ctx.restore();
+    T(r.unit, X + 20 + sw + 9, ry + RH/2 + 3,
+      {size:18,mono:false,color:r.hot?'rgba(180,83,9,.85)':C.dim,align:'left'});
+
+    for(let i=0;i<N;i++){
+      const val = r.v[i];
+      T(val, X + C0 + CW*i + CW/2, ry + RH/2,
+        {size:24,mono:true,
+         color: (val !== '—') ? (r.hot ? C.amber : C.fg) : C.dim,
+         align:'center'});
+    }
+  });
+
+  const H = RH*(rows.length+1);
+  // 横线：外框重、内部细
+  for(let i=0;i<=rows.length+1;i++){
+    const strong = (i === 0) || (i === rows.length+1) || (i === 1);
+    line(X, Y+RH*i, X+W, Y+RH*i,
+      strong ? 'rgba(148,163,184,.9)' : 'rgba(203,213,225,.9)',
+      strong ? 2 : 1.2);
+  }
+  // 竖线：只画外框和数据列分隔，首列右侧不再单画一根
+  line(X, Y, X, Y+H, 'rgba(148,163,184,.9)', 2);
+  line(X+W, Y, X+W, Y+H, 'rgba(148,163,184,.9)', 2);
+  for(let i=0;i<=N;i++){
+    const lx = X + C0 + CW*i;
+    if(lx >= X+W-1) continue;
+    line(lx, Y, lx, Y+H, 'rgba(203,213,225,.9)', 1.2);
+  }
+
+  // 表题
+  T('表 2-2', X, Y - 30, {size:22,mono:true,color:C.cyan});
+  T('各计数点对应时刻及相邻计数点间的距离', X + 92, Y - 30,
+    {size:22,color:C.fg});
+
+  // 表下来注
+  T('T = 0.10 s　·　s 量的是「本计数点到下一计数点」的间距，所以点 6 没有 s',
+    X, Y + H + 28, {size:20,color:C.dim});
+  T('v 由前后两段的平均速度代替：v₁ = (s₁+s₂)/2T',
+    X, Y + H + 58, {size:20,color:C.dim});
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(cur===0) drawS1();
+  else if(cur===1) drawS4();
+  else if(cur===2) drawS5();
+  else if(cur===3) drawS7();
+  else if(cur===4) drawS8();
+  else drawS9();
+}
+
+function loop(){
+  // 屏八动画
+  if(cur === 4){
+    s8.k += (s8.kT - s8.k) * 0.2;
+    if(s8.run){
+      const prev = Math.floor(s8.phase / Math.PI);
+      s8.phase += 0.018 + s8.k * 0.075;
+      const now = Math.floor(s8.phase / Math.PI);
+      if(now > prev){
+        s8.dots.push({ x: s8.gunX });
+      }
+      const v = 0.25 + s8.k * 2.6;
+      for(let i=s8.dots.length-1; i>=0; i--){
+        s8.dots[i].x -= v;
+        if(s8.dots[i].x < 180) s8.dots.splice(i,1);
+      }
+      if(s8.dots.length > 40) s8.dots.shift();
+    }
+    dirty = true;
+  }
+  // 屏九动画（放慢：全程约 3.4 s）
+  if(cur === 5){
+    if(s9.run && s9.phase < S9END){
+      s9.phase += 0.0042;
+      if(s9.phase >= S9END){ s9.phase = S9END; s9.run = false; }
+    }
+    dirty = true;
+  }
+  // 屏七插值：消去淡出 / 连线生长 / 利用率与结果行浮现
+  if(cur === 3){
+    let act = false;
+    const approach = function(cur_, tgt, k, eps){
+      if(Math.abs(cur_-tgt) > eps){ return {v: cur_ + (tgt-cur_)*k, a: true}; }
+      return {v: tgt, a: cur_ !== tgt};
+    };
+    for(let i=0;i<4;i++){
+      const r = approach(s7.fx[i], i < s7.k2 ? 1 : 0, .16, .004);
+      s7.fx[i] = r.v; if(r.a) act = true;
+    }
+    for(let i=0;i<3;i++){
+      const r = approach(s7.ln[i], i < s7.k3 ? 1 : 0, .10, .004);
+      s7.ln[i] = r.v; if(r.a) act = true;
+    }
+    let r = approach(s7.barU,
+      (s7.step === 2 && s7.k2 >= 4) || s7.step === 4 ? 1 : 0, .12, .004);
+    s7.barU = r.v; if(r.a) act = true;
+    r = approach(s7.resU, (s7.step === 2 && s7.k2 >= 4) ? 1 : 0, .12, .004);
+    s7.resU = r.v; if(r.a) act = true;
+    if(act) dirty = true;
+  }
+  if(dirty){ draw(); dirty = false; }
+  requestAnimationFrame(loop);
+}
+
+/* ------------------------------------------------------------
+   交互
+   ------------------------------------------------------------ */
+document.getElementById('spd').addEventListener('input', function(e){
+  s1.kT = parseFloat(e.target.value);
+  s1.k = s1.kT;
+  document.getElementById('kv').textContent = s1.kT.toFixed(1) + '×';
+  document.getElementById('v1s1').innerHTML = (2.40*s1.kT).toFixed(2) + '<span class="u">cm</span>';
+  document.getElementById('v1s2').innerHTML = (3.20*s1.kT).toFixed(2) + '<span class="u">cm</span>';
+  dirty = true;
+});
+
+document.getElementById('n1').addEventListener('click', function(){
+  if(s1.step >= 2) setS1(0); else setS1(s1.step + 1);
+});
+
+document.getElementById('n4').addEventListener('click', function(){ setS4(1); });
+document.getElementById('r4').addEventListener('click', function(){ setS4(2); });
+document.getElementById('r5').addEventListener('click', function(){
+  if(s4.step >= 4) setS4(0); else setS4(s4.step + 1);
+});
+
+for(let i=0;i<4;i++){
+  document.getElementById('q'+i).addEventListener('click', function(){
+    setS5(i, !s5.open[i]);
+  });
+}
+
+document.getElementById('n7').addEventListener('click', advanceS7);
+document.getElementById('r7').addEventListener('click', function(){
+  s7.roll = s7roll();
+  const av = s7aval(s7.roll);
+  s7.pts.push({ r: av.slice(0,3), avg: av[3] });
+  if(s7.pts.length > 12) s7.pts.shift();
+  dirty = true;
+});
+
+document.getElementById('spd8').addEventListener('input', function(e){
+  s8.kT = parseFloat(e.target.value) / 10;
+  document.getElementById('k8').textContent = s8.kT.toFixed(1) + '×';
+});
+document.getElementById('t8').addEventListener('click', function(){
+  s8.run = !s8.run;
+  this.textContent = s8.run ? '暂停' : '继续';
+});
+
+document.getElementById('n9').addEventListener('click', function(){
+  if(s9.step >= 4) setS9(0);
+  else setS9(s9.step + 1);
+});
+
+dots.forEach(function(d,i){ d.addEventListener('click', function(){ go(i); }); });
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ go(cur+1); e.preventDefault(); }
+  else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ go(cur-1); e.preventDefault(); }
+  else if(e.key === 'f' || e.key === 'F'){
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  else if(e.key === ' '){
+    e.preventDefault();
+    if(cur===0 && s1.step<2) setS1(s1.step+1);
+    else if(cur===1 && s4.step<4) setS4(s4.step+1);
+    else if(cur===3) advanceS7();
+    else if(cur===5 && s9.step<4) setS9(s9.step+1);
+    else go(cur+1);
+  }
+  else if(e.key === '1') go(0);
+  else if(e.key === '2') go(1);
+  else if(e.key === '3') go(2);
+  else if(e.key === '4') go(3);
+  else if(e.key === '5') go(4);
+  else if(e.key === '6') go(5);
+});
+
+/* 启动 */
+setS1(0);
+setS4(0);
+setS7(0);
+setS9(0);
+for(let i=0;i<14;i++) s8.dots.push({ x: 1320 - i*86 });
+const hm = (location.hash || '').match(/^#(\d)(?:s(\d))?/);
+const h0 = hm ? parseInt(hm[1], 10) : 0;
+const hStep = hm && hm[2] ? parseInt(hm[2], 10) : null;
+if(h0 >= 1 && h0 <= 6) go(h0 - 1);
+if(hStep !== null){
+  if(h0 === 1) setS1(hStep);
+  if(h0 === 2) setS4(hStep);
+  if(h0 === 4) setS7(Math.max(0, Math.min(6, hStep)));
+  if(h0 === 6) setS9(hStep);
+}
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
