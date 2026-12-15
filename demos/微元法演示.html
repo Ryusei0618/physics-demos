@@ -6,112 +6,212 @@
 <title>位移变化规律 · 微元法演示</title>
 <style>
   :root{
-    --bg:#f3f1ea; --panel:#fffdf9; --line:#ddd6c8; --txt:#2b2a24; --sub:#8a8272;
-    --accent:#b45309; --blue:#2062d4; --orange:#e07709; --red:#dd2c2c; --green:#0c9d61;
+    /* 现代渐变玻璃风 token：对齐 E:\DSH Data\物理课件网站\index.html 的 :root */
+    --font-sans:"Microsoft YaHei","DengXian","SimHei",sans-serif;
+    --font-math:"Cambria Math","Times New Roman","Consolas",monospace;
+    --text-main:#0f172a; --text-secondary:#334155; --text-muted:#475569;
+    --glass-bg:rgba(255,255,255,.68); --glass-bg-strong:rgba(255,255,255,.84);
+    --glass-border:rgba(255,255,255,.88);
+    --glass-shadow:0 8px 32px rgba(31,38,135,.08),inset 0 1px 0 rgba(255,255,255,.96);
+    --glass-shadow-hover:0 18px 42px rgba(31,38,135,.14),inset 0 1px 0 rgba(255,255,255,1);
+    --primary-grad:linear-gradient(135deg,#4f46e5 0%,#0ea5e9 100%);
+    --focus-ring:#4f46e5;
+    --radius-lg:20px; --radius-md:18px; --radius-sm:12px;
+    --line:rgba(203,213,225,.82);
+    --accent:#4338ca; --accent-2:#0284c7;
+    --blue:#2563eb; --orange:#d97706; --red:#e11d48; --green:#059669;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
+  html{overflow:hidden}
   body{
-    background:var(--bg);color:var(--txt);overflow:hidden;
-    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
-    display:flex;flex-direction:column;
+    position:relative;isolation:isolate;overflow:hidden;
+    color:var(--text-main);font-family:var(--font-sans);
+    display:flex;flex-direction:column;gap:8px;padding:10px 18px 10px;
+    background-color:#eef2ff;
+    background-image:
+      radial-gradient(rgba(79,70,229,.085) 1px,transparent 1px),
+      linear-gradient(135deg,#eef2ff 0%,#f5f3ff 35%,#ecfeff 70%,#f0fdf4 100%);
+    background-size:24px 24px,100% 100%;
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
   }
-  /* ===== 顶栏 ===== */
+  /* 极光光斑：取自网站 .aurora-blob，固定装饰，置于内容之下，不参与 Canvas 绘制 */
+  #aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  #aurora .blob{position:absolute;border-radius:9999px;filter:blur(80px);opacity:.62;pointer-events:none}
+  #aurora .b1{width:520px;height:520px;top:-150px;left:-60px;background:radial-gradient(circle,rgba(99,102,241,.45) 0%,rgba(168,85,247,.16) 48%,rgba(99,102,241,0) 72%)}
+  #aurora .b2{width:540px;height:540px;top:14%;right:-110px;background:radial-gradient(circle,rgba(14,165,233,.40) 0%,rgba(56,189,248,.14) 50%,rgba(14,165,233,0) 74%)}
+  #aurora .b3{width:480px;height:480px;bottom:-110px;left:24%;background:radial-gradient(circle,rgba(16,185,129,.34) 0%,rgba(139,92,246,.14) 52%,rgba(16,185,129,0) 74%)}
+
+  /* ===== 顶栏：静态玻璃栏（不覆盖 Canvas，可用适度 backdrop-filter） ===== */
   header{
-    display:flex;align-items:center;gap:10px;padding:6px 14px;
-    border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap;
+    position:relative;z-index:2;flex:0 0 auto;min-height:52px;
+    display:flex;align-items:center;gap:12px;padding:7px 16px;
+    background:var(--glass-bg);
+    -webkit-backdrop-filter:blur(18px) saturate(170%);
+    backdrop-filter:blur(18px) saturate(170%);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--glass-shadow);
   }
-  header h1{font-size:18px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
-  header h1 small{color:var(--sub);font-weight:400;font-size:13px;margin-left:6px}
-  .phases{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+  header h1{
+    font-size:19px;font-weight:800;letter-spacing:.02em;white-space:nowrap;line-height:1.25;
+    background:linear-gradient(135deg,#1e1b4b 0%,#4338ca 52%,#0284c7 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header h1 small{
+    color:var(--text-muted);-webkit-text-fill-color:var(--text-muted);
+    font-weight:600;font-size:12.5px;margin-left:8px;letter-spacing:0;
+  }
+  .phases{display:flex;gap:8px;flex:1;justify-content:center;align-items:center;flex-wrap:nowrap;min-width:0}
   .phases button{
-    background:#f3f1ea;color:var(--sub);border:1px solid var(--line);
-    padding:5px 11px;border-radius:7px;cursor:pointer;font-size:15px;transition:.18s;white-space:nowrap;
+    appearance:none;background:rgba(255,255,255,.74);color:var(--text-secondary);
+    border:1px solid rgba(203,213,225,.85);padding:7px 14px;border-radius:9999px;
+    cursor:pointer;font-family:var(--font-sans);font-size:15px;font-weight:600;line-height:1.2;
+    white-space:nowrap;transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
   }
-  .phases button:hover{color:var(--txt);border-color:#c8bfa9}
-  .phases button.on{background:#3d3a30;color:#fff;border-color:#b45309;box-shadow:0 0 0 1px #3d3a3055}
+  .phases button:hover{background:rgba(255,255,255,.96);border-color:rgba(148,163,184,.9);color:var(--text-main);transform:translateY(-1px)}
+  .phases button.on{background:var(--primary-grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(79,70,229,.25)}
   #btnExt{
-    background:#f3f1ea;color:var(--sub);border:1px solid var(--line);padding:5px 11px;
-    border-radius:7px;cursor:pointer;font-size:15px;white-space:nowrap;
+    flex:0 0 auto;appearance:none;background:rgba(255,255,255,.78);color:var(--text-secondary);
+    border:1px solid rgba(203,213,225,.88);padding:7px 14px;border-radius:9999px;
+    cursor:pointer;font-family:var(--font-sans);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;
+    transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
   }
-  #btnExt:hover{color:var(--txt);border-color:#c8bfa9}
-  /* ===== 引导语 ===== */
+  #btnExt:hover{background:rgba(255,255,255,.98);border-color:rgba(129,140,248,.7);color:#312e81;box-shadow:0 4px 14px rgba(79,70,229,.14)}
+  .phases button:focus-visible,#btnExt:focus-visible,footer button:focus-visible,#ext button:focus-visible,#ext input:focus-visible,#guide.clickable:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+
+  /* ===== 引导语：玻璃胶囊；阶段②可点击切换匀速对比的轻量提示 ===== */
   #guide{
-    min-height:44px;display:flex;align-items:center;justify-content:center;
-    font-size:clamp(17px,1.8vw,23px);color:var(--accent);padding:2px 20px;text-align:center;
+    position:relative;z-index:1;flex:0 0 auto;min-height:42px;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    padding:4px 22px;text-align:center;
+    font-size:clamp(17px,1.5vw,22px);font-weight:600;line-height:1.4;letter-spacing:.01em;
+    color:#3730a3;background:rgba(255,255,255,.62);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
+    backdrop-filter:blur(14px) saturate(160%);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-md);
+    box-shadow:0 4px 18px rgba(31,38,135,.06),inset 0 1px 0 rgba(255,255,255,.92);
+    transition:margin-right .28s ease,background-color .18s ease,border-color .18s ease;
   }
-  /* ===== 画布区 ===== */
-  #stage{position:relative;flex:1;min-height:0}
+  #guide.clickable{cursor:pointer}
+  #guide.clickable:hover{background:rgba(255,255,255,.76);border-color:rgba(199,210,254,.95)}
+  #guide.clickable::after{
+    content:attr(data-hint);flex:0 0 auto;white-space:nowrap;
+    font-size:14px;font-weight:600;line-height:1.3;color:#4338ca;
+    background:rgba(238,242,255,.92);border:1px solid rgba(199,210,254,.95);
+    padding:4px 11px;border-radius:9999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.92);
+  }
+  #guide.clickable:hover::after{background:#e0e7ff;border-color:#818cf8}
+
+  /* ===== 主舞台：近纯白实底 + 精致圆角卡片；严禁在其上使用 backdrop-filter ===== */
+  #stage{
+    position:relative;flex:1 1 auto;min-height:0;min-width:0;
+    background:#ffffff;
+    border:1px solid rgba(255,255,255,.96);
+    border-radius:var(--radius-lg);
+    box-shadow:0 10px 34px rgba(31,38,135,.10),0 0 0 1px rgba(148,163,184,.16),inset 0 1px 0 #fff;
+    overflow:hidden;transition:margin-right .28s ease;
+  }
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-  /* 覆盖卡片(不挡鼠标；显示由 JS 控制，不依赖 CSS 动画——避免投屏环境动画被冻结在半途) */
+  body.ext-open #stage,body.ext-open #guide,body.ext-open footer{margin-right:356px}
+
+  /* 浮层卡片：不用 backdrop-filter，高不透明度纯白底 + 精致边框 + 柔和投影 */
   .overlayCard{
-    position:absolute;left:50%;top:6%;transform:translateX(-50%);
-    background:rgba(255,253,249,.93);border:1px solid #d8cfb9;border-radius:14px;
-    padding:16px 34px;pointer-events:none;opacity:0;
-    box-shadow:0 8px 30px rgba(80,70,50,.25);
+    position:absolute;left:50%;top:5%;transform:translateX(-50%);
+    background:rgba(255,255,255,.97);
+    border:1px solid rgba(203,213,225,.85);
+    border-radius:18px;padding:16px 32px;pointer-events:none;opacity:0;
+    box-shadow:0 16px 40px rgba(31,38,135,.14),0 2px 8px rgba(15,23,42,.06),inset 0 1px 0 #fff;
+    transition:opacity .25s ease;
   }
   .overlayCard.show{opacity:1}
-  #qCard{font-size:24px;text-align:center;line-height:1.7}
-  #qCard span{font-size:18px;color:var(--sub)}
-  .formulaCard{font-size:25px;line-height:2.05;text-align:center;white-space:nowrap;left:31%}
-  .formulaCard .frow{opacity:0}
-  .formulaCard .head{font-size:17px;color:var(--accent);font-family:"Microsoft YaHei",sans-serif}
-  .formulaCard .note{font-size:13px;color:var(--sub);margin-left:16px;font-family:"Microsoft YaHei",sans-serif}
-  .formulaCard .big{color:var(--accent);font-size:29px}
-  i{font-style:italic;font-family:Georgia,"Times New Roman",serif}
+  #qCard{font-size:24px;font-weight:700;text-align:center;line-height:1.65;color:var(--text-main)}
+  #qCard span{display:inline-block;margin-top:4px;font-size:18px;font-weight:500;color:var(--text-muted)}
+  .formulaCard{font-size:25px;line-height:2.05;text-align:center;white-space:nowrap;left:30%;font-family:var(--font-math)}
+  .formulaCard .frow{opacity:0;transition:opacity .32s ease}
+  .formulaCard .head{font-size:17px;color:var(--accent);font-family:var(--font-sans);font-weight:600;letter-spacing:.01em}
+  .formulaCard .note{font-size:13px;color:var(--text-muted);margin-left:14px;font-family:var(--font-sans)}
+  .formulaCard .big{color:#4338ca;font-size:29px;font-weight:700}
+  i{font-style:italic;font-family:var(--font-math)}
   sub,sup{font-size:.62em}
-  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 5px;line-height:1.25;font-size:.8em}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 5px;line-height:1.25;font-size:.8em;font-family:var(--font-math)}
   .frac b{padding:0 7px;font-weight:600}
   .frac b:first-child{border-bottom:2px solid currentColor}
-  /* ===== 底部控制 ===== */
+
+  /* ===== 底部控制栏：静态玻璃栏 ===== */
   footer{
-    display:flex;align-items:center;gap:14px;padding:8px 16px;
-    border-top:1px solid var(--line);background:var(--panel);flex-wrap:wrap;
+    position:relative;z-index:2;flex:0 0 auto;min-height:64px;
+    display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:nowrap;
+    background:var(--glass-bg);
+    -webkit-backdrop-filter:blur(18px) saturate(170%);
+    backdrop-filter:blur(18px) saturate(170%);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--glass-shadow);
+    transition:margin-right .28s ease;
   }
-  #btnPlay{
-    background:#2f6f4f;color:#fff;border:none;padding:8px 20px;border-radius:8px;
-    font-size:17px;cursor:pointer;transition:.15s;min-width:104px;
+  #btnPlay,#btnCutC{
+    background:var(--primary-grad);color:#fff;border:1px solid transparent;
+    padding:9px 20px;border-radius:12px;font-family:var(--font-sans);font-weight:700;
+    font-size:17px;line-height:1.25;cursor:pointer;min-width:112px;white-space:nowrap;
+    box-shadow:0 4px 12px rgba(79,70,229,.24),inset 0 1px 0 rgba(255,255,255,.28);
+    transition:filter .18s ease,box-shadow .18s ease,transform .18s ease;
   }
-  #btnPlay:hover{background:#3a8560}
-  .nctrl{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px}
-  .nctrl b{color:var(--txt);font-size:18px;min-width:28px;text-align:center}
-  input[type=range]{accent-color:#b45309;width:clamp(110px,14vw,180px);cursor:pointer}
+  #btnPlay:hover,#btnCutC:not(:disabled):hover{filter:brightness(1.07);box-shadow:0 6px 18px rgba(14,165,233,.30),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
+  #btnCutC:disabled{background:linear-gradient(135deg,#e2e8f0,#cbd5e1);color:#475569;border-color:rgba(148,163,184,.45);box-shadow:none;cursor:not-allowed;filter:none;transform:none}
+  #btnResetC{
+    background:rgba(255,255,255,.88);color:#1e293b;border:1px solid rgba(203,213,225,.92);
+    padding:9px 16px;border-radius:12px;font-family:var(--font-sans);font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap;
+    transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  #btnResetC:hover{background:#fff;border-color:#94a3b8;box-shadow:0 4px 12px rgba(31,38,135,.08)}
+  .nctrl{display:flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:15px;white-space:nowrap}
+  .nctrl b{color:var(--text-main);font-size:19px;min-width:30px;text-align:center;font-family:var(--font-math);font-weight:700}
+  input[type=range]{accent-color:#4f46e5;width:clamp(110px,13vw,180px);cursor:pointer}
   input[type=range]:disabled{opacity:.35;cursor:default}
   #grpCut{display:flex;gap:8px;align-items:center}
-  #btnCutC{
-    background:#2f6f4f;color:#fff;border:none;padding:8px 20px;border-radius:8px;
-    font-size:17px;cursor:pointer;
-  }
-  #btnCutC:hover{background:#3a8560}
-  .stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .stats{display:flex;gap:8px;margin-left:auto;align-items:stretch}
   .stats .cell{
-    background:#efece2;border:1px solid var(--line);border-radius:8px;
-    padding:4px 10px;font-size:13px;color:var(--sub);min-width:92px;text-align:center;
+    background:rgba(255,255,255,.72);border:1px solid rgba(203,213,225,.78);
+    border-radius:12px;padding:5px 12px;font-size:13px;line-height:1.3;color:var(--text-secondary);
+    min-width:100px;text-align:center;white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95);
   }
-  .stats .cell b{display:block;font-size:17px;color:var(--txt);margin-top:1px;font-variant-numeric:tabular-nums}
+  .stats .cell b{display:block;font-size:18px;color:var(--text-main);margin-top:1px;line-height:1.25;font-variant-numeric:tabular-nums;font-family:var(--font-math)}
   .stats .cell b.zero{color:var(--green)}
-  /* ===== 拓展抽屉 ===== */
+
+  /* ===== 拓展抽屉：高不透明度纯白玻璃卡片（无 backdrop-filter），与主舞台并排不互踩 ===== */
   #ext{
-    position:fixed;top:0;right:-350px;width:330px;height:100%;z-index:60;
-    background:#faf8f2;border-left:1px solid var(--line);
-    transition:right .3s;padding:18px 20px;overflow-y:auto;
+    position:fixed;top:70px;right:-364px;bottom:12px;width:340px;z-index:60;
+    background:rgba(255,255,255,.97);
+    border:1px solid rgba(203,213,225,.85);border-radius:22px;
+    box-shadow:-18px 20px 50px rgba(31,38,135,.16),inset 0 1px 0 #fff;
+    transition:right .28s ease;
+    padding:20px 22px;overflow-y:auto;
   }
-  #ext.open{right:0;box-shadow:-12px 0 40px rgba(80,70,50,.3)}
-  #ext h2{font-size:17px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  #ext h2 button{background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer}
-  #ext section{border-top:1px solid var(--line);padding:14px 0;font-size:15px}
-  #ext section h3{font-size:15px;color:var(--accent);margin-bottom:10px;font-weight:600}
-  #ext label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;color:var(--sub)}
-  #ext label:hover{color:var(--txt)}
-  #ext .tip{font-size:13px;color:#a29884;margin:4px 0 8px;line-height:1.6}
-  #ext input[type=radio],#ext input[type=checkbox]{accent-color:#b45309;cursor:pointer}
-  .prow{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--sub);font-size:15px}
-  .prow b{color:var(--txt);min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
-  .prow input[type=range]{flex:1;width:auto}
-  #ext .foot{font-size:13px;color:#b0a793;line-height:1.7;margin-top:10px}
+  #ext.open{right:12px}
+  #ext h2{font-size:18px;font-weight:800;color:var(--text-main);display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  #ext h2 button{background:rgba(241,245,249,.9);border:1px solid rgba(203,213,225,.8);width:32px;height:32px;border-radius:10px;color:var(--text-secondary);font-size:20px;line-height:1;cursor:pointer;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+  #ext h2 button:hover{background:#fff;color:var(--text-main);border-color:#94a3b8}
+  #ext section{border-top:1px solid rgba(148,163,184,.22);padding:14px 0;font-size:15px}
+  #ext section h3{font-size:15px;color:#4338ca;margin-bottom:10px;font-weight:700}
+  #ext label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;color:var(--text-secondary);line-height:1.5}
+  #ext label:hover{color:var(--text-main)}
+  #ext .tip{font-size:13px;color:var(--text-muted);margin:4px 0 8px;line-height:1.65}
+  #ext input[type=radio],#ext input[type=checkbox]{accent-color:#4f46e5;cursor:pointer;width:16px;height:16px;flex:0 0 auto}
+  .prow{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--text-secondary);font-size:15px;white-space:nowrap}
+  .prow b{color:var(--text-main);min-width:86px;text-align:right;font-variant-numeric:tabular-nums;font-family:var(--font-math)}
+  .prow input[type=range]{flex:1;width:auto;min-width:0}
+  #ext .foot{font-size:13px;color:var(--text-muted);line-height:1.7;margin-top:10px}
+  #ext::-webkit-scrollbar{width:8px}
+  #ext::-webkit-scrollbar-thumb{background:rgba(148,163,184,.45);border-radius:99px}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="aurora" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
 
 <header>
   <h1>位移变化规律 · 微元法<small>鲁科版 必修第一册 §2.2</small></h1>
@@ -182,6 +282,10 @@ const P = { v0:2, a:1, n:4, mode:'start' };              // 物理参数
 const S = { phase:0, t:0, playing:false, finished:false, // 播放状态
             t0:0, uniform:false, showST:false,
             cn:6, cTimes:0, cAnim:null };                 // 割圆术场景
+const FONT_SANS = '"Microsoft YaHei","DengXian","SimHei",sans-serif';
+const FONT_MATH = '"Cambria Math","Times New Roman","Consolas",monospace';
+const fSans = (size, weight) => (weight ? weight + ' ' : '') + size + 'px ' + FONT_SANS;
+const fMath = (size, weight) => (weight ? weight + ' ' : '') + size + 'px ' + FONT_MATH;
 
 /* ================= 运动学 ================= */
 const vAt    = t => P.v0 + P.a*t;
@@ -229,34 +333,64 @@ const grpCut=$('grpCut'), btnCutC=$('btnCutC'), btnResetC=$('btnResetC');
 const qCard=$('qCard'), fCard=$('fCard');
 let W=0,H=0,dpr=1;
 function resize(){
-  const r = stage.getBoundingClientRect();
-  W=r.width; H=r.height; dpr=window.devicePixelRatio||1;
-  cv.width=Math.max(2,W*dpr); cv.height=Math.max(2,H*dpr);
+  const r = cv.getBoundingClientRect();
+  W=Math.max(2,r.width); H=Math.max(2,r.height); dpr=window.devicePixelRatio||1;
+  cv.width=Math.max(2,Math.round(W*dpr)); cv.height=Math.max(2,Math.round(H*dpr));
 }
 window.addEventListener('resize', resize);
 
-/* ================= 颜色 ================= */
+/* ================= 颜色：由旧米棕系改为网站 indigo/sky 现代色系 ================= */
 const C = {
-  grid:'#dcd5c4', axis:'#9a9182', txt:'#2b2a24', sub:'#8a8272',
-  slope:'#b45309', fillReal:'rgba(32,98,212,0.16)',
-  rect:'rgba(224,119,9,0.24)', rectEdge:'rgba(224,119,9,0.9)',
-  err:'rgba(221,44,44,0.55)', err2:'rgba(77,171,247,0.45)', scan:'#6f6650',
-  car1:'#2062d4', car2:'#e07709', uni:'#0c9d61', stLine:'#0c9d61'
+  grid:'#e2e8f0', axis:'#64748b', txt:'#0f172a', sub:'#475569',
+  slope:'#4f46e5', slopeSoft:'rgba(79,70,229,0.30)',
+  fillRealA:'rgba(79,70,229,0.16)', fillRealB:'rgba(14,165,233,0.10)',
+  rect:'rgba(245,158,11,0.22)', rectEdge:'#d97706',
+  err:'#e11d48', errFill:'rgba(225,29,72,0.50)',
+  err2:'#0284c7', err2Fill:'rgba(14,165,233,0.48)',
+  scan:'#64748b', car1:'#2563eb', car2:'#d97706', uni:'#059669', stLine:'#059669'
 };
 
 /* ================= 布局 ================= */
 let plot={}, track={};
+const LEGEND_Y_OFFSET=57, TRACK_Y_OFFSET=138;   // 主图例中线 / 轨道顶边相对 plot 底边的偏移
 function layout(){
-  const ML=70, MR=34;
-  plot.x=ML; plot.y=14; plot.w=W-ML-MR;
-  plot.h=Math.max(150,(H-138)*0.80);
-  track.y=plot.y+plot.h+64; track.x=ML; track.w=plot.w; track.h=56;
+  const ML=88, MR=58, TOP=46;
+  plot.y=TOP;
+  if(S.phase===4){
+    // 阶段⑤：公式卡占左列，绘图区右移，二者并排互不遮挡（随抽屉开合自适应）
+    const cr=cv.getBoundingClientRect(), fr=fCard.getBoundingClientRect();
+    const cardRight=fr.width>0 ? fr.right-cr.left : 0;
+    plot.x=Math.max(ML, Math.round(cardRight+52));
+  } else {
+    plot.x=ML;
+  }
+  plot.w=Math.max(240, W-plot.x-MR);
+  // 底部留白：t 刻度 → 主图例 → 轨道图例 → 轨道标尺逐层留出呼吸间距
+  plot.h=Math.max(150, H-TOP-215);
+  track.x=plot.x; track.w=plot.w; track.h=56;
+  track.y=plot.y+plot.h+TRACK_Y_OFFSET;
 }
-// v 轴上限(阶段⑤/开s-t图时抬高，给公式卡和 inset 留位)
-function yTopV(){ return Math.max(P.v0, vAt(T))*((S.phase===4||S.showST)?1.52:1.16)+0.2; }
 const XMAX = T*1.12;
 const px = t => plot.x + t/XMAX*plot.w;
 const py = v => plot.y + plot.h*(1-v/yTopV());
+
+// v 轴上限：阶段⑤/开 s-t 图时抬高；showST 时按 inset 实际位置动态保证 v-t 线不钻到图下
+function yTopV(){
+  const vmax = Math.max(P.v0, vAt(T), 0.5);
+  let top = vmax * ((S.phase===4||S.showST)?1.52:1.16) + 0.2;
+  if(S.showST){
+    const ins = stInset();
+    const tA = Math.max(0, Math.min(XMAX, (ins.x0 - plot.x)/plot.w*XMAX));
+    const tB = Math.max(0, Math.min(T, (ins.x0 + ins.w - plot.x)/plot.w*XMAX));
+    const vx = Math.max(vAt(tA), vAt(tB), P.v0, 0);
+    const labelPad = (S.phase===4) ? 16 : 0;
+    const need = ins.y0 + ins.h + 12 + labelPad - plot.y;
+    if(vx > 0 && need > 0 && need < plot.h*0.85){
+      top = Math.max(top, vx*plot.h/(plot.h-need) + 0.12);
+    }
+  }
+  return top;
+}
 
 function niceStep(x){
   const p = Math.pow(10, Math.floor(Math.log10(x||1)));
@@ -267,45 +401,53 @@ function niceStep(x){
 /* ================= 绘制：v-t 图 ================= */
 function drawGrid(){
   const yT=yTopV();
-  ctx.font='15px "Microsoft YaHei"'; ctx.fillStyle=C.sub; ctx.strokeStyle=C.grid;
+  ctx.font=fSans(17); ctx.fillStyle=C.sub; ctx.strokeStyle=C.grid;
   ctx.lineWidth=1; ctx.textAlign='center'; ctx.textBaseline='top';
   for(let t=0;t<=T;t++){                       // 竖网格 + t 刻度
     const x=px(t);
     ctx.beginPath(); ctx.moveTo(x,plot.y); ctx.lineTo(x,plot.y+plot.h); ctx.stroke();
-    ctx.fillText(t+'', x, plot.y+plot.h+8);
+    if(t>0) ctx.fillText(t+'', x, plot.y+plot.h+9);   // 原点只留 O 标注，避免 0/O 重复
   }
   const ys=niceStep(yT/5); ctx.textAlign='right'; ctx.textBaseline='middle';
   for(let v=ys; v<=yT+1e-9; v+=ys){            // 横网格 + v 刻度(0 刻度略去,留 O 标注)
     const y=py(v);
     ctx.beginPath(); ctx.moveTo(plot.x,y); ctx.lineTo(plot.x+plot.w,y); ctx.stroke();
-    ctx.fillText((+v.toFixed(2))+'', plot.x-8, y);
+    ctx.fillText((+v.toFixed(2))+'', plot.x-12, y);
   }
   // 坐标轴 + 箭头 + 标签
-  ctx.strokeStyle=C.axis; ctx.fillStyle=C.axis; ctx.lineWidth=1.5;
+  ctx.strokeStyle=C.axis; ctx.fillStyle=C.axis; ctx.lineWidth=1.6;
   const ax=plot.x, ay=py(0);
-  ctx.beginPath(); ctx.moveTo(ax,plot.y-6); ctx.lineTo(ax,ay); ctx.lineTo(ax+plot.w+18,ay); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(ax,plot.y-6); ctx.lineTo(ax-4,plot.y+2); ctx.lineTo(ax+4,plot.y+2); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(ax+plot.w+18,ay); ctx.lineTo(ax+plot.w+10,ay-4); ctx.lineTo(ax+plot.w+10,ay+4); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ax,plot.y-10); ctx.lineTo(ax,ay); ctx.lineTo(ax+plot.w+20,ay); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax,plot.y-16); ctx.lineTo(ax-5,plot.y-4); ctx.lineTo(ax+5,plot.y-4); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ax+plot.w+24,ay); ctx.lineTo(ax+plot.w+13,ay-5); ctx.lineTo(ax+plot.w+13,ay+5); ctx.closePath(); ctx.fill();
+  // 轴名 19px，位于绘图区外侧，避免压线
+  ctx.font=fSans(19,600); ctx.fillStyle=C.txt;
+  ctx.textAlign='left'; ctx.textBaseline='bottom';
+  const yName='v/(m·s⁻¹)', yNameW=ctx.measureText(yName).width;
+  ctx.fillText(yName, Math.max(8, Math.min(ax-yNameW+14, W-yNameW-8)), plot.y-20);
   ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillText('t/s', ax+plot.w+12, ay+10);
-  ctx.fillText('v/(m·s⁻¹)', ax-58, plot.y-8);
-  // O
-  ctx.textAlign='right'; ctx.textBaseline='top'; ctx.fillText('O', ax-6, ay+6);
+  ctx.fillText('t/s', ax+plot.w+16, ay+14);
+  // O（梯形顶点之一，19px）
+  ctx.font=fMath(19,600); ctx.textAlign='right'; ctx.textBaseline='top';
+  ctx.fillText('O', ax-10, ay+8);
 }
 // 真实运动扫过部分：斜线下面积
 function drawSlopeFill(tp){
+  if(tp<=0) return;
   ctx.beginPath();
   ctx.moveTo(px(0),py(0)); ctx.lineTo(px(0),py(vAt(0)));
   ctx.lineTo(px(tp),py(vAt(tp))); ctx.lineTo(px(tp),py(0));
-  ctx.closePath(); ctx.fillStyle=C.fillReal; ctx.fill();
+  ctx.closePath();
+  const g=ctx.createLinearGradient(0,plot.y,0,py(0));
+  g.addColorStop(0,C.fillRealA); g.addColorStop(1,C.fillRealB);
+  ctx.fillStyle=g; ctx.fill();
 }
 // 斜线：已扫部分亮实线，未扫部分暗虚线
 function drawSlope(tp){
-  ctx.lineWidth=2.5;
-  ctx.strokeStyle=C.slope;
+  ctx.lineWidth=2.6; ctx.strokeStyle=C.slope; ctx.lineJoin='round';
   ctx.beginPath(); ctx.moveTo(px(0),py(vAt(0))); ctx.lineTo(px(tp),py(vAt(tp))); ctx.stroke();
   if(tp<T-1e-6){
-    ctx.strokeStyle='rgba(180,83,9,0.3)'; ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
+    ctx.strokeStyle=C.slopeSoft; ctx.lineWidth=1.8; ctx.setLineDash([7,6]);
     ctx.beginPath(); ctx.moveTo(px(tp),py(vAt(tp))); ctx.lineTo(px(T),py(vAt(T))); ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -313,9 +455,9 @@ function drawSlope(tp){
 // 阶梯矩形(扫过部分；当前段随扫描生长)
 function drawRects(tp,alpha){
   const d=dtN(), mFull=Math.floor(tp/d+1e-9);
-  ctx.fillStyle=`rgba(224,119,9,${0.24*alpha})`;
-  ctx.strokeStyle=`rgba(224,119,9,${0.85*alpha})`;
-  ctx.lineWidth=1.5;
+  ctx.fillStyle=`rgba(245,158,11,${0.22*alpha})`;
+  ctx.strokeStyle=`rgba(217,119,6,${0.85*alpha})`;
+  ctx.lineWidth=1.6;
   const rect=(a,b,h)=>{
     const x0=px(a),x1=px(b),y1=py(h);
     ctx.fillRect(x0,py(0),x1-x0,y1-py(0));
@@ -328,7 +470,7 @@ function drawRects(tp,alpha){
 function drawErr(tp){
   const d=dtN(), m=Math.floor(tp/d+1e-9);
   const tri=(p1,p2,p3,under)=>{
-    ctx.fillStyle = under? C.err : C.err2;
+    ctx.fillStyle = under? C.errFill : C.err2Fill;
     ctx.beginPath();
     ctx.moveTo(px(p1[0]),py(p1[1])); ctx.lineTo(px(p2[0]),py(p2[1])); ctx.lineTo(px(p3[0]),py(p3[1]));
     ctx.closePath(); ctx.fill();
@@ -341,154 +483,294 @@ function drawErr(tp){
            tri([t0+d/2,h],[t1,h],[t1,v1], v1>h); }               // 右半
   }
 }
-// 阶段④：梯形描边 + 教材顶点 OAPQ
+// 阶段⑤：梯形描边 + 教材顶点 APQ（O 已在坐标轴处绘制）
 function drawTrapezoid(){
-  ctx.strokeStyle='rgba(32,98,212,0.9)'; ctx.lineWidth=2;
+  ctx.strokeStyle='rgba(37,99,235,0.92)'; ctx.lineWidth=2.2; ctx.lineJoin='round';
   ctx.beginPath();
   ctx.moveTo(px(0),py(0)); ctx.lineTo(px(0),py(vAt(0)));
   ctx.lineTo(px(T),py(vAt(T))); ctx.lineTo(px(T),py(0)); ctx.closePath(); ctx.stroke();
-  ctx.fillStyle=C.txt; ctx.font='17px Georgia'; ctx.textAlign='center';
-  const lab=(t,v,s,dx=0,dy=-12)=>ctx.fillText(s,px(t)+dx,py(v)+dy);
-  lab(0,0,'O',-12,6); lab(0,vAt(0),'A',-12,0); lab(T,vAt(T),'P',10,-4); lab(T,0,'Q',8,8);
+  ctx.fillStyle=C.txt; ctx.font=fMath(19,600);
+  // A 置于点右上方的绘图区内，避开 y 轴刻度（v₀ 恰为刻度时也不重叠）
+  ctx.textAlign='left'; ctx.textBaseline='bottom';
+  ctx.fillText('A', px(0)+12, py(vAt(0))-10);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('P', px(T)+18, py(vAt(T))-10);
+  ctx.fillText('Q', px(T)+18, py(0)+16);
 }
-// 阶段①：匀速对比(v=v₀ 的水平线与矩形)
+// 阶段②：匀速对比(v=v₀ 的水平线与矩形)
 function drawUniform(){
   const v=P.v0;
-  ctx.fillStyle='rgba(12,157,97,0.16)'; ctx.strokeStyle=C.uni; ctx.lineWidth=1.5; ctx.setLineDash([7,5]);
+  ctx.fillStyle='rgba(5,150,105,0.12)'; ctx.strokeStyle=C.uni; ctx.lineWidth=2; ctx.setLineDash([8,6]);
   ctx.beginPath(); ctx.moveTo(px(0),py(v)); ctx.lineTo(px(T),py(v)); ctx.lineTo(px(T),py(0)); ctx.lineTo(px(0),py(0)); ctx.closePath();
   ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle=C.uni; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='right'; ctx.textBaseline='bottom';
-  ctx.fillText(`若以 v₀ = ${P.v0.toFixed(1)} m/s 匀速：s = v₀t = ${(P.v0*T).toFixed(1)} m`, px(T)-6, py(v)-6);
+  ctx.fillStyle=C.uni; ctx.font=fSans(17,600); ctx.textAlign='right'; ctx.textBaseline='bottom';
+  ctx.fillText(`若以 v₀ = ${P.v0.toFixed(1)} m/s 匀速：s = v₀t = ${(P.v0*T).toFixed(1)} m`, px(T)-8, py(v)-8);
 }
-// 扫描线 + 当前速度标签
+// 扫描线 + 当前速度标签（showST 时避开 inset）
 function drawScan(tp){
   if(tp<=0) return;
   const x=px(tp);
-  ctx.strokeStyle=C.scan; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.strokeStyle=C.scan; ctx.lineWidth=1.2; ctx.setLineDash([5,5]);
   ctx.beginPath(); ctx.moveTo(x,plot.y); ctx.lineTo(x,py(0)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle=C.scan; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillText(`v = ${vAt(tp).toFixed(1)} m/s`, Math.min(x+6,px(XMAX)-110), plot.y+6);
-}
-// 图例
-function drawLegend(){
-  const y=plot.y+plot.h+28;
-  const items=[
-    [C.slope,'v-t 图线'],
-    ['rgba(32,98,212,0.55)','真实面积(位移)'],
-    [C.rectEdge,'设想面积(以恒代变)'],
-    [C.err,'少算'],
-    [C.err2,'多算'],
-  ];
-  let x=plot.x+6;
-  ctx.font='15px "Microsoft YaHei"'; ctx.textBaseline='middle'; ctx.textAlign='left';
-  for(const [col,txt] of items){
-    ctx.fillStyle=col;
-    if(col===C.slope){ ctx.fillRect(x,y-2,22,3); }
-    else ctx.fillRect(x,y-6,22,12);
-    ctx.fillStyle=C.sub; ctx.fillText(txt,x+28,y);
-    x+=28+ctx.measureText(txt).width+34;
+  const txt=`v = ${vAt(tp).toFixed(1)} m/s`;
+  ctx.font=fSans(17,600);
+  const tw=ctx.measureText(txt).width;
+  let tx=x+10; if(tx+tw>W-14) tx=Math.max(10,x-tw-10);
+  let ty=plot.y+8;
+  if(S.showST){
+    const ins=stInset();
+    const hit=(tx<ins.x0+ins.w+8 && tx+tw>ins.x0-8 && ty<ins.y0+ins.h+8 && ty+22>ins.y0-8);
+    if(hit){ tx=plot.x+14; ty=plot.y+8; }
   }
+  ctx.fillStyle=C.scan; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(txt,tx,ty);
+}
+// 图例几何（17px）：宽度、间距与包围盒共用一份，供绘制与自测校验
+function legendLayout(){
+  layout();
+  const y=plot.y+plot.h+LEGEND_Y_OFFSET;
+  const defs=[
+    {type:'line',col:C.slope,txt:'v-t 图线'},
+    {type:'fill',col:'rgba(37,99,235,0.22)',txt:'真实面积(位移)'},
+    {type:'fill',col:C.rectEdge,txt:'设想面积(以恒代变)'},
+    {type:'fill',col:C.errFill,txt:'少算'},
+    {type:'fill',col:C.err2Fill,txt:'多算'},
+  ];
+  const sw=26, gap=10, padL=4, padR=8;
+  ctx.save();
+  ctx.font=fSans(17); ctx.textBaseline='middle'; ctx.textAlign='left';
+  const ms=defs.map(it=>ctx.measureText(it.txt));
+  ctx.restore();
+  const widths=ms.map(m=>m.width);
+  const total=widths.reduce((s,w)=>s+sw+gap+w,0);
+  const maxSpace=Math.max(0,(plot.w-padL-padR-total)/(defs.length-1));
+  const space=Math.min(36,maxSpace);
+  let x=plot.x+padL;
+  const items=defs.map((it,i)=>{
+    const m=ms[i], textX=x+sw+gap, right=textX+widths[i];
+    const box={...it,x:x,textX:textX,sw:sw,gap:gap,
+      x0:x,x1:right,
+      y0:Math.min(y-m.actualBoundingBoxAscent,y-7),
+      y1:Math.max(y+m.actualBoundingBoxDescent,y+7)};
+    x=right+space;
+    return box;
+  });
+  return {y:y,items:items,widths:widths,total:total,maxSpace:maxSpace,space:space,sw:sw,gap:gap,padL:padL,padR:padR};
+}
+function drawLegend(){
+  const g=legendLayout(), y=g.y;
+  ctx.font=fSans(17); ctx.textBaseline='middle'; ctx.textAlign='left';
+  for(const it of g.items){
+    ctx.fillStyle=it.col;
+    if(it.type==='line'){ ctx.fillRect(it.x,y-2,it.sw,3); }
+    else { ctx.beginPath(); ctx.roundRect(it.x,y-7,it.sw,14,3); ctx.fill(); }
+    ctx.fillStyle=C.sub; ctx.fillText(it.txt,it.textX,y);
+  }
+}
+// 三层纵向包围盒：t 刻度 / 主图例 / 轨道图例与轨道标尺
+function legendStackMetrics(){
+  const lg=legendLayout();
+  const mainTop=Math.min(...lg.items.map(it=>it.y0));
+  const mainBottom=Math.max(...lg.items.map(it=>it.y1));
+  ctx.save();
+  ctx.font=fSans(17); ctx.textAlign='center'; ctx.textBaseline='top';
+  let tickTop=Infinity, tickBottom=-Infinity;
+  for(let t=1;t<=T;t++){
+    const m=ctx.measureText(t+'');
+    tickTop=Math.min(tickTop,plot.y+plot.h+9-m.actualBoundingBoxAscent);
+    tickBottom=Math.max(tickBottom,plot.y+plot.h+9+m.actualBoundingBoxDescent);
+  }
+  const trackY=track.y+track.h-16, ly=trackY-76;
+  ctx.font=fSans(16,600); ctx.textAlign='left'; ctx.textBaseline='bottom';
+  let trackLegendTop=Infinity, trackLegendBottom=-Infinity;
+  for(const txt of ['真实运动','设想运动(以恒代变)']){
+    const m=ctx.measureText(txt);
+    trackLegendTop=Math.min(trackLegendTop,ly-m.actualBoundingBoxAscent);
+    trackLegendBottom=Math.max(trackLegendBottom,ly+m.actualBoundingBoxDescent);
+  }
+  ctx.font=fSans(16); ctx.textAlign='center'; ctx.textBaseline='top';
+  const mScale=ctx.measureText('0123456789.');
+  const trackScaleBottom=trackY+9+mScale.actualBoundingBoxDescent;
+  ctx.restore();
+  return {lg:lg,mainTop:mainTop,mainBottom:mainBottom,tickTop:tickTop,tickBottom:tickBottom,
+    trackLegendTop:trackLegendTop,trackLegendBottom:trackLegendBottom,trackLegendY:ly,trackScaleBottom:trackScaleBottom};
 }
 
 /* ================= 绘制：轨道(双车) ================= */
 function drawCar(x,y,col,label){
-  const w=46,h=15,r=4;
+  const w=50,h=16;
   ctx.save();
+  // 车身
   ctx.fillStyle=col;
-  ctx.beginPath(); ctx.roundRect(x-w/2,y-h-8,w,h,r); ctx.fill();      // 车身
-  ctx.beginPath(); ctx.roundRect(x-w/4,y-h-15,w/2,h*0.62,r); ctx.fill(); // 车顶
-  ctx.fillStyle='#3d3a30';
-  ctx.beginPath(); ctx.arc(x-w/4,y-8,5.5,0,7); ctx.arc(x+w/4,y-8,5.5,0,7); ctx.fill(); // 轮
-  ctx.fillStyle='#f3f1ea';
-  ctx.beginPath(); ctx.arc(x-w/4,y-8,2.5,0,7); ctx.arc(x+w/4,y-8,2.5,0,7); ctx.fill();
-  if(label){ ctx.fillStyle=col; ctx.font='14px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='bottom';
-    ctx.fillText(label, x, y-h-20); }
+  ctx.beginPath(); ctx.roundRect(x-w/2,y-h-9,w,h,5); ctx.fill();
+  // 车顶
+  ctx.beginPath(); ctx.roundRect(x-w/4-1,y-h-17,w/2+2,h*0.72,4); ctx.fill();
+  // 车窗
+  ctx.fillStyle='rgba(255,255,255,0.82)';
+  ctx.beginPath(); ctx.roundRect(x-w/4+2,y-h-15,w/2-4,h*0.44,2); ctx.fill();
+  // 高光
+  ctx.fillStyle='rgba(255,255,255,0.32)';
+  ctx.beginPath(); ctx.roundRect(x-w/2+4,y-h-7,w-8,2,1); ctx.fill();
+  // 车轮
+  ctx.fillStyle='#1e293b';
+  ctx.beginPath(); ctx.arc(x-w/4,y-6.5,5.4,0,2*Math.PI); ctx.arc(x+w/4,y-6.5,5.4,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle='#e2e8f0';
+  ctx.beginPath(); ctx.arc(x-w/4,y-6.5,2.1,0,2*Math.PI); ctx.arc(x+w/4,y-6.5,2.1,0,2*Math.PI); ctx.fill();
+  if(label){
+    ctx.fillStyle=col; ctx.font=fSans(16,600); ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText(label,x,y-h-21);
+  }
   ctx.restore();
 }
 function drawTrack(tp){
-  const y=track.y+track.h-14;                      // 轨道线
+  const y=track.y+track.h-16;                      // 轨道线
   const sMax=Math.max(sExact(), xApprox(T), 1e-6); // 段末取速时设想位移会超过真实位移
-  const X=t=>track.x + t/sMax*track.w;
+  const X=s=>track.x + s/sMax*track.w;
   // 轨道与标尺
   ctx.strokeStyle=C.axis; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(track.x,y); ctx.lineTo(track.x+track.w,y); ctx.stroke();
   const step=niceStep(sMax/4);
-  ctx.font='14px "Microsoft YaHei"'; ctx.fillStyle=C.sub; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=fSans(16); ctx.fillStyle=C.sub; ctx.textAlign='center'; ctx.textBaseline='top';
   const marks=[];
   for(let s=0;s<=sMax+1e-9;s+=step) marks.push(s);
   if(sMax-marks[marks.length-1]>step*0.15) marks.push(sMax);   // 终点补一个刻度
   for(const s of marks){
     const x=X(s);
-    ctx.strokeStyle=C.axis; ctx.lineWidth=1;
+    ctx.strokeStyle=C.axis; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+6); ctx.stroke();
     ctx.fillText((+s.toFixed(2))+'', x, y+9);
   }
-  ctx.textAlign='left'; ctx.textBaseline='bottom';
-  ctx.fillText('m', track.x+track.w+8, y+2);
-  // 图例
-  ctx.font='15px "Microsoft YaHei"'; ctx.textBaseline='bottom'; ctx.textAlign='left';
-  ctx.fillStyle=C.car1; ctx.fillRect(track.x,y-58,14,10); ctx.fillStyle=C.sub; ctx.fillText('真实运动', track.x+20, y-48);
+  ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillStyle=C.sub;
+  ctx.fillText('m', track.x+track.w+10, y+2);
+
+  // 图例：measureText 动态间距（16px）
   const show2=(S.phase===2||S.phase===3);
-  if(show2){ ctx.fillStyle=C.car2; ctx.fillRect(track.x+104,y-58,14,10); ctx.fillStyle=C.sub; ctx.fillText('设想运动(以恒代变)', track.x+124, y-48); }
-  // 车
+  const ly=track.y-36;
+  ctx.font=fSans(16,600); ctx.textBaseline='bottom'; ctx.textAlign='left';
+  const leg=[{col:C.car1,txt:'真实运动'}];
+  if(show2) leg.push({col:C.car2,txt:'设想运动(以恒代变)'});
+  let lx=track.x;
+  for(const it of leg){
+    ctx.fillStyle=it.col;
+    ctx.beginPath(); ctx.roundRect(lx,ly-12,16,10,3); ctx.fill();
+    ctx.fillStyle=C.sub; ctx.fillText(it.txt,lx+22,ly);
+    lx+=22+ctx.measureText(it.txt).width+26;
+  }
   if(S.phase===4){
-    drawCar(X(xReal(tp)),y,C.car1,'');
-    ctx.fillStyle=C.sub; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='middle';
-    ctx.fillText('无限细分 → 设想运动与真实运动重合', track.x+track.w/2-130, y-52);
-  } else {
-    const xr=xReal(tp);
-    drawCar(X(xr),y,C.car1,'');
-    if(show2){
-      const xa=xApprox(tp);
-      const gap0=Math.abs(xr-xa);
-      drawCar(X(xa),y,C.car2, gap0>1.5?'设想运动':'');   // 两车贴近时省略标签,避免与差值文字重叠
-      if(!S.playing && tp>=T-1e-6){                // 播放结束：标出位移差
-        const gap=gap0;
-        if(gap>0.15){
-          const x1=X(Math.min(xr,xa)), x2=X(Math.max(xr,xa));
-          const ym=y-30;
-          ctx.strokeStyle=C.err; ctx.fillStyle=C.err; ctx.lineWidth=2;
-          ctx.beginPath(); ctx.moveTo(x1,ym); ctx.lineTo(x2,ym); ctx.stroke();
-          for(const [xx,dir] of [[x1,1],[x2,-1]]){
-            ctx.beginPath(); ctx.moveTo(xx,ym); ctx.lineTo(xx+9*dir,ym-4); ctx.lineTo(xx+9*dir,ym+4); ctx.closePath(); ctx.fill();
-          }
-          ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='bottom';
-          ctx.fillText(`差 ${gap.toFixed(2)} m`, (x1+x2)/2, ym-6);
-        }
+    ctx.fillStyle=C.sub; ctx.font=fSans(16,500);
+    ctx.fillText('无限细分 → 设想运动与真实运动重合',lx,ly);
+  }
+
+  // 车
+  const xr=xReal(tp), xa=xApprox(tp);
+  const gap0=Math.abs(xr-xa);
+  const finishedEnd=(!S.playing && tp>=T-1e-6);
+  const showGap=show2 && finishedEnd && gap0>0.15;
+  drawCar(X(xr),y,C.car1,'');
+  if(S.phase===4) return;
+  if(show2){
+    drawCar(X(xa),y,C.car2, (!showGap && gap0>1.5) ? '设想运动' : '');
+    if(showGap){
+      const x1=X(Math.min(xr,xa)), x2=X(Math.max(xr,xa));
+      const ym=y-40;
+      ctx.strokeStyle=C.err; ctx.fillStyle=C.err; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(x1,ym); ctx.lineTo(x2,ym); ctx.stroke();
+      for(const [xx,dir] of [[x1,1],[x2,-1]]){
+        ctx.beginPath(); ctx.moveTo(xx,ym); ctx.lineTo(xx+9*dir,ym-4.5); ctx.lineTo(xx+9*dir,ym+4.5); ctx.closePath(); ctx.fill();
       }
+      ctx.font=fSans(17,600); ctx.textAlign='center'; ctx.textBaseline='bottom';
+      const label=`差 ${gap0.toFixed(2)} m`;
+      const tw=ctx.measureText(label).width;
+      const mid=Math.max(plot.x+tw/2+6, Math.min(W-18-tw/2, (x1+x2)/2));
+      ctx.fillStyle=C.err; ctx.fillText(label, mid, ym-6);
     }
   }
 }
 
-/* ================= 绘制：s-t inset ================= */
+/* ================= 绘制：s-t inset（修复采样与坐标轴） ================= */
+const ST_SAMPLES=60, ST_W=232, ST_H=178;
+function stInset(){ return { x0:W-ST_W-24, y0:20, w:ST_W, h:ST_H }; }
+// 真实 s-t 曲线第 i 个采样时刻：严格落在 [0, tp] 内（原按 tp/T×i 采样的 Bug 已修复）
+function stSampleTime(tp,i){ const t = tp * (i / 60); return t; }
+function stGeom(tp){
+  const ins=stInset(), x0=ins.x0, y0=ins.y0, w=ins.w, h=ins.h;
+  const sM=Math.max(sExact(), xApprox(T), 1e-6);
+  const left=x0+62, right=x0+w-20, top=y0+60, bottom=y0+h-32;   // 左内边距 62：给 s/m 右缘和箭头留白
+  const X=t=>left+(t/T)*(right-left);
+  const Y=s=>bottom-(s/sM)*(bottom-top);
+  const pts=[];
+  for(let i=0;i<=ST_SAMPLES;i++){
+    const t=stSampleTime(tp,i);
+    pts.push({t:t, s:xReal(t), x:X(t), y:Y(xReal(t))});
+  }
+  return {x0:x0,y0:y0,w:w,h:h,sM:sM,X:X,Y:Y,
+    origin:[X(0),Y(0)],
+    axisV:[X(0),Y(0),X(0),Y(sM)-6],
+    axisH:[X(0),Y(0),X(T)+8,Y(0)],
+    plotBox:{left:X(0),right:X(T),top:Y(sM),bottom:Y(0)},
+    points:pts};
+}
 function drawST(tp){
-  const w=190,h=150, x0=W-w-40, y0=24;
-  const sM=sExact();
-  const X=t=>x0+18+t/T*(w-34), Y=s=>y0+h-30 - s/sM*(h-46);
-  ctx.fillStyle='rgba(255,253,249,0.88)'; ctx.strokeStyle='#d8cfb9'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.roundRect(x0,y0,w,h,10); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle=C.grid;
-  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(0),Y(sM)-6); ctx.lineTo(X(T)+8,Y(sM)-6); ctx.stroke();
-  ctx.fillStyle=C.sub; ctx.font='14px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillText('s-t 图', x0+12, y0+8);
-  ctx.textAlign='center'; ctx.fillText('t/s', X(T)+2, Y(0)+6);
-  ctx.textAlign='right'; ctx.fillText('s/m', X(0)-4, Y(sM)-18);
-  // 真实曲线(抛物线)
-  ctx.strokeStyle=C.car1; ctx.lineWidth=2; ctx.beginPath();
-  for(let i=0;i<=60;i++){ const t=tp/T*i; const p=[X(t),Y(xReal(t))]; i?ctx.lineTo(...p):ctx.moveTo(...p); }
-  ctx.stroke();
-  // 设想运动折线
+  const g=stGeom(tp);
+  const x0=g.x0, y0=g.y0, w=g.w, h=g.h, X=g.X, Y=g.Y, sM=g.sM;
+  // 卡片：高不透明纯白 + 精致描边 + 柔和投影（不用 backdrop-filter）
+  ctx.save();
+  ctx.shadowColor='rgba(31,38,135,.12)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4;
+  ctx.fillStyle='rgba(255,255,255,.97)';
+  ctx.beginPath(); ctx.roundRect(x0,y0,w,h,16); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle='rgba(203,213,225,.9)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.roundRect(x0,y0,w,h,16); ctx.stroke();
+
+  // 标题
+  ctx.fillStyle=C.txt; ctx.font=fSans(17,700); ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('s-t 图', x0+14, y0+22);
+
+  // 图例（右上，与标题同一行）
+  ctx.font=fSans(16,500);
+  const items=[{col:C.car1,txt:'真实'},{col:C.car2,txt:'设想'}];
+  const lw=18, lg=6, isp=12;
+  const widths=items.map(it=>ctx.measureText(it.txt).width);
+  let lx=x0+w-14-(widths[0]+widths[1]+2*(lw+lg)+isp);
+  for(let i=0;i<items.length;i++){
+    ctx.strokeStyle=items[i].col; ctx.lineWidth=2.4; ctx.beginPath();
+    ctx.moveTo(lx,y0+22); ctx.lineTo(lx+lw,y0+22); ctx.stroke();
+    ctx.fillStyle=C.sub; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText(items[i].txt,lx+lw+lg,y0+22);
+    lx+=lw+lg+widths[i]+isp;
+  }
+
+  // 坐标轴：纵轴 (X(0),Y(0)) → (X(0),Y(sM)-6)；横轴 (X(0),Y(0)) → (X(T)+8,Y(0))
+  ctx.strokeStyle=C.axis; ctx.fillStyle=C.axis; ctx.lineWidth=1.6;
+  const v=g.axisV, hh=g.axisH;
+  ctx.beginPath(); ctx.moveTo(v[0],v[1]); ctx.lineTo(v[2],v[3]); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hh[0],hh[1]); ctx.lineTo(hh[2],hh[3]); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(v[2],v[3]-6); ctx.lineTo(v[2]-4,v[3]+4); ctx.lineTo(v[2]+4,v[3]+4); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hh[2]+5,hh[3]); ctx.lineTo(hh[2]-4,hh[3]-4); ctx.lineTo(hh[2]-4,hh[3]+4); ctx.closePath(); ctx.fill();
+  // 轴名 16px，与轴线错开
+  ctx.fillStyle=C.sub; ctx.font=fSans(16,600);
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('s/m', x0+10, Y(sM));
+  ctx.textAlign='right'; ctx.textBaseline='top'; ctx.fillText('t/s', X(T), Y(0)+9);
+
+  // 设想运动折线（先画，蓝线压上时保留橙边）
   const d=dtN(), mFull=Math.floor(tp/d+1e-9);
-  ctx.strokeStyle=C.car2; ctx.lineWidth=1.6; ctx.beginPath();
-  ctx.moveTo(X(0),Y(0));
+  ctx.strokeStyle=C.car2; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0));
   let acc=0;
   for(let i=0;i<mFull && i<P.n;i++){ acc+=segV(i)*d; ctx.lineTo(X((i+1)*d),Y(acc)); }
   if(mFull<P.n && tp>mFull*d) ctx.lineTo(X(tp),Y(acc+segV(mFull)*(tp-mFull*d)));
   ctx.stroke();
-  // 图例
-  ctx.font='13px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='bottom';
-  ctx.fillStyle=C.car1; ctx.fillText('— 真实', x0+w-64, y0+16);
-  ctx.fillStyle=C.car2; ctx.fillText('— 设想', x0+w-64, y0+30);
+
+  // 真实曲线（抛物线），采样严格落在 [0, tp]
+  ctx.strokeStyle=C.car1; ctx.lineWidth=1.9; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath();
+  for(let i=0;i<g.points.length;i++){ const p=g.points[i]; if(i) ctx.lineTo(p.x,p.y); else ctx.moveTo(p.x,p.y); }
+  ctx.stroke();
+
+  // 末端点
+  const last=g.points[g.points.length-1];
+  ctx.fillStyle=C.car1; ctx.beginPath(); ctx.arc(last.x,last.y,3.2,0,2*Math.PI); ctx.fill();
+  ctx.lineCap='butt';
 }
 
 /* ================= 统计面板 ================= */
@@ -519,24 +801,25 @@ function drawCircleScene(){
   }
   // 圆面(目标) + 圆周
   ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI);
-  ctx.fillStyle='rgba(32,98,212,0.10)'; ctx.fill();
-  ctx.strokeStyle=C.slope; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='rgba(14,165,233,0.10)'; ctx.fill();
+  ctx.strokeStyle=C.err2; ctx.lineWidth=2.4; ctx.stroke();
   // 所失(弓形=圆-多边形, evenodd)
   ctx.beginPath();
   ctx.arc(cx,cy,R,0,2*Math.PI);
   ctx.moveTo(pts[0][0],pts[0][1]);
   for(let j=1;j<n;j++) ctx.lineTo(pts[j][0],pts[j][1]);
   ctx.closePath();
-  ctx.fillStyle=C.err; ctx.fill('evenodd');
+  ctx.fillStyle=C.errFill; ctx.fill('evenodd');
   // 余径：边中点 → 圆弧
-  ctx.strokeStyle=C.stLine; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  ctx.strokeStyle=C.stLine; ctx.lineWidth=1.3; ctx.setLineDash([3,3]);
   for(let j=0;j<n;j++){
     const a=pts[j], b=pts[(j+1)%n];
     const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
     const dx=mx-cx, dy=my-cy, d=Math.hypot(dx,dy);
     const ex=cx+dx/d*R, ey=cy+dy/d*R;
-    if(Math.hypot(ex-mx,ey-my)>1.5){
-      ctx.globalAlpha=Math.min(1,Math.hypot(ex-mx,ey-my)/14);
+    const dist=Math.hypot(ex-mx,ey-my);
+    if(dist>1.5){
+      ctx.globalAlpha=Math.min(1,dist/14);
       ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(ex,ey); ctx.stroke();
     }
   }
@@ -546,18 +829,19 @@ function drawCircleScene(){
   for(let j=1;j<n;j++) ctx.lineTo(pts[j][0],pts[j][1]);
   ctx.closePath();
   ctx.fillStyle=C.rect; ctx.fill();
-  ctx.strokeStyle=C.rectEdge; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle=C.rectEdge; ctx.lineWidth=2.2; ctx.stroke();
   // 顶点
-  ctx.fillStyle='#b45309';
-  for(const q of pts){ ctx.beginPath(); ctx.arc(q[0],q[1],2.6,0,2*Math.PI); ctx.fill(); }
-  // 图例
-  ctx.font='14px "Microsoft YaHei"'; ctx.textBaseline='middle'; ctx.textAlign='left';
+  const pr=n>192?1.2:(n>48?1.8:2.6);
+  ctx.fillStyle='#d97706';
+  for(const q of pts){ ctx.beginPath(); ctx.arc(q[0],q[1],pr,0,2*Math.PI); ctx.fill(); }
+  // 图例（17px，measureText 动态间距）
+  ctx.font=fSans(17,500); ctx.textBaseline='middle'; ctx.textAlign='left';
   let lx=plot.x+4;
-  const leg=[['rgba(32,98,212,0.5)','圆（目标）'],['rgba(221,44,44,0.4)','所失（误差）'],[C.rectEdge,'内接正多边形'],[C.stLine,'余径']];
+  const leg=[['rgba(14,165,233,0.5)','圆（目标）'],[C.errFill,'所失（误差）'],[C.rectEdge,'内接正多边形'],[C.stLine,'余径']];
   for(const [col,txt] of leg){
-    ctx.fillStyle=col; ctx.fillRect(lx,plot.y+6,18,10);
-    ctx.fillStyle=C.sub; ctx.fillText(txt,lx+23,plot.y+11);
-    lx+=23+ctx.measureText(txt).width+18;
+    ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(lx,plot.y+4,20,12,3); ctx.fill();
+    ctx.fillStyle=C.sub; ctx.fillText(txt,lx+27,plot.y+11);
+    lx+=27+ctx.measureText(txt).width+22;
   }
 }
 
@@ -565,6 +849,7 @@ function drawCircleScene(){
 function render(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
+  ctx.globalAlpha=1; ctx.setLineDash([]); ctx.lineCap='butt'; ctx.lineJoin='miter';
   layout();
   const tp=S.t;
   if(S.phase===0){ drawCircleScene(); syncStats(); return; }
@@ -618,11 +903,13 @@ const nav=$('phaseNav');
 const fTimers=[];   // 公式卡逐行显示的定时器(切阶段时清理)
 PHASES.forEach((ph,i)=>{
   const b=document.createElement('button');
+  b.type='button';
   b.textContent=ph.name;
   b.addEventListener('click',()=>setPhase(i));
   nav.appendChild(b);
 });
 function setPhase(i){
+  i=Math.max(0,Math.min(PHASES.length-1,Math.round(+i||0)));
   S.phase=i;
   [...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));
   qCard.classList.remove('show'); fCard.classList.remove('show');
@@ -646,8 +933,9 @@ function setPhase(i){
     },600));
   }
   else if(i>=1){ slN.disabled=(i===1); }
+  slN.value=P.n; nVal.textContent=P.n;
+  updateGuideHint();
   if(i>=1){
-    nVal.textContent=P.n;
     lbDt.textContent='每段时长 Δt'; lbAp.textContent='设想位移（矩形和）';
     lbEx.textContent='真实位移'; lbEr.textContent='相对误差';
     startPlay();
@@ -670,14 +958,21 @@ function updateStatsC(){
   lbEr.textContent='所失';        stEr.textContent=e.toFixed(2)+' %';
   stEr.classList.remove('zero');
 }
+function updateCutButtonState(){
+  const atLimit=S.cn>=768;
+  btnCutC.disabled=atLimit;
+  btnCutC.title=atLimit?'已达 768 边形上限，点击「重置」回到正 6 边形':'';
+}
 function cutOnce(){
   if(S.cAnim||S.cn>=768) return;
   S.cAnim={r0:Math.cos(Math.PI/S.cn), t0:performance.now()};
   S.cn*=2; S.cTimes++;
+  updateCutButtonState();
   updateGuideC(); updateStatsC();
 }
 function resetCut(){
   S.cn=6; S.cTimes=0; S.cAnim=null;
+  updateCutButtonState();
   updateGuideC(); updateStatsC();
 }
 btnCutC.addEventListener('click',cutOnce);
@@ -687,21 +982,231 @@ btnResetC.addEventListener('click',resetCut);
 slN.addEventListener('input',()=>{
   P.n=+slN.value; nVal.textContent=P.n;
 });
+
+/* ================= 引导语：阶段②点击切换 S.uniform 匀速对比 ================= */
+function updateGuideHint(){
+  const clickable=S.phase===1;
+  guide.classList.toggle('clickable',clickable);
+  guide.dataset.hint=S.uniform?'已开启匀速对比 · 点击关闭':'点击切换匀速对比';
+  if(clickable){
+    guide.setAttribute('role','button'); guide.tabIndex=0;
+    guide.setAttribute('aria-pressed',String(S.uniform));
+    guide.title='阶段②：点击本行可叠加"以 v₀ 匀速"对比';
+  } else {
+    guide.removeAttribute('role'); guide.removeAttribute('tabindex'); guide.removeAttribute('aria-pressed');
+    guide.title='';
+  }
+}
+function toggleUniform(){ if(S.phase!==1) return; S.uniform=!S.uniform; updateGuideHint(); render(); }
+guide.addEventListener('click',toggleUniform);
+guide.addEventListener('keydown',e=>{
+  if(S.phase===1 && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); toggleUniform(); }
+});
+
 /* ================= 拓展抽屉 ================= */
-$('btnExt').addEventListener('click',()=>$('ext').classList.toggle('open'));
-$('extClose').addEventListener('click',()=>$('ext').classList.remove('open'));
+function toggleExt(open){
+  const ext=$('ext');
+  const next=(open===undefined)?!ext.classList.contains('open'):!!open;
+  ext.classList.toggle('open',next);
+  document.body.classList.toggle('ext-open',next);
+  $('btnExt').setAttribute('aria-expanded',String(next));
+  return next;
+}
+$('btnExt').addEventListener('click',()=>toggleExt());
+$('extClose').addEventListener('click',()=>toggleExt(false));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('ext').classList.contains('open')) toggleExt(false); });
 document.querySelectorAll('input[name=mode]').forEach(r=>{
   r.addEventListener('change',()=>{ P.mode=r.value; });
 });
 $('slV0').addEventListener('input',e=>{ P.v0=+e.target.value; $('v0Val').textContent=P.v0.toFixed(1)+' m/s'; });
 $('slA').addEventListener('input',e=>{ P.a=+e.target.value; $('aVal').textContent=P.a.toFixed(2)+' m/s²'; });
 $('ckST').addEventListener('change',e=>{ S.showST=e.target.checked; });
-/* 阶段② 的匀速对比：点引导语触发 */
-guide.addEventListener('click',()=>{ if(S.phase===1){ S.uniform=!S.uniform; } });
-guide.title='阶段②：点击本行可叠加"以 v₀ 匀速"对比';
+
+/* ================= 调试与验收钩子 ================= */
+function syncControls(){
+  $('slV0').value=P.v0; $('v0Val').textContent=P.v0.toFixed(1)+' m/s';
+  $('slA').value=P.a; $('aVal').textContent=P.a.toFixed(2)+' m/s²';
+  slN.value=P.n; nVal.textContent=P.n;
+  document.querySelectorAll('input[name=mode]').forEach(r=>{ r.checked=(r.value===P.mode); });
+  $('ckST').checked=S.showST;
+}
+function getState(){
+  return {
+    phase:S.phase, t:S.t, playing:S.playing, finished:S.finished,
+    uniform:S.uniform, showST:S.showST, v0:P.v0, a:P.a, n:P.n, mode:P.mode,
+    cn:S.cn, cTimes:S.cTimes, extOpen:$('ext').classList.contains('open'),
+    vAtT:vAt(T), sExact:sExact(), xApproxT:xApprox(T), err:errPct(),
+    W:W, H:H, dpr:dpr, cvW:cv.width, cvH:cv.height,
+    scrollW:document.documentElement.scrollWidth, scrollH:document.documentElement.scrollHeight,
+    innerW:innerWidth, innerH:innerHeight
+  };
+}
+function setParams(o){
+  o=o||{};
+  if(o.v0!==undefined){ P.v0=Math.max(1,Math.min(5,+o.v0)); }
+  if(o.a!==undefined){ P.a=Math.max(-0.25,Math.min(2,+o.a)); }
+  if(o.n!==undefined){ P.n=Math.max(1,Math.min(64,Math.round(+o.n))); }
+  if(o.mode!==undefined && ['start','end','mid'].indexOf(o.mode)>=0){ P.mode=o.mode; }
+  if(o.showST!==undefined){ S.showST=!!o.showST; }
+  if(o.uniform!==undefined){ S.uniform=!!o.uniform; }
+  syncControls(); updateGuideHint();
+  render();
+  return getState();
+}
+function setT(t){
+  t=Math.max(0,Math.min(T,+t||0));
+  S.playing=false;
+  S.t=t;
+  S.finished=t>=T-1e-6;
+  btnPlay.textContent=S.finished?'↺ 重播':(t>0?'▶ 继续':'▶ 播放');
+  if(S.phase===1){ if(S.finished) qCard.classList.add('show'); else qCard.classList.remove('show'); }
+  render();
+  return getState();
+}
+window.__weiyuan = {
+  setPhase:(i)=>setPhase(i),
+  setParams:setParams,
+  setT:setT,
+  cutOnce:()=>cutOnce(),
+  resetCut:()=>resetCut(),
+  toggleExt:(open)=>toggleExt(open),
+  getState:getState
+};
+
+function runSelfTest(){
+  const snap={
+    phase:S.phase,t:S.t,playing:S.playing,finished:S.finished,uniform:S.uniform,showST:S.showST,
+    v0:P.v0,a:P.a,n:P.n,mode:P.mode,cn:S.cn,cTimes:S.cTimes,
+    ext:$('ext').classList.contains('open'),
+    btn:btnPlay.textContent,
+    qShow:qCard.classList.contains('show'),
+    fShow:fCard.classList.contains('show'),
+    rows:[...fCard.querySelectorAll('.frow')].map(r=>r.style.opacity)
+  };
+  const r={};
+  try{
+    r.debugApiComplete=['setPhase','setParams','setT','cutOnce','resetCut','toggleExt','getState']
+      .every(k=>window.__weiyuan && typeof window.__weiyuan[k]==='function');
+
+    const phaseBtns=[...nav.children];
+    r.phaseCount5=phaseBtns.length===5 && PHASES.length===5;
+    let ok=true;
+    for(let i=0;i<5;i++){
+      setPhase(i);
+      const active=[...nav.children].findIndex(b=>b.classList.contains('on'));
+      if(S.phase!==i || active!==i) ok=false;
+      if(i===0){
+        if(btnPlay.style.display!=='none' || grpCut.style.display!=='flex') ok=false;
+      } else if(guide.textContent!==PHASES[i].guide) ok=false;
+    }
+    r.phaseSwitchAll=ok;
+
+    setPhase(4);
+    const timersScheduled=fTimers.length>0;
+    setPhase(0);
+    r.formulaTimersCleared=timersScheduled && fTimers.length===0 && !fCard.classList.contains('show') &&
+      [...fCard.querySelectorAll('.frow')].every(x=>x.style.opacity==='');
+
+    setPhase(3);
+    P.v0=2; P.a=1; P.n=4;
+    P.mode='start'; const eS=errPct(), dS=xApprox(T)-sExact();
+    P.mode='end';   const eE=errPct(), dE=xApprox(T)-sExact();
+    P.mode='mid';   const eM=errPct(), dM=xApprox(T)-sExact();
+    r.errStartUnder=eS>1e-6 && dS<0;
+    r.errEndOver=eE>1e-6 && dE>0;
+    r.errMidZero=eM===0 && Math.abs(dM)<1e-9;
+
+    P.v0=5; P.a=-0.25; P.n=8;
+    P.mode='mid';   const decelMid=errPct();
+    P.mode='start'; const decelStart=xApprox(T);
+    P.mode='end';   const decelEnd=xApprox(T);
+    r.decelArea=Math.abs(sExact()-18)<1e-9 && decelStart>18 && decelEnd<18 && decelMid===0;
+
+    setPhase(2);
+    P.v0=2; P.a=1; P.n=4; P.mode='start'; S.showST=false;
+    const lgm=legendStackMetrics(), lgl=lgm.lg;
+    const lfKeys=['x0','x1','y0','y1','textX'];
+    r.legendLayoutFinite=lgl.items.length===5 && Number.isFinite(lgl.total) && Number.isFinite(lgl.space) &&
+      lgl.items.every(it=>lfKeys.every(k=>Number.isFinite(it[k])));
+    r.legendRightInCanvas=lgl.items.every(it=>it.x0>=0 && it.x1<=Math.min(W,plot.x+plot.w)+1e-6) &&
+      lgl.items.every((it,i)=>i===0 || it.x0>=lgl.items[i-1].x1-1e-6);
+    r.legendTiersSeparated=lgm.tickBottom+8<=lgm.mainTop &&
+      lgm.mainBottom+8<=lgm.trackLegendTop && lgm.trackScaleBottom<=H-4;
+
+    P.v0=2; P.a=1; P.n=4; P.mode='start'; S.showST=true;
+    let inRange=true,mono=true,endpoint=true,lastIn=true,axesOK=true;
+    for(const tp of [0,1.3,T]){
+      const g=stGeom(tp);
+      for(let i=0;i<g.points.length;i++){
+        const p=g.points[i];
+        if(!(p.t>=0 && p.t<=tp+1e-9)) inRange=false;
+        if(i>0 && p.t<g.points[i-1].t-1e-12) mono=false;
+      }
+      const last=g.points[g.points.length-1];
+      if(Math.abs(last.t-tp)>1e-9 || Math.abs(last.s-xReal(tp))>1e-9) endpoint=false;
+      if(!(last.x>=g.plotBox.left-0.01 && last.x<=g.plotBox.right+0.01 && last.y>=g.plotBox.top-0.01 && last.y<=g.plotBox.bottom+0.01)) lastIn=false;
+      const v=g.axisV, hh=g.axisH;
+      if(!(Math.abs(v[0]-v[2])<1e-9 && v[3]<v[1] && Math.abs(v[3]-(g.Y(g.sM)-6))<1e-9)) axesOK=false;
+      if(!(Math.abs(hh[1]-hh[3])<1e-9 && Math.abs(hh[1]-g.origin[1])<1e-9 && Math.abs(hh[0]-g.origin[0])<1e-9 && Math.abs(hh[2]-(g.X(T)+8))<1e-9)) axesOK=false;
+    }
+    r.drawST_samplingInRange=inRange && mono;
+    r.drawST_samplingEndpoint=endpoint;
+    r.drawST_lastPointInFrame=lastIn;
+    r.drawST_axesAtOrigin=axesOK;
+
+    P.v0=5; P.a=2; P.n=1; P.mode='end';
+    const gx=stGeom(T);
+    const ay=gx.Y(xApprox(T));
+    r.drawST_approxInFrame=ay>=gx.plotBox.top-0.01 && ay<=gx.plotBox.bottom+0.01;
+    ctx.save();
+    ctx.font=fSans(16,600); ctx.textBaseline='middle';
+    const smW=ctx.measureText('s/m').width;
+    ctx.restore();
+    const smRight=gx.x0+10+smW;
+    r.drawST_axisLabelClearance=gx.X(0)-smRight>=12 && gx.X(0)-4-smRight>=8;
+
+    const de=document.documentElement;
+    r.scrollFree=de.scrollWidth<=innerWidth && de.scrollHeight<=innerHeight && document.body.scrollHeight<=innerHeight+0.5;
+    r.canvasDprBuffer=cv.width===Math.round(W*dpr) && cv.height===Math.round(H*dpr) && dpr>0;
+
+    setPhase(1);
+    const u0=S.uniform; guide.click(); const u1=S.uniform; guide.click(); const u2=S.uniform;
+    r.uniformGuideToggle=(u1===!u0 && u2===u0);
+
+    setPhase(0);
+    for(let k=0;k<7;k++){ S.cAnim=null; cutOnce(); }
+    r.cut768Disabled=S.cn===768 && btnCutC.disabled===true && getComputedStyle(btnCutC).cursor==='not-allowed';
+    resetCut();
+    r.cut768ResetEnabled=S.cn===6 && btnCutC.disabled===false && getComputedStyle(btnCutC).cursor==='pointer';
+  }catch(err){
+    r.testThrew=false;
+  }
+
+  // 恢复调用前状态
+  setPhase(snap.phase);
+  P.v0=snap.v0; P.a=snap.a; P.n=snap.n; P.mode=snap.mode; S.uniform=snap.uniform; S.showST=snap.showST;
+  S.cn=snap.cn; S.cTimes=snap.cTimes; S.cAnim=null;
+  updateCutButtonState();
+  syncControls(); updateGuideHint();
+  if(snap.phase===0){ updateGuideC(); updateStatsC(); } else { syncStats(); }
+  S.t=snap.t; S.finished=snap.finished; S.playing=false;
+  if(snap.phase===4 && snap.fShow){
+    fTimers.forEach(clearTimeout); fTimers.length=0;
+    fCard.classList.add('show');
+    fCard.querySelectorAll('.frow').forEach((row,k)=>{ row.style.opacity=snap.rows[k]; });
+  }
+  if(snap.phase===1) qCard.classList.toggle('show',snap.qShow);
+  if(snap.playing){ S.playing=true; S.t0=performance.now()-S.t/T*DUR; btnPlay.textContent='⏸ 暂停'; }
+  else { btnPlay.textContent=snap.btn; }
+  toggleExt(snap.ext);
+  render();
+  return r;
+}
+window.__weiyuanTest = runSelfTest;
 
 /* ================= 启动 ================= */
 resize();
+if(window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 setPhase(0);
 requestAnimationFrame(loop);
 </script>
