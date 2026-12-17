@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2.5 自由落体运动与伽利略斜面外推</title>
+<style>
+  :root {
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "SimHei", sans-serif;
+    --font-mono: "Cambria Math", "Times New Roman", "Consolas", "SFMono-Regular", monospace;
+    --ink-1: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+    --blue: #1d4ed8;
+    --blue-bright: #2563eb;
+    --blue-soft: rgba(37, 99, 235, 0.11);
+    --orange: #ea580c;
+    --orange-soft: rgba(234, 88, 12, 0.12);
+    --green: #059669;
+    --green-soft: rgba(5, 150, 105, 0.12);
+    --amber: #b45309;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 246, 255, 0.74) 100%);
+    --glass-border: rgba(255, 255, 255, 0.92);
+    --glass-edge: rgba(148, 163, 184, 0.24);
+    --glass-shadow: 0 6px 22px rgba(15, 23, 42, 0.065), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink-1);
+    background:
+      radial-gradient(circle at 12% 10%, rgba(191, 219, 254, 0.52) 0%, transparent 42%),
+      radial-gradient(circle at 88% 14%, rgba(254, 215, 170, 0.34) 0%, transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(186, 230, 253, 0.40) 0%, transparent 46%),
+      linear-gradient(145deg, #eef4fc 0%, #f6f9fe 52%, #e8f1fa 100%);
+  }
+
+  #app-viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #app-root {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 810px;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(1);
+    padding: 6px;
+    display: grid;
+    grid-template-rows: 52px 1fr 50px;
+    grid-template-columns: 250px 1fr;
+    grid-template-areas:
+      "topbar topbar"
+      "panel stage"
+      "control control";
+    gap: 6px;
+  }
+
+  #app-root.focus-mode {
+    padding: 0;
+    gap: 0;
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr;
+    grid-template-areas: "stage";
+  }
+
+  #app-root.focus-mode #topbar,
+  #app-root.focus-mode #param-panel,
+  #app-root.focus-mode #controlbar {
+    display: none;
+  }
+
+  /* Glassmorphism ONLY on outer chrome — NEVER over Canvas animation area */
+  .glass-chrome {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    outline: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* TOPBAR (52px) */
+  #topbar {
+    grid-area: topbar;
+    border-radius: 14px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+  }
+
+  .brand-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+
+  .brand-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+
+  #status-strip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    font-size: 14px;
+    font-family: var(--font-mono);
+    color: var(--ink-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .step-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 12px;
+    background: rgba(226, 232, 240, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    flex-shrink: 0;
+  }
+
+  .step-tab {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .step-tab:hover {
+    color: var(--blue);
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .step-tab.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    box-shadow: 0 3px 9px rgba(37, 99, 235, 0.26);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(255, 255, 255, 0.80);
+    color: var(--ink-1);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .pill-btn:hover {
+    background: #fff;
+    border-color: rgba(37, 99, 235, 0.46);
+    color: var(--blue);
+  }
+
+  .pill-btn:active { transform: translateY(1px); }
+
+  /* LEFT PARAM PANEL (250px, strictly zero internal scroll) */
+  #param-panel {
+    grid-area: panel;
+    border-radius: 14px;
+    padding: 11px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .panel-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-prompt {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--blue);
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: var(--blue-soft);
+    border-left: 3px solid var(--blue-bright);
+    line-height: 1.3;
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ctrl-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ctrl-label .mono-val {
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .seg-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .seg-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .seg-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .seg-btn {
+    height: 36px;
+    padding: 0 4px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(255, 255, 255, 0.80);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.13s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    border-color: rgba(37, 99, 235, 0.48);
+    color: var(--blue);
+    background: #fff;
+  }
+
+  .seg-btn.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+  }
+
+  .seg-btn.compact {
+    height: 34px;
+    font-size: 14px;
+    padding: 0 2px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+  }
+
+  .toggle-row {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(255, 255, 255, 0.80);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-1);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .toggle-row:hover {
+    background: #fff;
+    border-color: rgba(37, 99, 235, 0.45);
+  }
+
+  .toggle-row.active {
+    border-color: rgba(37, 99, 235, 0.55);
+    background: rgba(239, 246, 255, 0.94);
+    color: var(--blue);
+  }
+
+  .switch-track {
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+
+  .toggle-row.active .switch-track { background: var(--blue-bright); }
+
+  .switch-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+    transition: transform 0.15s ease;
+  }
+
+  .toggle-row.active .switch-thumb { transform: translateX(14px); }
+
+  .action-btn.ghost {
+    width: 100%;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(255, 255, 255, 0.74);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: none;
+    transition: transform 0.1s ease, filter 0.14s ease;
+  }
+
+  .action-btn.ghost:hover {
+    filter: brightness(1.05);
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.38);
+    background: rgba(254, 242, 242, 0.92);
+  }
+
+  .action-btn.ghost:active { transform: translateY(1px); }
+
+  input[type="range"].styled-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].styled-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2.5px solid var(--blue-bright);
+    box-shadow: 0 2px 5px rgba(37, 99, 235, 0.3);
+    cursor: pointer;
+  }
+
+  .panel-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+  }
+
+  .readout-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+
+  .readout-bar.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .ro-item {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 9px;
+    padding: 5px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .ro-lbl {
+    font-size: 13px;
+    color: var(--ink-3);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ro-val {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ro-val.blue { color: var(--blue); }
+  .ro-val.orange { color: var(--orange); }
+
+  #hint-bar {
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: rgba(241, 245, 249, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    display: flex;
+    align-items: center;
+  }
+
+  #hint-bar.warn {
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-color: rgba(217, 119, 6, 0.35);
+  }
+
+  #hint-bar.ok {
+    color: var(--green);
+    background: var(--green-soft);
+    border-color: rgba(5, 150, 105, 0.32);
+  }
+
+  /* MAIN STAGE (PURE WHITE, ZERO BACKDROP-FILTER) */
+  #stage-card {
+    grid-area: stage;
+    position: relative;
+    background: #fcfdff;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.055);
+    overflow: hidden;
+  }
+
+  #app-root.focus-mode #stage-card {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  #sim-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: default;
+  }
+
+  .stage-corner-tools {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 12;
+  }
+
+  .corner-icon-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .corner-icon-btn:hover,
+  .corner-icon-btn.active {
+    color: var(--blue);
+    border-color: rgba(37, 99, 235, 0.48);
+    background: #eff6ff;
+  }
+
+  .stage-popover {
+    position: absolute;
+    top: 46px;
+    right: 10px;
+    width: 396px;
+    max-height: 430px;
+    overflow: auto;
+    border-radius: 13px;
+    padding: 14px 15px;
+    z-index: 15;
+    display: none;
+    color: var(--ink-1);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .stage-popover.open { display: block; }
+
+  .pop-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pop-close {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 16px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .data-table th, .data-table td {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    padding: 4px 4px;
+    text-align: center;
+  }
+
+  .data-table th {
+    font-family: var(--font-sans);
+    color: var(--ink-2);
+    font-weight: 700;
+    background: rgba(241, 245, 249, 0.78);
+  }
+
+  #focus-fab-bar {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    z-index: 20;
+  }
+
+  #app-root.focus-mode #focus-fab-bar { display: flex; }
+
+  /* BOTTOM CONTROL BAR (50px) */
+  #controlbar {
+    grid-area: control;
+    border-radius: 14px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .play-btn {
+    height: 36px;
+    min-width: 98px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.26);
+    transition: transform 0.1s ease, filter 0.13s ease;
+  }
+
+  .play-btn:hover { filter: brightness(1.06); }
+  .play-btn:active { transform: translateY(1px); }
+
+  .speed-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(226, 232, 240, 0.58);
+    flex-shrink: 0;
+  }
+
+  .spd-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .spd-btn.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  }
+
+  .step-frame-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(148, 163, 184, 0.36);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink-1);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-frame-btn:hover {
+    color: var(--blue);
+    border-color: rgba(37, 99, 235, 0.45);
+    background: #fff;
+  }
+
+  .timeline-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  #time-slider { flex: 1; }
+
+  .time-readout {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-1);
+    min-width: 122px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .kbd-hint {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .hidden { display: none !important; }
+  .mono { font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<div id="app-viewport">
+  <div id="app-root">
+    <header id="topbar" class="glass-chrome">
+      <div class="brand">
+        <div class="brand-badge">g</div>
+        <div class="brand-title">2.5 自由落体运动</div>
+      </div>
+
+      <div id="status-strip">H=1.80 m | 常压 100% | g=10.0 m/s²</div>
+
+      <nav class="step-tabs" aria-label="教学环节">
+        <button class="step-tab active" data-step="1">1 牛顿管对比</button>
+        <button class="step-tab" data-step="2">2 频闪规律</button>
+        <button class="step-tab" data-step="3">3 伽利略斜面</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-reset-all" class="pill-btn" title="重置全部参数与记录">全部重置</button>
+        <button id="btn-focus" class="pill-btn" title="专注演示 (F)">专注演示</button>
+      </div>
+    </header>
+
+    <aside id="param-panel" class="glass-chrome">
+      <div class="panel-top" id="panel-controls-area"></div>
+      <div class="panel-bottom">
+        <div class="readout-bar" id="readout-bar"></div>
+        <div id="hint-bar">点击播放观察下落过程</div>
+      </div>
+    </aside>
+
+    <main id="stage-card">
+      <canvas id="sim-canvas"></canvas>
+
+      <div class="stage-corner-tools">
+        <button id="btn-pop-data" class="corner-icon-btn hidden" title="查看原始实验数据">≡ 实验数据</button>
+        <button id="btn-pop-model" class="corner-icon-btn" title="物理模型说明">i 模型说明</button>
+      </div>
+
+      <div id="pop-model" class="stage-popover glass-chrome">
+        <div class="pop-title">
+          <span>物理模型说明</span>
+          <button class="pop-close" data-close="pop-model">×</button>
+        </div>
+        <div id="pop-model-body"></div>
+      </div>
+
+      <div id="pop-data" class="stage-popover glass-chrome">
+        <div class="pop-title">
+          <span>斜面实验原始记录</span>
+          <button class="pop-close" data-close="pop-data">×</button>
+        </div>
+        <div id="pop-data-body"></div>
+      </div>
+
+      <div id="focus-fab-bar" class="glass-chrome">
+        <button id="fab-play" class="play-btn">播放</button>
+        <button id="fab-reset" class="pill-btn">回到起点</button>
+        <button id="fab-exit" class="pill-btn">退出专注</button>
+      </div>
+    </main>
+
+    <footer id="controlbar" class="glass-chrome">
+      <div class="ctrl-btn-group">
+        <button id="btn-play" class="play-btn">播放</button>
+        <button id="btn-reset-start" class="pill-btn" title="回到起点 (R)">回到起点</button>
+      </div>
+
+      <div class="speed-group" aria-label="播放倍速">
+        <button class="spd-btn" data-speed="0.25">0.25×</button>
+        <button class="spd-btn" data-speed="0.5">0.5×</button>
+        <button class="spd-btn active" data-speed="1">1×</button>
+      </div>
+
+      <div class="ctrl-btn-group">
+        <button id="btn-prev-frame" class="step-frame-btn" title="上一帧 (←)">←</button>
+        <button id="btn-next-frame" class="step-frame-btn" title="下一帧 (→)">→</button>
+      </div>
+
+      <div class="timeline-wrap">
+        <input id="time-slider" class="styled-range" type="range" min="0" max="1.6" step="0.001" value="0">
+        <div id="time-readout" class="time-readout">0.00 / 1.58 s</div>
+      </div>
+
+      <div class="kbd-hint">Space R ←→ F</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONSTANTS & PHYSICS PARAMETERS
+  // =========================================================================
+  const LOGICAL_W = 1440;
+  const LOGICAL_H = 810;
+
+  const H1 = 1.80;      // Step 1 Newton tube height (m)
+  const H2 = 3.20;      // Step 2 strobe drop height (m)
+  const L3 = 3.60;      // Step 3 Galileo total incline length (m)
+  const G_STD = 10.0;   // Ideal standard gravity (m/s^2)
+  const SUB_DT = 0.0005;
+
+  const DRAG_C0 = {
+    iron_feather: {
+      a: 0.035,                // 铁片 (~0.606 s in 100% air)
+      b: G_STD / (1.2 * 1.2)   // 羽毛 vT=1.2 m/s (~1.583 s in 100%, ~0.793 s in 15%)
+    },
+    iron_balls: {
+      a: 0.14,                 // 大铁球 (10m)
+      b: 0.14 * Math.cbrt(10)  // 小铁球 (1m)
+    }
+  };
+
+  const AIR_OPTIONS = [
+    { key: '1.00', ratio: 1.00, label: '常压' },
+    { key: '0.15', ratio: 0.15, label: '稀薄' },
+    { key: '0.00', ratio: 0.00, label: '真空' }
+  ];
+
+  const GRAVITY_OPTIONS = [
+    { key: '10.0', g: 10.0, label: '理想 10.0' },
+    { key: '9.8',  g: 9.8,  label: '地球 9.8' },
+    { key: '3.7',  g: 3.7,  label: '火星 3.7' },
+    { key: '1.6',  g: 1.6,  label: '月球 1.6' }
+  ];
+
+  const QUICK_ANGLES_S3 = [15, 30, 60, 90];
+  const QUICK_RELEASES_S3 = [
+    { label: '0.4m', s: 0.40 },
+    { label: '1.6m', s: 1.60 },
+    { label: '3.6m', s: 3.60 }
+  ];
+  const S3_COLORS = ['#1d4ed8', '#ea580c', '#059669', '#7c3aed', '#0284c7', '#dc2626', '#d97706', '#0d9488'];
+
+  const FONT_SANS = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "SimHei", sans-serif';
+  const FONT_MONO = '"Cambria Math", "Times New Roman", "Consolas", "SFMono-Regular", monospace';
+
+  // =========================================================================
+  // 2. PHYSICS SOLVERS
+  // =========================================================================
+  function solveDragDrop(H, g, c) {
+    if (c <= 1e-12) {
+      const tEnd = Math.sqrt((2 * H) / g);
+      return {
+        c: 0,
+        tEnd,
+        samples: null,
+        evalAt(t) {
+          if (t <= 0) return { y: 0, v: 0, a: g, landed: false };
+          if (t >= tEnd) return { y: H, v: g * tEnd, a: g, landed: true };
+          return { y: 0.5 * g * t * t, v: g * t, a: g, landed: false };
+        }
+      };
+    }
+    const samples = [{ t: 0, y: 0, v: 0 }];
+    let t = 0, y = 0, v = 0, tEnd = 0;
+    for (let i = 0; i < 20000; i++) {
+      const h = SUB_DT;
+      const k1y = v, k1v = g - c * v * Math.abs(v);
+      const v2 = v + 0.5 * h * k1v;
+      const k2y = v2, k2v = g - c * v2 * Math.abs(v2);
+      const v3 = v + 0.5 * h * k2v;
+      const k3y = v3, k3v = g - c * v3 * Math.abs(v3);
+      const v4 = v + h * k3v;
+      const k4y = v4, k4v = g - c * v4 * Math.abs(v4);
+      const ny = y + (h / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+      const nv = v + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+      const nt = t + h;
+      if (ny >= H) {
+        const frac = (H - y) / Math.max(1e-12, ny - y);
+        tEnd = t + frac * h;
+        samples.push({ t: tEnd, y: H, v: v + frac * (nv - v) });
+        break;
+      }
+      t = nt; y = ny; v = nv;
+      if ((i + 1) % 4 === 0) samples.push({ t, y, v });
+    }
+    if (tEnd === 0) tEnd = samples[samples.length - 1].t;
+    return {
+      c,
+      tEnd,
+      samples,
+      evalAt(tq) {
+        if (tq <= 0) return { y: 0, v: 0, a: g, landed: false };
+        if (tq >= tEnd) {
+          const last = samples[samples.length - 1];
+          return { y: H, v: last.v, a: g - c * last.v * Math.abs(last.v), landed: true };
+        }
+        let lo = 0, hi = samples.length - 1;
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if (samples[mid].t <= tq) lo = mid; else hi = mid;
+        }
+        const s0 = samples[lo], s1 = samples[hi];
+        const f = (tq - s0.t) / Math.max(1e-12, s1.t - s0.t);
+        const yVal = s0.y + f * (s1.y - s0.y);
+        const vVal = s0.v + f * (s1.v - s0.v);
+        return { y: yVal, v: vVal, a: g - c * vVal * Math.abs(vVal), landed: false };
+      }
+    };
+  }
+
+  function buildStep1Sim(objType, airRatio) {
+    const coeffs = DRAG_C0[objType];
+    const objA = solveDragDrop(H1, G_STD, coeffs.a * airRatio);
+    const objB = solveDragDrop(H1, G_STD, coeffs.b * airRatio);
+    return {
+      objType,
+      airRatio,
+      objA,
+      objB,
+      tMax: Math.max(objA.tEnd, objB.tEnd),
+      dtLanding: Math.abs(objB.tEnd - objA.tEnd)
+    };
+  }
+
+  function buildStep2Sim(g, T) {
+    const tEnd = Math.sqrt((2 * H2) / g);
+    const strobes = [];
+    for (let k = 0; ; k++) {
+      const tk = +(k * T).toFixed(6);
+      if (tk >= tEnd - 1e-9) break;
+      strobes.push({ k, t: tk, x: 0.5 * g * tk * tk, v: g * tk });
+    }
+    const lastFull = strobes.length > 0 ? strobes[strobes.length - 1].t : 0;
+    const endsOnTick = Math.abs(tEnd - (lastFull + T)) < 1e-4;
+    if (endsOnTick) {
+      strobes.push({ k: strobes.length, t: tEnd, x: H2, v: g * tEnd, isFinal: true });
+    }
+    const intervals = [];
+    for (let i = 0; i < strobes.length - 1; i++) {
+      intervals.push({
+        i,
+        x0: strobes[i].x,
+        x1: strobes[i + 1].x,
+        dx: strobes[i + 1].x - strobes[i].x,
+        t0: strobes[i].t,
+        t1: strobes[i + 1].t
+      });
+    }
+    return { g, T, tEnd, vMax: g * tEnd, strobes, intervals, deltaX: g * T * T };
+  }
+
+  function buildStep3Sim(thetaDeg, releaseS) {
+    const rad = (thetaDeg * Math.PI) / 180;
+    const aInt = G_STD * Math.sin(rad); // internal ideal smooth point-mass acceleration
+    const s = Math.max(0.40, Math.min(L3, releaseS));
+    const tEnd = Math.sqrt((2 * s) / aInt);
+    const sOverT2 = s / (tEnd * tEnd); // equals 0.5 * aInt
+    const T = 0.2;
+    const strobes = [];
+    for (let k = 0; ; k++) {
+      const tk = +(k * T).toFixed(6);
+      if (tk >= tEnd - 1e-9) break;
+      strobes.push({ t: tk, x: 0.5 * aInt * tk * tk });
+    }
+    if (strobes.length === 0 || Math.abs(strobes[strobes.length - 1].t - tEnd) > 1e-4) {
+      strobes.push({ t: tEnd, x: s, isFinal: true });
+    }
+    return { thetaDeg, rad, releaseS: s, aInt, tEnd, t2End: tEnd * tEnd, sOverT2, strobes };
+  }
+
+  // =========================================================================
+  // 3. STATE MANAGEMENT
+  // =========================================================================
+  const state = {
+    step: 1,
+    t: 0,
+    playing: false,
+    speed: 1,
+    focus: false,
+    activePopover: null,
+    hintText: '',
+    hintTone: 'neutral',
+
+    s1: {
+      objType: 'iron_feather',
+      airRatio: 1.00,
+      keepGhost: true,
+      ghostSim: null,
+      sim: buildStep1Sim('iron_feather', 1.00),
+      gaugePos: 1.00,
+      gaugeVel: 0,
+      lastTopClearancePx: 0
+    },
+
+    s2: {
+      g: 10.0,
+      T: 0.2,
+      showVec: true,
+      keepGhost: true,
+      ghostSim: null,
+      sim: buildStep2Sim(10.0, 0.2),
+      lastArrowEndY: 0,
+      lastFloorY: 0,
+      lastVBadgeRect: null,
+      lastRulerRightX: 0
+    },
+
+    s3: {
+      thetaDeg: 15,
+      releaseS: 3.60,
+      rightView: 'st2', // 'st2' | 'st'
+      records: [],      // [{ thetaDeg, releaseS, tEnd, t2End, sOverT2, aInt }]
+      sim: buildStep3Sim(15, 3.60),
+      lastMetrics: null
+    }
+  };
+
+  const AIR_PARTICLES = Array.from({ length: 76 }, (_, i) => {
+    const h1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const h2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    const h3 = Math.sin(i * 419.2 + 71.9) * 43758.5453;
+    return {
+      u: h1 - Math.floor(h1),
+      v: h2 - Math.floor(h2),
+      ph: (h3 - Math.floor(h3)) * Math.PI * 2,
+      r: 1.6 + (i % 3) * 0.55
+    };
+  });
+
+  // Step 3 drag state (angle handle & release stopper block)
+  const dragState = {
+    mode: null, // null | 'angle' | 'release'
+    angleOffsetRad: 0,
+    sOffset: 0,
+    handleX: 0,
+    handleY: 0,
+    stopperX: 0,
+    stopperY: 0,
+    hingeX: 0,
+    hingeY: 0,
+    Lpx: 0,
+    hover: null
+  };
+
+  const stageHitboxes = {
+    s3TabST2: null,
+    s3TabST: null
+  };
+
+  // =========================================================================
+  // 4. DOM REFERENCES & AUTO-SCALING
+  // =========================================================================
+  const elRoot = document.getElementById('app-root');
+  const elStatus = document.getElementById('status-strip');
+  const elPanelControls = document.getElementById('panel-controls-area');
+  const elReadoutBar = document.getElementById('readout-bar');
+  const elHintBar = document.getElementById('hint-bar');
+  const elStage = document.getElementById('stage-card');
+  const canvas = document.getElementById('sim-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const elTimeSlider = document.getElementById('time-slider');
+  const elTimeReadout = document.getElementById('time-readout');
+  const elBtnPlay = document.getElementById('btn-play');
+  const elFabPlay = document.getElementById('fab-play');
+  const elBtnPopData = document.getElementById('btn-pop-data');
+  const elBtnPopModel = document.getElementById('btn-pop-model');
+  const elPopModel = document.getElementById('pop-model');
+  const elPopModelBody = document.getElementById('pop-model-body');
+  const elPopData = document.getElementById('pop-data');
+  const elPopDataBody = document.getElementById('pop-data-body');
+
+  let currentScale = 1;
+  let canvasCSSW = 1182;
+  let canvasCSSH = 676;
+
+  function updateLayoutScale() {
+    currentScale = Math.min(window.innerWidth / LOGICAL_W, window.innerHeight / LOGICAL_H);
+    elRoot.style.transform = `translate(-50%, -50%) scale(${currentScale.toFixed(5)})`;
+    resizeCanvasBackingStore();
+  }
+
+  function resizeCanvasBackingStore() {
+    const rect = elStage.getBoundingClientRect();
+    canvasCSSW = Math.round(rect.width / Math.max(0.01, currentScale)) || (state.focus ? LOGICAL_W : 1182);
+    canvasCSSH = Math.round(rect.height / Math.max(0.01, currentScale)) || (state.focus ? LOGICAL_H : 676);
+    const dpr = window.devicePixelRatio || 1;
+    const pixelRatio = Math.min(3.0, Math.max(1.0, dpr * Math.max(1, currentScale)));
+    const bw = Math.max(1, Math.round(canvasCSSW * pixelRatio));
+    const bh = Math.max(1, Math.round(canvasCSSH * pixelRatio));
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  }
+
+  window.addEventListener('resize', () => {
+    updateLayoutScale();
+    renderFrame();
+  });
+
+  // =========================================================================
+  // 5. GROUPING HELPERS FOR STEP 3
+  // =========================================================================
+  function groupStep3RecordsByAngle() {
+    const sorted = state.s3.records.slice().sort((a, b) => a.thetaDeg - b.thetaDeg);
+    const groups = [];
+    sorted.forEach(r => {
+      const g = groups.find(gr => Math.abs(gr.thetaDeg - r.thetaDeg) <= 1);
+      if (g) {
+        g.items.push(r);
+        g.thetaDeg = Math.round(g.items.reduce((s, it) => s + it.thetaDeg, 0) / g.items.length);
+      } else {
+        groups.push({
+          thetaDeg: r.thetaDeg,
+          color: S3_COLORS[groups.length % S3_COLORS.length],
+          items: [r]
+        });
+      }
+    });
+    return groups;
+  }
+
+  function distinctGroupCount() {
+    return groupStep3RecordsByAngle().length;
+  }
+
+  // =========================================================================
+  // 6. TIMELINE & UI HELPERS
+  // =========================================================================
+  function getTimelineMax() {
+    if (state.step === 1) {
+      const m = state.s1.sim.tMax;
+      return (state.s1.keepGhost && state.s1.ghostSim) ? Math.max(m, state.s1.ghostSim.tMax) : m;
+    }
+    if (state.step === 2) {
+      const m = state.s2.sim.tEnd;
+      return (state.s2.keepGhost && state.s2.ghostSim) ? Math.max(m, state.s2.ghostSim.tEnd) : m;
+    }
+    return state.s3.sim.tEnd;
+  }
+
+  function setHint(text, tone = 'neutral') {
+    state.hintText = text;
+    state.hintTone = tone;
+    elHintBar.textContent = text;
+    elHintBar.className = tone === 'warn' ? 'warn' : (tone === 'ok' ? 'ok' : '');
+  }
+
+  function defaultHintForStep() {
+    if (state.step === 1) {
+      return state.s1.airRatio > 0 ? '点击播放，对比空气阻力影响' : '真空状态：观察是否同步落地';
+    }
+    if (state.step === 2) return '点击播放，落底后自动标出规律';
+    return '拖动顶端改倾角，拖动滑块改位置';
+  }
+
+  function syncTimelineUI() {
+    const tMax = getTimelineMax();
+    elTimeSlider.max = tMax.toFixed(4);
+    elTimeSlider.value = Math.min(tMax, state.t).toFixed(4);
+    elTimeReadout.textContent = `${Math.min(tMax, state.t).toFixed(2)} / ${tMax.toFixed(2)} s`;
+    const playLabel = state.playing ? '暂停' : (state.t >= tMax - 1e-4 && tMax > 0 ? '重播' : '播放');
+    elBtnPlay.textContent = playLabel;
+    elFabPlay.textContent = playLabel;
+  }
+
+  function resetToStart() {
+    state.playing = false;
+    state.t = 0;
+    setHint(defaultHintForStep(), 'neutral');
+    syncTimelineUI();
+    updateReadouts();
+    renderFrame();
+  }
+
+  function togglePlay() {
+    const tMax = getTimelineMax();
+    if (state.playing) state.playing = false;
+    else {
+      if (state.t >= tMax - 1e-4) state.t = 0;
+      state.playing = true;
+    }
+    syncTimelineUI();
+  }
+
+  function stepFrame(dir) {
+    state.playing = false;
+    const tMax = getTimelineMax();
+    const dt = (1 / 60) * (state.speed < 1 ? state.speed * 2 : 1);
+    state.t = Math.max(0, Math.min(tMax, state.t + dir * dt));
+    checkPostLandingHints();
+    syncTimelineUI();
+    updateReadouts();
+    renderFrame();
+  }
+
+  function checkPostLandingHints() {
+    if (state.step === 1 && state.t >= state.s1.sim.tMax - 1e-4) {
+      if (state.s1.airRatio > 0) setHint('有空气时存在时差，请切换「真空 0%」', 'warn');
+      else setHint('真空中 Δt = 0.00 s，两物体同步落地', 'ok');
+    } else if (state.step === 2 && state.t >= state.s2.sim.tEnd - 1e-4) {
+      setHint('已落底：已揭示位移比与 v-t 斜率', 'ok');
+    } else if (state.step === 3 && state.t >= state.s3.sim.tEnd - 1e-4) {
+      autoSaveStep3Run();
+    }
+  }
+
+  function updateStatusStrip() {
+    if (state.step === 1) {
+      const air = AIR_OPTIONS.find(o => Math.abs(o.ratio - state.s1.airRatio) < 1e-3);
+      const objName = state.s1.objType === 'iron_feather' ? '铁片+羽毛' : '大小铁球';
+      elStatus.textContent = `H=1.80 m | ${objName} | ${air ? air.label : '常压'} | g=10.0 m/s²`;
+    } else if (state.step === 2) {
+      elStatus.textContent = `H=3.20 m | g=${state.s2.g.toFixed(1)} m/s² | 频闪 T=${state.s2.T.toFixed(1)} s`;
+    } else {
+      // Strictly NO a=g*sin(theta) or v in Step 3 status strip
+      elStatus.textContent = `L=3.60 m | θ=${state.s3.thetaDeg}° | s=${state.s3.releaseS.toFixed(2)} m | 已留 ${distinctGroupCount()} 倾角`;
+    }
+  }
+
+  function updateReadouts() {
+    if (state.step === 1) {
+      const s = state.s1.sim;
+      const a = s.objA.evalAt(state.t);
+      const b = s.objB.evalAt(state.t);
+      const nameA = s.objType === 'iron_feather' ? '铁片 v' : '大球 v';
+      const nameB = s.objType === 'iron_feather' ? '羽毛 v' : '小球 v';
+      elReadoutBar.className = 'readout-bar';
+      elReadoutBar.innerHTML = `
+        <div class="ro-item"><span class="ro-lbl">${nameA}</span><span class="ro-val blue">${a.v.toFixed(2)} m/s</span></div>
+        <div class="ro-item"><span class="ro-lbl">${nameB}</span><span class="ro-val orange">${b.v.toFixed(2)} m/s</span></div>
+      `;
+    } else if (state.step === 2) {
+      const s = state.s2.sim;
+      const tc = Math.min(state.t, s.tEnd);
+      const x = 0.5 * s.g * tc * tc;
+      const v = s.g * tc;
+      elReadoutBar.className = 'readout-bar cols-3';
+      elReadoutBar.innerHTML = `
+        <div class="ro-item"><span class="ro-lbl">x (m)</span><span class="ro-val blue">${x.toFixed(2)}</span></div>
+        <div class="ro-item"><span class="ro-lbl">v (m/s)</span><span class="ro-val orange">${v.toFixed(2)}</span></div>
+        <div class="ro-item"><span class="ro-lbl">t (s)</span><span class="ro-val">${tc.toFixed(2)}</span></div>
+      `;
+    } else {
+      // Strictly s (m), t (s), s/t² (anti-spoiler '--' until ball reaches bottom)
+      const s = state.s3.sim;
+      const tc = Math.min(state.t, s.tEnd);
+      const landed = state.t >= s.tEnd - 1e-4;
+      const ratioStr = landed ? s.sOverT2.toFixed(2) : '--';
+      elReadoutBar.className = 'readout-bar cols-3';
+      elReadoutBar.innerHTML = `
+        <div class="ro-item"><span class="ro-lbl">s (m)</span><span class="ro-val">${s.releaseS.toFixed(2)}</span></div>
+        <div class="ro-item"><span class="ro-lbl">t (s)</span><span class="ro-val orange">${tc.toFixed(2)}</span></div>
+        <div class="ro-item"><span class="ro-lbl">s/t²</span><span class="ro-val blue">${ratioStr}</span></div>
+      `;
+    }
+  }
+
+  function updateStep3PartialDOM() {
+    // Lightweight partial DOM updates during drag (NEVER rebuilds left-panel innerHTML)
+    const slider = document.getElementById('s3-angle-slider');
+    if (slider) slider.value = String(state.s3.thetaDeg);
+    const angVal = document.getElementById('s3-angle-val');
+    if (angVal) angVal.textContent = `${state.s3.thetaDeg}°`;
+    const relVal = document.getElementById('s3-release-val');
+    if (relVal) relVal.textContent = `${state.s3.releaseS.toFixed(2)} m`;
+    elPanelControls.querySelectorAll('[data-s3-ang]').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.s3Ang, 10) === state.s3.thetaDeg);
+    });
+    elPanelControls.querySelectorAll('[data-s3-rel]').forEach(b => {
+      b.classList.toggle('active', Math.abs(parseFloat(b.dataset.s3Rel) - state.s3.releaseS) <= 0.05);
+    });
+    const cnt = document.getElementById('s3-angle-count');
+    if (cnt) cnt.textContent = `已留 ${distinctGroupCount()} 个倾角`;
+    updateStatusStrip();
+    updateReadouts();
+  }
+
+  function updatePopoverContent() {
+    if (state.step === 1) {
+      elPopModelBody.innerHTML = `
+        <p><strong>二次空气阻力模型（亚步长 RK4 积分）</strong></p>
+        <p class="mono" style="margin:4px 0;color:#1d4ed8;">a = g - (ρ/ρ₀)·(k/m)·v²</p>
+        <p>管高 <span class="mono">H = 1.80 m</span>，<span class="mono">g = 10.0 m/s²</span>。真空时 <span class="mono">ρ = 0</span>，两物体同步于 <span class="mono">0.60 s</span> 落地。</p>
+        <p style="margin-top:4px;">常压下羽毛终端速度 <span class="mono">vT = 1.2 m/s</span>（约 <span class="mono">1.58 s</span> 落地）；15% 稀薄空气下约 <span class="mono">0.79 s</span> 落地。</p>
+      `;
+    } else if (state.step === 2) {
+      elPopModelBody.innerHTML = `
+        <p><strong>匀加速直线运动（忽略空气阻力）</strong></p>
+        <p class="mono" style="margin:4px 0;color:#1d4ed8;">x = ½gt² , &nbsp; v = gt , &nbsp; Δx = gT²</p>
+        <p>下落高度固定 <span class="mono">H = 3.20 m</span>。在理想重力 <span class="mono">10.0 m/s²</span>、<span class="mono">T = 0.2 s</span> 下，连续相等时间位移为 <span class="mono">0.2, 0.6, 1.0, 1.4 m</span>（<span class="mono">1:3:5:7</span>）。</p>
+        <p style="margin-top:4px;">月球环境 <span class="mono">g = 1.6 m/s²</span> 落地时间恰好为 <span class="mono">2.00 s</span>。</p>
+      `;
+    } else {
+      // Teacher-only collapsed model note
+      elPopModelBody.innerHTML = `
+        <p><strong>教师参考 · 底层理想模型说明</strong></p>
+        <p>本环节前台仅展示伽利略“位置 s 与时间 t”的运动学探究；底层仿真采用理想光滑质点模型 <span class="mono">a = g·sinθ</span>（<span class="mono">g = 10.0 m/s²</span>，斜面总长 <span class="mono">L = 3.60 m</span>），不含实心球 5/7 转动惯量因子。</p>
+        <p style="margin-top:4px;">因此外推至 <span class="mono">90°</span> 时，比值 <span class="mono">s/t²</span> 严格收敛至 <span class="mono">5.00 m/s² = g/2</span>。</p>
+      `;
+    }
+
+    if (state.s3.records.length === 0) {
+      elPopDataBody.innerHTML = `<p style="color:#64748b;">暂无记录。播放小球抵达底端后会自动留痕记录。</p>`;
+    } else {
+      const sorted = state.s3.records.slice().sort((a, b) => a.thetaDeg - b.thetaDeg || a.releaseS - b.releaseS);
+      const rows = sorted.map(r => `
+        <tr>
+          <td>${r.thetaDeg}°</td>
+          <td>${r.releaseS.toFixed(2)}</td>
+          <td>${r.tEnd.toFixed(2)}</td>
+          <td>${r.t2End.toFixed(2)}</td>
+          <td>${r.sOverT2.toFixed(2)}</td>
+        </tr>
+      `).join('');
+      elPopDataBody.innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>θ</th><th>s (m)</th><th>t (s)</th><th>t² (s²)</th><th>s/t²</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+  }
+
+  function togglePopover(id) {
+    state.activePopover = (state.activePopover === id) ? null : id;
+    if (state.activePopover) updatePopoverContent();
+    elPopModel.classList.toggle('open', state.activePopover === 'pop-model');
+    elPopData.classList.toggle('open', state.activePopover === 'pop-data');
+    elBtnPopModel.classList.toggle('active', state.activePopover === 'pop-model');
+    elBtnPopData.classList.toggle('active', state.activePopover === 'pop-data');
+  }
+
+  // =========================================================================
+  // 7. LEFT PARAM PANEL RENDERING
+  // =========================================================================
+  function renderParamPanel() {
+    elBtnPopData.classList.toggle('hidden', state.step !== 3);
+    if (state.step !== 3 && state.activePopover === 'pop-data') togglePopover(null);
+
+    if (state.step === 1) {
+      elPanelControls.innerHTML = `
+        <div class="panel-prompt">切换空气状态对比落地</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>实验对象</span></div>
+          <div class="seg-grid-2">
+            <button class="seg-btn ${state.s1.objType === 'iron_feather' ? 'active' : ''}" data-s1-obj="iron_feather">铁片 + 羽毛</button>
+            <button class="seg-btn ${state.s1.objType === 'iron_balls' ? 'active' : ''}" data-s1-obj="iron_balls">大小铁球</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>管内空气状态</span><span class="mono-val">${Math.round(state.s1.airRatio * 100)}%</span></div>
+          <div class="seg-grid-3">
+            ${AIR_OPTIONS.map(o => `
+              <button class="seg-btn ${Math.abs(state.s1.airRatio - o.ratio) < 1e-3 ? 'active' : ''}" data-s1-air="${o.ratio}">${o.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <button class="toggle-row ${state.s1.keepGhost ? 'active' : ''}" id="btn-s1-ghost">
+            <span>保留上次对照残影</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
+      `;
+      elPanelControls.querySelectorAll('[data-s1-obj]').forEach(btn =>
+        btn.addEventListener('click', () => setStep1Params({ objType: btn.dataset.s1Obj })));
+      elPanelControls.querySelectorAll('[data-s1-air]').forEach(btn =>
+        btn.addEventListener('click', () => setStep1Params({ airRatio: parseFloat(btn.dataset.s1Air) })));
+      document.getElementById('btn-s1-ghost').addEventListener('click', () =>
+        setStep1Params({ keepGhost: !state.s1.keepGhost }));
+    } else if (state.step === 2) {
+      elPanelControls.innerHTML = `
+        <div class="panel-prompt">观察等时间间隔位移规律</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>重力环境 g</span><span class="mono-val">${state.s2.g.toFixed(1)} m/s²</span></div>
+          <div class="seg-grid-2">
+            ${GRAVITY_OPTIONS.map(o => `
+              <button class="seg-btn ${Math.abs(state.s2.g - o.g) < 1e-3 ? 'active' : ''}" data-s2-g="${o.g}">${o.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>频闪间隔 T</span><span class="mono-val">${state.s2.T.toFixed(1)} s</span></div>
+          <div class="seg-grid-2">
+            <button class="seg-btn ${Math.abs(state.s2.T - 0.2) < 1e-3 ? 'active' : ''}" data-s2-t="0.2">T = 0.2 s</button>
+            <button class="seg-btn ${Math.abs(state.s2.T - 0.1) < 1e-3 ? 'active' : ''}" data-s2-t="0.1">T = 0.1 s</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <button class="toggle-row ${state.s2.showVec ? 'active' : ''}" id="btn-s2-vec">
+            <span>显示瞬时速度矢量 v</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </button>
+          <button class="toggle-row ${state.s2.keepGhost ? 'active' : ''}" id="btn-s2-ghost">
+            <span>保留上次对照残影</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
+      `;
+      elPanelControls.querySelectorAll('[data-s2-g]').forEach(btn =>
+        btn.addEventListener('click', () => setStep2Params({ g: parseFloat(btn.dataset.s2G) })));
+      elPanelControls.querySelectorAll('[data-s2-t]').forEach(btn =>
+        btn.addEventListener('click', () => setStep2Params({ T: parseFloat(btn.dataset.s2T) })));
+      document.getElementById('btn-s2-vec').addEventListener('click', () => {
+        state.s2.showVec = !state.s2.showVec;
+        renderParamPanel();
+        renderFrame();
+      });
+      document.getElementById('btn-s2-ghost').addEventListener('click', () =>
+        setStep2Params({ keepGhost: !state.s2.keepGhost }));
+    } else {
+      elPanelControls.innerHTML = `
+        <div class="panel-prompt">同倾角验 s/t²，换倾角自动外推</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>斜面倾角 θ</span><span class="mono-val" id="s3-angle-val">${state.s3.thetaDeg}°</span></div>
+          <input id="s3-angle-slider" class="styled-range" type="range" min="10" max="90" step="1" value="${state.s3.thetaDeg}">
+          <div class="seg-grid-4">
+            ${QUICK_ANGLES_S3.map(ang => `
+              <button class="seg-btn compact ${state.s3.thetaDeg === ang ? 'active' : ''}" data-s3-ang="${ang}">${ang}°</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>释放位置 s</span><span class="mono-val" id="s3-release-val">${state.s3.releaseS.toFixed(2)} m</span></div>
+          <div class="seg-grid-3">
+            ${QUICK_RELEASES_S3.map(r => `
+              <button class="seg-btn compact ${Math.abs(state.s3.releaseS - r.s) <= 0.05 ? 'active' : ''}" data-s3-rel="${r.s}">${r.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="ctrl-group" style="gap:6px;">
+          <button class="action-btn ghost" id="btn-s3-clear">清空对比轨迹</button>
+          <div class="mono" id="s3-angle-count" style="font-size:14px;font-weight:700;color:#475569;text-align:center;">已留 ${distinctGroupCount()} 个倾角</div>
+        </div>
+      `;
+      const slider = document.getElementById('s3-angle-slider');
+      slider.addEventListener('input', () => setStep3Angle(parseInt(slider.value, 10), false));
+      elPanelControls.querySelectorAll('[data-s3-ang]').forEach(btn =>
+        btn.addEventListener('click', () => setStep3Angle(parseInt(btn.dataset.s3Ang, 10), false)));
+      elPanelControls.querySelectorAll('[data-s3-rel]').forEach(btn =>
+        btn.addEventListener('click', () => setStep3Release(parseFloat(btn.dataset.s3Rel), false)));
+      document.getElementById('btn-s3-clear').addEventListener('click', () => clearStep3Tracks());
+    }
+
+    updateStatusStrip();
+    updateReadouts();
+    updatePopoverContent();
+    setHint(state.hintText || defaultHintForStep(), state.hintTone);
+  }
+
+  // =========================================================================
+  // 8. STATE MUTATORS
+  // =========================================================================
+  function setStep(n) {
+    if (n !== 1 && n !== 2 && n !== 3) return;
+    state.step = n;
+    state.playing = false;
+    state.t = 0;
+    // Strict tab-switch cleanup: clear stale ghosts while keeping Step 3 records
+    state.s1.ghostSim = null;
+    state.s2.ghostSim = null;
+    state.hintText = '';
+    state.hintTone = 'neutral';
+    document.querySelectorAll('.step-tab').forEach(tab => {
+      tab.classList.toggle('active', parseInt(tab.dataset.step, 10) === n);
+    });
+    renderParamPanel();
+    syncTimelineUI();
+    renderFrame();
+  }
+
+  function setStep1Params(patch) {
+    const prevSim = state.s1.sim;
+    let objChanged = false;
+    let airChanged = false;
+    if (patch.objType !== undefined && patch.objType !== state.s1.objType) {
+      state.s1.objType = patch.objType;
+      objChanged = true;
+    }
+    if (patch.airRatio !== undefined && Math.abs(patch.airRatio - state.s1.airRatio) > 1e-4) {
+      state.s1.airRatio = patch.airRatio;
+      airChanged = true;
+    }
+    if (patch.keepGhost !== undefined) {
+      state.s1.keepGhost = Boolean(patch.keepGhost);
+      if (!state.s1.keepGhost) state.s1.ghostSim = null;
+    }
+    if (objChanged) {
+      // Clear stale ghost when switching object type
+      state.s1.ghostSim = null;
+    } else if (airChanged && state.s1.keepGhost) {
+      state.s1.ghostSim = prevSim;
+    }
+    if (objChanged || airChanged) {
+      state.s1.sim = buildStep1Sim(state.s1.objType, state.s1.airRatio);
+      state.playing = false;
+      state.t = 0;
+      state.hintText = defaultHintForStep();
+      state.hintTone = 'neutral';
+    }
+    renderParamPanel();
+    syncTimelineUI();
+    renderFrame();
+  }
+
+  function setStep2Params(patch) {
+    const prevSim = state.s2.sim;
+    let changed = false;
+    if (patch.g !== undefined && Math.abs(patch.g - state.s2.g) > 1e-4) {
+      state.s2.g = patch.g;
+      changed = true;
+    }
+    if (patch.T !== undefined && Math.abs(patch.T - state.s2.T) > 1e-4) {
+      state.s2.T = patch.T;
+      changed = true;
+    }
+    if (patch.showVec !== undefined) state.s2.showVec = Boolean(patch.showVec);
+    if (patch.keepGhost !== undefined) {
+      state.s2.keepGhost = Boolean(patch.keepGhost);
+      if (!state.s2.keepGhost) state.s2.ghostSim = null;
+    }
+    if (changed) {
+      if (state.s2.keepGhost) state.s2.ghostSim = prevSim;
+      state.s2.sim = buildStep2Sim(state.s2.g, state.s2.T);
+      state.playing = false;
+      state.t = 0;
+      state.hintText = defaultHintForStep();
+      state.hintTone = 'neutral';
+    }
+    renderParamPanel();
+    syncTimelineUI();
+    renderFrame();
+  }
+
+  function setStep3Angle(deg, rerender = false) {
+    const clamped = Math.max(10, Math.min(90, Math.round(deg)));
+    state.s3.thetaDeg = clamped;
+    state.s3.sim = buildStep3Sim(clamped, state.s3.releaseS);
+    state.playing = false;
+    state.t = 0;
+    if (rerender) renderParamPanel();
+    else updateStep3PartialDOM();
+    syncTimelineUI();
+    renderFrame();
+  }
+
+  function setStep3Release(sVal, rerender = false) {
+    const clamped = Math.max(0.40, Math.min(L3, +sVal.toFixed(2)));
+    state.s3.releaseS = clamped;
+    state.s3.sim = buildStep3Sim(state.s3.thetaDeg, clamped);
+    state.playing = false;
+    state.t = 0;
+    if (rerender) renderParamPanel();
+    else updateStep3PartialDOM();
+    syncTimelineUI();
+    renderFrame();
+  }
+
+  function autoSaveStep3Run() {
+    const s = state.s3.sim;
+    if (state.t < s.tEnd - 1e-4) return { ok: false, reason: 'not_finished' };
+    const idx = state.s3.records.findIndex(r =>
+      Math.abs(r.thetaDeg - s.thetaDeg) <= 1 && Math.abs(r.releaseS - s.releaseS) <= 0.05
+    );
+    const entry = {
+      thetaDeg: s.thetaDeg,
+      releaseS: s.releaseS,
+      tEnd: s.tEnd,
+      t2End: s.t2End,
+      sOverT2: s.sOverT2,
+      aInt: s.aInt
+    };
+    if (idx >= 0) state.s3.records[idx] = entry;
+    else state.s3.records.push(entry);
+    const cnt = document.getElementById('s3-angle-count');
+    if (cnt) cnt.textContent = `已留 ${distinctGroupCount()} 个倾角`;
+    updateStatusStrip();
+    updatePopoverContent();
+    setHint(`已自动留痕 θ=${s.thetaDeg}° (s/t²=${s.sOverT2.toFixed(2)})`, 'ok');
+    return { ok: true, count: distinctGroupCount(), records: state.s3.records.length };
+  }
+
+  function recordCurrentAngle() {
+    return autoSaveStep3Run();
+  }
+
+  function clearStep3Tracks() {
+    state.s3.records = [];
+    setHint('已清空对比轨迹与数据记录', 'neutral');
+    renderParamPanel();
+    renderFrame();
+  }
+
+  function resetAll() {
+    state.playing = false;
+    state.t = 0;
+    state.speed = 1;
+    document.querySelectorAll('.spd-btn').forEach(b => b.classList.toggle('active', b.dataset.speed === '1'));
+    state.s1 = {
+      objType: 'iron_feather', airRatio: 1.00, keepGhost: true, ghostSim: null,
+      sim: buildStep1Sim('iron_feather', 1.00), gaugePos: 1.00, gaugeVel: 0, lastTopClearancePx: 0
+    };
+    state.s2 = {
+      g: 10.0, T: 0.2, showVec: true, keepGhost: true, ghostSim: null,
+      sim: buildStep2Sim(10.0, 0.2), lastArrowEndY: 0, lastFloorY: 0, lastVBadgeRect: null, lastRulerRightX: 0
+    };
+    state.s3 = {
+      thetaDeg: 15, releaseS: 3.60, rightView: 'st2',
+      records: [], sim: buildStep3Sim(15, 3.60), lastMetrics: null
+    };
+    if (state.activePopover) togglePopover(null);
+    state.hintText = '';
+    state.hintTone = 'neutral';
+    renderParamPanel();
+    syncTimelineUI();
+    renderFrame();
+  }
+
+  function setFocusMode(flag) {
+    state.focus = Boolean(flag);
+    elRoot.classList.toggle('focus-mode', state.focus);
+    if (state.focus && state.activePopover) togglePopover(null);
+    requestAnimationFrame(() => {
+      resizeCanvasBackingStore();
+      renderFrame();
+    });
+  }
+
+  // =========================================================================
+  // 9. CANVAS DRAWING PRIMITIVES
+  // =========================================================================
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, lw = 2.6, head = 9) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ux = dx / len, uy = dy / len;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - ux * (head * 0.6), y2 - uy * (head * 0.6));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - ux * head - uy * (head * 0.52), y2 - uy * head + ux * (head * 0.52));
+    ctx.lineTo(x2 - ux * head + uy * (head * 0.52), y2 - uy * head - ux * (head * 0.52));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawIronPlate(cx, cy, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const w = 34, h = 11;
+    const g = ctx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+    g.addColorStop(0, '#475569');
+    g.addColorStop(0.5, '#94a3b8');
+    g.addColorStop(1, '#334155');
+    roundRect(cx - w / 2, cy - h / 2, w, h, 3);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(cx - w / 2 + 4, cy - h / 2 + 2, w - 12, 2.2);
+    ctx.restore();
+  }
+
+  function drawFeather(cx, cy, tiltRad = 0, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(tiltRad);
+    ctx.beginPath();
+    ctx.moveTo(-20, 4);
+    ctx.bezierCurveTo(-14, -12, 10, -14, 21, -2);
+    ctx.bezierCurveTo(11, 7, -8, 10, -20, 4);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-20, -10, 20, 10);
+    g.addColorStop(0, '#fff7ed');
+    g.addColorStop(0.5, '#fdba74');
+    g.addColorStop(1, '#ea580c');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#c2410c';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-22, 5);
+    ctx.quadraticCurveTo(0, 0, 22, -2.5);
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(194,65,12,0.45)';
+    ctx.lineWidth = 1;
+    for (let x = -11; x <= 12; x += 6) {
+      ctx.beginPath();
+      ctx.moveTo(x, 1.5 - x * 0.08);
+      ctx.lineTo(x + 4, -5 - x * 0.05);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSphere(cx, cy, r, fillTop, fillBot, strokeCol, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const g = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.12, cx, cy, r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.28, fillTop);
+    g.addColorStop(1, fillBot);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 10. STEP 1 RENDERER — NEWTON TUBE
+  // =========================================================================
+  function renderStep1(W, H) {
+    const sim = state.s1.sim;
+    const ghost = (state.s1.keepGhost && state.s1.ghostSim) ? state.s1.ghostSim : null;
+
+    const padTop = 74;
+    const padBot = 92;
+    const tubeH = H - padTop - padBot;
+    const tubeW = 368;
+    const tubeX = W * 0.43 - tubeW / 2;
+    const tubeY = padTop;
+
+    // Exact cap & pad boundaries
+    const capBottom = tubeY + 10;              // bottom edge of top metal cap
+    const cushionTop = tubeY + tubeH - 22;         // top surface of bottom cushion pad
+    const largeR = 20;
+    const smallR = 9.3;
+    const plateH = 11;
+    const topClearance = 14;                   // >= 10px guaranteed gap below top cap
+
+    // Align bottom edge of all objects at yStartBottom at t=0, landing flush on cushionTop at t=tEnd
+    const yStartBottom = capBottom + topClearance + largeR * 2;
+    const scaleY = (cushionTop - yStartBottom) / H1;
+    state.s1.lastTopClearancePx = (yStartBottom - largeR * 2) - capBottom; // exact gap in px
+
+    // Title
+    ctx.save();
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('牛顿管自由落体对比装置', 32, 36);
+    ctx.restore();
+
+    // Vertical ruler
+    const rx = tubeX - 24;
+    ctx.save();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(rx, yStartBottom);
+    ctx.lineTo(rx, cushionTop);
+    ctx.stroke();
+
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let m = 0; m <= 18; m++) {
+      const val = m * 0.1;
+      const py = yStartBottom + val * scaleY;
+      const isMajor = m % 3 === 0;
+      ctx.beginPath();
+      ctx.moveTo(rx - (isMajor ? 10 : 5), py);
+      ctx.lineTo(rx, py);
+      ctx.stroke();
+      if (isMajor) ctx.fillText(`${val.toFixed(1)}`, rx - 14, py);
+    }
+    ctx.font = `700 21px ${FONT_SANS}`;
+    ctx.fillStyle = '#334155';
+    ctx.fillText('h / m', rx - 10, yStartBottom - 26);
+    ctx.restore();
+
+    // Glass tube body
+    ctx.save();
+    const airTint = 0.04 + 0.09 * state.s1.airRatio;
+    const bgGrad = ctx.createLinearGradient(tubeX, tubeY, tubeX + tubeW, tubeY);
+    bgGrad.addColorStop(0, `rgba(203, 213, 225, ${airTint + 0.12})`);
+    bgGrad.addColorStop(0.18, `rgba(241, 245, 249, ${airTint})`);
+    bgGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.97)');
+    bgGrad.addColorStop(0.84, `rgba(226, 232, 240, ${airTint})`);
+    bgGrad.addColorStop(1, `rgba(148, 163, 184, ${airTint + 0.16})`);
+    roundRect(tubeX, tubeY, tubeW, tubeH, 20);
+    ctx.fillStyle = bgGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.save();
+    roundRect(tubeX + 4, tubeY + 4, tubeW - 8, tubeH - 8, 16);
+    ctx.clip();
+
+    // Synced air particles
+    const particleCount = Math.round(AIR_PARTICLES.length * state.s1.airRatio);
+    if (particleCount > 0) {
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
+      for (let i = 0; i < particleCount; i++) {
+        const p = AIR_PARTICLES[i];
+        const px = tubeX + 18 + p.u * (tubeW - 36) + Math.sin(state.t * 2.2 + p.ph) * 6;
+        const py = capBottom + 10 + p.v * (cushionTop - capBottom - 20) + Math.cos(state.t * 1.9 + p.ph) * 5;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Center divider
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(tubeX + tubeW / 2, capBottom + 4);
+    ctx.lineTo(tubeX + tubeW / 2, cushionTop);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Bottom cushion pad
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(tubeX, cushionTop, tubeW, tubeY + tubeH - cushionTop);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tubeX, cushionTop);
+    ctx.lineTo(tubeX + tubeW, cushionTop);
+    ctx.stroke();
+
+    const laneA = tubeX + tubeW * 0.28;
+    const laneB = tubeX + tubeW * 0.72;
+    const maxSway = (tubeX + tubeW - 32) - laneB;
+
+    const drawPair = (s, isGhost) => {
+      const aState = s.objA.evalAt(state.t);
+      const bState = s.objB.evalAt(state.t);
+      const alpha = isGhost ? 0.28 : 1.0;
+
+      const pyBottomA = yStartBottom + aState.y * scaleY;
+      const pyBottomB = yStartBottom + bState.y * scaleY;
+
+      // Smooth sway attenuation envelope (zero snap/jitter on landing)
+      let sway = 0, tilt = 0;
+      if (s.objType === 'iron_feather' && s.airRatio > 0 && state.t > 0) {
+        const remFrac = Math.max(0, Math.min(1, (H1 - bState.y) / H1));
+        const remTime = Math.max(0, s.objB.tEnd - state.t);
+        const atten = Math.min(1, remFrac / 0.16) * Math.min(1, remTime / 0.18);
+        const smooth = atten * atten * (3 - 2 * atten);
+        const rawSway = Math.sin(state.t * 6.4) * 18 * s.airRatio * smooth;
+        sway = Math.max(-maxSway, Math.min(maxSway, rawSway));
+        tilt = Math.cos(state.t * 6.4) * 0.19 * s.airRatio * smooth;
+      }
+
+      if (s.objType === 'iron_feather') {
+        drawIronPlate(laneA, pyBottomA - plateH / 2, alpha);
+        drawFeather(laneB + sway, pyBottomB - 7, tilt, alpha);
+      } else {
+        drawSphere(laneA, pyBottomA - largeR, largeR, '#93c5fd', '#1d4ed8', '#1e3a8a', alpha);
+        drawSphere(laneB, pyBottomB - smallR, smallR, '#fdba74', '#ea580c', '#9a3412', alpha);
+      }
+
+      if (!isGhost && state.t > 0.01) {
+        const vScale = 7.2;
+        if (aState.v > 0.25 && !aState.landed) {
+          const endY = Math.min(cushionTop - 2, pyBottomA - 12 + aState.v * vScale);
+          drawArrow(laneA - 36, pyBottomA - 12, laneA - 36, endY, '#1d4ed8', 2.4, 8);
+        }
+        if (bState.v > 0.25 && !bState.landed) {
+          const endY = Math.min(cushionTop - 2, pyBottomB - 10 + bState.v * vScale);
+          drawArrow(laneB + sway + 36, pyBottomB - 10, laneB + sway + 36, endY, '#ea580c', 2.4, 8);
+        }
+      }
+    };
+
+    if (ghost) drawPair(ghost, true);
+    drawPair(sim, false);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.fillRect(tubeX + 18, tubeY + 12, 10, tubeH - 24);
+    ctx.restore();
+
+    // Metallic caps
+    const capGrad = ctx.createLinearGradient(tubeX, 0, tubeX + tubeW, 0);
+    capGrad.addColorStop(0, '#475569');
+    capGrad.addColorStop(0.45, '#94a3b8');
+    capGrad.addColorStop(1, '#334155');
+    roundRect(tubeX - 6, tubeY - 12, tubeW + 12, 22, 7);
+    ctx.fillStyle = capGrad;
+    ctx.fill();
+    roundRect(tubeX - 8, tubeY + tubeH - 8, tubeW + 16, 22, 7);
+    ctx.fillStyle = capGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // High-contrast top lane labels cleanly above metallic cap
+    ctx.save();
+    ctx.font = `700 21px ${FONT_SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillText(sim.objType === 'iron_feather' ? '铁片' : '大铁球 (10m)', laneA, tubeY - 18);
+    ctx.fillStyle = '#9a3412';
+    ctx.fillText(sim.objType === 'iron_feather' ? '羽毛' : '小铁球 (1m)', laneB, tubeY - 18);
+    ctx.restore();
+
+    // Anti-spoiler landing difference banner
+    if (state.t >= sim.tMax - 1e-4) {
+      const isVacuum = sim.airRatio < 1e-3;
+      ctx.save();
+      ctx.font = `700 20px ${FONT_MONO}`;
+      const txt = isVacuum
+        ? `Δt = 0.00 s 同步落地（${sim.objA.tEnd.toFixed(2)} s）`
+        : `Δt = ${sim.dtLanding.toFixed(2)} s（${sim.objA.tEnd.toFixed(2)} s vs ${sim.objB.tEnd.toFixed(2)} s）`;
+      const badgeW = Math.max(380, ctx.measureText(txt).width + 36);
+      const badgeH = 46;
+      const bx = tubeX + (tubeW - badgeW) / 2;
+      const by = tubeY + tubeH + 24;
+      roundRect(bx, by, badgeW, badgeH, 12);
+      ctx.fillStyle = isVacuum ? '#ecfdf5' : '#fff7ed';
+      ctx.fill();
+      ctx.strokeStyle = isVacuum ? '#059669' : '#ea580c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = isVacuum ? '#047857' : '#c2410c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, bx + badgeW / 2, by + badgeH / 2);
+      ctx.restore();
+    }
+
+    // Side pressure gauge
+    const gaugeCX = tubeX + tubeW + 178;
+    const gaugeCY = tubeY + 188;
+    drawPressureGauge(gaugeCX, gaugeCY, 98, state.s1.gaugePos);
+
+    // Compact environment card
+    const envTxt = state.s1.airRatio === 0 ? '无空气阻力（真空）' : (state.s1.airRatio < 0.5 ? '低密度稀薄空气' : '标准大气压阻力');
+    ctx.save();
+    ctx.font = `600 19px ${FONT_SANS}`;
+    const cardW = Math.max(256, ctx.measureText(envTxt).width + 36);
+    const infoX = gaugeCX - cardW / 2;
+    const infoY = gaugeCY + 132;
+    roundRect(infoX, infoY, cardW, ghost ? 148 : 112, 14);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.font = `700 20px ${FONT_SANS}`;
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('管内环境', infoX + 16, infoY + 30);
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillText(`ρ/ρ₀ = ${state.s1.airRatio.toFixed(2)}`, infoX + 16, infoY + 62);
+    ctx.font = `600 19px ${FONT_SANS}`;
+    ctx.fillStyle = state.s1.airRatio === 0 ? '#059669' : '#475569';
+    ctx.fillText(envTxt, infoX + 16, infoY + 94);
+    if (ghost) {
+      ctx.font = `600 19px ${FONT_SANS}`;
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(`残影: ${Math.round(ghost.airRatio * 100)}% 对照`, infoX + 16, infoY + 128);
+    }
+    ctx.restore();
+  }
+
+  function drawPressureGauge(cx, cy, r, ratio) {
+    ctx.save();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx - r - 88, cy);
+    ctx.lineTo(cx - r + 4, cy);
+    ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - r - 88, cy);
+    ctx.lineTo(cx - r + 4, cy);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#334155';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    const aStart = Math.PI * 0.75;
+    const span = Math.PI * 1.5;
+    const drawArc = (f0, f1, color) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 14, aStart + span * f0, aStart + span * f1);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 10;
+      ctx.stroke();
+    };
+    drawArc(0, 0.25, '#10b981');
+    drawArc(0.25, 0.65, '#3b82f6');
+    drawArc(0.65, 1.0, '#f97316');
+
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 10; i++) {
+      const ang = aStart + span * (i / 10);
+      const inner = r - (i % 5 === 0 ? 26 : 20);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = i % 5 === 0 ? 2.4 : 1.3;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+      ctx.lineTo(cx + Math.cos(ang) * (r - 9), cy + Math.sin(ang) * (r - 9));
+      ctx.stroke();
+      if (i === 0 || i === 5 || i === 10) {
+        ctx.fillText(String(i * 10), cx + Math.cos(ang) * (r - 39), cy + Math.sin(ang) * (r - 39));
+      }
+    }
+
+    ctx.font = `700 19px ${FONT_SANS}`;
+    ctx.fillStyle = '#475569';
+    ctx.fillText('气压%', cx, cy + 64);
+
+    const nAng = aStart + span * Math.max(-0.04, Math.min(1.06, ratio));
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(nAng);
+    ctx.beginPath();
+    ctx.moveTo(-14, -4);
+    ctx.lineTo(r - 18, 0);
+    ctx.lineTo(-14, 4);
+    ctx.closePath();
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 11. STEP 2 RENDERER — STROBE PHOTOGRAPHY & v-t GRAPH
+  // =========================================================================
+  function renderStep2(W, H) {
+    const sim = state.s2.sim;
+    const ghost = (state.s2.keepGhost && state.s2.ghostSim) ? state.s2.ghostSim : null;
+    const finished = state.t >= sim.tEnd - 1e-4;
+    const splitX = Math.round(W * 0.45);
+
+    ctx.save();
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText(`频闪照相（H = 3.20 m, T = ${sim.T.toFixed(1)} s）`, 26, 34);
+    ctx.restore();
+
+    const yTop = 118;
+    const yBot = H - 70;
+    const trackH = yBot - yTop;
+    const scaleY = trackH / H2;
+    const rulerX = 112;
+    const ballX = 212;
+    state.s2.lastFloorY = yBot;
+    state.s2.lastArrowEndY = 0;
+    state.s2.lastVBadgeRect = null;
+    state.s2.lastRulerRightX = rulerX + 18;
+
+    // Ruler spine
+    ctx.save();
+    ctx.fillStyle = '#f1f5f9';
+    roundRect(rulerX - 18, yTop - 6, 36, trackH + 12, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 32; i++) {
+      const m = i * 0.1;
+      const py = yTop + m * scaleY;
+      const major = i % 4 === 0;
+      const mid = i % 2 === 0;
+      ctx.strokeStyle = major ? '#334155' : '#94a3b8';
+      ctx.lineWidth = major ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(rulerX + 18 - (major ? 16 : (mid ? 10 : 6)), py);
+      ctx.lineTo(rulerX + 18, py);
+      ctx.stroke();
+      if (major) ctx.fillText(`${m.toFixed(1)}`, rulerX - 24, py);
+    }
+    ctx.font = `700 21px ${FONT_SANS}`;
+    ctx.fillStyle = '#334155';
+    ctx.fillText('x / m', rulerX - 18, yTop - 24);
+
+    // Floor line
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(rulerX - 18, yBot);
+    ctx.lineTo(ballX + 204, yBot);
+    ctx.stroke();
+
+    // Vertical guide path
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.18)';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(ballX, yTop);
+    ctx.lineTo(ballX, yBot);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Ghost balls
+    if (ghost) {
+      const gTrackX = ballX - 42;
+      ghost.strobes.forEach(p => {
+        if (p.t <= state.t + 1e-6) {
+          drawSphere(gTrackX, yTop + p.x * scaleY, 7, '#cbd5e1', '#64748b', '#475569', 0.35);
+        }
+      });
+      const tg = Math.min(state.t, ghost.tEnd);
+      drawSphere(gTrackX, yTop + 0.5 * ghost.g * tg * tg * scaleY, 10, '#cbd5e1', '#64748b', '#475569', 0.45);
+    }
+
+    // Strobe marks
+    sim.strobes.forEach(p => {
+      if (p.t <= state.t + 1e-6) {
+        const py = yTop + p.x * scaleY;
+        const isCur = Math.abs(p.t - state.t) < 0.015;
+        drawSphere(ballX, py, isCur ? 11 : 7.5, '#93c5fd', '#2563eb', '#1e3a8a', isCur ? 1 : 0.72);
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.25)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(rulerX + 18, py);
+        ctx.lineTo(ballX - 10, py);
+        ctx.stroke();
+      }
+    });
+
+    // Live moving ball
+    const tc = Math.min(state.t, sim.tEnd);
+    const curX = 0.5 * sim.g * tc * tc;
+    const curV = sim.g * tc;
+    const curPY = yTop + curX * scaleY;
+    drawSphere(ballX, curPY, 12.5, '#60a5fa', '#1d4ed8', '#1e3a8a', 1);
+
+    // Velocity vector: NEVER pierces yBot floor line
+    if (state.s2.showVec && curV > 0.15) {
+      if (!finished) {
+        const vecLen = Math.min(88, curV * 9.5);
+        const endY = Math.min(yBot - 3, curPY + vecLen);
+        state.s2.lastArrowEndY = endY;
+        if (endY - curPY > 6) {
+          drawArrow(ballX + 20, curPY, ballX + 20, endY, '#ea580c', 3, 9);
+          ctx.font = `700 21px ${FONT_MONO}`;
+          ctx.fillStyle = '#ea580c';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`v=${curV.toFixed(1)}`, ballX + 28, Math.min(yBot - 16, curPY + Math.min((endY - curPY) * 0.55, 38)));
+        }
+      } else {
+        // Landed: v末 badge centered inside its clamped rect strictly BELOW yBot
+        state.s2.lastArrowEndY = yBot - 16;
+        const lbl = `v末 = ${curV.toFixed(1)} m/s`;
+        ctx.font = `700 19px ${FONT_MONO}`;
+        const tw = ctx.measureText(lbl).width;
+        const bw = tw + 20;
+        const bh = 34;
+        const bx = Math.max(state.s2.lastRulerRightX + 6, ballX - bw / 2);
+        const by = yBot + 18;
+        state.s2.lastVBadgeRect = { x: bx, y: by, w: bw, h: bh };
+        roundRect(bx, by, bw, bh, 7);
+        ctx.fillStyle = '#fff7ed';
+        ctx.fill();
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = '#c2410c';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, bx + bw / 2, by + bh / 2);
+      }
+    }
+
+    // Anti-spoiler post-landing dimension reveal with clean white pill backgrounds & routed leaders
+    if (finished && sim.intervals.length > 0) {
+      const isDense = sim.intervals.length > 6;
+      const labelFont = isDense ? `700 16px ${FONT_MONO}` : `700 19px ${FONT_MONO}`;
+      ctx.font = labelFont;
+      const dimLineX = ballX + 30;
+      const col0X = ballX + 44;
+      const col1X = ballX + 146;
+      const placed = [];
+
+      sim.intervals.forEach((iv, idx) => {
+        const y0 = yTop + iv.x0 * scaleY;
+        const y1 = yTop + iv.x1 * scaleY;
+        const midY = (y0 + y1) / 2;
+        const ratioInt = Math.round(iv.dx / sim.intervals[0].dx);
+        const text = isDense ? `${iv.dx.toFixed(2)}m` : `${iv.dx.toFixed(2)} m (${ratioInt})`;
+        const tw = ctx.measureText(text).width;
+        const col = (sim.intervals.length > 10) ? (idx % 2) : 0;
+        placed.push({ y0, y1, midY, text, tw, col, labelX: col === 0 ? col0X : col1X, labelY: midY });
+      });
+
+      const minGap = isDense ? 21 : 24;
+      [0, 1].forEach(c => {
+        const group = placed.filter(p => p.col === c);
+        if (group.length === 0) return;
+        let py = yTop + 10;
+        group.forEach(p => {
+          p.labelY = Math.max(p.midY, py);
+          py = p.labelY + minGap;
+        });
+        for (let i = group.length - 1; i >= 0; i--) {
+          if (group[i].labelY > yBot - 12) group[i].labelY = yBot - 12;
+          if (i > 0 && group[i].labelY - group[i - 1].labelY < minGap) {
+            group[i - 1].labelY = Math.max(yTop + 8, group[i].labelY - minGap);
+          }
+        }
+      });
+
+      // Pass 1: Brackets + routed orthogonal polyline leaders (BEHIND text pills)
+      placed.forEach((p, idx) => {
+        const colStroke = idx % 2 === 0 ? '#1d4ed8' : '#0284c7';
+        ctx.strokeStyle = colStroke;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(dimLineX - 5, p.y0 + 1);
+        ctx.lineTo(dimLineX, p.y0 + 1);
+        ctx.lineTo(dimLineX, p.y1 - 1);
+        ctx.lineTo(dimLineX - 5, p.y1 - 1);
+        ctx.stroke();
+
+        if (Math.abs(p.labelY - p.midY) > 2 || p.col > 0) {
+          ctx.strokeStyle = 'rgba(29, 78, 216, 0.34)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          if (p.col === 1) {
+            // Route neatly out-over-down into col 1 without slicing through col 0 centerlines
+            const elbowX = dimLineX + 10;
+            ctx.moveTo(dimLineX, p.midY);
+            ctx.lineTo(elbowX, p.midY);
+            ctx.lineTo(elbowX, p.labelY);
+            ctx.lineTo(p.labelX - 4, p.labelY);
+          } else {
+            ctx.moveTo(dimLineX, p.midY);
+            ctx.lineTo(p.labelX - 4, p.labelY);
+          }
+          ctx.stroke();
+        }
+      });
+
+      // Pass 2: Crisp near-pure-white pill backing + text (ZERO line-over-text)
+      placed.forEach((p, idx) => {
+        const colStroke = idx % 2 === 0 ? '#1d4ed8' : '#0284c7';
+        const padX = 5, pillH = isDense ? 19 : 22;
+        roundRect(p.labelX - padX, p.labelY - pillH / 2, p.tw + padX * 2, pillH, 5);
+        ctx.fillStyle = 'rgba(252, 253, 255, 0.96)';
+        ctx.fill();
+        ctx.font = labelFont;
+        ctx.fillStyle = colStroke;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.text, p.labelX, p.labelY);
+      });
+
+      // Verification badge cleanly above ruler & x/m
+      const ratioStr = sim.intervals.length === 4 ? '1 : 3 : 5 : 7' : `公差 Δx = gT²`;
+      const verTxt = `✓ ${ratioStr}  Δx=${sim.deltaX.toFixed(2)} m`;
+      ctx.save();
+      ctx.font = `700 19px ${FONT_MONO}`;
+      const verW = Math.max(360, ctx.measureText(verTxt).width + 28);
+      roundRect(26, 44, verW, 32, 8);
+      ctx.fillStyle = '#eff6ff';
+      ctx.fill();
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#1d4ed8';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(verTxt, 40, 60);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // --- RIGHT: LIVE v-t GRAPH (focus-mode bottom clearance reserved!) ---
+    const gx0 = splitX + 64;
+    const gyBot = H - (state.focus ? 142 : 84);
+    const gw = W - gx0 - 44;
+    const gh = gyBot - 92;
+
+    const tAxisMax = ghost ? Math.max(sim.tEnd, ghost.tEnd) : sim.tEnd;
+    const vRefMax = ghost ? Math.max(sim.vMax, ghost.vMax) : sim.vMax;
+    const vAxisMax = vRefMax * 1.14;
+    const tx = t => gx0 + (t / tAxisMax) * gw;
+    const vy = v => gyBot - (v / vAxisMax) * gh;
+
+    ctx.save();
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('实时 v-t 图像', gx0, 34);
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.1;
+    const vStep = nicelyRound(vRefMax / 4);
+    for (let v = vStep; v <= vAxisMax; v += vStep) {
+      const py = vy(v);
+      ctx.beginPath(); ctx.moveTo(gx0, py); ctx.lineTo(gx0 + gw, py); ctx.stroke();
+      ctx.font = `700 19px ${FONT_MONO}`;
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(v.toFixed(vStep < 1 ? 1 : 0), gx0 - 10, py);
+    }
+
+    const tStep = nicelyRound(tAxisMax / 4);
+    for (let tt = tStep; tt <= tAxisMax + 1e-6; tt += tStep) {
+      const px = tx(tt);
+      ctx.beginPath(); ctx.moveTo(px, gyBot); ctx.lineTo(px, gyBot - gh); ctx.stroke();
+      ctx.font = `700 19px ${FONT_MONO}`;
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(tt.toFixed(tStep < 0.5 ? 2 : 1), px, gyBot + 10);
+    }
+
+    drawArrow(gx0, gyBot, gx0 + gw + 18, gyBot, '#0f172a', 2.2, 8);
+    drawArrow(gx0, gyBot, gx0, gyBot - gh - 16, '#0f172a', 2.2, 8);
+
+    ctx.font = `700 21px ${FONT_MONO}`;
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'right';
+    ctx.fillText('t / s', gx0 + gw + 14, gyBot + 42);
+    ctx.textAlign = 'left';
+    ctx.fillText('v / (m·s⁻¹)', gx0 + 10, gyBot - gh - 26);
+
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'right';
+    ctx.fillText('0', gx0 - 8, gyBot + 18);
+
+    // Ghost dashed v-t line (label hidden at t <= 0.05 to avoid origin overlap)
+    if (ghost) {
+      const tg = Math.min(state.t, ghost.tEnd);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.58)';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(tx(0), vy(0));
+      ctx.lineTo(tx(tg), vy(ghost.g * tg));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (state.t > 0.05) {
+        ctx.font = `700 19px ${FONT_SANS}`;
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'left';
+        ctx.fillText(`残影 g=${ghost.g.toFixed(1)}`, tx(tg * 0.55) + 6, vy(ghost.g * tg * 0.55) - 12);
+      }
+      ctx.restore();
+    }
+
+    // Current solid v-t line
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(tx(0), vy(0));
+    ctx.lineTo(tx(tc), vy(curV));
+    ctx.stroke();
+
+    // Far-span slope triangle on landing
+    if (finished) {
+      const tA = 0, tB = sim.tEnd * 0.90;
+      const vA = 0, vB = sim.g * tB;
+      ctx.save();
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(tx(tA), vy(vA));
+      ctx.lineTo(tx(tB), vy(vA));
+      ctx.lineTo(tx(tB), vy(vB));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#c2410c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.font = `700 19px ${FONT_MONO}`; ctx.fillText(`Δt = ${(tB - tA).toFixed(2)} s`, tx((tA + tB) / 2), vy(vA) - 10);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 19px ${FONT_MONO}`; ctx.fillText(`Δv = ${(vB - vA).toFixed(2)}`, tx(tB) - 8, vy((vA + vB) / 2));
+
+      ctx.font = `700 19px ${FONT_MONO}`;
+      const kBoxW = Math.max(240, ctx.measureText(`k = Δv/Δt = ${sim.g.toFixed(1)} m/s²`).width + 28);
+      roundRect(gx0 + 16, gyBot - gh + 8, kBoxW, 38, 9);
+      ctx.fillStyle = '#fff7ed';
+      ctx.fill();
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#c2410c';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`k = Δv/Δt = ${sim.g.toFixed(1)} m/s²`, gx0 + 28, gyBot - gh + 26);
+      ctx.restore();
+    }
+
+    // Synced strobe dots on v-t line appearing progressively with left ruler
+    sim.strobes.forEach(p => {
+      if (p.t <= state.t + 1e-6) {
+        ctx.beginPath();
+        ctx.arc(tx(p.t), vy(p.v), 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#2563eb';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
+
+    ctx.beginPath();
+    ctx.arc(tx(tc), vy(curV), 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function nicelyRound(x) {
+    if (x <= 0.12) return 0.1;
+    if (x <= 0.25) return 0.2;
+    if (x <= 0.55) return 0.5;
+    if (x <= 1.2) return 1;
+    if (x <= 2.5) return 2;
+    return Math.ceil(x);
+  }
+
+  // =========================================================================
+  // 12. STEP 3 RENDERER — GALILEO INCLINE KINEMATICS (s - t² & s - t)
+  // =========================================================================
+  function getStep3Geometry(W, H) {
+    const leftW = W * 0.56;
+    const hingeX = 128; // extra left margin so upper-outer s ruler never clips at 90°
+    const hingeY = H - 82;
+    const maxW = leftW - hingeX - 88;
+    const maxH = hingeY - 104; // reserves room for 54px extension stem + handle + 90° label
+    const Lpx = Math.min(maxW, maxH);
+    return { leftW, hingeX, hingeY, Lpx };
+  }
+
+  function renderStep3(W, H) {
+    const sim = state.s3.sim;
+    const geo = getStep3Geometry(W, H);
+    const { leftW, hingeX, hingeY, Lpx } = geo;
+    const rad = sim.rad;
+    const groups = groupStep3RecordsByAngle();
+
+    // Title (strictly zero a=g*sin(theta) or v)
+    ctx.save();
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('伽利略斜面实验（总长 L = 3.60 m）', 26, 34);
+    ctx.restore();
+
+    ctx.save();
+    // Ground line
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(hingeX - 48, hingeY);
+    ctx.lineTo(hingeX + Lpx + 54, hingeY);
+    ctx.stroke();
+
+    // Quarter-circle guide arc at Lpx
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.24)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(hingeX, hingeY, Lpx, -Math.PI / 2, -((10 * Math.PI) / 180));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Auto-trace translucent fan tracks for all saved angles (full length L=3.60m)
+    const extLen = 54;
+    if (groups.length > 0) {
+      groups.forEach(g => {
+        const gRad = (g.thetaDeg * Math.PI) / 180;
+        const gTopX = hingeX + Math.cos(gRad) * Lpx;
+        const gTopY = hingeY - Math.sin(gRad) * Lpx;
+        ctx.save();
+        ctx.strokeStyle = g.color;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hingeX, hingeY);
+        ctx.lineTo(gTopX, gTopY);
+        ctx.stroke();
+
+        // Equal-time strobe dots (T=0.2s) along full L=3.60m track
+        const gSim = buildStep3Sim(g.thetaDeg, L3);
+        const gnx = -Math.sin(gRad), gny = -Math.cos(gRad);
+        gSim.strobes.forEach(p => {
+          const d = (1 - p.x / L3) * Lpx;
+          const bx = hingeX + Math.cos(gRad) * d + gnx * 14;
+          const by = hingeY - Math.sin(gRad) * d + gny * 14;
+          ctx.beginPath();
+          ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = g.color;
+          ctx.globalAlpha = 0.56;
+          ctx.fill();
+        });
+
+        // Angle label safely past extended handle radius (never overlaps blue handle)
+        const gxHdl = hingeX + Math.cos(gRad) * (Lpx + extLen);
+        const gyHdl = hingeY - Math.sin(gRad) * (Lpx + extLen);
+        const lblDist = Lpx + extLen + 26;
+        let lx = hingeX + Math.cos(gRad) * lblDist;
+        let ly = hingeY - Math.sin(gRad) * lblDist;
+        if (g.thetaDeg >= 80) {
+          lx = gxHdl + 26;
+          ly = gyHdl;
+        }
+        ctx.globalAlpha = 0.92;
+        ctx.font = `700 19px ${FONT_MONO}`;
+        const angStr = `${g.thetaDeg}°`;
+        const atw = ctx.measureText(angStr).width;
+        lx = Math.min(leftW - atw - 10, Math.max(8, lx));
+        ly = Math.max(54, Math.min(H - 18, ly));
+        if (g.thetaDeg <= 22 || (lx < gxHdl + 20 && lx + atw > gxHdl - 20 && Math.abs(ly - gyHdl) < 22)) {
+          lx = Math.min(leftW - atw - 8, Math.max(8, gxHdl - atw / 2));
+          ly = gyHdl - 28;
+        }
+        ctx.fillStyle = g.color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(angStr, lx, ly);
+        ctx.restore();
+      });
+    }
+
+    // Active incline beam
+    const topX = hingeX + Math.cos(rad) * Lpx;
+    const topY = hingeY - Math.sin(rad) * Lpx;
+    const nx = -Math.sin(rad), ny = -Math.cos(rad); // upper-outer normal
+    const ballR = 13;
+
+    // Gentle wedge tint
+    ctx.fillStyle = 'rgba(219, 234, 254, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(hingeX, hingeY);
+    ctx.lineTo(topX, topY);
+    ctx.lineTo(topX, hingeY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Beam
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(hingeX, hingeY);
+    ctx.lineTo(topX, topY);
+    ctx.stroke();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(hingeX, hingeY);
+    ctx.lineTo(topX, topY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Track scale ticks every 0.4 m
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+    ctx.lineWidth = 1.4;
+    for (let m = 0.4; m <= L3 + 0.01; m += 0.4) {
+      const d = (m / L3) * Lpx;
+      const px = hingeX + Math.cos(rad) * d;
+      const py = hingeY - Math.sin(rad) * d;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + nx * 8, py + ny * 8);
+      ctx.stroke();
+    }
+
+    // Upper-outer blue s dimension ruler (beyond ball & strobe dots)
+    const relD = (sim.releaseS / L3) * Lpx;
+    const relX = hingeX + Math.cos(rad) * relD;
+    const relY = hingeY - Math.sin(rad) * relD;
+    const dimOff = ballR * 2 + 24; // positive normal = UPPER-OUTER side
+    const dx0 = hingeX + nx * dimOff, dy0 = hingeY + ny * dimOff;
+    const dx1 = relX + nx * dimOff, dy1 = relY + ny * dimOff;
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(hingeX + nx * 8, hingeY + ny * 8); ctx.lineTo(dx0, dy0);
+    ctx.moveTo(relX + nx * 8, relY + ny * 8); ctx.lineTo(dx1, dy1);
+    ctx.moveTo(dx0, dy0); ctx.lineTo(dx1, dy1);
+    ctx.stroke();
+
+    const sLbl = `s=${sim.releaseS.toFixed(2)}m`;
+    ctx.font = `700 19px ${FONT_MONO}`;
+    const sTw = ctx.measureText(sLbl).width;
+    let midDimX = (dx0 + dx1) / 2 + nx * 16;
+    let midDimY = (dy0 + dy1) / 2 + ny * 18;
+    if (midDimX - sTw / 2 < 10) {
+      midDimX = 10 + sTw / 2;
+    }
+    roundRect(midDimX - sTw / 2 - 4, midDimY - 11, sTw + 8, 22, 5);
+    ctx.fillStyle = 'rgba(252,253,255,0.94)';
+    ctx.fill();
+    ctx.fillStyle = '#1d4ed8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sLbl, midDimX, midDimY);
+
+    // Angle arc
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(hingeX, hingeY, 50, -rad, 0);
+    ctx.stroke();
+    const lAng = rad * 0.5;
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#1d4ed8';
+    ctx.textAlign = 'left';
+    const thX = sim.thetaDeg <= 18 ? hingeX + 68 : hingeX + Math.cos(lAng) * 64;
+    const thY = sim.thetaDeg <= 18 ? hingeY - 36 : Math.min(hingeY - 18, hingeY - Math.sin(lAng) * 64);
+    ctx.fillText(`θ=${sim.thetaDeg}°`, thX, thY);
+
+    // Strobe dots along track
+    sim.strobes.forEach(p => {
+      if (p.t <= state.t + 1e-6) {
+        const d = ((sim.releaseS - p.x) / L3) * Lpx;
+        const bx = hingeX + Math.cos(rad) * d + nx * (ballR + 7);
+        const by = hingeY - Math.sin(rad) * d + ny * (ballR + 7);
+        drawSphere(bx, by, 6.5, '#93c5fd', '#2563eb', '#1e3a8a', 0.45);
+      }
+    });
+
+    // Live ball
+    const tc = Math.min(state.t, sim.tEnd);
+    const xPos = 0.5 * sim.aInt * tc * tc;
+    const dCur = ((sim.releaseS - xPos) / L3) * Lpx;
+    const bx = hingeX + Math.cos(rad) * dCur + nx * (ballR + 7);
+    const by = hingeY - Math.sin(rad) * dCur + ny * (ballR + 7);
+    drawSphere(bx, by, ballR, '#60a5fa', '#1d4ed8', '#1e3a8a', 1);
+
+    // Release stopper block cleanly behind ball's back (never pierces ball)
+    const dStop = relD + ballR + 8;
+    const stX = hingeX + Math.cos(rad) * dStop + nx * (ballR + 7);
+    const stY = hingeY - Math.sin(rad) * dStop + ny * (ballR + 7);
+    dragState.stopperX = stX;
+    dragState.stopperY = stY;
+    ctx.save();
+    ctx.translate(stX, stY);
+    ctx.rotate(-rad);
+    roundRect(-5, -13, 10, 26, 4);
+    ctx.fillStyle = dragState.mode === 'release' || dragState.hover === 'release' ? '#ea580c' : '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Extension stem + angle drag handle (disjoint from stopper even at s=3.60m)
+    const dHandle = Lpx + extLen;
+    const hdlX = hingeX + Math.cos(rad) * dHandle;
+    const hdlY = hingeY - Math.sin(rad) * dHandle;
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(hdlX, hdlY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    dragState.handleX = hdlX;
+    dragState.handleY = hdlY;
+    dragState.hingeX = hingeX;
+    dragState.hingeY = hingeY;
+    dragState.Lpx = Lpx;
+
+    ctx.beginPath();
+    ctx.arc(hdlX, hdlY, (dragState.mode === 'angle' || dragState.hover === 'angle') ? 16 : 13, 0, Math.PI * 2);
+    ctx.fillStyle = dragState.mode === 'angle' ? '#ea580c' : '#2563eb';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Hinge pivot
+    ctx.beginPath();
+    ctx.arc(hingeX, hingeY, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(hingeX, hingeY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+
+    // Save geometry metrics for __freeFallTest()
+    const handleStopperDist = Math.hypot(hdlX - stX, hdlY - stY);
+
+    // Bottom kinematics strip (zero a / v)
+    const landed = state.t >= sim.tEnd - 1e-4;
+    ctx.font = `700 19px ${FONT_MONO}`;
+    ctx.fillStyle = '#334155';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const footTxt = landed
+      ? `s = ${sim.releaseS.toFixed(2)} m    t = ${sim.tEnd.toFixed(2)} s    s/t² = ${sim.sOverT2.toFixed(2)} m/s²`
+      : `s = ${sim.releaseS.toFixed(2)} m    当前 t = ${tc.toFixed(2)} s    s/t² = --`;
+    ctx.fillText(footTxt, hingeX, hingeY + 34);
+    ctx.restore();
+
+    // --- RIGHT (~44%): DUAL-VIEW CHARTS (s - t² | s - t) ---
+    const panelX = Math.round(leftW) + 12;
+    const panelW = W - panelX - 24;
+    const tabY = 48;
+    const tabH = 34;
+    const halfW = (panelW - 8) / 2;
+
+    stageHitboxes.s3TabST2 = { x: panelX, y: tabY, w: halfW, h: tabH };
+    stageHitboxes.s3TabST = { x: panelX + halfW + 8, y: tabY, w: halfW, h: tabH };
+
+    const drawTab = (box, label, active) => {
+      ctx.save();
+      roundRect(box.x, box.y, box.w, box.h, 9);
+      ctx.fillStyle = active ? '#eff6ff' : '#f1f5f9';
+      ctx.fill();
+      ctx.strokeStyle = active ? '#2563eb' : '#cbd5e1';
+      ctx.lineWidth = active ? 1.8 : 1.2;
+      ctx.stroke();
+      ctx.font = `700 19px ${FONT_SANS}`;
+      ctx.fillStyle = active ? '#1d4ed8' : '#475569';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, box.x + box.w / 2, box.y + box.h / 2);
+      ctx.restore();
+    };
+    drawTab(stageHitboxes.s3TabST2, 's - t² 直线验证', state.s3.rightView === 'st2');
+    drawTab(stageHitboxes.s3TabST, 's - t 曲线对照', state.s3.rightView === 'st');
+
+    const gx0 = panelX + 56;
+    const gyBot = H - (state.focus ? 140 : 88);
+    const gw = panelW - 76;
+    const gh = gyBot - 122;
+    const sMaxAxis = 4.05;
+    const sy = s => gyBot - (s / sMaxAxis) * gh;
+    const xAxisLblY = gyBot + 38;
+    ctx.font = `700 21px ${FONT_MONO}`;
+    const gm = ctx.measureText('t² / s²');
+    const glyphH = (gm.actualBoundingBoxAscent || 16) + (gm.actualBoundingBoxDescent || 5);
+    const xAxisBottomMargin = H - (xAxisLblY + glyphH);
+
+    state.s3.lastMetrics = {
+      handleStopperDist,
+      hdlX, hdlY,
+      sDimMinX: midDimX - sTw / 2 - 4,
+      xAxisBottomMargin
+    };
+
+    const has90Done = groups.some(g => g.thetaDeg === 90);
+    const hasLt90 = groups.some(g => g.thetaDeg < 90);
+    const show90Badge = has90Done && hasLt90;
+
+    if (state.s3.rightView === 'st2') {
+      const maxT2Rec = Math.max(sim.t2End, ...state.s3.records.map(r => r.t2End), 1.6);
+      const t2AxisMax = maxT2Rec * 1.12;
+      const t2x = t2 => gx0 + (t2 / t2AxisMax) * gw;
+
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let s = 1; s <= 4; s++) {
+        const py = sy(s);
+        ctx.beginPath(); ctx.moveTo(gx0, py); ctx.lineTo(gx0 + gw, py); ctx.stroke();
+        ctx.font = `700 19px ${FONT_MONO}`;
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(s), gx0 - 10, py);
+      }
+      const xStep = nicelyRound(t2AxisMax / 4);
+      for (let v = xStep; v <= t2AxisMax + 1e-6; v += xStep) {
+        const px = t2x(v);
+        ctx.beginPath(); ctx.moveTo(px, gyBot); ctx.lineTo(px, gyBot - gh); ctx.stroke();
+        ctx.font = `700 19px ${FONT_MONO}`;
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(v.toFixed(xStep < 1 ? 1 : 0), px, gyBot + 9);
+      }
+
+      drawArrow(gx0, gyBot, gx0 + gw + 14, gyBot, '#0f172a', 2.2, 8);
+      drawArrow(gx0, gyBot, gx0, gyBot - gh - 14, '#0f172a', 2.2, 8);
+      ctx.font = `700 21px ${FONT_MONO}`;
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('t² / s²', gx0 + gw + 10, xAxisLblY);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('s / m', gx0 + 10, gyBot - gh - 14);
+      ctx.font = `700 19px ${FONT_MONO}`;
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('0', gx0 - 8, gyBot + 9);
+
+      // Comparison origin-through lines for saved angle groups
+      const labelQueue = [];
+      groups.forEach(g => {
+        const kFit = g.items.reduce((acc, it) => acc + it.sOverT2, 0) / g.items.length;
+        const endT2 = Math.min(t2AxisMax, sMaxAxis / kFit);
+        const endS = kFit * endT2;
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(t2x(0), sy(0));
+        ctx.lineTo(t2x(endT2), sy(endS));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        labelQueue.push({
+          text: `${g.thetaDeg}°: s/t²=${kFit.toFixed(2)}`,
+          color: g.color,
+          anchorX: Math.min(gx0 + gw - 165, Math.max(gx0 + 10, t2x(endT2) - 86)),
+          y: Math.max(gyBot - gh + (show90Badge ? 44 : 18), Math.min(gyBot - 20, sy(endS) + 28))
+        });
+
+        g.items.forEach(it => {
+          ctx.beginPath();
+          ctx.arc(t2x(it.t2End), sy(it.releaseS), 6, 0, Math.PI * 2);
+          ctx.fillStyle = g.color;
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        });
+      });
+
+      // Live line & synced strobe dots on s-t²
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(t2x(0), sy(0));
+      ctx.lineTo(t2x(tc * tc), sy(xPos));
+      ctx.stroke();
+
+      sim.strobes.forEach(p => {
+        if (p.t <= state.t + 1e-6) {
+          ctx.beginPath();
+          ctx.arc(t2x(p.t * p.t), sy(p.x), 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#2563eb';
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+
+      if (landed) {
+        // Projection dashed lines to both axes + emphasized endpoint
+        const px = t2x(sim.t2End), py = sy(sim.releaseS);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(29, 78, 216, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, py); ctx.lineTo(px, gyBot);
+        ctx.moveTo(px, py); ctx.lineTo(gx0, py);
+        ctx.stroke();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+
+      // Vertical de-overlap for fit-line labels
+      labelQueue.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labelQueue.length; i++) {
+        if (labelQueue[i].y - labelQueue[i - 1].y < 24) {
+          labelQueue[i].y = Math.min(gyBot - 14, labelQueue[i - 1].y + 24);
+        }
+      }
+      labelQueue.forEach(lb => {
+        ctx.font = `700 19px ${FONT_MONO}`;
+        const tw = ctx.measureText(lb.text).width;
+        const px = Math.min(gx0 + gw - tw - 8, Math.max(gx0 + 6, lb.anchorX));
+        roundRect(px - 4, lb.y - 11, tw + 8, 22, 5);
+        ctx.fillStyle = 'rgba(252,253,255,0.92)';
+        ctx.fill();
+        ctx.fillStyle = lb.color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lb.text, px, lb.y);
+      });
+
+      if (show90Badge) {
+        const msg = '✓ 90° 自由落体仍过原点成直线';
+        ctx.font = `700 19px ${FONT_SANS}`;
+        const tw = ctx.measureText(msg).width;
+        roundRect(gx0 + 8, gyBot - gh - 4, tw + 22, 34, 8);
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fill();
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#047857';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(msg, gx0 + 17, gyBot - gh + 13);
+      }
+      ctx.restore();
+    } else {
+      // s - t curve comparison view
+      const maxTRec = Math.max(sim.tEnd, ...state.s3.records.map(r => r.tEnd), 1.4);
+      const tAxisMax = maxTRec * 1.12;
+      const tx = t => gx0 + (t / tAxisMax) * gw;
+
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let s = 1; s <= 4; s++) {
+        const py = sy(s);
+        ctx.beginPath(); ctx.moveTo(gx0, py); ctx.lineTo(gx0 + gw, py); ctx.stroke();
+        ctx.font = `700 19px ${FONT_MONO}`;
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(s), gx0 - 10, py);
+      }
+      const tStep = nicelyRound(tAxisMax / 4);
+      for (let tt = tStep; tt <= tAxisMax + 1e-6; tt += tStep) {
+        const px = tx(tt);
+        ctx.beginPath(); ctx.moveTo(px, gyBot); ctx.lineTo(px, gyBot - gh); ctx.stroke();
+        ctx.font = `700 19px ${FONT_MONO}`;
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(tt.toFixed(1), px, gyBot + 9);
+      }
+      drawArrow(gx0, gyBot, gx0 + gw + 14, gyBot, '#0f172a', 2.2, 8);
+      drawArrow(gx0, gyBot, gx0, gyBot - gh - 14, '#0f172a', 2.2, 8);
+      ctx.font = `700 21px ${FONT_MONO}`;
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('t / s', gx0 + gw + 10, xAxisLblY);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('s / m', gx0 + 10, gyBot - gh - 14);
+      ctx.font = `700 19px ${FONT_MONO}`;
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('0', gx0 - 8, gyBot + 9);
+
+      const stLabels = [];
+      groups.forEach(g => {
+        const k = g.items.reduce((acc, it) => acc + it.sOverT2, 0) / g.items.length;
+        const endT = Math.min(tAxisMax, Math.sqrt(L3 / k));
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const tt = (endT * i) / 40;
+          const ss = k * tt * tt;
+          if (i === 0) ctx.moveTo(tx(tt), sy(ss));
+          else ctx.lineTo(tx(tt), sy(ss));
+        }
+        ctx.stroke();
+
+        stLabels.push({
+          text: `${g.thetaDeg}°`,
+          color: g.color,
+          x: Math.min(gx0 + gw - 42, tx(endT) + 6),
+          y: Math.max(gyBot - gh + 14, sy(k * endT * endT))
+        });
+
+        g.items.forEach(it => {
+          ctx.beginPath();
+          ctx.arc(tx(it.tEnd), sy(it.releaseS), 6, 0, Math.PI * 2);
+          ctx.fillStyle = g.color;
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+      });
+
+      // Live parabola + synced strobe dots
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const tt = (tc * i) / 32;
+        const ss = 0.5 * sim.aInt * tt * tt;
+        if (i === 0) ctx.moveTo(tx(tt), sy(ss));
+        else ctx.lineTo(tx(tt), sy(ss));
+      }
+      ctx.stroke();
+
+      sim.strobes.forEach(p => {
+        if (p.t <= state.t + 1e-6) {
+          ctx.beginPath();
+          ctx.arc(tx(p.t), sy(p.x), 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#2563eb';
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+
+      if (landed) {
+        const px = tx(sim.tEnd), py = sy(sim.releaseS);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(29, 78, 216, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px, py); ctx.lineTo(px, gyBot);
+        ctx.moveTo(px, py); ctx.lineTo(gx0, py);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      stLabels.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < stLabels.length; i++) {
+        if (stLabels[i].y - stLabels[i - 1].y < 26) stLabels[i].y = Math.min(gyBot - 12, stLabels[i - 1].y + 26);
+      }
+      stLabels.forEach(lb => {
+        ctx.font = `700 19px ${FONT_MONO}`;
+        const bw = ctx.measureText(lb.text).width + 10;
+        const bh = 24;
+        lb.x = Math.min(lb.x, gx0 + gw - bw + 5);
+        roundRect(lb.x - 5, lb.y - bh / 2, bw, bh, 4);
+        ctx.fillStyle = 'rgba(252,253,255,0.92)';
+        ctx.fill();
+        ctx.fillStyle = lb.color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lb.text, lb.x, lb.y);
+      });
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 13. MAIN LOOP (dt <= 0.05s)
+  // =========================================================================
+  function renderFrame() {
+    ctx.clearRect(0, 0, canvasCSSW, canvasCSSH);
+    ctx.fillStyle = '#fcfdff';
+    ctx.fillRect(0, 0, canvasCSSW, canvasCSSH);
+    if (state.step === 1) renderStep1(canvasCSSW, canvasCSSH);
+    else if (state.step === 2) renderStep2(canvasCSSW, canvasCSSH);
+    else renderStep3(canvasCSSW, canvasCSSH);
+  }
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    // 2nd-order underdamped pressure gauge needle
+    const targetP = state.s1.airRatio;
+    const wn = 10.5, zeta = 0.50;
+    const acc = wn * wn * (targetP - state.s1.gaugePos) - 2 * zeta * wn * state.s1.gaugeVel;
+    state.s1.gaugeVel += acc * dt;
+    state.s1.gaugePos += state.s1.gaugeVel * dt;
+
+    if (state.playing) {
+      const tMax = getTimelineMax();
+      state.t += dt * state.speed;
+      if (state.t >= tMax) {
+        state.t = tMax;
+        state.playing = false;
+        checkPostLandingHints();
+      }
+      syncTimelineUI();
+      updateReadouts();
+    }
+    renderFrame();
+    requestAnimationFrame(tick);
+  }
+
+  // =========================================================================
+  // 14. POINTER EVENTS (STEP 3 DUAL DIRECT DRAG WITH OFFSET & ZERO REBUILD)
+  // =========================================================================
+  function getCanvasLogicalPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / Math.max(0.01, currentScale),
+      y: (e.clientY - rect.top) / Math.max(0.01, currentScale)
+    };
+  }
+  function hitBox(pt, box) {
+    return box && pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = getCanvasLogicalPoint(e);
+    if (state.step !== 3) return;
+
+    if (hitBox(pt, stageHitboxes.s3TabST2)) {
+      state.s3.rightView = 'st2'; renderFrame(); return;
+    }
+    if (hitBox(pt, stageHitboxes.s3TabST)) {
+      state.s3.rightView = 'st'; renderFrame(); return;
+    }
+
+    const dAngle = Math.hypot(pt.x - dragState.handleX, pt.y - dragState.handleY);
+    const dStop = Math.hypot(pt.x - dragState.stopperX, pt.y - dragState.stopperY);
+    if (dAngle <= 24 && dAngle <= dStop) {
+      const ptrAngle = Math.atan2(dragState.hingeY - pt.y, pt.x - dragState.hingeX);
+      dragState.angleOffsetRad = state.s3.sim.rad - ptrAngle;
+      dragState.mode = 'angle';
+      canvas.setPointerCapture(e.pointerId);
+      state.playing = false; state.t = 0; syncTimelineUI();
+      return;
+    }
+    if (dStop <= 24) {
+      const rad = state.s3.sim.rad;
+      const proj = ((pt.x - dragState.hingeX) * Math.cos(rad) + (dragState.hingeY - pt.y) * Math.sin(rad)) * (L3 / dragState.Lpx);
+      dragState.sOffset = state.s3.releaseS - proj;
+      dragState.mode = 'release';
+      canvas.setPointerCapture(e.pointerId);
+      state.playing = false; state.t = 0; syncTimelineUI();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pt = getCanvasLogicalPoint(e);
+    if (state.step !== 3) { canvas.style.cursor = 'default'; return; }
+
+    if (dragState.mode === 'angle') {
+      const ptrAngle = Math.atan2(dragState.hingeY - pt.y, pt.x - dragState.hingeX);
+      setStep3Angle(((ptrAngle + dragState.angleOffsetRad) * 180) / Math.PI, false);
+      return;
+    }
+    if (dragState.mode === 'release') {
+      const rad = state.s3.sim.rad;
+      const proj = ((pt.x - dragState.hingeX) * Math.cos(rad) + (dragState.hingeY - pt.y) * Math.sin(rad)) * (L3 / dragState.Lpx);
+      setStep3Release(proj + dragState.sOffset, false);
+      return;
+    }
+
+    const onAngle = Math.hypot(pt.x - dragState.handleX, pt.y - dragState.handleY) <= 26;
+    const onStop = Math.hypot(pt.x - dragState.stopperX, pt.y - dragState.stopperY) <= 26;
+    dragState.hover = onAngle ? 'angle' : (onStop ? 'release' : null);
+    const onTab = hitBox(pt, stageHitboxes.s3TabST2) || hitBox(pt, stageHitboxes.s3TabST);
+    canvas.style.cursor = (onAngle || onStop) ? 'grab' : (onTab ? 'pointer' : 'default');
+  });
+
+  const endDrag = () => { dragState.mode = null; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // =========================================================================
+  // 15. UI EVENTS & SHORTCUTS
+  // =========================================================================
+  document.querySelectorAll('.step-tab').forEach(tab =>
+    tab.addEventListener('click', () => setStep(parseInt(tab.dataset.step, 10))));
+  document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+  document.getElementById('btn-focus').addEventListener('click', () => setFocusMode(!state.focus));
+  document.getElementById('fab-exit').addEventListener('click', () => setFocusMode(false));
+  document.getElementById('fab-play').addEventListener('click', togglePlay);
+  document.getElementById('fab-reset').addEventListener('click', resetToStart);
+  elBtnPlay.addEventListener('click', togglePlay);
+  document.getElementById('btn-reset-start').addEventListener('click', resetToStart);
+  document.getElementById('btn-prev-frame').addEventListener('click', () => stepFrame(-1));
+  document.getElementById('btn-next-frame').addEventListener('click', () => stepFrame(1));
+  document.querySelectorAll('.spd-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.speed = parseFloat(btn.dataset.speed);
+      document.querySelectorAll('.spd-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+  elTimeSlider.addEventListener('input', () => {
+    state.playing = false;
+    state.t = parseFloat(elTimeSlider.value);
+    checkPostLandingHints();
+    syncTimelineUI();
+    updateReadouts();
+    renderFrame();
+  });
+  elBtnPopModel.addEventListener('click', () => togglePopover('pop-model'));
+  elBtnPopData.addEventListener('click', () => togglePopover('pop-data'));
+  document.querySelectorAll('.pop-close').forEach(btn =>
+    btn.addEventListener('click', () => togglePopover(null)));
+
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' && e.code !== 'Space') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') resetToStart();
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
+    else if (e.key === 'f' || e.key === 'F') setFocusMode(!state.focus);
+    else if (e.key === 'Escape' && state.focus) setFocusMode(false);
+  });
+
+  // =========================================================================
+  // 16. AUTOMATION API & SELF-TEST
+  // =========================================================================
+  window.__freeFall = {
+    setStep(n) { setStep(n); return this.getState(); },
+    setParams(obj = {}) {
+      if (state.step === 1) setStep1Params(obj);
+      else if (state.step === 2) setStep2Params(obj);
+      else {
+        if (obj.thetaDeg !== undefined) setStep3Angle(obj.thetaDeg, true);
+        if (obj.releaseS !== undefined) setStep3Release(obj.releaseS, true);
+        if (obj.rightView === 'st2' || obj.rightView === 'st') {
+          state.s3.rightView = obj.rightView;
+          renderFrame();
+        }
+
+      }
+      return this.getState();
+    },
+    setT(tVal) {
+      state.playing = false;
+      state.t = Math.max(0, Math.min(getTimelineMax(), Number(tVal) || 0));
+      checkPostLandingHints();
+      syncTimelineUI();
+      updateReadouts();
+      renderFrame();
+      return this.getState();
+    },
+    recordCurrent() { return recordCurrentAngle(); },
+    clearStep3Tracks() { clearStep3Tracks(); return this.getState(); },
+    focus(flag) { setFocusMode(flag); return this.getState(); },
+    getState() {
+      return {
+        step: state.step, t: state.t, tMax: getTimelineMax(),
+        playing: state.playing, focus: state.focus, hintText: state.hintText,
+        s1: {
+          objType: state.s1.objType, airRatio: state.s1.airRatio,
+          keepGhost: state.s1.keepGhost, hasGhost: Boolean(state.s1.ghostSim),
+          tA: state.s1.sim.objA.tEnd, tB: state.s1.sim.objB.tEnd,
+          dtLanding: state.s1.sim.dtLanding,
+          topClearancePx: state.s1.lastTopClearancePx
+        },
+        s2: {
+          g: state.s2.g, T: state.s2.T, tEnd: state.s2.sim.tEnd,
+          hasGhost: Boolean(state.s2.ghostSim), deltaX: state.s2.sim.deltaX,
+          lastArrowEndY: state.s2.lastArrowEndY, lastFloorY: state.s2.lastFloorY
+        },
+        s3: {
+          thetaDeg: state.s3.thetaDeg, releaseS: state.s3.releaseS,
+          tEnd: state.s3.sim.tEnd, sOverT2: state.s3.sim.sOverT2,
+          rightView: state.s3.rightView,
+          recordCount: state.s3.records.length,
+          distinctAngles: distinctGroupCount()
+        }
+      };
+    }
+  };
+
+  window.__freeFallTest = function () {
+    const checks = [];
+    const add = (name, pass, detail) => checks.push({ name, pass: Boolean(pass), detail });
+
+    // 1. Step 1 vacuum equal-time error < 1e-4
+    const s1Vac = buildStep1Sim('iron_feather', 0);
+    const vacErr = Math.abs(s1Vac.objA.tEnd - 0.60) + Math.abs(s1Vac.objB.tEnd - 0.60) + s1Vac.dtLanding;
+    add('step1_vacuum_equal_time', vacErr < 1e-4, `tA=${s1Vac.objA.tEnd.toFixed(6)}, tB=${s1Vac.objB.tEnd.toFixed(6)}`);
+
+    // 2. Step 1 air feather lag > 0.8s
+    const s1Air = buildStep1Sim('iron_feather', 1.0);
+    add('step1_air_feather_lag', s1Air.dtLanding > 0.8, `lag=${s1Air.dtLanding.toFixed(3)}s`);
+
+    // 3. Step 1 large iron ball top cap clearance >= 10px
+    renderStep1(canvasCSSW, canvasCSSH);
+    const topClr = state.s1.lastTopClearancePx;
+    add('step1_large_ball_top_clearance', topClr >= 10, `clearance=${topClr.toFixed(1)}px`);
+
+    // 4. Step 2 ratio 1:3:5:7 & Δx
+    const s2Ideal = buildStep2Sim(10.0, 0.2);
+    const segs = s2Ideal.intervals.map(iv => iv.dx);
+    const exp = [0.2, 0.6, 1.0, 1.4];
+    const rErr = segs.length === 4 ? Math.max(...segs.map((v, i) => Math.abs(v - exp[i]))) : 999;
+    add('step2_ratio_1357_and_dx', rErr < 1e-4 && Math.abs(s2Ideal.deltaX - 0.40) < 1e-4, `segs=[${segs.map(v => v.toFixed(2)).join(',')}], Δx=${s2Ideal.deltaX.toFixed(3)}`);
+
+    // 5. Step 2 landed arrow does not cross yBot
+    const savedT = state.t, savedStep = state.step, savedS2 = state.s2.sim;
+    state.step = 2; state.s2.sim = s2Ideal; state.t = s2Ideal.tEnd;
+    renderStep2(canvasCSSW, canvasCSSH);
+    const arrowSafe = state.s2.lastArrowEndY <= state.s2.lastFloorY;
+    add('step2_landed_arrow_safe', arrowSafe, `arrowEndY=${state.s2.lastArrowEndY.toFixed(1)} <= floorY=${state.s2.lastFloorY.toFixed(1)}`);
+    state.step = savedStep; state.t = savedT; state.s2.sim = savedS2;
+
+    // 6. Step 3 at 30°: s1=0.4, s2=1.6, s3=3.6 => time ratio 1:2:3 & s/t² diff < 1e-4
+    const p1 = buildStep3Sim(30, 0.40);
+    const p2 = buildStep3Sim(30, 1.60);
+    const p3 = buildStep3Sim(30, 3.60);
+    const tRatioErr = Math.max(Math.abs(p2.tEnd / p1.tEnd - 2), Math.abs(p3.tEnd / p1.tEnd - 3));
+    const kErr = Math.max(Math.abs(p2.sOverT2 - p1.sOverT2), Math.abs(p3.sOverT2 - p1.sOverT2));
+    add('step3_30deg_time_ratio_123', tRatioErr < 1e-4 && kErr < 1e-4, `t=[${p1.tEnd.toFixed(2)},${p2.tEnd.toFixed(2)},${p3.tEnd.toFixed(2)}], s/t²=${p1.sOverT2.toFixed(4)}`);
+
+    // 7. Step 3 at 90°: s/t² === 5.000 within 1e-4
+    const p90 = buildStep3Sim(90, 3.60);
+    add('step3_90deg_st2_5000', Math.abs(p90.sOverT2 - 5.0) < 1e-4, `s/t²=${p90.sOverT2.toFixed(6)}`);
+
+    // 8. Extreme geometry bounds
+    const g3 = getStep3Geometry(canvasCSSW, canvasCSSH);
+    const okAng = (deg) => {
+      const r = (deg * Math.PI) / 180;
+      const tx = g3.hingeX + Math.cos(r) * g3.Lpx;
+      const ty = g3.hingeY - Math.sin(r) * g3.Lpx;
+      return tx - 16 >= 0 && tx + 16 <= g3.leftW && ty - 16 >= 0 && ty + 16 <= canvasCSSH;
+    };
+    const moon = buildStep2Sim(1.6, 0.1);
+    add('extreme_geometry_bounds', okAng(10) && okAng(90) && Math.abs(moon.tEnd - 2.0) < 1e-4, `10°=${okAng(10)}, 90°=${okAng(90)}, moonT=${moon.tEnd.toFixed(3)}s`);
+
+    // 9. Step 2 v末 badge zero overlap with ruler/ticks
+    const savedS2_2 = { step: state.step, t: state.t, sim: state.s2.sim };
+    state.step = 2; state.s2.sim = s2Ideal; state.t = s2Ideal.tEnd;
+    renderStep2(canvasCSSW, canvasCSSH);
+    const vr = state.s2.lastVBadgeRect;
+    const vNoOverlap = Boolean(vr && vr.x > state.s2.lastRulerRightX && (vr.y - (state.s2.lastFloorY + 12.5)) >= 3 && (canvasCSSH - (vr.y + vr.h)) >= 10);
+    add('step2_vbadge_no_ruler_overlap', vNoOverlap, vr ? `bx=${vr.x.toFixed(1)}>ruler=${state.s2.lastRulerRightX}, by=${vr.y.toFixed(1)}>floor=${state.s2.lastFloorY}` : 'missing');
+    state.step = savedS2_2.step; state.t = savedS2_2.t; state.s2.sim = savedS2_2.sim;
+
+    // 10. Step 3 stopper vs handle distance >= 32px at s=3.60m, bounds & axis margin >= 16px
+    const savedS3 = { step: state.step, t: state.t, theta: state.s3.thetaDeg, s: state.s3.releaseS, sim: state.s3.sim, recs: state.s3.records.slice() };
+    state.step = 3; state.s3.thetaDeg = 90; state.s3.releaseS = 3.60; state.s3.sim = buildStep3Sim(90, 3.60); state.t = 0;
+    renderStep3(canvasCSSW, canvasCSSH);
+    const m90 = state.s3.lastMetrics;
+    add('step3_stopper_handle_disjoint', Boolean(m90 && m90.handleStopperDist >= 32), `dist=${m90 ? m90.handleStopperDist.toFixed(1) : 0}px`);
+    add('step3_right_axis_bottom_margin', Boolean(m90 && m90.xAxisBottomMargin >= 16), `margin=${m90 ? m90.xAxisBottomMargin.toFixed(1) : 0}px`);
+
+    // 11. Step 3 auto-trace (15° then 30° => 2 angles, every strobe x_k/t_k^2 == sOverT2)
+    state.s3.records = [];
+    state.s3.thetaDeg = 15; state.s3.releaseS = 3.60; state.s3.sim = buildStep3Sim(15, 3.60); state.t = state.s3.sim.tEnd;
+    autoSaveStep3Run();
+    state.s3.thetaDeg = 30; state.s3.releaseS = 3.60; state.s3.sim = buildStep3Sim(30, 3.60); state.t = state.s3.sim.tEnd;
+    autoSaveStep3Run();
+    const s30 = buildStep3Sim(30, 3.60);
+    const strobeErr = Math.max(...s30.strobes.filter(q => q.t > 0).map(q => Math.abs(q.x / (q.t * q.t) - s30.sOverT2)));
+    add('step3_auto_trace_and_strobes', distinctGroupCount() === 2 && strobeErr < 1e-4, `angles=${distinctGroupCount()}, strobeErr=${strobeErr.toExponential(2)}`);
+
+    state.step = savedS3.step; state.t = savedS3.t; state.s3.thetaDeg = savedS3.theta; state.s3.releaseS = savedS3.s; state.s3.sim = savedS3.sim; state.s3.records = savedS3.recs;
+
+        // 12. Step 1 switching objType clears ghost
+    const savedS1g = { step: state.step, obj: state.s1.objType, ghost: state.s1.ghostSim, sim: state.s1.sim, keep: state.s1.keepGhost, t: state.t };
+    state.step = 1; state.s1.objType = 'iron_feather'; state.s1.keepGhost = true; state.s1.ghostSim = buildStep1Sim('iron_feather', 1.0);
+    setStep1Params({ objType: 'iron_balls' });
+    const objClearedGhost = state.s1.ghostSim === null;
+    add('step1_objtype_clears_ghost', objClearedGhost, `hasGhost=${Boolean(state.s1.ghostSim)}`);
+    state.step = savedS1g.step; state.s1.objType = savedS1g.obj; state.s1.ghostSim = savedS1g.ghost; state.s1.sim = savedS1g.sim; state.s1.keepGhost = savedS1g.keep; state.t = savedS1g.t;
+
+    // 13. Step 3 at 10° and 90° bounds
+    const savedS3b = { step: state.step, t: state.t, theta: state.s3.thetaDeg, s: state.s3.releaseS, sim: state.s3.sim };
+    state.step = 3; state.t = 0;
+    state.s3.thetaDeg = 10; state.s3.releaseS = 3.60; state.s3.sim = buildStep3Sim(10, 3.60);
+    renderStep3(canvasCSSW, canvasCSSH);
+    const m10 = state.s3.lastMetrics;
+    const ok10 = m10 && m10.hdlX + 16 <= canvasCSSW * 0.56 && m10.sDimMinX >= 0;
+    add('step3_10deg_bounds', ok10, `hdlX=${m10 ? m10.hdlX.toFixed(1) : 0}, sDimMinX=${m10 ? m10.sDimMinX.toFixed(1) : 0}`);
+    state.step = savedS3b.step; state.t = savedS3b.t; state.s3.thetaDeg = savedS3b.theta; state.s3.releaseS = savedS3b.s; state.s3.sim = savedS3b.sim;
+
+    // Cleanly restore UI text after self-test
+    renderParamPanel();
+    syncTimelineUI();
+    renderFrame();
+    return { pass: checks.every(c => c.pass), checks };
+  };
+
+  // Bootstrap
+  renderParamPanel();
+  syncTimelineUI();
+  updateLayoutScale();
+  renderFrame();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

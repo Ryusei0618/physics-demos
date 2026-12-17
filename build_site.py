@@ -20,7 +20,7 @@ AUTHOR_GITHUB_URL = "https://github.com/Ryusei0618"
 COPYRIGHT_NOTE = "© 2026 Ryusei 原创制作 · 仅供教学交流与学习使用"
 
 REPORT_COMMENT_RE = re.compile(
-    r"\s*<!--\s*(?:DSH|AGY)-REPORT:START\b(?:\s*-->)?.*?(?:<!--\s*)?(?:DSH|AGY)-REPORT:END\s*-->\s*",
+    r"\s*<!--\s*(?:(?:DSH|AGY)-REPORT:START\b.*?(?:DSH|AGY)-REPORT:END|CLOUD_AGENT_REPORT_START\b.*?CLOUD_AGENT_REPORT_END)\s*-->\s*",
     re.IGNORECASE | re.DOTALL,
 )
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
@@ -113,9 +113,9 @@ CURRICULUM_RULES: list[dict[str, object]] = [
         "chapter_group": "第2章 匀变速直线运动",
         "chapter": "第2章 匀变速直线运动 · 第5节 自由落体运动",
         "sort_key": 205,
-        "title": "",
-        "summary": "动态对比不同物体自由下落过程，直观理解重力加速度与位移规律",
-        "tags": ["重力加速度", "匀加速运动", "伽利略斜面"],
+        "title": "自由落体运动与伽利略斜面外推",
+        "summary": "牛顿管对比真空与空气下落，呈现 1:3:5:7 频闪规律，伽利略斜面 s-t² 自动外推",
+        "tags": ["牛顿管对比", "1:3:5:7 频闪", "s-t² 自动外推"],
         "icon": "gravity",
         "theme": "kinematics",
     },
