@@ -290,6 +290,18 @@ CURRICULUM_RULES: list[dict[str, object]] = [
         "theme": "mechanics",
     },
     {
+        "keywords": ["示波管", "电子束偏转"],
+        "module": "必修三",
+        "chapter_group": "第2章 电势能与电势差",
+        "chapter": "第2章 电势能与电势差 · 第4节 带电粒子在电场中的运动",
+        "sort_key": 704,
+        "title": "示波管 · 电子束偏转 3D 交互仿真",
+        "summary": "3D 演示电子枪加速、偏转板电场与荧光屏余晖，滑块联动观察电子束轨迹",
+        "tags": ["电子束加速", "电场偏转", "荧光屏余晖"],
+        "icon": "vector",
+        "theme": "kinematics",
+    },
+    {
         "keywords": ["电势能", "电势差", "等势面", "电容器", "带电粒子在电场"],
         "module": "必修三",
         "chapter_group": "第2章 电势能与电势差",

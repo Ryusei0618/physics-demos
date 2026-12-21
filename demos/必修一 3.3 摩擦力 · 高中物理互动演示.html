@@ -1,0 +1,4126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.3 摩擦力 · 高中物理互动演示</title>
+<style>
+  :root {
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "SimHei", sans-serif;
+    --font-math: "Cambria Math", "Times New Roman", "Consolas", "SFMono-Regular", monospace;
+    --blue: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 14%, rgba(219, 234, 254, 0.92), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(254, 243, 199, 0.65), transparent 36%),
+      radial-gradient(circle at 74% 88%, rgba(209, 250, 229, 0.72), transparent 40%),
+      linear-gradient(135deg, #eef4fb 0%, #f8fafc 48%, #edf2f7 100%);
+    user-select: none;
+  }
+
+  #app-root {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 810px;
+    transform: translate(-50%, -50%) scale(1);
+    transform-origin: center center;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .glass-chrome {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(248, 250, 252, 0.76));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+  }
+
+  /* TOPBAR: 52px */
+  #topbar {
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    font-family: var(--font-math);
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+    flex-shrink: 0;
+  }
+
+  .app-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .status-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(239, 246, 255, 0.92);
+    border: 1px solid rgba(191, 219, 254, 0.95);
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e40af;
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .step-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgba(226, 232, 240, 0.56);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .step-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .step-tab:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .step-tab.active {
+    background: #ffffff;
+    color: var(--blue);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chrome-btn {
+    border: 1px solid rgba(148, 163, 184, 0.42);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    white-space: nowrap;
+  }
+
+  .chrome-btn:hover {
+    background: #ffffff;
+    border-color: rgba(100, 116, 139, 0.6);
+  }
+
+  .chrome-btn:active {
+    transform: scale(0.98);
+  }
+
+  .chrome-btn.primary {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border-color: #1d4ed8;
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+  }
+
+  .chrome-btn.primary:hover {
+    background: linear-gradient(135deg, #1e40af, #1d4ed8);
+  }
+
+  /* MIDDLE ROW: 684px */
+  #main-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 6px;
+  }
+
+  /* LEFT PARAM PANEL: 250px */
+  #param-panel {
+    width: 250px;
+    flex: 0 0 250px;
+    padding: 10px 10px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .panel-prompt {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #1e3a8a;
+    background: linear-gradient(135deg, rgba(239, 246, 255, 0.96), rgba(224, 242, 254, 0.85));
+    border: 1px solid rgba(191, 219, 254, 0.9);
+    border-radius: 9px;
+    padding: 8px 9px;
+  }
+
+  .ctrl-group {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: 10px;
+    padding: 8px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ctrl-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .ctrl-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .ctrl-value-tag {
+    font-size: 14px;
+    font-weight: 800;
+    font-family: var(--font-math);
+    color: var(--blue);
+    white-space: nowrap;
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  .pill-row.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .pill-row.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .pill-row.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+  .pill-btn {
+    flex: 1 1 auto;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: #f8fafc;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover { background: #ffffff; border-color: #94a3b8; color: var(--ink); }
+  .pill-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+    box-shadow: 0 2px 7px rgba(29, 78, 216, 0.25);
+  }
+  .pill-btn.mat-wood.active { background: #b45309; border-color: #b45309; box-shadow: 0 2px 7px rgba(180,83,9,0.25); }
+  .pill-btn.mat-cloth.active { background: #0f766e; border-color: #0f766e; box-shadow: 0 2px 7px rgba(15,118,110,0.25); }
+  .pill-btn.mat-sandpaper.active { background: #7c3aed; border-color: #7c3aed; box-shadow: 0 2px 7px rgba(124,58,237,0.25); }
+
+  .slider-wrap { display: flex; flex-direction: column; gap: 3px; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #dbeafe;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+    cursor: pointer;
+  }
+
+  .slider-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    font-family: var(--font-math);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+
+  .toggle-label { font-size: 14px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+
+  .toggle-switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background 0.16s ease;
+    flex-shrink: 0;
+    border: none;
+    cursor: pointer;
+  }
+
+  .toggle-switch::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    transition: transform 0.16s ease;
+  }
+
+  .toggle-switch.on { background: var(--blue); }
+  .toggle-switch.on::after { transform: translateX(18px); }
+
+  .action-inline-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+  .clear-btn {
+    border: 1px solid rgba(220, 38, 38, 0.35);
+    background: #fef2f2;
+    color: #b91c1c;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .clear-btn:hover { background: #fee2e2; }
+
+  .count-pill {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 4px 8px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+
+  .readout-section { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+  .readout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+
+  .readout-box {
+    background: #ffffff;
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    border-radius: 9px;
+    padding: 6px 4px;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .readout-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-3);
+    white-space: nowrap;
+    line-height: 1.2;
+    margin-bottom: 2px;
+  }
+
+  .readout-value {
+    font-size: 18px;
+    font-weight: 800;
+    font-family: var(--font-math);
+    color: var(--ink);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .readout-value.val-blue { color: var(--blue); }
+  .readout-value.val-orange { color: var(--orange); }
+  .readout-value.val-green { color: var(--green); }
+  .readout-value.val-cn { font-family: var(--font-sans); font-size: 18px; }
+
+  .hint-bar {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #475569;
+    background: rgba(241, 245, 249, 0.9);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+
+  /* STAGE CARD: ZERO backdrop-filter OVER CANVAS */
+  #stage-card {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 12px;
+    background: #fdfeff;
+    border: 1px solid rgba(148, 163, 184, 0.42);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+
+  #sim-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  #stage-corner-btns {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: flex;
+    gap: 6px;
+    z-index: 12;
+  }
+
+  .corner-btn {
+    border: 1px solid rgba(148, 163, 184, 0.5);
+    background: #ffffff;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .corner-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .corner-btn.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+  .stage-popover {
+    position: absolute;
+    top: 46px;
+    right: 10px;
+    width: 440px;
+    max-width: calc(100% - 20px);
+    max-height: calc(100% - 62px);
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid rgba(148, 163, 184, 0.55);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    padding: 14px 16px;
+    z-index: 20;
+    display: none;
+  }
+
+  .stage-popover.open { display: block; }
+  .stage-popover.wide { width: 530px; }
+
+  .popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .popover-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+
+  .popover-close {
+    border: none;
+    background: #f1f5f9;
+    color: var(--ink-2);
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .popover-close:hover { background: #e2e8f0; color: var(--ink); }
+  .popover-body { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  .popover-body p { margin-bottom: 8px; }
+  .popover-body code {
+    font-family: var(--font-math);
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #0f172a;
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+  .data-table th, .data-table td { border-bottom: 1px solid #e2e8f0; padding: 6px 6px; text-align: center; white-space: nowrap; }
+  .data-table th { background: #f8fafc; color: var(--ink-2); font-weight: 800; font-size: 14px; }
+  .data-table td { font-family: var(--font-math); font-weight: 700; color: var(--ink); }
+  .data-table td.mat-cell { font-family: var(--font-sans); }
+
+  /* CONTROLBAR: 50px */
+  #controlbar {
+    height: 50px;
+    flex: 0 0 50px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .ctrl-btn:hover { background: #f8fafc; border-color: #64748b; }
+
+  .ctrl-btn.play {
+    min-width: 92px;
+    justify-content: center;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border-color: #1d4ed8;
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.24);
+  }
+
+  .ctrl-btn.play.paused-accent { background: linear-gradient(135deg, #059669, #10b981); border-color: #059669; }
+
+  .speed-group { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(226, 232, 240, 0.65); gap: 2px; }
+  .speed-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-math);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .speed-btn.active { background: #ffffff; color: var(--blue); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+
+  .step-frame-group { display: inline-flex; gap: 4px; }
+  .step-frame-group .ctrl-btn { padding: 5px 10px; font-family: var(--font-math); }
+  #timeline-slider { flex: 1 1 auto; min-width: 140px; margin: 0 4px; }
+
+  #time-readout {
+    font-family: var(--font-math);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    min-width: 108px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .shortcut-hint {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    background: rgba(241, 245, 249, 0.9);
+    border: 1px solid rgba(203, 213, 225, 0.7);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-math);
+    white-space: nowrap;
+  }
+
+  /* FOCUS MODE */
+  #focus-float-bar {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(148, 163, 184, 0.55);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    z-index: 25;
+  }
+
+  #focus-float-bar .ctrl-btn { font-size: 14.5px; padding: 5px 11px; }
+
+  body.focus-mode #app-root { padding: 0; gap: 0; }
+  body.focus-mode #topbar,
+  body.focus-mode #param-panel,
+  body.focus-mode #controlbar { display: none !important; }
+  body.focus-mode #stage-card { border-radius: 0; border: none; box-shadow: none; }
+  body.focus-mode #focus-float-bar { display: flex; }
+</style>
+</head>
+<body>
+<div id="app-root">
+  <!-- TOPBAR -->
+  <header id="topbar" class="glass-chrome">
+    <div class="top-left">
+      <div class="brand-badge">f</div>
+      <h1 class="app-title">3.3 摩擦力</h1>
+      <div class="status-strip"><span class="status-dot"></span><span id="status-text">静摩到滑摩</span></div>
+    </div>
+
+    <nav class="step-tabs" aria-label="教学环节">
+      <button class="step-tab active" data-step="1">1 静摩与滑摩</button>
+      <button class="step-tab" data-step="2">2 方向与相对运动</button>
+      <button class="step-tab" data-step="3">3 定量规律</button>
+    </nav>
+
+    <div class="top-actions">
+      <button id="btn-reset-all" class="chrome-btn" title="重置全部参数与轨迹">↺ 全部重置</button>
+      <button id="btn-focus" class="chrome-btn primary" title="专注演示 (F)">⛶ 专注演示</button>
+    </div>
+  </header>
+
+  <!-- MAIN AREA -->
+  <div id="main-area">
+    <aside id="param-panel" class="glass-chrome" aria-label="参数面板"></aside>
+
+    <main id="stage-card">
+      <canvas id="sim-canvas"></canvas>
+
+      <div id="stage-corner-btns">
+        <button id="btn-data-pop" class="corner-btn" style="display:none;">≡ 实验数据</button>
+        <button id="btn-model-pop" class="corner-btn">i 模型说明</button>
+      </div>
+
+      <section id="popover-model" class="stage-popover" aria-label="教师模型说明">
+        <div class="popover-head">
+          <div class="popover-title">教师模型说明（内部计算口径）</div>
+          <button class="popover-close" data-close="popover-model">×</button>
+        </div>
+        <div class="popover-body" id="model-pop-body"></div>
+      </section>
+
+      <section id="popover-data" class="stage-popover wide" aria-label="实验数据记录">
+        <div class="popover-head">
+          <div class="popover-title">滑动摩擦力实验数据（按材料与压力去重）</div>
+          <button class="popover-close" data-close="popover-data">×</button>
+        </div>
+        <div class="popover-body">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>材料</th>
+                <th>F<sub>N</sub> (N)</th>
+                <th>姿态</th>
+                <th>拉动</th>
+                <th>f (N)</th>
+                <th>f / F<sub>N</sub></th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body"></tbody>
+          </table>
+          <p id="data-empty-tip" style="margin-top:8px;color:#64748b;text-align:center;">拉动至终点或超过 45% 行程松手自动记录。</p>
+        </div>
+      </section>
+
+      <div id="focus-float-bar">
+        <button id="focus-play" class="ctrl-btn play">播放</button>
+        <button id="focus-reset" class="ctrl-btn">回到起点</button>
+        <button id="focus-exit" class="ctrl-btn">退出专注</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- CONTROLBAR -->
+  <footer id="controlbar" class="glass-chrome">
+    <button id="btn-play" class="ctrl-btn play">▶ 播放</button>
+    <button id="btn-reset-t" class="ctrl-btn">⟲ 回到起点</button>
+
+    <div class="speed-group" aria-label="播放倍速">
+      <button class="speed-btn" data-speed="0.25">0.25×</button>
+      <button class="speed-btn" data-speed="0.5">0.5×</button>
+      <button class="speed-btn active" data-speed="1">1×</button>
+    </div>
+
+    <div class="step-frame-group">
+      <button id="btn-step-prev" class="ctrl-btn" title="上一帧 (←)">←</button>
+      <button id="btn-step-next" class="ctrl-btn" title="下一帧 (→)">→</button>
+    </div>
+
+    <input id="timeline-slider" type="range" min="0" max="5" step="0.01" value="0" aria-label="时间轴">
+    <div id="time-readout">0.00 / 5.00 s</div>
+    <div class="shortcut-hint">Space R ←→ F</div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== CONSTANTS & MODELS ====================
+  const APP_W = 1440;
+  const APP_H = 810;
+  const FONT_SANS = '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "SimHei", sans-serif';
+  const FONT_MATH = '"Cambria Math", "Times New Roman", "Consolas", "SFMono-Regular", monospace';
+
+  const COLOR = {
+    pull: '#1d4ed8',
+    fric: '#ea580c',
+    vel: '#059669',
+    velLight: '#d1fae5',
+    ceil: '#dc2626',
+    ghost: '#94a3b8',
+    ink: '#0f172a',
+    ink2: '#334155',
+    ink3: '#64748b',
+    grid: '#e2e8f0',
+    axis: '#334155',
+  };
+
+  const STEP1_MU_S = 0.40;
+  const STEP1_MU_K = 0.30;
+  const STEP1_RATE = 2.0; // N/s -> F in [0, 10.0], T = 5.00 s
+  const STEP1_TEND = 5.0;
+
+  // Step 2 pull_board finite plank constants (long 420px stroke, gap === 0!)
+  const S2_BOARD_MAX_X = 4.20;
+  const S2_BOARD_PX_PER_M = 100;
+  const S2_BOARD_W = 640;
+  const S2_BLOCK_W = 160;
+  const S2_BLOCK_H = 78;
+  // Step 2 tiltable conveyor constants (lengthened ~680px / ~14.17m for zero-v0 catch-up inside belt)
+  const S2_CONV_L = 680;
+  const S2_CONV_H = 40;
+  const S2_CONV_R = 20;
+  const S2_CONV_PX_PER_M = 48;
+  const S2_CONV_BLOCK_W = 108;
+  const S2_CONV_BLOCK_H = 62;
+  const S2_CONV_PIVOT_X = 155;
+
+  const MATERIALS = {
+    wood:      { key: 'wood',      name: '木板', mu: 0.20, color: '#b45309', fill: '#f5e1c3', edge: '#92400e' },
+    cloth:     { key: 'cloth',     name: '布面', mu: 0.40, color: '#0f766e', fill: '#d6f0eb', edge: '#115e59' },
+    sandpaper: { key: 'sandpaper', name: '砂纸', mu: 0.60, color: '#7c3aed', fill: '#e6dff5', edge: '#5b21b6' },
+  };
+  const MAT_ORDER = ['wood', 'cloth', 'sandpaper'];
+  const STEP3_FN_LIST = [5, 10, 15, 20];
+
+  function createDefaultState() {
+    return {
+      step: 1,
+      playing: false,
+      speed: 1,
+      focus: false,
+      t: 0,
+      modelOpen: false,
+      dataOpen: false,
+      s1: {
+        FN: 10,
+        keepGhost: true,
+        ghostCurve: null,
+        rebounding: false,
+        reboundVel: 0,
+        weightDrag: null,
+        // Round 4 real-physics dynamics
+        v: 0,
+        coasting: false,
+        slipDistPx: 0,
+      },
+      s2: {
+        scene: 'pull_board',
+        frame: 'ground',
+        showReaction: false,
+        manualActive: false,
+        manualBoardX: 0,
+        manualBoardV: 0,
+        boardTargetX: 0,
+        boardReleasing: false,
+        // Tiltable conveyor (0°..37°, 3 belt modes, 2 roughness levels)
+        thetaDeg: 0,
+        beltMode: 'fwd', // 'rev' (-4.0) | 'stop' (0) | 'fwd' (+4.0)
+        mu: 0.5,
+        convHolding: false,
+        convHoldX: 0,
+        convHoldY: 0,
+        convPhysicsActive: false,
+        convAirborne: false,
+        convOnBelt: false,
+        convS: 100,     // along-belt coordinate [0, S2_CONV_L]
+        convVs: 0,      // along-belt velocity (m/s, +up-right)
+        convFs: 0,      // signed friction along belt (+up-right)
+        convFStatic: false,
+        convX: 0,       // world 2D center X (when airborne/floor)
+        convY: 0,       // world 2D center Y (when airborne/floor)
+        convVx: 0,      // m/s
+        convVy: 0,      // px/s
+        convHitFlash: 0,
+        convBounces: 0,
+        convBeltX: 0,
+      },
+      s3: {
+        material: 'wood',
+        FN: 5,
+        pose: 'flat',
+        tracks: [],
+        prevRun: null,
+        lastBadge: null,
+        completedThisRun: false,
+        dragProgress: null,
+        dragSpeedEst: 0,
+        dragPeakSpeed: 0,
+        dragStartTime: 0,
+        dragTurningRight: false,
+        lastRecordedF: null,
+        // Round 4 real spring dynamics
+        springActive: false,
+        ringProg: 0,
+        blockProg: 0,
+        blockV: 0,
+        springTension: 0,
+        ringReleased: false,
+      },
+    };
+  }
+
+  let state = createDefaultState();
+
+  // Secondary spring animations & visual feedback
+  const anim = {
+    needleVal: 0,
+    needleVel: 0,
+    tableScrollS1: 0,
+    beltRollerAng: 0,
+    s1BreakFlash: 0,
+    lastStep1Sliding: false,
+    s2SlipStreakPhase: 0,
+    s2LockFlash: 0,
+    lastConvCoMoving: false,
+  };
+
+  // Drag controller
+  const drag = {
+    mode: null, // null | 's1_pull' | 's1_weight' | 's2_board' | 's2_conv_block' | 's2_conv_tilt' | 's3_pull'
+    offsetX: 0,
+    offsetY: 0,
+    startX: 0,
+    startF: 0,
+    lastX: 0,
+    lastMoveTime: 0,
+    velSmooth: 0,
+    pointerId: null,
+  };
+
+  // Hitboxes & geometry audit metrics refreshed on render
+  const hit = {
+    s1PullRing: { x: 0, y: 0, r: 28 },
+    s1PullArrowBox: { x: 0, y: 0, w: 0, h: 0 },
+    s1Weight: { x: 0, y: 0, w: 88, h: 44 },
+    s1BlockDrop: { x: 0, y: 0, w: 150, h: 120 },
+    s1PullPxPerN: 10,
+    s2Board: { x: 0, y: 0, w: 620, h: 52 },
+    s2ConvBlock: { x: 0, y: 0, w: 124, h: 68 },
+    s2ConvBelt: { x: 0, y: 0, w: 560, h: 40 },
+    s2ConvTiltHandle: { x: 0, y: 0, r: 28 },
+    s2ConvPivot: { x: 310, y: 513 },
+    s2FloorY: 560,
+    lastS2SlipDir: 1,
+    lastS3LineSegments: {},
+    lastS3LabelMeta: [],
+    lastS3RodExtPx: 0,
+    lastS3NeedleVal: 0,
+    lastS1CoastingClean: false,
+    s3PullRing: { x: 0, y: 0, r: 28 },
+    s3PullStartX: 0,
+    s3TravelMax: 180,
+    lastS1SplitX: 600,
+    lastS1ArrowEndX: 0,
+    lastS2WallLeftX: 0,
+    lastS2WallRightX: 0,
+    lastS2FBadgeBox: null,
+    lastS2ScaleBadgeBox: null,
+    lastS3ArrowEndX: 0,
+    lastS3SplitX: 600,
+    lastS3BadgeBox: null,
+    lastS3AllDotBoxes: [],
+    lastS3LabelBoxes: [],
+    lastS3FitLinesCount: 0,
+    lastS3FitLineMeta: {},
+  };
+
+  // ==================== DOM REFS ====================
+  const appRoot = document.getElementById('app-root');
+  const stageCard = document.getElementById('stage-card');
+  const canvas = document.getElementById('sim-canvas');
+  const ctx = canvas.getContext('2d');
+  const paramPanel = document.getElementById('param-panel');
+  const statusText = document.getElementById('status-text');
+  const btnPlay = document.getElementById('btn-play');
+  const btnResetT = document.getElementById('btn-reset-t');
+  const btnResetAll = document.getElementById('btn-reset-all');
+  const btnFocus = document.getElementById('btn-focus');
+  const btnStepPrev = document.getElementById('btn-step-prev');
+  const btnStepNext = document.getElementById('btn-step-next');
+  const timelineSlider = document.getElementById('timeline-slider');
+  const timeReadout = document.getElementById('time-readout');
+  const focusPlay = document.getElementById('focus-play');
+  const focusReset = document.getElementById('focus-reset');
+  const focusExit = document.getElementById('focus-exit');
+  const btnModelPop = document.getElementById('btn-model-pop');
+  const btnDataPop = document.getElementById('btn-data-pop');
+  const popModel = document.getElementById('popover-model');
+  const popData = document.getElementById('popover-data');
+  const modelPopBody = document.getElementById('model-pop-body');
+  const dataTableBody = document.getElementById('data-table-body');
+  const dataEmptyTip = document.getElementById('data-empty-tip');
+
+  // ==================== VIEWPORT AUTO-SCALE & CANVAS DPR ====================
+  let displayScale = 1;
+  let stageW = 1172;
+  let stageH = 684;
+
+  function resizeLayout() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    displayScale = Math.min(vw / APP_W, vh / APP_H);
+    appRoot.style.transform = `translate(-50%, -50%) scale(${displayScale})`;
+    syncCanvasSize();
+  }
+
+  function syncCanvasSize() {
+    const rect = stageCard.getBoundingClientRect();
+    const cssW = rect.width / displayScale;
+    const cssH = rect.height / displayScale;
+    stageW = Math.max(320, Math.round(cssW));
+    stageH = Math.max(240, Math.round(cssH));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const scaleFactor = Math.max(1, dpr * Math.max(1, displayScale));
+    const bw = Math.round(stageW * scaleFactor);
+    const bh = Math.round(stageH * scaleFactor);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(scaleFactor, 0, 0, scaleFactor, 0, 0);
+  }
+
+  window.addEventListener('resize', () => {
+    resizeLayout();
+    render();
+  });
+
+  // ==================== TRUE SUBSCRIPT RENDERING HELPERS ====================
+  function segFont(basePx, weight, isSub, family) {
+    const px = isSub ? Math.max(12, Math.round(basePx * 0.72)) : basePx;
+    return `${weight} ${px}px ${family}`;
+  }
+
+  function measureSubText(segments, opts = {}) {
+    const basePx = opts.size || 21;
+    const weight = opts.weight || 700;
+    const baseFamily = opts.family || FONT_SANS;
+    ctx.save();
+    let total = 0;
+    for (const seg of segments) {
+      ctx.font = segFont(basePx, weight, Boolean(seg.sub), seg.family || baseFamily);
+      total += ctx.measureText(seg.t).width;
+    }
+    ctx.restore();
+    return total;
+  }
+
+  function drawSubText(segments, x, y, opts = {}) {
+    const basePx = opts.size || 21;
+    const weight = opts.weight || 700;
+    const baseFamily = opts.family || FONT_SANS;
+    const color = opts.color || COLOR.ink;
+    const align = opts.align || 'left';
+    const baseline = opts.baseline || 'middle';
+    const subDrop = opts.subDrop ?? Math.round(basePx * 0.24);
+
+    const totalW = measureSubText(segments, opts);
+    let curX = x;
+    if (align === 'center') curX = x - totalW / 2;
+    else if (align === 'right') curX = x - totalW;
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = baseline;
+    for (const seg of segments) {
+      ctx.font = segFont(basePx, weight, Boolean(seg.sub), seg.family || baseFamily);
+      ctx.fillText(seg.t, curX, seg.sub ? y + subDrop : y);
+      curX += ctx.measureText(seg.t).width;
+    }
+    ctx.restore();
+    return totalW;
+  }
+
+  function drawSubPillBadge(segments, cx, cy, opts = {}) {
+    const basePx = opts.size || 19;
+    const weight = opts.weight || 700;
+    const family = opts.family || FONT_SANS;
+    const padX = opts.padX ?? 12;
+    const h = opts.h ?? 32;
+    const bg = opts.bg || '#ffffff';
+    const border = opts.border || '#cbd5e1';
+    const color = opts.color || COLOR.ink;
+    const minX = opts.minX ?? 8;
+    const maxX = opts.maxX ?? (stageW - 8);
+
+    const tw = measureSubText(segments, { size: basePx, weight, family });
+    const bw = Math.ceil(tw + padX * 2);
+    let bx = cx - bw / 2;
+    if (bx < minX) bx = minX;
+    if (bx + bw > maxX) bx = maxX - bw;
+    const by = cy - h / 2;
+
+    ctx.save();
+    roundRectPath(bx, by, bw, h, opts.radius ?? 9);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = opts.lineWidth ?? 1.8;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    drawSubText(segments, bx + bw / 2, cy + 0.5, {
+      size: basePx, weight, family, color, align: 'center', baseline: 'middle',
+      subDrop: Math.round(basePx * 0.22),
+    });
+    return { x: bx, y: by, w: bw, h };
+  }
+
+  // ==================== PHYSICS EVALUATORS ====================
+  function getTEnd() {
+    if (state.step === 1) return STEP1_TEND;
+    if (state.step === 2) {
+      if (state.s2.scene === 'pull_board') return 4.0;
+      if (state.s2.scene === 'conveyor') return 10.0;
+      return 3.2;
+    }
+    return 2.0;
+  }
+
+  function evalStep1(t, FN) {
+    const F = Math.max(0, Math.min(10.0, t * STEP1_RATE));
+    const fMax = +(STEP1_MU_S * FN).toFixed(4);
+    const fSlide = +(STEP1_MU_K * FN).toFixed(4);
+    const moving = state.s1.v > 0.015;
+    const sliding = F > fMax + 1e-6 || moving;
+    const f = sliding ? fSlide : F;
+    return { F, f, fMax, fSlide, sliding, v: state.s1.v, coasting: state.s1.coasting };
+  }
+
+  function smoothstep(edge0, edge1, x) {
+    const u = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return u * u * (3 - 2 * u);
+  }
+
+  function pullBoardSpeedProfile(t) {
+    if (t <= 0) return 0;
+    if (t < 0.15) return 2.5 * smoothstep(0, 0.15, t);
+    if (t < 1.20) return 2.5;
+    if (t < 2.00) return 2.5 + (1.0 - 2.5) * smoothstep(1.20, 2.00, t);
+    if (t < 2.60) return 1.0;
+    if (t < 3.40) return 1.0 + (3.0 - 1.0) * smoothstep(2.60, 3.40, t);
+    return 3.0;
+  }
+
+  function integratePullBoardRaw(t) {
+    const steps = 48;
+    const h = Math.max(0, t) / steps;
+    let sum = 0;
+    for (let i = 0; i < steps; i++) sum += pullBoardSpeedProfile((i + 0.5) * h);
+    return sum * h;
+  }
+
+  const PULL_BOARD_RAW_TOTAL = integratePullBoardRaw(4.0);
+
+  function getConvVBelt() {
+    if (state.s2.beltMode === 'rev') return -3.0;
+    if (state.s2.beltMode === 'stop') return 0.0;
+    return 3.0;
+  }
+
+  function getConvGroundY() {
+    return Math.round(stageH * 0.83);
+  }
+
+  function getConvPivot() {
+    return { x: S2_CONV_PIVOT_X, y: getConvGroundY() - S2_CONV_R };
+  }
+
+  function getConvBlockWorld(s, thetaDeg) {
+    const pv = getConvPivot();
+    const rad = (thetaDeg * Math.PI) / 180;
+    const ct = Math.cos(rad), st = Math.sin(rad);
+    const topX = pv.x + s * ct - S2_CONV_R * st;
+    const topY = pv.y - s * st - S2_CONV_R * ct;
+    const cx = topX - (S2_CONV_BLOCK_H / 2) * st;
+    const cy = topY - (S2_CONV_BLOCK_H / 2) * ct;
+    return { topX, topY, cx, cy, rad, ct, st };
+  }
+
+  function evalStep2(t, scene) {
+    if (scene === 'pull_board') {
+      if (state.s2.manualActive) {
+        const bx = Math.max(0, Math.min(S2_BOARD_MAX_X, state.s2.manualBoardX));
+        const vb = state.s2.manualBoardV;
+        // Unidirectional spring scale: ONLY rightward pull (vb > 0.08) creates tension & f = 3.0 N!
+        const pullingRight = vb > 0.08;
+        const f = pullingRight ? 3.0 : 0.0;
+        const fDir = pullingRight ? 1 : 0;
+        return {
+          vBlock: 0, vBoard: vb, vRel: -vb, f, fDir, fLabel: 'f', badge: null,
+          boardX: bx, blockX: 0, targetNeedle: f, coMoving: !pullingRight,
+        };
+      }
+      const vBoard = pullBoardSpeedProfile(t);
+      const rawX = integratePullBoardRaw(Math.min(4.0, Math.max(0, t)));
+      const boardX = (rawX / PULL_BOARD_RAW_TOTAL) * S2_BOARD_MAX_X;
+      const pullingRight = t > 0 && vBoard > 0.08;
+      return {
+        vBlock: 0, vBoard, vRel: -vBoard,
+        f: pullingRight ? 3.0 : 0, fDir: pullingRight ? 1 : 0, fLabel: 'f', badge: null,
+        boardX, blockX: 0, targetNeedle: pullingRight ? 3.0 : 0, coMoving: !pullingRight,
+      };
+    }
+
+    // conveyor (tiltable 0..37 deg, rev/stop/fwd, mu=0.5/0.8)
+    const vBelt = getConvVBelt();
+    if (state.s2.convHolding) {
+      return {
+        vBlock: 0, vBoard: vBelt, vRel: 0, f: 0, fDir: 0, fLabel: 'f', badge: null,
+        boardX: state.s2.convBeltX, blockX: 0, targetNeedle: 0, coMoving: false, airborne: true,
+      };
+    }
+    if (state.s2.convPhysicsActive) {
+      if (state.s2.convAirborne) {
+        return {
+          vBlock: state.s2.convVx, vBoard: vBelt, vRel: state.s2.convVx - vBelt, f: 0, fDir: 0, fLabel: 'f', badge: null,
+          boardX: state.s2.convBeltX, blockX: 0, targetNeedle: 0, coMoving: false, airborne: true,
+        };
+      }
+      if (state.s2.convOnBelt) {
+        const vRel = state.s2.convVs - vBelt;
+        const fMag = Math.abs(state.s2.convFs);
+        const fDir = fMag > 0.04 ? (state.s2.convFs >= 0 ? 1 : -1) : 0;
+        const isLocked = state.s2.convFStatic && Math.abs(vRel) <= 0.05;
+        let badge = null;
+        if (isLocked) {
+          if (state.s2.thetaDeg === 0 && vBelt !== 0) badge = '✓ 共速：f = 0';
+          else if (state.s2.thetaDeg > 0 && vBelt !== 0) badge = '✓ 共速：转为静摩擦';
+        }
+        return {
+          vBlock: state.s2.convVs, vBoard: vBelt, vRel,
+          f: +fMag.toFixed(1), fDir, fLabel: state.s2.convFStatic ? 'f静' : 'f', badge,
+          boardX: state.s2.convBeltX, blockX: state.s2.convS / S2_CONV_PX_PER_M, targetNeedle: fMag,
+          coMoving: isLocked, airborne: false, onBelt: true,
+        };
+      }
+      // On floor outside belt
+      const slidingFloor = Math.abs(state.s2.convVx) > 0.04;
+      const fDir = slidingFloor ? (state.s2.convVx > 0 ? -1 : 1) : 0;
+      const floorF = slidingFloor ? +(state.s2.mu * 10.0).toFixed(1) : 0;
+      return {
+        vBlock: state.s2.convVx, vBoard: vBelt, vRel: state.s2.convVx,
+        f: floorF, fDir, fLabel: 'f', badge: null,
+        boardX: state.s2.convBeltX, blockX: 0, targetNeedle: 0, coMoving: !slidingFloor, airborne: false, onBelt: false,
+      };
+    }
+
+    // Idle preview before Play/Drop
+    const startS = vBelt < 0 ? S2_CONV_L - 84 : 84;
+    return {
+      vBlock: 0, vBoard: vBelt, vRel: -vBelt, f: 0, fDir: 0, fLabel: 'f', badge: null,
+      boardX: state.s2.convBeltX, blockX: startS / S2_CONV_PX_PER_M, targetNeedle: 0, coMoving: false, airborne: false, onBelt: true,
+    };
+  }
+
+  function speedTierLabel(speedVal) {
+    if (speedVal >= 1.15) return '快拉';
+    if (speedVal >= 0.65) return '中速';
+    return '慢拉';
+  }
+
+  function evalStep3(t) {
+    const mat = MATERIALS[state.s3.material];
+    const tEnd = 2.0;
+    const f = Math.round(mat.mu * state.s3.FN);
+    const maxRing = 1.0 + (1.15 * 12) / 84.0;
+    const ringProg = state.s3.springActive
+      ? Math.max(0, Math.min(maxRing, state.s3.ringProg))
+      : (state.s3.dragProgress !== null ? Math.max(0, Math.min(1, state.s3.dragProgress)) : Math.max(0, Math.min(1, t / tEnd)));
+    const blockProg = state.s3.springActive
+      ? Math.max(0, Math.min(1, state.s3.blockProg))
+      : ringProg;
+    const tension = state.s3.springActive ? state.s3.springTension : (ringProg > 0.01 ? f : 0);
+    const done = state.s3.completedThisRun || (!state.s3.springActive && state.s3.dragProgress === null && t >= tEnd - 1e-4);
+    return { mat, FN: state.s3.FN, f, tEnd, done, progress: blockProg, ringProg, blockProg, tension };
+  }
+
+  function recordStep3Completion(measuredSpeedVal) {
+    const res = evalStep3(state.t);
+    if (state.s3.completedThisRun) return;
+    state.s3.completedThisRun = true;
+    state.s3.lastRecordedF = res.f;
+
+    const sv = Math.max(0.2, measuredSpeedVal || 0.50);
+    const tier = speedTierLabel(sv);
+    const current = {
+      material: state.s3.material, matName: res.mat.name, mu: res.mat.mu,
+      FN: res.FN, pose: state.s3.pose, speedVal: sv, speedTier: tier, f: res.f,
+    };
+
+    const prev = state.s3.prevRun;
+    if (prev && prev.material === current.material && prev.FN === current.FN) {
+      if (prev.pose !== current.pose) {
+        state.s3.lastBadge = { text: '✓ 改变面积，f 不变', key: Date.now() };
+      } else {
+        const hi = Math.max(prev.speedVal, current.speedVal);
+        const lo = Math.max(0.05, Math.min(prev.speedVal, current.speedVal));
+        if (hi / lo >= 1.6) {
+          state.s3.lastBadge = { text: '✓ 改变速度，f 不变', key: Date.now() };
+        }
+      }
+    } else {
+      state.s3.lastBadge = null;
+    }
+
+    const idx = state.s3.tracks.findIndex((r) => r.material === current.material && r.FN === current.FN);
+    if (idx >= 0) state.s3.tracks[idx] = current;
+    else state.s3.tracks.push(current);
+
+    state.s3.prevRun = current;
+    updateStep3DOMOnly();
+    renderDataTable();
+    updateReadoutsAndTimeline();
+  }
+
+  // ==================== MODEL POPOVER & DATA TABLE ====================
+  function updateModelPopover() {
+    if (state.step === 1) {
+      modelPopBody.innerHTML = `
+        <p><strong>环节 1 内部模型（静摩到滑摩）</strong></p>
+        <p>固定子步积分 <code>subDt = 1/240 s</code>（外层钳制 <code>dt ≤ 0.05 s</code>），等效质量 <code>m = F<sub>N</sub> / 10</code>，<code>μ<sub>s</sub> = 0.40</code>，<code>μ<sub>k</sub> = 0.30</code>。</p>
+        <p>滑摩区松手后拉力弹回 <code>0</code>，木块按 <code>-f<sub>滑</sub>/m</code> 惯性滑行减速至静止；滑移期间桌面红色三角单程滑出左端即消失（无取模回绕）。</p>
+      `;
+    } else if (state.step === 2) {
+      modelPopBody.innerHTML = `
+        <p><strong>环节 2 内部模型（方向与参考系）</strong></p>
+        <p>1. <strong>抽底板</strong>：有限长木板行程 <code>420 px</code>（<code>x ∈ [0, 4.20] m</code>）；单向测力计仅在右拉（<code>v<sub>板</sub> &gt; 0.08</code>）时张紧示数 <code>3.0 N</code>，左推或停手细绳松弛、示数回零。</p>
+        <p>2. <strong>倾斜传送带</strong>：倾角 <code>θ ∈ [0°, 37°]</code>，有效带长 <code>L ≈ 14.2 m</code>（<code>680 px</code>，<code>10.0 s</code>），<code>m = 1.0 kg, g = 10 m/s²</code>，<code>g<sub>s</sub> = -mg sinθ</code>，<code>N = mg cosθ</code>，<code>f<sub>lim</sub> = μN</code>（连续 <code>μ ∈ [0.00, 1.00]</code>）。</p>
+        <p>支持 <code>反转↓ (-3.0) / 停止 (0) / 正转↑ (+3.0)</code>、<code>0.25×/0.5×/1×</code> 倍速与暂停冻结、自由 2D 投落碰撞（<code>e ≈ 0.22</code>）、随带共速转静摩、破阈下滑及下滑超速摩擦反向。</p>
+      `;
+    } else {
+      modelPopBody.innerHTML = `
+        <p><strong>环节 3 内部模型（定量规律）</strong></p>
+        <p>木板 <code>μ = 0.20</code>、布面 <code>μ = 0.40</code>、砂纸 <code>μ = 0.60</code>；<code>F<sub>N</sub> ∈ {5, 10, 15, 20} N</code>。内部使用虚拟弹簧（<code>k = 84 N/行程</code>，突破阈值 <code>1.08·f</code>）。</p>
+        <p><strong>严谨 4 点连线口径</strong>：同一材料需测满全部 <code>4</code> 组不同压力（<code>5/10/15/20 N</code>）后才绘过原点实线（<code>0 → 20 N</code>）并标注 <code>μ</code>，无外推虚线。</p>
+        <p>向回拖拉环时木块平滑随回（无卡顿跳转）；松手后拉环即刻回弹至 <code>T = 0</code> 杜绝“幽灵拉扯”。</p>
+      `;
+    }
+  }
+
+  function renderDataTable() {
+    const rows = state.s3.tracks;
+    if (!rows.length) {
+      dataTableBody.innerHTML = '';
+      dataEmptyTip.style.display = 'block';
+      return;
+    }
+    dataEmptyTip.style.display = 'none';
+    dataTableBody.innerHTML = rows.map((r) => `
+      <tr>
+        <td class="mat-cell" style="color:${MATERIALS[r.material].color};font-weight:800;">${r.matName}</td>
+        <td>${r.FN}</td>
+        <td class="mat-cell">${r.pose === 'side' ? '侧放' : '平放'}</td>
+        <td class="mat-cell">${r.speedTier}</td>
+        <td>${r.f}</td>
+        <td>${(r.f / r.FN).toFixed(2)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ==================== LEFT PARAM PANEL (NO SCROLL) ====================
+  function buildParamPanel() {
+    if (state.step === 1) {
+      const s1 = evalStep1(state.t, state.s1.FN);
+      paramPanel.innerHTML = `
+        <div class="panel-prompt">拖拉环与 10 N 砝码；停在 3.0 N 加砝码再续拉。</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-title">正压力 F<sub>N</sub></span>
+            <span class="ctrl-value-tag" id="s1-fn-tag">${state.s1.FN} N</span>
+          </div>
+          <div class="pill-row grid-2">
+            <button class="pill-btn ${state.s1.FN === 10 ? 'active' : ''}" data-s1-fn="10">10 N</button>
+            <button class="pill-btn ${state.s1.FN === 20 ? 'active' : ''}" data-s1-fn="20">20 N (+砝码)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-title">外加拉力 F</span>
+            <span class="ctrl-value-tag" id="s1-pull-tag">${s1.F.toFixed(1)} N</span>
+          </div>
+          <div class="slider-wrap">
+            <input id="s1-pull-slider" type="range" min="0" max="10" step="0.1" value="${s1.F.toFixed(1)}">
+            <div class="slider-scale"><span>0</span><span>4.0</span><span>8.0</span><span>10.0 N</span></div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="toggle-row" id="s1-ghost-row">
+            <span class="toggle-label">对比残影</span>
+            <button class="toggle-switch ${state.s1.keepGhost ? 'on' : ''}" id="s1-ghost-btn" aria-label="对比残影"></button>
+          </div>
+        </div>
+
+        <div class="readout-section">
+          <div class="readout-grid">
+            <div class="readout-box">
+              <div class="readout-label">F (N)</div>
+              <div class="readout-value val-blue" id="ro-s1-F">${s1.F.toFixed(1)}</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">f (N)</div>
+              <div class="readout-value val-orange" id="ro-s1-f">${s1.f.toFixed(1)}</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">状态</div>
+              <div class="readout-value val-cn ${s1.sliding ? 'val-orange' : 'val-green'}" id="ro-s1-st">${s1.sliding ? '滑动' : '静止'}</div>
+            </div>
+          </div>
+          <div class="hint-bar">接触刻线对齐为静止锁定；错开滑痕为滑动摩擦。</div>
+        </div>
+      `;
+      bindStep1Events();
+    } else if (state.step === 2) {
+      const isConv = state.s2.scene === 'conveyor';
+      paramPanel.innerHTML = `
+        <div class="panel-prompt">${isConv ? '拖右端蓝柄调倾角 0°~37°；拖放物块观滑移与共速。' : '向右拖底板拉紧测力计，左退或停手回零。'}</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><span class="ctrl-title">教学场景</span></div>
+          <div class="pill-row grid-2">
+            <button class="pill-btn ${state.s2.scene === 'pull_board' ? 'active' : ''}" data-s2-scene="pull_board">抽底板</button>
+            <button class="pill-btn ${isConv ? 'active' : ''}" data-s2-scene="conveyor">传送带</button>
+          </div>
+        </div>
+
+        ${isConv ? `
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><span class="ctrl-title">皮带运转</span><span class="ctrl-value-tag" id="s2-theta-tag">${state.s2.thetaDeg}°</span></div>
+          <div class="pill-row grid-3">
+            <button class="pill-btn ${state.s2.beltMode === 'rev' ? 'active' : ''}" data-s2-belt="rev">反转↓</button>
+            <button class="pill-btn ${state.s2.beltMode === 'stop' ? 'active' : ''}" data-s2-belt="stop">停止</button>
+            <button class="pill-btn ${state.s2.beltMode === 'fwd' ? 'active' : ''}" data-s2-belt="fwd">正转↑</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><span class="ctrl-title">动摩擦因数 μ</span><span class="ctrl-value-tag" id="s2-mu-val">${state.s2.mu.toFixed(2)}</span></div>
+          <input id="s2-mu-slider" type="range" min="0" max="1" step="0.05" value="${state.s2.mu.toFixed(2)}" aria-label="动摩擦因数">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:2px;font-family:${FONT_MATH};"><span>0</span><span>0.50</span><span>1.00</span></div>
+        </div>
+        ` : ''}
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><span class="ctrl-title">观察视角</span></div>
+          <div class="pill-row grid-2">
+            <button class="pill-btn ${state.s2.frame === 'ground' ? 'active' : ''}" data-s2-frame="ground">地面</button>
+            <button class="pill-btn ${state.s2.frame === 'board' ? 'active' : ''}" data-s2-frame="board">底板(带)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="toggle-row" id="s2-react-row">
+            <span class="toggle-label">显示反作用力 f'</span>
+            <button class="toggle-switch ${state.s2.showReaction ? 'on' : ''}" id="s2-react-btn" aria-label="显示反作用力"></button>
+          </div>
+        </div>
+
+        <div class="readout-section">
+          <div class="readout-grid">
+            <div class="readout-box">
+              <div class="readout-label" id="ro-s2-l1">${state.s2.frame === 'board' ? 'v相对' : 'v块'}</div>
+              <div class="readout-value val-green" id="ro-s2-v1">0.0</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label" id="ro-s2-l2">${isConv ? 'v带' : 'v板'}</div>
+              <div class="readout-value" id="ro-s2-v2">0.0</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label" id="ro-s2-fl">f (N)</div>
+              <div class="readout-value val-orange" id="ro-s2-f">0.0</div>
+            </div>
+          </div>
+          <div class="hint-bar">接触缝橙色滑痕为相对滑动；绿刻线锁定为静摩或共速。</div>
+        </div>
+      `;
+      bindStep2Events();
+    } else {
+      paramPanel.innerHTML = `
+        <div class="panel-prompt">拖拉环绘点；拉回左侧起点可连续慢拉快拉。</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><span class="ctrl-title">接触面材料</span></div>
+          <div class="pill-row grid-3">
+            <button class="pill-btn mat-wood ${state.s3.material === 'wood' ? 'active' : ''}" data-s3-mat="wood">木板</button>
+            <button class="pill-btn mat-cloth ${state.s3.material === 'cloth' ? 'active' : ''}" data-s3-mat="cloth">布面</button>
+            <button class="pill-btn mat-sandpaper ${state.s3.material === 'sandpaper' ? 'active' : ''}" data-s3-mat="sandpaper">砂纸</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span class="ctrl-title">正压力 F<sub>N</sub></span>
+            <span class="ctrl-value-tag" id="s3-fn-tag">${state.s3.FN} N</span>
+          </div>
+          <div class="pill-row grid-4">
+            ${STEP3_FN_LIST.map((fn) => `<button class="pill-btn ${state.s3.FN === fn ? 'active' : ''}" data-s3-fn="${fn}">${fn}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><span class="ctrl-title">放置方式</span></div>
+          <div class="pill-row grid-2">
+            <button class="pill-btn ${state.s3.pose === 'flat' ? 'active' : ''}" data-s3-pose="flat">平放</button>
+            <button class="pill-btn ${state.s3.pose === 'side' ? 'active' : ''}" data-s3-pose="side">侧放</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="action-inline-row">
+            <button class="clear-btn" id="s3-clear-btn">清空对比轨迹</button>
+            <span class="count-pill" id="s3-count-pill">已留 ${state.s3.tracks.length} 组</span>
+          </div>
+        </div>
+
+        <div class="readout-section">
+          <div class="readout-grid">
+            <div class="readout-box">
+              <div class="readout-label">F<sub>N</sub> (N)</div>
+              <div class="readout-value val-blue" id="ro-s3-FN">${state.s3.FN}</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">f (N)</div>
+              <div class="readout-value val-orange" id="ro-s3-f">--</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">状态</div>
+              <div class="readout-value val-cn" id="ro-s3-st">待拉</div>
+            </div>
+          </div>
+          <div class="hint-bar" id="s3-hint-bar">测满 4 组不同压力后自动连线出斜率</div>
+        </div>
+      `;
+      bindStep3Events();
+    }
+    updateReadoutsAndTimeline();
+  }
+
+  function applyStep1FN(nextFN) {
+    if (nextFN === state.s1.FN) return;
+    if (state.s1.keepGhost) {
+      state.s1.ghostCurve = {
+        FN: state.s1.FN,
+        fMax: +(STEP1_MU_S * state.s1.FN).toFixed(4),
+        fSlide: +(STEP1_MU_K * state.s1.FN).toFixed(4),
+      };
+    } else {
+      state.s1.ghostCurve = null;
+    }
+    state.s1.FN = nextFN;
+    state.s1.weightDrag = null;
+    state.s1.rebounding = false;
+    paramPanel.querySelectorAll('[data-s1-fn]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.s1Fn) === nextFN);
+    });
+    const fnTag = document.getElementById('s1-fn-tag');
+    if (fnTag) fnTag.textContent = `${nextFN} N`;
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function bindStep1Events() {
+    paramPanel.querySelectorAll('[data-s1-fn]').forEach((btn) => {
+      btn.addEventListener('click', () => applyStep1FN(Number(btn.dataset.s1Fn)));
+    });
+    const pullSlider = document.getElementById('s1-pull-slider');
+    if (pullSlider) {
+      pullSlider.addEventListener('input', () => {
+        state.playing = false;
+        state.s1.rebounding = false;
+        const F = parseFloat(pullSlider.value) || 0;
+        state.t = Math.max(0, Math.min(STEP1_TEND, F / STEP1_RATE));
+        updatePlayButtons();
+        updateReadoutsAndTimeline();
+        render();
+      });
+    }
+    const ghostRow = document.getElementById('s1-ghost-row');
+    const ghostBtn = document.getElementById('s1-ghost-btn');
+    if (ghostRow && ghostBtn) {
+      ghostRow.addEventListener('click', () => {
+        state.s1.keepGhost = !state.s1.keepGhost;
+        if (!state.s1.keepGhost) state.s1.ghostCurve = null;
+        ghostBtn.classList.toggle('on', state.s1.keepGhost);
+        render();
+      });
+    }
+  }
+
+  function bindStep2Events() {
+    paramPanel.querySelectorAll('[data-s2-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextScene = btn.dataset.s2Scene;
+        if (nextScene === state.s2.scene) return;
+        state.s2.scene = nextScene;
+        state.t = 0;
+        state.playing = false;
+        resetStep2Transient();
+        buildParamPanel();
+        updatePlayButtons();
+        render();
+      });
+    });
+    paramPanel.querySelectorAll('[data-s2-belt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.s2.beltMode = btn.dataset.s2Belt;
+        paramPanel.querySelectorAll('[data-s2-belt]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.s2Belt === state.s2.beltMode);
+        });
+        updateReadoutsAndTimeline();
+        render();
+      });
+    });
+    const muSlider = document.getElementById('s2-mu-slider');
+    const muValTag = document.getElementById('s2-mu-val');
+    if (muSlider) {
+      muSlider.addEventListener('input', () => {
+        state.s2.mu = Math.max(0, Math.min(1, Number(muSlider.value)));
+        if (muValTag) muValTag.textContent = state.s2.mu.toFixed(2);
+        updateReadoutsAndTimeline();
+        render();
+      });
+    }
+    paramPanel.querySelectorAll('[data-s2-frame]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.s2.frame = btn.dataset.s2Frame;
+        paramPanel.querySelectorAll('[data-s2-frame]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.s2Frame === state.s2.frame);
+        });
+        updateReadoutsAndTimeline();
+        render();
+      });
+    });
+    const reactRow = document.getElementById('s2-react-row');
+    const reactBtn = document.getElementById('s2-react-btn');
+    if (reactRow && reactBtn) {
+      reactRow.addEventListener('click', () => {
+        state.s2.showReaction = !state.s2.showReaction;
+        reactBtn.classList.toggle('on', state.s2.showReaction);
+        render();
+      });
+    }
+  }
+
+  function resetStep2Transient() {
+    state.s2.manualActive = false;
+    state.s2.manualBoardX = 0;
+    state.s2.manualBoardV = 0;
+    state.s2.boardTargetX = 0;
+    state.s2.boardReleasing = false;
+    state.s2.convHolding = false;
+    state.s2.convPhysicsActive = false;
+    state.s2.convAirborne = false;
+    state.s2.convOnBelt = false;
+    state.s2.convS = getConvVBelt() < 0 ? S2_CONV_L - 64 : 64;
+    state.s2.convVs = 0;
+    state.s2.convFs = 0;
+    state.s2.convFStatic = false;
+    const bw = getConvBlockWorld(state.s2.convS, state.s2.thetaDeg);
+    state.s2.convX = bw.cx;
+    state.s2.convY = bw.cy;
+    state.s2.convVx = 0;
+    state.s2.convVy = 0;
+    state.s2.convHitFlash = 0;
+    state.s2.convBounces = 0;
+    state.s2.convBeltX = 0;
+    anim.needleVal = 0;
+    anim.needleVel = 0;
+    anim.s2LockFlash = 0;
+    anim.lastConvCoMoving = false;
+  }
+
+  function clearStep3TransientOnParamChange() {
+    state.t = 0;
+    state.playing = false;
+    state.s3.completedThisRun = false;
+    state.s3.dragProgress = null;
+    state.s3.lastBadge = null;
+    state.s3.lastRecordedF = null;
+    state.s3.springActive = false;
+    state.s3.ringProg = 0;
+    state.s3.blockProg = 0;
+    state.s3.blockV = 0;
+    state.s3.springTension = 0;
+    state.s3.ringReleased = false;
+  }
+
+  function bindStep3Events() {
+    paramPanel.querySelectorAll('[data-s3-mat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.s3.material = btn.dataset.s3Mat;
+        clearStep3TransientOnParamChange();
+        paramPanel.querySelectorAll('[data-s3-mat]').forEach((b) => b.classList.toggle('active', b.dataset.s3Mat === state.s3.material));
+        updatePlayButtons();
+        updateReadoutsAndTimeline();
+        render();
+      });
+    });
+    paramPanel.querySelectorAll('[data-s3-fn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.s3.FN = Number(btn.dataset.s3Fn);
+        clearStep3TransientOnParamChange();
+        paramPanel.querySelectorAll('[data-s3-fn]').forEach((b) => b.classList.toggle('active', Number(b.dataset.s3Fn) === state.s3.FN));
+        const tag = document.getElementById('s3-fn-tag');
+        if (tag) tag.textContent = `${state.s3.FN} N`;
+        updatePlayButtons();
+        updateReadoutsAndTimeline();
+        render();
+      });
+    });
+    paramPanel.querySelectorAll('[data-s3-pose]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.s3.pose = btn.dataset.s3Pose;
+        clearStep3TransientOnParamChange();
+        paramPanel.querySelectorAll('[data-s3-pose]').forEach((b) => b.classList.toggle('active', b.dataset.s3Pose === state.s3.pose));
+        updatePlayButtons();
+        updateReadoutsAndTimeline();
+        render();
+      });
+    });
+    const clearBtn = document.getElementById('s3-clear-btn');
+    if (clearBtn) clearBtn.addEventListener('click', () => clearStep3Tracks());
+  }
+
+  function updateStep3DOMOnly() {
+    const countPill = document.getElementById('s3-count-pill');
+    if (countPill) countPill.textContent = `已留 ${state.s3.tracks.length} 组`;
+    const hintBar = document.getElementById('s3-hint-bar');
+    if (hintBar) {
+      const matPts = state.s3.tracks.filter((r) => r.material === state.s3.material).length;
+      if (matPts > 0 && matPts < 4) {
+        hintBar.textContent = `当前材料已测 ${matPts}/4 组，测满 4 组后连线出斜率`;
+      } else {
+        hintBar.textContent = '拉回起点区可续测慢拉/快拉；行程 ≥ 45% 松手自动记录。';
+      }
+    }
+  }
+
+  function updateReadoutsAndTimeline() {
+    const tEnd = getTEnd();
+    timelineSlider.max = tEnd.toFixed(2);
+    timelineSlider.value = Math.min(tEnd, Math.max(0, state.t)).toFixed(2);
+    timeReadout.textContent = `${state.t.toFixed(2)} / ${tEnd.toFixed(2)} s`;
+
+    if (state.step === 1) {
+      const s1 = evalStep1(state.t, state.s1.FN);
+      statusText.textContent = s1.sliding ? '滑动摩擦 · 错位滑痕' : '静摩擦 · 刻线锁定';
+      const elF = document.getElementById('ro-s1-F');
+      const elf = document.getElementById('ro-s1-f');
+      const elSt = document.getElementById('ro-s1-st');
+      const sTag = document.getElementById('s1-pull-tag');
+      const sSlider = document.getElementById('s1-pull-slider');
+      if (elF) elF.textContent = s1.F.toFixed(1);
+      if (elf) elf.textContent = s1.f.toFixed(1);
+      if (elSt) {
+        elSt.textContent = s1.coasting ? '滑行' : (s1.sliding ? '滑动' : '静止');
+        elSt.className = `readout-value val-cn ${s1.sliding ? 'val-orange' : 'val-green'}`;
+      }
+      if (sTag) sTag.textContent = `${s1.F.toFixed(1)} N`;
+      if (sSlider && document.activeElement !== sSlider) sSlider.value = s1.F.toFixed(1);
+    } else if (state.step === 2) {
+      const s2 = evalStep2(state.t, state.s2.scene);
+      const sceneNames = { pull_board: '抽底板', conveyor: '传送带' };
+      const frameNames = { ground: '地面系', board: '底板(带)系' };
+      statusText.textContent = `${sceneNames[state.s2.scene]} · ${frameNames[state.s2.frame]}`;
+      const l1 = document.getElementById('ro-s2-l1');
+      const l2 = document.getElementById('ro-s2-l2');
+      const v1 = document.getElementById('ro-s2-v1');
+      const v2 = document.getElementById('ro-s2-v2');
+      const fl = document.getElementById('ro-s2-fl');
+      const ef = document.getElementById('ro-s2-f');
+      const tTag = document.getElementById('s2-theta-tag');
+      if (tTag) tTag.textContent = `${state.s2.thetaDeg}°`;
+      if (state.s2.frame === 'board') {
+        if (l1) l1.textContent = 'v相对';
+        if (v1) v1.textContent = (Math.abs(s2.vRel) < 0.01 ? 0 : s2.vRel).toFixed(1);
+        if (l2) l2.textContent = state.s2.scene === 'conveyor' ? 'v带(系)' : 'v板(系)';
+        if (v2) v2.textContent = '0.0';
+      } else {
+        if (l1) l1.textContent = 'v块';
+        if (v1) v1.textContent = (Math.abs(s2.vBlock) < 0.01 ? 0 : s2.vBlock).toFixed(1);
+        if (l2) l2.textContent = state.s2.scene === 'conveyor' ? 'v带' : 'v板';
+        if (v2) v2.textContent = (Math.abs(s2.vBoard) < 0.01 ? 0 : s2.vBoard).toFixed(1);
+      }
+      if (fl) fl.textContent = s2.fLabel === 'f静' ? 'f静 (N)' : 'f (N)';
+      if (ef) ef.textContent = s2.f.toFixed(1);
+    } else {
+      const s3 = evalStep3(state.t);
+      statusText.textContent = `${s3.mat.name} · ${s3.done ? '已记录' : '拉动测力'}`;
+      const eFN = document.getElementById('ro-s3-FN');
+      const ef = document.getElementById('ro-s3-f');
+      const eSt = document.getElementById('ro-s3-st');
+      if (eFN) eFN.textContent = String(s3.FN);
+      if (ef) ef.textContent = s3.done ? String(s3.f) : '--';
+      if (eSt) {
+        eSt.textContent = s3.done ? '完成' : (s3.progress > 0.02 ? '拉动' : '待拉');
+        eSt.className = `readout-value val-cn ${s3.done ? 'val-green' : (s3.progress > 0.02 ? 'val-blue' : '')}`;
+      }
+      updateStep3DOMOnly();
+    }
+  }
+
+  function updatePlayButtons() {
+    btnPlay.textContent = state.playing ? '❚❚ 暂停' : '▶ 播放';
+    btnPlay.classList.toggle('paused-accent', state.playing);
+    focusPlay.textContent = state.playing ? '暂停' : '播放';
+    focusPlay.classList.toggle('paused-accent', state.playing);
+  }
+
+  function setStep(step) {
+    const next = step === 2 ? 2 : step === 3 ? 3 : 1;
+    state.step = next;
+    state.playing = false;
+    state.t = 0;
+    state.modelOpen = false;
+    state.dataOpen = false;
+    popModel.classList.remove('open');
+    popData.classList.remove('open');
+    btnModelPop.classList.remove('active');
+    btnDataPop.classList.remove('active');
+    btnDataPop.style.display = next === 3 ? 'inline-flex' : 'none';
+
+    state.s1.ghostCurve = null;
+    state.s1.weightDrag = null;
+    state.s1.rebounding = false;
+    state.s1.v = 0;
+    state.s1.coasting = false;
+    state.s1.slipDistPx = 0;
+    resetStep2Transient();
+    state.s3.completedThisRun = false;
+    state.s3.dragProgress = null;
+    state.s3.springActive = false;
+    state.s3.ringProg = 0;
+    state.s3.blockProg = 0;
+    state.s3.blockV = 0;
+    state.s3.springTension = 0;
+    state.s3.ringReleased = false;
+    anim.lastStep1Sliding = false;
+    anim.s1BreakFlash = 0;
+
+    document.querySelectorAll('.step-tab').forEach((tab) => tab.classList.toggle('active', Number(tab.dataset.step) === next));
+    updateModelPopover();
+    renderDataTable();
+    buildParamPanel();
+    updatePlayButtons();
+    render();
+  }
+
+  function clearStep3Tracks() {
+    state.s3.tracks = [];
+    state.s3.prevRun = null;
+    state.s3.lastBadge = null;
+    state.s3.completedThisRun = false;
+    state.s3.dragProgress = null;
+    state.s3.lastRecordedF = null;
+    renderDataTable();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function setFocus(on) {
+    state.focus = Boolean(on);
+    document.body.classList.toggle('focus-mode', state.focus);
+    syncCanvasSize();
+    render();
+  }
+
+  function resetCurrentTimeline() {
+    state.playing = false;
+    state.t = 0;
+    state.s1.rebounding = false;
+    state.s1.weightDrag = null;
+    state.s1.v = 0;
+    state.s1.coasting = false;
+    state.s1.slipDistPx = 0;
+    resetStep2Transient();
+    state.s3.completedThisRun = false;
+    state.s3.dragProgress = null;
+    state.s3.lastRecordedF = null;
+    state.s3.springActive = false;
+    state.s3.ringProg = 0;
+    state.s3.blockProg = 0;
+    state.s3.blockV = 0;
+    state.s3.springTension = 0;
+    state.s3.ringReleased = false;
+    anim.lastStep1Sliding = false;
+    anim.s1BreakFlash = 0;
+    updatePlayButtons();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function resetAll() {
+    state = createDefaultState();
+    anim.needleVal = 0; anim.needleVel = 0;
+    anim.tableScrollS1 = 0; anim.beltRollerAng = 0;
+    anim.s1BreakFlash = 0; anim.lastStep1Sliding = false;
+    anim.s2SlipStreakPhase = 0; anim.s2LockFlash = 0; anim.lastConvCoMoving = false;
+    document.body.classList.remove('focus-mode');
+    popModel.classList.remove('open'); popData.classList.remove('open');
+    btnModelPop.classList.remove('active'); btnDataPop.classList.remove('active');
+    btnDataPop.style.display = 'none';
+    document.querySelectorAll('.step-tab').forEach((tab) => tab.classList.toggle('active', Number(tab.dataset.step) === 1));
+    syncCanvasSize();
+    updateModelPopover();
+    renderDataTable();
+    buildParamPanel();
+    updatePlayButtons();
+    render();
+  }
+
+  // ==================== GLOBAL CONTROLS ====================
+  document.querySelectorAll('.step-tab').forEach((tab) => tab.addEventListener('click', () => setStep(Number(tab.dataset.step))));
+
+  function togglePlay() {
+    if (state.step === 2) {
+      state.s2.manualActive = false;
+      state.s2.convHolding = false;
+      if (state.s2.scene === 'conveyor') {
+        if (!state.playing && !state.s2.convPhysicsActive) {
+          const startS = getConvVBelt() < 0 ? S2_CONV_L - 64 : 64;
+          state.s2.convS = startS;
+          state.s2.convVs = 0;
+          state.s2.convFs = 0;
+          state.s2.convFStatic = false;
+          state.s2.convOnBelt = true;
+          state.s2.convAirborne = false;
+          state.s2.convPhysicsActive = true;
+          state.s2.convBeltX = 0;
+        }
+      }
+    }
+    if (state.step === 3 && (state.s3.dragProgress !== null || state.s3.springActive)) { state.s3.dragProgress = null; state.s3.springActive = false; }
+    state.s1.rebounding = false;
+    const tEnd = getTEnd();
+    if (!state.playing && state.t >= tEnd - 1e-4) {
+      state.t = 0;
+      state.s3.completedThisRun = false;
+    }
+    state.playing = !state.playing;
+    updatePlayButtons();
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  focusPlay.addEventListener('click', togglePlay);
+  btnResetT.addEventListener('click', resetCurrentTimeline);
+  focusReset.addEventListener('click', resetCurrentTimeline);
+  btnResetAll.addEventListener('click', resetAll);
+  btnFocus.addEventListener('click', () => setFocus(!state.focus));
+  focusExit.addEventListener('click', () => setFocus(false));
+
+  document.querySelectorAll('.speed-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.speed = Number(btn.dataset.speed);
+      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.speed) === state.speed));
+    });
+  });
+
+  function stepFrame(dir) {
+    state.playing = false;
+    state.s1.rebounding = false;
+    if (state.step === 2) {
+      state.s2.manualActive = false;
+      if (state.s2.scene === 'conveyor' && state.s2.convPhysicsActive && dir > 0) {
+        stepSecondaryPhysics(0.05, true);
+      }
+    }
+    const tEnd = getTEnd();
+    state.t = Math.max(0, Math.min(tEnd, +(state.t + dir * 0.05).toFixed(3)));
+    if (state.step === 3) {
+      state.s3.dragProgress = null;
+      if (state.t < tEnd - 1e-4) state.s3.completedThisRun = false;
+      else recordStep3Completion(0.50);
+    }
+    updatePlayButtons();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  btnStepPrev.addEventListener('click', () => stepFrame(-1));
+  btnStepNext.addEventListener('click', () => stepFrame(1));
+
+  timelineSlider.addEventListener('input', () => {
+    state.playing = false;
+    state.s1.rebounding = false;
+    if (state.step === 2) state.s2.manualActive = false;
+    const tEnd = getTEnd();
+    state.t = Math.max(0, Math.min(tEnd, parseFloat(timelineSlider.value) || 0));
+    if (state.step === 3) {
+      state.s3.dragProgress = null;
+      if (state.t >= tEnd - 1e-4) recordStep3Completion(0.50);
+      else state.s3.completedThisRun = false;
+    }
+    updatePlayButtons();
+    updateReadoutsAndTimeline();
+    render();
+  });
+
+  btnModelPop.addEventListener('click', () => {
+    state.modelOpen = !state.modelOpen;
+    if (state.modelOpen) { state.dataOpen = false; popData.classList.remove('open'); btnDataPop.classList.remove('active'); }
+    popModel.classList.toggle('open', state.modelOpen);
+    btnModelPop.classList.toggle('active', state.modelOpen);
+  });
+
+  btnDataPop.addEventListener('click', () => {
+    state.dataOpen = !state.dataOpen;
+    if (state.dataOpen) { state.modelOpen = false; popModel.classList.remove('open'); btnModelPop.classList.remove('active'); renderDataTable(); }
+    popData.classList.toggle('open', state.dataOpen);
+    btnDataPop.classList.toggle('active', state.dataOpen);
+  });
+
+  document.querySelectorAll('.popover-close').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.close === 'popover-model') { state.modelOpen = false; popModel.classList.remove('open'); btnModelPop.classList.remove('active'); }
+      else { state.dataOpen = false; popData.classList.remove('open'); btnDataPop.classList.remove('active'); }
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') resetCurrentTimeline();
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(1); }
+    else if (e.key === 'f' || e.key === 'F') setFocus(!state.focus);
+  });
+
+  // ==================== POINTER DRAG INTERACTIONS (ALL 4 BUGS FIXED) ====================
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / (rect.width / stageW),
+      y: (e.clientY - rect.top) / (rect.height / stageH),
+    };
+  }
+
+  function inRect(px, py, r, pad = 0) {
+    return px >= r.x - pad && px <= r.x + r.w + pad && py >= r.y - pad && py <= r.y + r.h + pad;
+  }
+
+  function inCircle(px, py, c) {
+    return Math.hypot(px - c.x, py - c.y) <= c.r;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = getCanvasPos(e);
+    const now = performance.now();
+
+    if (state.step === 1) {
+      // Bug 1 fix: incremental grab from current F (ring OR blue F arrow zone)
+      if (inCircle(p.x, p.y, hit.s1PullRing) || inRect(p.x, p.y, hit.s1PullArrowBox, 10)) {
+        state.playing = false;
+        state.s1.rebounding = false;
+        state.s1.coasting = false;
+        drag.mode = 's1_pull';
+        drag.startX = p.x;
+        drag.startF = evalStep1(state.t, state.s1.FN).F;
+        drag.pointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = 'grabbing';
+        updatePlayButtons();
+        return;
+      }
+      if (inRect(p.x, p.y, hit.s1Weight, 8)) {
+        state.playing = false;
+        state.s1.rebounding = false;
+        drag.mode = 's1_weight';
+        drag.offsetX = p.x - (hit.s1Weight.x + hit.s1Weight.w / 2);
+        drag.offsetY = p.y - (hit.s1Weight.y + hit.s1Weight.h);
+        state.s1.weightDrag = { x: hit.s1Weight.x + hit.s1Weight.w / 2, y: hit.s1Weight.y + hit.s1Weight.h };
+        drag.pointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = 'grabbing';
+        updatePlayButtons();
+        render();
+        return;
+      }
+    } else if (state.step === 2) {
+      if (state.s2.scene === 'pull_board' && inRect(p.x, p.y, hit.s2Board, 10)) {
+        // Bug 2 fix: FIRST read current playback state BEFORE setting manualActive = true!
+        const cur = evalStep2(state.t, 'pull_board');
+        state.playing = false;
+        state.s2.manualBoardX = cur.boardX;
+        state.s2.boardTargetX = cur.boardX;
+        state.s2.manualBoardV = 0;
+        state.s2.boardReleasing = false;
+        state.s2.manualActive = true;
+        drag.mode = 's2_board';
+        drag.lastX = p.x;
+        drag.lastMoveTime = now;
+        drag.velSmooth = 0;
+        drag.pointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = 'grabbing';
+        updatePlayButtons();
+        return;
+      }
+      if (state.s2.scene === 'conveyor' && inCircle(p.x, p.y, hit.s2ConvTiltHandle)) {
+        drag.mode = 's2_conv_tilt';
+        drag.pointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+      if (state.s2.scene === 'conveyor' && inRect(p.x, p.y, hit.s2ConvBlock, 12)) {
+        state.playing = false;
+        state.s2.convHolding = true;
+        state.s2.convPhysicsActive = false;
+        state.s2.convAirborne = false;
+        state.s2.convOnBelt = false;
+        drag.offsetX = p.x - (hit.s2ConvBlock.x + hit.s2ConvBlock.w / 2);
+        drag.offsetY = p.y - (hit.s2ConvBlock.y + hit.s2ConvBlock.h / 2);
+        state.s2.convHoldX = hit.s2ConvBlock.x + hit.s2ConvBlock.w / 2;
+        state.s2.convHoldY = hit.s2ConvBlock.y + hit.s2ConvBlock.h / 2;
+        drag.mode = 's2_conv_block';
+        drag.pointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = 'grabbing';
+        updatePlayButtons();
+        render();
+        return;
+      }
+    } else if (state.step === 3) {
+      if (inCircle(p.x, p.y, hit.s3PullRing)) {
+        state.playing = false;
+        const curEv = evalStep3(state.t);
+        state.s3.dragProgress = curEv.progress;
+        state.s3.springActive = true;
+        state.s3.ringProg = curEv.ringProg;
+        state.s3.blockProg = curEv.blockProg;
+        state.s3.blockV = 0;
+        state.s3.springTension = 0;
+        state.s3.ringReleased = false;
+        drag.mode = 's3_pull';
+        drag.offsetX = p.x - hit.s3PullRing.x;
+        drag.lastX = p.x;
+        drag.lastMoveTime = now;
+        state.s3.dragPeakSpeed = 0;
+        state.s3.dragSpeedEst = 0;
+        state.s3.dragTurningRight = false;
+        state.s3.dragStartTime = now;
+        drag.pointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        canvas.style.cursor = 'grabbing';
+        updatePlayButtons();
+        updateReadoutsAndTimeline();
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const p = getCanvasPos(e);
+    if (!drag.mode) {
+      let canGrab = false;
+      if (state.step === 1) {
+        canGrab = inCircle(p.x, p.y, hit.s1PullRing) || inRect(p.x, p.y, hit.s1PullArrowBox, 10) || inRect(p.x, p.y, hit.s1Weight, 8);
+      } else if (state.step === 2) {
+        if (state.s2.scene === 'pull_board') canGrab = inRect(p.x, p.y, hit.s2Board, 10);
+        else canGrab = inCircle(p.x, p.y, hit.s2ConvTiltHandle) || inRect(p.x, p.y, hit.s2ConvBlock, 12);
+      } else if (state.step === 3) {
+        canGrab = inCircle(p.x, p.y, hit.s3PullRing);
+      }
+      canvas.style.cursor = canGrab ? 'grab' : 'default';
+      return;
+    }
+
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - drag.lastMoveTime) / 1000);
+
+    if (drag.mode === 's1_pull') {
+      // Incremental drag from drag.startF (never resets to 0!)
+      const nextF = Math.max(0, Math.min(10.0, drag.startF + (p.x - drag.startX) / Math.max(1, hit.s1PullPxPerN)));
+      state.t = +(nextF / STEP1_RATE).toFixed(3);
+      updateReadoutsAndTimeline();
+      render();
+    } else if (drag.mode === 's1_weight') {
+      state.s1.weightDrag = { x: p.x - drag.offsetX, y: p.y - drag.offsetY };
+      render();
+    } else if (drag.mode === 's2_board') {
+      const dx = p.x - drag.lastX;
+      const instV = (dx / S2_BOARD_PX_PER_M) / dt;
+      drag.velSmooth = drag.velSmooth * 0.55 + instV * 0.45;
+      const nextX = Math.max(0, Math.min(S2_BOARD_MAX_X, state.s2.manualBoardX + dx / S2_BOARD_PX_PER_M));
+      const hitLimit = (nextX === 0 && drag.velSmooth < 0) || (nextX === S2_BOARD_MAX_X && drag.velSmooth > 0);
+      state.s2.manualBoardX = nextX;
+      state.s2.manualBoardV = hitLimit ? 0 : Math.max(-3.5, Math.min(3.5, drag.velSmooth));
+      state.t = (state.s2.manualBoardX / S2_BOARD_MAX_X) * 4.0;
+      drag.lastX = p.x;
+      drag.lastMoveTime = now;
+      updateReadoutsAndTimeline();
+      render();
+    } else if (drag.mode === 's2_conv_tilt') {
+      const pv = getConvPivot();
+      const angRad = Math.atan2(pv.y - p.y, Math.max(40, p.x - pv.x));
+      const deg = Math.round(Math.max(0, Math.min(37, (angRad * 180) / Math.PI)));
+      if (deg !== state.s2.thetaDeg) {
+        state.s2.thetaDeg = deg;
+        if (state.s2.convOnBelt && state.s2.convPhysicsActive) {
+          const bw = getConvBlockWorld(state.s2.convS, deg);
+          state.s2.convX = bw.cx;
+          state.s2.convY = bw.cy;
+        }
+        updateReadoutsAndTimeline();
+        render();
+      }
+    } else if (drag.mode === 's2_conv_block') {
+      const groundY = getConvGroundY();
+      const cx = Math.max(S2_CONV_BLOCK_W / 2 + 16, Math.min(stageW - S2_CONV_BLOCK_W / 2 - 16, p.x - drag.offsetX));
+      const cy = Math.max(60, Math.min(groundY - S2_CONV_BLOCK_H / 2, p.y - drag.offsetY));
+      state.s2.convHoldX = cx;
+      state.s2.convHoldY = cy;
+      render();
+    } else if (drag.mode === 's3_pull') {
+      const targetRingX = p.x - drag.offsetX;
+      const maxRing = 1.0 + (1.15 * 12) / 84.0;
+      const prog = Math.max(0, Math.min(maxRing, (targetRingX - hit.s3PullStartX) / Math.max(1, hit.s3TravelMax)));
+      const prevProg = state.s3.dragProgress || 0;
+      const dProg = prog - prevProg;
+
+      // Bug 4 fix: dragging back to left start zone (<= 0.12) resets run automatically!
+      if (prog <= 0.12 && state.s3.completedThisRun) {
+        state.s3.completedThisRun = false;
+        state.s3.lastRecordedF = null;
+        state.s3.dragPeakSpeed = 0;
+        state.s3.dragSpeedEst = 0;
+        state.s3.dragTurningRight = false;
+        state.s3.dragStartTime = now;
+      }
+
+      // Smooth left-drag return: when dragging backward, block smoothly tracks ring with zero stick-jump!
+      if (prog < state.s3.blockProg) {
+        state.s3.blockProg = prog;
+        state.s3.blockV = 0;
+        state.s3.springTension = 0;
+        state.s3.dragProgress = prog;
+        state.t = prog * 2.0;
+      }
+
+      if (dProg > 0.002) {
+        if (!state.s3.dragTurningRight) {
+          state.s3.dragTurningRight = true;
+          state.s3.dragStartTime = now;
+          state.s3.dragPeakSpeed = 0;
+          state.s3.dragSpeedEst = 0;
+        }
+        const instRate = dProg / dt;
+        state.s3.dragSpeedEst = state.s3.dragSpeedEst * 0.55 + instRate * 0.45;
+        if (state.s3.dragSpeedEst > state.s3.dragPeakSpeed) state.s3.dragPeakSpeed = state.s3.dragSpeedEst;
+      }
+      state.s3.ringProg = prog;
+      state.s3.dragProgress = state.s3.blockProg;
+      state.t = state.s3.blockProg * 2.0;
+      drag.lastX = p.x;
+      drag.lastMoveTime = now;
+      if (state.s3.blockProg >= 0.995 && !state.s3.completedThisRun) {
+        recordStep3Completion(Math.max(0.25, state.s3.dragPeakSpeed || state.s3.dragSpeedEst));
+      }
+      updateReadoutsAndTimeline();
+      render();
+    }
+  });
+
+  function endDrag() {
+    if (!drag.mode) return;
+    const mode = drag.mode;
+    drag.mode = null;
+    canvas.style.cursor = 'default';
+    if (drag.pointerId !== null) {
+      try { canvas.releasePointerCapture(drag.pointerId); } catch (_) {}
+      drag.pointerId = null;
+    }
+    if (mode === 's1_pull') {
+      const curS1 = evalStep1(state.t, state.s1.FN);
+      if (curS1.sliding) {
+        // Sliding release: F springs back to 0, block does NOT teleport — coasts under -f_slide!
+        state.s1.rebounding = true;
+        state.s1.reboundVel = 0;
+        state.s1.coasting = true;
+        if (state.s1.v < 0.8) state.s1.v = 1.6;
+      }
+    } else if (mode === 's1_weight') {
+      const wd = state.s1.weightDrag;
+      state.s1.weightDrag = null;
+      if (wd && inRect(wd.x, wd.y, hit.s1BlockDrop, 26)) applyStep1FN(20);
+      else applyStep1FN(10);
+    } else if (mode === 's2_board') {
+      // Brief inertial coast on release
+      state.s2.boardReleasing = true;
+    } else if (mode === 's2_conv_block') {
+      // True 2D gravity drop from exact release (cx, cy); ALWAYS reset convBeltX = 0 on drop!
+      state.s2.convHolding = false;
+      state.s2.convPhysicsActive = true;
+      state.s2.convAirborne = true;
+      state.s2.convOnBelt = false;
+      state.s2.convX = state.s2.convHoldX;
+      state.s2.convY = state.s2.convHoldY;
+      state.s2.convVx = 0;
+      state.s2.convVy = 0;
+      state.s2.convBounces = 0;
+      state.s2.convBeltX = 0;
+      state.playing = true;
+      updatePlayButtons();
+    } else if (mode === 's3_pull') {
+      // Eliminate ghost-pull on release: relax ring immediately back to blockProg (stretch=0, T=0)
+      state.s3.ringReleased = true;
+      state.s3.ringProg = state.s3.blockProg;
+      state.s3.springTension = 0;
+      const prog = state.s3.blockProg;
+      if (prog >= 0.45 && !state.s3.completedThisRun) {
+        const dur = Math.max(0.16, (performance.now() - state.s3.dragStartTime) / 1000);
+        const avgSpeed = prog / dur;
+        recordStep3Completion(Math.max(avgSpeed, state.s3.dragPeakSpeed * 0.72));
+      }
+    }
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // ==================== DRAWING PRIMITIVES ====================
+  function roundRectPath(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, lineW = 4.6, headLen = 14) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    const ux = dx / len, uy = dy / len;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = lineW; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - ux * (headLen * 0.72), y2 - uy * (headLen * 0.72));
+    ctx.stroke();
+    const px = -uy, py = ux;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - ux * headLen + px * (headLen * 0.48), y2 - uy * headLen + py * (headLen * 0.48));
+    ctx.lineTo(x2 - ux * headLen - px * (headLen * 0.48), y2 - uy * headLen - py * (headLen * 0.48));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSpringScale(x, y, w, h, val, maxVal, pullDir = 1, ringHighlight = false, rodExtPx = 0) {
+    ctx.save();
+    roundRectPath(x, y, w, h, 8);
+    ctx.fillStyle = '#f8fafc'; ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    const wx = x + 10, wy = y + 7, ww = w - 20, wh = h - 14;
+    roundRectPath(wx, wy, ww, wh, 4);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4; ctx.stroke();
+
+    const ratio = Math.max(0, Math.min(1, val / Math.max(0.01, maxVal)));
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+    for (let i = 0; i <= 10; i++) {
+      const tx = wx + 6 + (ww - 12) * (i / 10);
+      const th = i % 5 === 0 ? wh * 0.44 : wh * 0.24;
+      ctx.beginPath(); ctx.moveTo(tx, wy); ctx.lineTo(tx, wy + th); ctx.stroke();
+    }
+
+    const nx = pullDir >= 0 ? wx + 6 + (ww - 12) * ratio : wx + ww - 6 - (ww - 12) * ratio;
+    ctx.strokeStyle = COLOR.pull; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(nx, wy + 2); ctx.lineTo(nx, wy + wh - 2); ctx.stroke();
+
+    // Realistic extending pull rod
+    const ext = Math.max(0, rodExtPx);
+    const midY = y + h / 2;
+    const outerX = pullDir >= 0 ? x + w : x;
+    const rx = pullDir >= 0 ? outerX + ext + 11 : outerX - ext - 11;
+    if (ext > 0.5) {
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(outerX, midY);
+      ctx.lineTo(pullDir >= 0 ? rx - 10 : rx + 10, midY);
+      ctx.stroke();
+    }
+
+    if (ringHighlight) {
+      ctx.beginPath(); ctx.arc(rx, midY, 16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(29, 78, 216, 0.14)'; ctx.fill();
+    }
+    ctx.strokeStyle = ringHighlight ? COLOR.pull : '#334155';
+    ctx.lineWidth = ringHighlight ? 3.5 : 3;
+    ctx.beginPath(); ctx.arc(rx, midY, 10, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    return { rx, ry: midY };
+  }
+
+  function drawWeight(cx, bottomY, w, h, label, isGhost = false) {
+    ctx.save();
+    if (isGhost) ctx.globalAlpha = 0.48;
+    roundRectPath(cx - w * 0.18, bottomY - h - 8, w * 0.36, 10, 4);
+    ctx.fillStyle = isGhost ? '#94a3b8' : '#475569'; ctx.fill();
+
+    roundRectPath(cx - w / 2, bottomY - h, w, h, 6);
+    if (isGhost) {
+      ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      ctx.strokeStyle = '#64748b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      const grad = ctx.createLinearGradient(cx - w / 2, bottomY - h, cx + w / 2, bottomY);
+      grad.addColorStop(0, '#64748b'); grad.addColorStop(0.5, '#475569'); grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    ctx.fillStyle = isGhost ? '#475569' : '#f8fafc';
+    ctx.font = `700 18.5px ${FONT_MATH}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, bottomY - h / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawContactAlignmentMarks(blockCX, contactY, deskMarkX, isLocked, isSliding, slipPhase, slipDir = 1) {
+    ctx.save();
+    // Soft contact seam glow when sliding or lock flash when co-moving
+    if (isSliding) {
+      const glowGrad = ctx.createLinearGradient(blockCX - 70, contactY, blockCX + 70, contactY);
+      glowGrad.addColorStop(0, 'rgba(234, 88, 12, 0)');
+      glowGrad.addColorStop(0.5, `rgba(234, 88, 12, ${0.32 + anim.s1BreakFlash * 0.35})`);
+      glowGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+      ctx.fillStyle = glowGrad;
+      ctx.fillRect(blockCX - 74, contactY - 5, 148, 10);
+
+      // Translucent orange slip streaks along seam (respecting slipDir: +1 left flow, -1 right flow!)
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.58)';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      const dir = slipDir >= 0 ? 1 : -1;
+      for (let i = 0; i < 4; i++) {
+        const off = (((slipPhase + i * 24) % 92) + 92) % 92;
+        const sx = blockCX + dir * (38 - off);
+        const len = 14 + (i % 2) * 8;
+        ctx.beginPath();
+        ctx.moveTo(sx, contactY + (i % 2 === 0 ? -1 : 2));
+        ctx.lineTo(sx - dir * len, contactY + (i % 2 === 0 ? -1 : 2));
+        ctx.stroke();
+      }
+    } else if (isLocked && anim.s2LockFlash > 0.02) {
+      ctx.fillStyle = `rgba(5, 150, 105, ${anim.s2LockFlash * 0.35})`;
+      ctx.fillRect(blockCX - 80, contactY - 5, 160, 10);
+    }
+
+    // Upper alignment triangle on block bottom center
+    ctx.fillStyle = isSliding ? COLOR.fric : COLOR.vel;
+    ctx.beginPath();
+    ctx.moveTo(blockCX - 7, contactY - 12);
+    ctx.lineTo(blockCX + 7, contactY - 12);
+    ctx.lineTo(blockCX, contactY - 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Lower desk reference mark
+    if (deskMarkX !== null) {
+      ctx.fillStyle = isSliding ? COLOR.ceil : COLOR.vel;
+      ctx.beginPath();
+      ctx.moveTo(deskMarkX - 7, contactY + 13);
+      ctx.lineTo(deskMarkX + 7, contactY + 13);
+      ctx.lineTo(deskMarkX, contactY + 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ==================== STEP 1 RENDER (NO MAGNIFIER!) ====================
+  function getStep1ChartRect() {
+    const isFocus = state.focus;
+    const gxLeft = Math.round(stageW * 0.565) + 46;
+    const gxRight = stageW - 28;
+    const gyTop = isFocus ? 82 : 90;
+    const gyBot = isFocus ? stageH - 118 : stageH - 76;
+    return { x: gxLeft, y: gyTop, w: gxRight - gxLeft, h: gyBot - gyTop, gyBot };
+  }
+
+  function renderStep1() {
+    const s1 = evalStep1(state.t, state.s1.FN);
+    const splitX = Math.round(stageW * 0.55);
+    hit.lastS1SplitX = splitX;
+
+    ctx.save();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(splitX, 20); ctx.lineTo(splitX, stageH - 20); ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = COLOR.ink;
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('静摩到滑摩 · 临界跌落', 24, 18);
+    ctx.restore();
+
+    if (s1.sliding) {
+      drawSubPillBadge([{ t: '随动视角' }], splitX - 66, 30, {
+        size: 19, bg: '#eff6ff', border: '#93c5fd', color: '#1e40af', h: 32, padX: 12,
+      });
+    }
+
+    // Golden vertical center table (no bottom magnifier!)
+    const tableY = Math.round(stageH * 0.60);
+    const tableLeft = 24;
+    const tableRight = splitX - 20;
+    ctx.save();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(tableLeft, tableY, tableRight - tableLeft, 28);
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(tableLeft, tableY); ctx.lineTo(tableRight, tableY); ctx.stroke();
+
+    ctx.beginPath(); ctx.rect(tableLeft, tableY, tableRight - tableLeft, 28); ctx.clip();
+    const tickSpacing = 44;
+    const offset = ((anim.tableScrollS1 % tickSpacing) + tickSpacing) % tickSpacing;
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+    for (let tx = tableLeft - offset; tx < tableRight + tickSpacing; tx += tickSpacing) {
+      ctx.beginPath(); ctx.moveTo(tx, tableY); ctx.lineTo(tx - 11, tableY + 26); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Slightly enlarged block, weights, and spring scale for back-row readability
+    const blockW = 148;
+    const blockH = 78;
+    const blockX = tableLeft + 88;
+    const blockY = tableY - blockH;
+    hit.s1BlockDrop = { x: blockX, y: blockY - 52, w: blockW, h: blockH + 52 };
+
+    ctx.save();
+    roundRectPath(blockX, blockY, blockW, blockH, 9);
+    const bGrad = ctx.createLinearGradient(blockX, blockY, blockX, blockY + blockH);
+    bGrad.addColorStop(0, '#fef3c7'); bGrad.addColorStop(1, '#fde68a');
+    ctx.fillStyle = bGrad; ctx.fill();
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#78350f';
+    ctx.font = `700 22px ${FONT_SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('木块', blockX + blockW / 2, blockY + blockH / 2 - 4);
+    ctx.restore();
+
+    // Aligned contact tick pair + slip streaks (single-pass red triangle exits past tableLeft, NO modulo wrap!)
+    const blockCX = blockX + blockW / 2;
+    let deskMarkX = blockCX;
+    if (state.s1.slipDistPx > 0.5 || s1.sliding) {
+      const candidateX = blockCX - state.s1.slipDistPx;
+      deskMarkX = candidateX >= tableLeft + 6 ? candidateX : null;
+    }
+    drawContactAlignmentMarks(blockCX, tableY, deskMarkX, !s1.sliding, s1.sliding, anim.tableScrollS1, 1);
+
+    // Status cue cleanly below table
+    drawSubPillBadge(
+      [{ t: s1.coasting ? '撤力滑行 · 滑动摩擦减速' : (s1.sliding ? '刻线错开 · 接触面滑动摩擦' : '刻线对齐 · 接触面咬合锁定') }],
+      (tableLeft + tableRight) / 2, tableY + 84,
+      {
+        size: 19,
+        bg: s1.sliding ? '#fff7ed' : '#ecfdf5',
+        border: s1.sliding ? '#fdba74' : '#6ee7b7',
+        color: s1.sliding ? COLOR.fric : '#065f46',
+        h: 34, padX: 14, minX: tableLeft, maxX: tableRight,
+      }
+    );
+
+    // Spare 10 N weight dock
+    const parkCX = blockX - 42;
+    const parkBotY = blockY - 46;
+    if (state.s1.weightDrag) {
+      drawWeight(parkCX, parkBotY, 88, 44, '10 N', true);
+      drawWeight(state.s1.weightDrag.x, state.s1.weightDrag.y, 88, 44, '10 N', false);
+      hit.s1Weight = { x: state.s1.weightDrag.x - 44, y: state.s1.weightDrag.y - 44, w: 88, h: 44 };
+    } else if (state.s1.FN === 20) {
+      drawWeight(parkCX, parkBotY, 88, 44, '10 N', true);
+      drawWeight(blockCX, blockY, 88, 44, '10 N', false);
+      hit.s1Weight = { x: blockCX - 44, y: blockY - 44, w: 88, h: 44 };
+    } else {
+      drawWeight(parkCX, parkBotY, 88, 44, '10 N', false);
+      hit.s1Weight = { x: parkCX - 44, y: parkBotY - 44, w: 88, h: 44 };
+    }
+
+    // Spring scale with realistic rod extension (0..32px)
+    const scaleX = blockX + blockW + 20;
+    const scaleY = blockY + blockH / 2 - 21;
+    const scaleW = 128;
+    const scaleH = 42;
+    const extPx = (s1.F / 10.0) * 32;
+    ctx.save();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(blockX + blockW, blockY + blockH / 2); ctx.lineTo(scaleX, blockY + blockH / 2); ctx.stroke();
+    ctx.restore();
+
+    const ring = drawSpringScale(scaleX, scaleY, scaleW, scaleH, s1.F, 10.0, 1, true, extPx);
+    hit.s1PullRing = { x: ring.rx, y: ring.ry, r: 28 };
+
+    // Reserve room for 32px rod extension + full F=10N arrow >= 14px left of splitX!
+    const maxRingX = scaleX + scaleW + 32 + 11;
+    const fxStart = ring.rx + 12;
+    const maxArrowSpace = Math.max(80, (splitX - 18) - (maxRingX + 12));
+    const vecScale = maxArrowSpace / 10.0;
+    hit.s1PullPxPerN = vecScale;
+
+    const pullLen = s1.F * vecScale;
+    const fricLen = s1.f * vecScale;
+    hit.lastS1ArrowEndX = fxStart + pullLen;
+    hit.s1PullArrowBox = { x: fxStart - 10, y: blockY + blockH / 2 - 24, w: Math.max(40, pullLen + 20), h: 48 };
+
+    if (s1.F > 0.05) {
+      const fy = blockY + blockH / 2;
+      drawArrow(fxStart, fy, fxStart + pullLen, fy, COLOR.pull, 5, 14);
+      drawSubPillBadge([{ t: `F = ${s1.F.toFixed(1)} N` }], fxStart + pullLen * 0.5, fy - 42, {
+        size: 19, family: FONT_MATH, bg: '#eff6ff', border: '#93c5fd', color: COLOR.pull, h: 30, padX: 10,
+        minX: tableLeft + 4, maxX: splitX - 14,
+      });
+    } else {
+      drawSubPillBadge([{ t: '拖拉环' }], ring.rx, ring.ry - 40, {
+        size: 19, bg: '#eff6ff', border: '#93c5fd', color: COLOR.pull, h: 28, padX: 9,
+      });
+    }
+
+    if (s1.f > 0.05) {
+      const rxStart = blockX + blockW / 2 - 14;
+      const ry = tableY + 2;
+      const rxEnd = Math.max(tableLeft + 10, rxStart - fricLen);
+      drawArrow(rxStart, ry, rxEnd, ry, COLOR.fric, 5, 14);
+      drawSubPillBadge([{ t: `f = ${s1.f.toFixed(1)} N` }], (rxStart + rxEnd) / 2, ry + 36, {
+        size: 19, family: FONT_MATH, bg: '#fff7ed', border: '#fdba74', color: COLOR.fric, h: 30, padX: 10,
+        minX: tableLeft + 4, maxX: splitX - 14,
+      });
+    }
+
+    drawStep1Chart(s1);
+  }
+
+  function drawStep1Chart(s1) {
+    const ch = getStep1ChartRect();
+    const maxX = 10.5, maxY = 9.2;
+    const sx = (v) => ch.x + (v / maxX) * ch.w;
+    const sy = (v) => ch.gyBot - (v / maxY) * ch.h;
+
+    ctx.save();
+    ctx.fillStyle = COLOR.ink;
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('f - F 关系曲线', ch.x - 16, 18);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = COLOR.grid; ctx.lineWidth = 1.4;
+    for (let x = 2; x <= 10; x += 2) { ctx.beginPath(); ctx.moveTo(sx(x), ch.y); ctx.lineTo(sx(x), ch.gyBot); ctx.stroke(); }
+    for (let y = 2; y <= 8; y += 2) { ctx.beginPath(); ctx.moveTo(ch.x, sy(y)); ctx.lineTo(ch.x + ch.w, sy(y)); ctx.stroke(); }
+    ctx.restore();
+
+    if (state.s1.keepGhost && state.s1.ghostCurve) {
+      const g = state.s1.ghostCurve;
+      ctx.save();
+      ctx.strokeStyle = COLOR.ghost; ctx.lineWidth = 3; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(g.fMax), sy(g.fMax));
+      ctx.lineTo(sx(g.fMax), sy(g.fSlide)); ctx.lineTo(sx(10.0), sy(g.fSlide));
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = `700 19px ${FONT_SANS}`; ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`残影 ${g.FN}N`, sx(9.9), sy(g.fSlide) - 4);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.strokeStyle = COLOR.ceil; ctx.lineWidth = 2.6; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(ch.x, sy(s1.fMax)); ctx.lineTo(sx(10.2), sy(s1.fMax));
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+
+    drawSubPillBadge(
+      [{ t: 'f', family: FONT_MATH }, { t: 'max', sub: true }, { t: ` = ${s1.fMax.toFixed(1)} N`, family: FONT_MATH }],
+      sx(s1.fMax) + 46, sy(s1.fMax) - 22,
+      { size: 19, bg: '#fef2f2', border: '#fca5a5', color: COLOR.ceil, h: 30, padX: 10, minX: ch.x + 2, maxX: stageW - 10 }
+    );
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(234, 88, 12, 0.20)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(s1.fMax), sy(s1.fMax));
+    ctx.lineTo(sx(s1.fMax), sy(s1.fSlide)); ctx.lineTo(sx(10.0), sy(s1.fSlide));
+    ctx.stroke();
+    ctx.restore();
+
+    const isCoastingBacktrack = s1.sliding && (s1.coasting || s1.F < s1.fMax - 1e-4);
+    hit.lastS1CoastingClean = isCoastingBacktrack;
+    ctx.save();
+    ctx.strokeStyle = COLOR.fric; ctx.lineWidth = 4.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(sx(0), sy(0));
+    if (!s1.sliding) {
+      ctx.lineTo(sx(s1.F), sy(s1.f));
+      ctx.stroke();
+    } else if (isCoastingBacktrack) {
+      // Do NOT backtrack solid orange line left from (fMax, fSlide) to (F, fSlide)!
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.34)'; ctx.lineWidth = 3.2;
+      ctx.lineTo(sx(s1.fMax), sy(s1.fMax)); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]);
+      ctx.moveTo(sx(s1.fMax), sy(s1.fMax)); ctx.lineTo(sx(s1.fMax), sy(s1.fSlide)); ctx.stroke(); ctx.setLineDash([]);
+      // Soft thin dashed horizontal guide from (0, fSlide) to live dot (F, fSlide)
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(234, 88, 12, 0.72)'; ctx.lineWidth = 2.6; ctx.setLineDash([6, 5]);
+      ctx.moveTo(sx(0), sy(s1.fSlide)); ctx.lineTo(sx(s1.F), sy(s1.fSlide)); ctx.stroke(); ctx.setLineDash([]);
+    } else {
+      ctx.lineTo(sx(s1.fMax), sy(s1.fMax)); ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = COLOR.ceil; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+      ctx.moveTo(sx(s1.fMax), sy(s1.fMax)); ctx.lineTo(sx(s1.fMax), sy(s1.fSlide)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.strokeStyle = COLOR.fric; ctx.lineWidth = 4.5;
+      ctx.moveTo(sx(s1.fMax), sy(s1.fSlide)); ctx.lineTo(sx(s1.F), sy(s1.fSlide));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (s1.sliding) {
+      drawSubPillBadge(
+        [{ t: '跌落至 f' }, { t: '滑', sub: true }, { t: ` = ${s1.fSlide.toFixed(1)} N`, family: FONT_MATH }],
+        sx(s1.fMax + 2.4), sy(s1.fSlide) + 36,
+        { size: 19, bg: '#fff7ed', border: '#fdba74', color: COLOR.fric, h: 30, padX: 10, minX: ch.x + 2, maxX: stageW - 10 }
+      );
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sx(s1.F), sy(s1.f), 8, 0, Math.PI * 2);
+    ctx.fillStyle = COLOR.fric; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = COLOR.axis; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(ch.x, ch.gyBot); ctx.lineTo(ch.x + ch.w, ch.gyBot);
+    ctx.moveTo(ch.x, ch.gyBot); ctx.lineTo(ch.x, ch.y - 6); ctx.stroke();
+    ctx.fillStyle = COLOR.ink2; ctx.font = `700 19px ${FONT_MATH}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = 2; x <= 10; x += 2) ctx.fillText(String(x), sx(x), ch.gyBot + 8);
+    ctx.textAlign = 'right'; ctx.fillText('0', ch.x - 8, ch.gyBot + 6);
+    ctx.textBaseline = 'middle';
+    for (let y = 2; y <= 8; y += 2) ctx.fillText(String(y), ch.x - 10, sy(y));
+    ctx.fillStyle = COLOR.ink; ctx.font = `700 21px ${FONT_SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('F / N', ch.x + ch.w / 2, ch.gyBot + 33);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('f / N', ch.x - 24, ch.y - 10);
+    ctx.restore();
+  }
+
+  // ==================== STEP 2 RENDER (FLUSH CONTACT GAP === 0, SLIP STREAKS!) ====================
+  function renderStep2() {
+    const s2 = evalStep2(state.t, state.s2.scene);
+    const frameLabel = state.s2.frame === 'board' ? '底板(带)视角' : '地面视角';
+    const isConveyor = state.s2.scene === 'conveyor';
+    const sceneTitle = isConveyor ? `传送带 · 倾角 ${state.s2.thetaDeg}°` : '抽底板 · 有限木板与参考系';
+
+    ctx.save();
+    ctx.fillStyle = COLOR.ink;
+    ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(sceneTitle, 24, 18);
+    ctx.restore();
+
+    drawSubPillBadge([{ t: frameLabel }], stageW - 235, 30, {
+      size: 19,
+      bg: state.s2.frame === 'board' ? '#ecfdf5' : '#eff6ff',
+      border: state.s2.frame === 'board' ? '#6ee7b7' : '#93c5fd',
+      color: state.s2.frame === 'board' ? COLOR.green : COLOR.blue,
+      h: 32, padX: 12,
+    });
+
+    if (s2.badge) {
+      drawSubPillBadge([{ t: s2.badge }], stageW * 0.5, 68, {
+        size: 19, bg: COLOR.velLight, border: COLOR.vel, color: '#065f46', h: 34, padX: 14,
+      });
+    }
+
+    const groundY = getConvGroundY();
+    hit.s2FloorY = groundY;
+
+    // Ground baseline & reference posts
+    ctx.save();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(18, groundY); ctx.lineTo(stageW - 18, groundY); ctx.stroke();
+    const groundShift = state.s2.frame === 'board'
+      ? (isConveyor ? state.s2.convBeltX * S2_CONV_PX_PER_M : s2.boardX * S2_BOARD_PX_PER_M)
+      : 0;
+    const postGap = 140;
+    const postOffset = ((groundShift % postGap) + postGap) % postGap;
+    for (let px = 40 - postOffset; px < stageW + postGap; px += postGap) {
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(px - 3, groundY - 10, 6, 34);
+      ctx.beginPath(); ctx.arc(px, groundY + 26, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#94a3b8'; ctx.fill();
+    }
+    ctx.restore();
+
+    if (!isConveyor) {
+      // === PULL BOARD (unidirectional scale, NO '推', NO flip, 420px stroke!) ===
+      const boardH = 44;
+      const boardY = groundY - boardH;
+      const blockW = S2_BLOCK_W;
+      const blockH = S2_BLOCK_H;
+      const blockY = boardY - blockH;
+      const shiftPx = s2.boardX * S2_BOARD_PX_PER_M;
+
+      let boardScreenX, blockScreenX, wallX;
+      if (state.s2.frame === 'ground') {
+        wallX = 56; blockScreenX = 510; boardScreenX = 80 + shiftPx;
+      } else {
+        boardScreenX = 468; wallX = 456 - shiftPx; blockScreenX = 910 - shiftPx;
+      }
+      hit.lastS2WallLeftX = wallX - 24;
+      hit.lastS2WallRightX = wallX;
+
+      // Board
+      roundRectPath(boardScreenX, boardY, S2_BOARD_W, boardH, 7);
+      const bGrad = ctx.createLinearGradient(boardScreenX, boardY, boardScreenX, boardY + boardH);
+      bGrad.addColorStop(0, '#e5d3b3'); bGrad.addColorStop(1, '#cbb18a');
+      ctx.fillStyle = bGrad; ctx.fill();
+      ctx.strokeStyle = '#785a32'; ctx.lineWidth = 2.6; ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(120, 90, 50, 0.65)'; ctx.lineWidth = 2;
+      for (let rx = boardScreenX + 28; rx < boardScreenX + S2_BOARD_W - 56; rx += 32) {
+        ctx.beginPath(); ctx.moveTo(rx, boardY); ctx.lineTo(rx, boardY + 12); ctx.stroke();
+      }
+      const hx = boardScreenX + S2_BOARD_W - 44;
+      roundRectPath(hx, boardY + 9, 34, boardH - 18, 6);
+      ctx.fillStyle = '#475569'; ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.font = `700 16px ${FONT_SANS}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('拉', hx + 17, boardY + boardH / 2 + 0.5);
+      ctx.fillStyle = '#5c4324'; ctx.font = `700 19px ${FONT_SANS}`;
+      ctx.fillText('木板 (可拖曳)', boardScreenX + S2_BOARD_W / 2 - 20, boardY + boardH / 2 + 1);
+      hit.s2Board = { x: boardScreenX, y: boardY - 4, w: S2_BOARD_W, h: boardH + 8 };
+
+      // Left wall + UNIDIRECTIONAL spring scale (NEVER flips, NO '推' prefix!)
+      ctx.save();
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(wallX - 24, blockY - 30, 24, blockH + boardH + 34);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(wallX, blockY - 30); ctx.lineTo(wallX, groundY); ctx.stroke();
+
+      const sy = blockY + blockH / 2;
+      const scX = Math.max(wallX + 24, blockScreenX - 186);
+      const dispVal = Math.max(0, anim.needleVal);
+      // Slack string curve when f === 0!
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(wallX, sy); ctx.lineTo(scX, sy); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(scX + 126, sy);
+      if (dispVal < 0.15) {
+        ctx.quadraticCurveTo((scX + 126 + blockScreenX) / 2, sy + 14, blockScreenX, sy);
+      } else {
+        ctx.lineTo(blockScreenX, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      drawSpringScale(scX, sy - 19, 126, 38, dispVal, 5.0, -1, false, 0);
+      hit.lastS2ScaleBadgeBox = drawSubPillBadge([{ t: `示数 ${dispVal.toFixed(1)} N` }], scX + 63, sy - 44, {
+        size: 19, family: FONT_MATH, bg: '#eff6ff', border: '#93c5fd', color: COLOR.blue, h: 30, padX: 10,
+      });
+
+      // Block
+      ctx.save();
+      roundRectPath(blockScreenX, blockY, blockW, blockH, 8);
+      const uGrad = ctx.createLinearGradient(blockScreenX, blockY, blockScreenX, blockY + blockH);
+      uGrad.addColorStop(0, '#fef3c7'); uGrad.addColorStop(1, '#fcd34d');
+      ctx.fillStyle = uGrad; ctx.fill();
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.8; ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = `700 21px ${FONT_SANS}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('物块', blockScreenX + blockW / 2, blockY + blockH / 2 - 4);
+      ctx.restore();
+
+      const isSlipping = s2.f > 0.08;
+      const blockCX = blockScreenX + blockW / 2;
+      drawContactAlignmentMarks(blockCX, boardY, isSlipping ? null : blockCX, !isSlipping, isSlipping, anim.s2SlipStreakPhase, 1);
+
+      if (s2.f > 0.08) {
+        const fLen = s2.f * 36;
+        const fx1 = blockScreenX + blockW + 4;
+        const fy = blockY + blockH - 12;
+        drawArrow(fx1, fy, fx1 + fLen, fy, COLOR.fric, 5.2, 15);
+        hit.lastS2FBadgeBox = drawSubPillBadge([{ t: `f = ${s2.f.toFixed(1)} N`, family: FONT_MATH }], fx1 + fLen + 58, fy - 32, {
+          size: 19, bg: '#fff7ed', border: '#fdba74', color: COLOR.fric, h: 30, padX: 10,
+        });
+        if (state.s2.showReaction) {
+          const rx1 = blockScreenX + blockW * 0.5;
+          const ry = boardY + boardH + 28;
+          drawArrow(rx1, ry, rx1 - fLen, ry, '#c2410c', 4.8, 14);
+          drawSubPillBadge([{ t: `f' = ${s2.f.toFixed(1)} N`, family: FONT_MATH }], rx1 - fLen - 64, ry, {
+            size: 19, bg: '#ffedd5', border: '#fb923c', color: '#9a3412', h: 30, padX: 10,
+          });
+        }
+      } else {
+        hit.lastS2FBadgeBox = null;
+      }
+
+      ctx.save();
+      ctx.fillStyle = COLOR.ink2; ctx.font = `700 19px ${FONT_SANS}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('有限木板行程 420 px：向右拖曳拉紧测力计，左退或停手回零。', stageW / 2, stageH - 18);
+      ctx.restore();
+      return;
+    }
+
+    // === TILTABLE CONVEYOR (0°..37°, left hinge pivot, right drag handle) ===
+    const pv = getConvPivot();
+    const rad = (state.s2.thetaDeg * Math.PI) / 180;
+    const ct = Math.cos(rad), st = Math.sin(rad);
+    hit.s2ConvPivot = pv;
+
+    // Angle reference dashed line + arc + label when theta > 0
+    if (state.s2.thetaDeg > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(pv.x, pv.y); ctx.lineTo(pv.x + 170, pv.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = COLOR.blue; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(pv.x, pv.y, 92, -rad, 0); ctx.stroke();
+      ctx.fillStyle = COLOR.blue; ctx.font = `700 20px ${FONT_MATH}`;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(`θ = ${state.s2.thetaDeg}°`, pv.x + 102, pv.y - Math.max(16, 46 * Math.sin(rad)));
+      ctx.restore();
+    }
+
+    // Draw rotated conveyor belt
+    ctx.save();
+    ctx.translate(pv.x, pv.y);
+    ctx.rotate(-rad);
+    roundRectPath(-S2_CONV_R, -S2_CONV_R, S2_CONV_L + S2_CONV_R * 2, S2_CONV_H, S2_CONV_R);
+    ctx.fillStyle = '#334155'; ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    const beltShift = state.s2.frame === 'ground' ? (state.s2.convBeltX * S2_CONV_PX_PER_M) : 0;
+    const bGap = 52;
+    const bOff = ((beltShift % bGap) + bGap) % bGap;
+    ctx.save();
+    roundRectPath(10, -S2_CONV_R + 2, S2_CONV_L - 20, S2_CONV_H - 4, 8); ctx.clip();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+    const chevDir = getConvVBelt() < 0 ? -1 : 1;
+    for (let bx = -bGap + bOff; bx < S2_CONV_L + bGap; bx += bGap) {
+      ctx.beginPath();
+      ctx.moveTo(bx - chevDir * 6, -12);
+      ctx.lineTo(bx + chevDir * 6, 0);
+      ctx.lineTo(bx - chevDir * 6, 12);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    [0, S2_CONV_L].forEach((rx) => {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(rx, 0, 15, 0, Math.PI * 2);
+      ctx.fillStyle = '#64748b'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+      const ang = state.s2.frame === 'ground' ? anim.beltRollerAng : 0;
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(rx - Math.cos(ang) * 9, -Math.sin(ang) * 9); ctx.lineTo(rx + Math.cos(ang) * 9, Math.sin(ang) * 9); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // Right-end tilt drag handle
+    const rcx = pv.x + S2_CONV_L * ct;
+    const rcy = pv.y - S2_CONV_L * st;
+    const handleX = rcx + 38 * ct;
+    const handleY = rcy - 38 * st;
+    hit.s2ConvTiltHandle = { x: handleX, y: handleY, r: 28 };
+    ctx.save();
+    ctx.strokeStyle = COLOR.blue; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(rcx + S2_CONV_R * ct, rcy - S2_CONV_R * st); ctx.lineTo(handleX, handleY); ctx.stroke();
+    ctx.beginPath(); ctx.arc(handleX, handleY, 15, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(29, 78, 216, 0.16)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(handleX, handleY, 10, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = COLOR.blue; ctx.lineWidth = 3.2; ctx.stroke();
+    ctx.restore();
+
+    // Compute block center & angle
+    let bcx, bcy, bAng = 0;
+    if (state.s2.convHolding) {
+      bcx = state.s2.convHoldX;
+      bcy = state.s2.convHoldY;
+      bAng = 0;
+    } else if (state.s2.convPhysicsActive) {
+      if (state.s2.convOnBelt) {
+        const bw = getConvBlockWorld(state.s2.convS, state.s2.thetaDeg);
+        bcx = bw.cx; bcy = bw.cy; bAng = rad;
+      } else {
+        bcx = state.s2.convX; bcy = state.s2.convY; bAng = 0;
+      }
+    } else {
+      const startS = getConvVBelt() < 0 ? S2_CONV_L - 64 : 64;
+      const bw = getConvBlockWorld(startS, state.s2.thetaDeg);
+      bcx = bw.cx; bcy = bw.cy; bAng = rad;
+    }
+
+    hit.s2ConvBlock = { x: bcx - S2_CONV_BLOCK_W / 2, y: bcy - S2_CONV_BLOCK_H / 2, w: S2_CONV_BLOCK_W, h: S2_CONV_BLOCK_H };
+    const halfW = S2_CONV_BLOCK_W / 2, halfH = S2_CONV_BLOCK_H / 2;
+    hit.lastS2ConvTopEdgeY = bcy - (halfW * Math.abs(Math.sin(bAng)) + halfH * Math.abs(Math.cos(bAng)));
+
+    // Draw block rotated to match belt when on belt
+    ctx.save();
+    ctx.translate(bcx, bcy);
+    ctx.rotate(-bAng);
+    roundRectPath(-halfW, -halfH, S2_CONV_BLOCK_W, S2_CONV_BLOCK_H, 8);
+    const uGrad = ctx.createLinearGradient(0, -halfH, 0, halfH);
+    uGrad.addColorStop(0, '#fef3c7'); uGrad.addColorStop(1, '#fcd34d');
+    ctx.fillStyle = uGrad; ctx.fill();
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.fillStyle = '#78350f'; ctx.font = `700 19px ${FONT_SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('物块', 0, -2);
+
+    // Contact-seam orange slip streaks OR aligned green locked tick pair
+    if (!state.s2.convHolding && !s2.airborne) {
+      const onBeltSlip = state.s2.convPhysicsActive && state.s2.convOnBelt && !state.s2.convFStatic && Math.abs(s2.vRel) > 0.05;
+      const floorSlip = state.s2.convPhysicsActive && !state.s2.convOnBelt && Math.abs(state.s2.convVx) > 0.05;
+      const isSlipping = onBeltSlip || floorSlip;
+      if (isSlipping) {
+        const seamY = halfH;
+        const glowGrad = ctx.createLinearGradient(0, seamY - 7, 0, seamY + 9);
+        glowGrad.addColorStop(0, 'rgba(234,88,12,0)');
+        glowGrad.addColorStop(0.55, 'rgba(234,88,12,0.42)');
+        glowGrad.addColorStop(1, 'rgba(234,88,12,0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(-halfW - 6, seamY - 7, S2_CONV_BLOCK_W + 12, 16);
+        const dirSign = onBeltSlip ? Math.sign(s2.vRel) : Math.sign(state.s2.convVx);
+        const phase = ((anim.s2SlipStreakPhase % 24) + 24) % 24;
+        ctx.strokeStyle = 'rgba(234,88,12,0.92)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        for (let sx = -halfW + 6; sx < halfW - 6; sx += 24) {
+          const xPos = sx - dirSign * (phase - 12);
+          if (xPos > -halfW + 2 && xPos < halfW - 14) {
+            ctx.beginPath();
+            ctx.moveTo(xPos, seamY + 1);
+            ctx.lineTo(xPos + 12, seamY + 1);
+            ctx.stroke();
+          }
+        }
+        ctx.fillStyle = COLOR.fric;
+        ctx.beginPath();
+        ctx.moveTo(-6, halfH - 10);
+        ctx.lineTo(6, halfH - 10);
+        ctx.lineTo(0, halfH - 1);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = COLOR.vel;
+        ctx.beginPath();
+        ctx.moveTo(-6, halfH - 10);
+        ctx.lineTo(6, halfH - 10);
+        ctx.lineTo(0, halfH - 1);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-6, halfH + 10);
+        ctx.lineTo(6, halfH + 10);
+        ctx.lineTo(0, halfH + 1);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    const reservedTR = { x: stageW - 340, y: 0, w: 340, h: 68 };
+    const placeAvoidTR = (segs, lx, ly, opts) => {
+      const estW = segs.reduce((acc, s) => acc + s.t.length * (s.sub ? 8 : 11.5), 0) + (opts.padX || 10) * 2 + 8;
+      const h = opts.h || 30;
+      let rx = Math.max(14 + estW / 2, Math.min(stageW - 14 - estW / 2, lx));
+      let ry = Math.max(24 + h / 2, Math.min(stageH - 60 - h / 2, ly));
+      const box = { x: rx - estW / 2, y: ry - h / 2, w: estW, h };
+      if (boxesOverlap(box, reservedTR, 8) || (rx + estW / 2 > reservedTR.x - 8 && ry - h / 2 < reservedTR.h + 10)) {
+        ry = Math.max(reservedTR.h + h / 2 + 14, ry + 54);
+        rx = Math.min(reservedTR.x - estW / 2 - 14, rx);
+      }
+      // Keep clear of top edge even when arrow shoots high at 37°
+      if (ly < 28 + h / 2) {
+        ry = Math.max(reservedTR.h + h / 2 + 18, Math.min(stageH - 80, fyClampSafe(ly)));
+      }
+      return drawSubPillBadge(segs, rx, ry, opts);
+    };
+    const fyClampSafe = (y) => Math.max(92, y + 66);
+
+    hit.lastS2FBadgeBox = null;
+    hit.lastS2VBadgeBox = null;
+
+    if (!state.s2.convHolding && !s2.airborne && s2.f > 0.08) {
+      const dir = s2.fDir >= 0 ? 1 : -1;
+      const ux = state.s2.convOnBelt || !state.s2.convPhysicsActive ? ct : 1;
+      const uy = state.s2.convOnBelt || !state.s2.convPhysicsActive ? -st : 0;
+      const nx = state.s2.convOnBelt || !state.s2.convPhysicsActive ? -st : 0;
+      const ny = state.s2.convOnBelt || !state.s2.convPhysicsActive ? -ct : -1;
+      const fLen = Math.min(126, Math.max(36, s2.f * 19));
+      const fx1 = bcx + dir * (halfW + 4) * ux - (S2_CONV_BLOCK_H * 0.18) * nx;
+      const fy1 = bcy + dir * (halfW + 4) * uy - (S2_CONV_BLOCK_H * 0.18) * ny;
+      const fx2 = fx1 + dir * fLen * ux;
+      const fy2 = fy1 + dir * fLen * uy;
+      drawArrow(fx1, fy1, fx2, fy2, COLOR.fric, 5, 14);
+      const lblSegs = s2.fLabel === 'f静'
+        ? [{ t: 'f', family: FONT_MATH }, { t: '静', sub: true }, { t: ` = ${s2.f.toFixed(1)} N`, family: FONT_MATH }]
+        : [{ t: `f = ${s2.f.toFixed(1)} N`, family: FONT_MATH }];
+      const nearTopRight = fy2 < 86 && fx2 > stageW * 0.55;
+      const lx = nearTopRight ? fx2 + 4 : (fx2 + dir * 20 * ux + 24 * nx);
+      const ly = nearTopRight ? Math.max(96, fy2 + 64) : (fy2 + dir * 20 * uy + 24 * ny);
+      hit.lastS2FBadgeBox = placeAvoidTR(lblSegs, lx, ly, {
+        size: 19, bg: '#fff7ed', border: '#fdba74', color: COLOR.fric, h: 30, padX: 10, minX: 14, maxX: stageW - 14,
+      });
+
+      if (state.s2.showReaction) {
+        const rx1 = bcx - (S2_CONV_BLOCK_H * 0.6 + S2_CONV_R) * nx;
+        const ry1 = bcy - (S2_CONV_BLOCK_H * 0.6 + S2_CONV_R) * ny;
+        drawArrow(rx1, ry1, rx1 - dir * fLen * ux, ry1 - dir * fLen * uy, '#c2410c', 4.6, 13);
+        placeAvoidTR([{ t: `f' = ${s2.f.toFixed(1)} N`, family: FONT_MATH }], rx1 - dir * (fLen + 36) * ux - 18 * nx, ry1 - dir * (fLen + 36) * uy - 18 * ny, {
+          size: 19, bg: '#ffedd5', border: '#fb923c', color: '#9a3412', h: 28, padX: 9, minX: 14, maxX: stageW - 14,
+        });
+      }
+    }
+
+    const vDisp = state.s2.frame === 'board' ? s2.vRel : s2.vBlock;
+    if (!state.s2.convHolding && !s2.airborne && Math.abs(vDisp) > 0.08) {
+      const ux = state.s2.convOnBelt || !state.s2.convPhysicsActive ? ct : 1;
+      const uy = state.s2.convOnBelt || !state.s2.convPhysicsActive ? -st : 0;
+      const nx = state.s2.convOnBelt || !state.s2.convPhysicsActive ? -st : 0;
+      const ny = state.s2.convOnBelt || !state.s2.convPhysicsActive ? -ct : -1;
+      const vLen = Math.min(110, Math.max(30, Math.abs(vDisp) * 22)) * Math.sign(vDisp);
+      const vx1 = bcx + (S2_CONV_BLOCK_H * 0.72) * nx;
+      const vy1 = bcy + (S2_CONV_BLOCK_H * 0.72) * ny;
+      drawArrow(vx1, vy1, vx1 + vLen * ux, vy1 + vLen * uy, COLOR.vel, 4.4, 13);
+      const vShiftY = (vy1 < 140 && state.s2.convFStatic) ? -52 : 26;
+      hit.lastS2VBadgeBox = placeAvoidTR([{ t: `v = ${vDisp.toFixed(1)} m/s`, family: FONT_MATH }], vx1 + (vLen * 0.5) * ux + vShiftY * nx, vy1 + (vLen * 0.5) * uy + vShiftY * ny, {
+        size: 19, bg: '#ecfdf5', border: '#6ee7b7', color: COLOR.vel, h: 28, padX: 9, minX: 14, maxX: stageW - 14,
+      });
+    }
+
+    ctx.save();
+    ctx.fillStyle = COLOR.ink2; ctx.font = `700 19px ${FONT_SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('右端蓝柄可调倾角 0°~37°；左栏连续调 μ ∈ [0, 1]，拖放物块自动播放。', stageW / 2, stageH - 18);
+    ctx.restore();
+  }
+
+  // ==================== STEP 3 RENDER (>= 3 DISTINCT FN RULE & 12-DOT DE-OVERLAP) ====================
+  function getStep3ChartRect() {
+    const isFocus = state.focus;
+    const gxLeft = Math.round(stageW * 0.545) + 52;
+    const gxRight = stageW - 26;
+    const gyTop = isFocus ? 104 : 96;
+    const gyBot = isFocus ? stageH - 118 : stageH - 76;
+    return { x: gxLeft, y: gyTop, w: gxRight - gxLeft, h: gyBot - gyTop, gyBot };
+  }
+
+  function renderStep3() {
+    const s3 = evalStep3(state.t);
+    const splitX = Math.round(stageW * 0.53);
+    hit.lastS3SplitX = splitX;
+
+    ctx.save();
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(splitX, 20); ctx.lineTo(splitX, stageH - 20); ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = COLOR.ink; ctx.font = `700 23px ${FONT_SANS}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`水平匀速拉动 · ${s3.mat.name}`, 24, 18);
+    ctx.restore();
+
+    const tableY = Math.round(stageH * 0.65);
+    const tableLeft = 24;
+    const tableRight = splitX - 20;
+    drawMaterialSurface(tableLeft, tableY, tableRight - tableLeft, 30, s3.mat);
+
+    const isSide = state.s3.pose === 'side';
+    const blockW = isSide ? 76 : 148;
+    const blockH = isSide ? 114 : 64;
+    const scaleW = 112;
+    const maxArrowLen = 108;
+    const travelMax = Math.max(90, tableRight - tableLeft - blockW - scaleW - maxArrowLen - 54);
+    const blockX = Math.round(tableLeft + 24 + s3.progress * travelMax);
+    const blockY = tableY - blockH;
+
+    ctx.save();
+    roundRectPath(blockX, blockY, blockW, blockH, 7);
+    const grad = ctx.createLinearGradient(blockX, blockY, blockX, blockY + blockH);
+    grad.addColorStop(0, '#fef3c7'); grad.addColorStop(1, '#fcd34d');
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.fillStyle = '#78350f'; ctx.font = `700 19px ${FONT_SANS}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isSide ? '侧' : '5 N', blockX + blockW / 2, blockY + blockH / 2);
+    ctx.restore();
+
+    const numWeights = (s3.FN - 5) / 5;
+    let wy = blockY;
+    const ww = isSide ? 58 : 78;
+    const wh = 28;
+    for (let i = 0; i < numWeights; i++) {
+      drawWeight(blockX + blockW / 2, wy, ww, wh, '5 N', false);
+      wy -= wh + 9;
+    }
+
+    const scaleX = blockX + blockW + 16;
+    const scaleY = blockY + blockH / 2 - 18;
+    const scaleH = 36;
+    ctx.save();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(blockX + blockW, blockY + blockH / 2); ctx.lineTo(scaleX, blockY + blockH / 2); ctx.stroke();
+    ctx.restore();
+
+    const liveT = state.s3.springActive ? Math.max(0, s3.tension) : ((s3.done || s3.progress > 0.01) ? s3.f : 0);
+    const liveFric = state.s3.springActive
+      ? (state.s3.blockV > 0.005 ? s3.f : Math.min(liveT, s3.f))
+      : ((s3.done || s3.progress > 0.01) ? s3.f : 0);
+    const showPull = liveT > 0.05 || s3.done || s3.progress > 0.01;
+    const rodExtPx = state.s3.springActive && liveT > 0.05
+      ? Math.min(34, (liveT / 12.0) * 32)
+      : 0;
+    const needleVal = Math.min(12.0, liveT);
+    hit.lastS3RodExtPx = rodExtPx;
+    hit.lastS3NeedleVal = needleVal;
+
+    const ring = drawSpringScale(scaleX, scaleY, scaleW, scaleH, needleVal, 12.0, 1, true, rodExtPx);
+    hit.s3PullRing = { x: ring.rx, y: ring.ry, r: 28 };
+    hit.s3PullStartX = tableLeft + 24 + blockW + 16 + scaleW + 12;
+    hit.s3TravelMax = travelMax;
+
+    const availRight = Math.max(30, (splitX - 12) - (ring.rx + 12));
+    const pullVecLen = Math.min(availRight, Math.min(maxArrowLen, Math.max(20, (liveT / 12.0) * maxArrowLen)));
+    const fricVecLen = Math.min(maxArrowLen, Math.max(20, (liveFric / 12.0) * maxArrowLen));
+    const fx = ring.rx + 12;
+    const fy = blockY + blockH / 2;
+    hit.lastS3ArrowEndX = fx + pullVecLen;
+    if (showPull) {
+      if (liveT > 0.05) {
+        drawArrow(fx, fy, fx + pullVecLen, fy, COLOR.pull, 4.8, 13);
+        ctx.save(); ctx.fillStyle = COLOR.pull; ctx.font = `700 21px ${FONT_MATH}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText('F', fx + pullVecLen * 0.5, fy - 10); ctx.restore();
+      }
+      if (liveFric > 0.05) {
+        const rx1 = blockX + blockW / 2;
+        const rx2 = Math.max(tableLeft + 10, rx1 - fricVecLen);
+        drawArrow(rx1, tableY + 2, rx2, tableY + 2, COLOR.fric, 4.8, 13);
+        ctx.save(); ctx.fillStyle = COLOR.fric; ctx.font = `700 21px ${FONT_MATH}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('f', (rx1 + rx2) / 2, tableY + 34); ctx.restore();
+      }
+    } else {
+      drawSubPillBadge([{ t: '向右拖拉环' }], ring.rx, ring.ry - 38, {
+        size: 19, bg: '#eff6ff', border: '#93c5fd', color: COLOR.pull, h: 28, padX: 9,
+      });
+    }
+
+    const infoTxt = s3.done
+      ? `测得 f = ${s3.f} N（拉回左侧可再测）`
+      : `匀速拉动 · ${state.s3.pose === 'side' ? '侧放' : '平放'} / ${s3.mat.name}`;
+    drawSubPillBadge([{ t: infoTxt }], (tableLeft + tableRight) / 2, tableY + 92, {
+      size: 19,
+      bg: s3.done ? '#ecfdf5' : '#f1f5f9',
+      border: s3.done ? '#6ee7b7' : '#cbd5e1',
+      color: s3.done ? '#065f46' : COLOR.ink2,
+      h: 34, padX: 14, minX: tableLeft, maxX: tableRight,
+    });
+
+    drawStep3Chart(s3);
+  }
+
+  function drawMaterialSurface(x, y, w, h, mat) {
+    ctx.save();
+    roundRectPath(x, y, w, h, 4);
+    ctx.fillStyle = mat.fill; ctx.fill();
+    ctx.strokeStyle = mat.edge; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.beginPath(); ctx.rect(x + 2, y + 2, w - 4, h - 4); ctx.clip();
+    if (mat.key === 'wood') {
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.25)'; ctx.lineWidth = 2;
+      for (let ly = y + 8; ly < y + h; ly += 8) {
+        ctx.beginPath(); ctx.moveTo(x, ly); ctx.bezierCurveTo(x + w * 0.3, ly - 3, x + w * 0.7, ly + 3, x + w, ly); ctx.stroke();
+      }
+    } else if (mat.key === 'cloth') {
+      ctx.strokeStyle = 'rgba(15, 118, 110, 0.28)'; ctx.lineWidth = 1.6;
+      for (let gx = x; gx < x + w; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+      for (let gy = y + 6; gy < y + h; gy += 8) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+    } else {
+      ctx.fillStyle = 'rgba(91, 33, 182, 0.42)';
+      for (let sx = x + 6; sx < x + w - 4; sx += 11) {
+        for (let sy = y + 5; sy < y + h - 4; sy += 7) {
+          ctx.fillRect(sx + (((sx * 7 + sy * 13) % 5) - 2), sy, 2.5, 2.5);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function boxesOverlap(a, b, pad = 2) {
+    return !(a.x + a.w + pad <= b.x || b.x + b.w + pad <= a.x || a.y + a.h + pad <= b.y || b.y + b.h + pad <= a.y);
+  }
+
+  function segIntersectsBox(x1, y1, x2, y2, box, pad = 3) {
+    const minX = box.x - pad, maxX = box.x + box.w + pad;
+    const minY = box.y - pad, maxY = box.y + box.h + pad;
+    let t0 = 0, t1 = 1;
+    const dx = x2 - x1, dy = y2 - y1;
+    const checks = [[-dx, x1 - minX], [dx, maxX - x1], [-dy, y1 - minY], [dy, maxY - y1]];
+    for (const [p, q] of checks) {
+      if (Math.abs(p) < 1e-8) { if (q < 0) return false; }
+      else {
+        const r = q / p;
+        if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+        else { if (r < t0) return false; if (r < t1) t1 = r; }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  function drawStep3Chart(s3) {
+    const ch = getStep3ChartRect();
+    const maxX = 22.5, maxY = 14.0;
+    const sx = (v) => ch.x + (v / maxX) * ch.w;
+    const sy = (v) => ch.gyBot - (v / maxY) * ch.h;
+
+    drawSubText([{ t: 'f - F' }, { t: 'N', sub: true }, { t: ' 定量规律图' }], ch.x - 16, 30, {
+      size: 23, weight: 700, color: COLOR.ink, align: 'left', baseline: 'middle',
+    });
+
+    ctx.save();
+    ctx.strokeStyle = COLOR.grid; ctx.lineWidth = 1.4;
+    for (let x = 5; x <= 20; x += 5) { ctx.beginPath(); ctx.moveTo(sx(x), ch.y); ctx.lineTo(sx(x), ch.gyBot); ctx.stroke(); }
+    for (let y = 2; y <= 12; y += 2) { ctx.beginPath(); ctx.moveTo(ch.x, sy(y)); ctx.lineTo(ch.x + ch.w, sy(y)); ctx.stroke(); }
+    ctx.restore();
+
+    if (state.s3.prevRun) {
+      const py = sy(state.s3.prevRun.f);
+      ctx.save();
+      ctx.strokeStyle = COLOR.ghost; ctx.lineWidth = 2.2; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(ch.x, py); ctx.lineTo(sx(21.5), py); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Build bounding boxes for ALL 12 theoretical dots for collision-free label placement
+    const allDotBoxes = [];
+    MAT_ORDER.forEach((mk) => {
+      STEP3_FN_LIST.forEach((fn) => {
+        const dx = sx(fn), dy = sy(MATERIALS[mk].mu * fn);
+        allDotBoxes.push({ x: dx - 10, y: dy - 10, w: 20, h: 20 });
+      });
+    });
+    hit.lastS3AllDotBoxes = allDotBoxes;
+
+    // Green invariance badge first so labels avoid it
+    if (state.s3.lastBadge) {
+      const badgeCY = Math.max(70, ch.y - 26);
+      hit.lastS3BadgeBox = drawSubPillBadge([{ t: state.s3.lastBadge.text }], ch.x + ch.w * 0.45, badgeCY, {
+        size: 19, bg: COLOR.velLight, border: COLOR.vel, color: '#065f46', h: 32, padX: 12,
+        minX: ch.x - 10, maxX: stageW - 10,
+      });
+    } else {
+      hit.lastS3BadgeBox = null;
+    }
+
+    const fitLabelsToPlace = [];
+    const fitMeta = {};
+    const lineSegs = {};
+    MAT_ORDER.forEach((mKey) => {
+      const mat = MATERIALS[mKey];
+      const pts = state.s3.tracks.filter((r) => r.material === mKey);
+      const distinctFNs = [...new Set(pts.map((r) => r.FN))].sort((a, b) => a - b);
+
+      // STRICT ALL-4 DISTINCT F_N RULE (5/10/15/20 N): NO dashed extrapolation!
+      if (distinctFNs.length >= 4) {
+        lineSegs[mKey] = { x1: sx(0), y1: sy(0), x2: sx(20), y2: sy(mat.mu * 20) };
+        ctx.save();
+        ctx.strokeStyle = mat.color; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.moveTo(sx(0), sy(0)); ctx.lineTo(sx(20), sy(mat.mu * 20)); ctx.stroke();
+        ctx.restore();
+
+        fitMeta[mKey] = { hasLine: true, maxFN: 20, hasExtrapolation: false };
+        fitLabelsToPlace.push({ mat, text: `${mat.name} μ=${mat.mu.toFixed(2)}` });
+      } else {
+        fitMeta[mKey] = { hasLine: false, maxFN: 0, hasExtrapolation: false };
+      }
+
+      // Draw actual recorded solid dots
+      pts.forEach((r) => {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sx(r.FN), sy(r.f), 8, 0, Math.PI * 2);
+        ctx.fillStyle = mat.color; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.restore();
+      });
+    });
+    hit.lastS3FitLinesCount = fitLabelsToPlace.length;
+    hit.lastS3FitLineMeta = fitMeta;
+    hit.lastS3LineSegments = lineSegs;
+
+    // Candidate-based collision-free placement against ALL 12 dots + badge + each other + OTHER materials' line segments!
+    const placedLabels = [];
+    const placedMeta = [];
+    const candidateMap = {
+      sandpaper: [ [9.2, 10.6], [8.5, 11.4], [12.5, 11.6], [6.5, 9.8], [16.5, 12.6] ],
+      cloth:     [ [18.2, 5.1], [17.6, 5.0], [13.2, 3.8], [17.5, 9.2], [7.5, 6.8] ],
+      wood:      [ [17.2, 2.0], [12.5, 1.3], [17.5, 1.2], [7.8, 0.7] ],
+    };
+    fitLabelsToPlace.forEach((lbl) => {
+      const tw = measureSubText([{ t: lbl.text }], { size: 19, weight: 700, family: FONT_SANS });
+      const bw = Math.ceil(tw + 20);
+      const bh = 30;
+      const cands = candidateMap[lbl.mat.key] || [[12.5, 6.0]];
+      let chosen = null;
+      for (const [fx, fy] of cands) {
+        let bx = sx(fx) - bw / 2;
+        bx = Math.max(ch.x + 6, Math.min(stageW - 12 - bw, bx));
+        const by = Math.max(ch.y + 8, Math.min(ch.gyBot - 8 - bh, sy(fy) - bh / 2));
+        const box = { x: bx, y: by, w: bw, h: bh };
+        const hitsDot = allDotBoxes.some((db) => boxesOverlap(box, db, 4));
+        const hitsLbl = placedLabels.some((lb) => boxesOverlap(box, lb, 4));
+        const hitsBadge = hit.lastS3BadgeBox ? boxesOverlap(box, hit.lastS3BadgeBox, 4) : false;
+        const hitsOtherLine = Object.entries(lineSegs).some(([mk, seg]) => mk !== lbl.mat.key && segIntersectsBox(seg.x1, seg.y1, seg.x2, seg.y2, box, 3));
+        if (!hitsDot && !hitsLbl && !hitsBadge && !hitsOtherLine) { chosen = { cx: bx + bw / 2, cy: by + bh / 2 }; break; }
+      }
+      if (!chosen) {
+        const [fx, fy] = cands[0];
+        chosen = { cx: sx(fx), cy: sy(fy) };
+      }
+      const box = drawSubPillBadge([{ t: lbl.text }], chosen.cx, chosen.cy, {
+        size: 19, bg: '#ffffff', border: lbl.mat.color, color: lbl.mat.color, h: 30, padX: 10,
+        minX: ch.x + 6, maxX: stageW - 12,
+      });
+      placedLabels.push(box);
+      placedMeta.push({ key: lbl.mat.key, box });
+    });
+    hit.lastS3LabelBoxes = placedLabels;
+    hit.lastS3LabelMeta = placedMeta;
+
+    // Axes
+    ctx.save();
+    ctx.strokeStyle = COLOR.axis; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(ch.x, ch.gyBot); ctx.lineTo(ch.x + ch.w, ch.gyBot);
+    ctx.moveTo(ch.x, ch.gyBot); ctx.lineTo(ch.x, ch.y - 6); ctx.stroke();
+    ctx.fillStyle = COLOR.ink2; ctx.font = `700 19px ${FONT_MATH}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = 5; x <= 20; x += 5) ctx.fillText(String(x), sx(x), ch.gyBot + 8);
+    ctx.textAlign = 'right'; ctx.fillText('0', ch.x - 8, ch.gyBot + 6);
+    ctx.textBaseline = 'middle';
+    for (let y = 2; y <= 12; y += 2) ctx.fillText(String(y), ch.x - 10, sy(y));
+    ctx.restore();
+
+    drawSubText([{ t: 'F' }, { t: 'N', sub: true }, { t: ' / N' }], ch.x + ch.w / 2, ch.gyBot + 42, {
+      size: 21, weight: 700, color: COLOR.ink, align: 'center', baseline: 'middle',
+    });
+    drawSubText([{ t: 'f / N' }], ch.x - 24, ch.y - 18, {
+      size: 21, weight: 700, color: COLOR.ink, align: 'left', baseline: 'middle',
+    });
+  }
+
+  // ==================== MAIN RENDER & LOOP ====================
+  function render() {
+    ctx.clearRect(0, 0, stageW, stageH);
+    ctx.fillStyle = '#fdfeff';
+    ctx.fillRect(0, 0, stageW, stageH);
+    if (state.step === 1) renderStep1();
+    else if (state.step === 2) renderStep2();
+    else renderStep3();
+  }
+
+  function stepPhysicsSubstep(subDt, now) {
+    if (state.step === 1) {
+      // Spring ring rebound to F=0 when released in sliding zone
+      if (state.s1.rebounding && drag.mode !== 's1_pull') {
+        const k = 42.0, c = 8.5;
+        state.s1.reboundVel += (-k * state.t - c * state.s1.reboundVel) * subDt;
+        state.t += state.s1.reboundVel * subDt;
+        if (Math.abs(state.t) < 0.015 && Math.abs(state.s1.reboundVel) < 0.05) {
+          state.t = 0; state.s1.rebounding = false;
+        }
+        state.t = Math.max(0, Math.min(STEP1_TEND, state.t));
+      }
+
+      const m = state.s1.FN / 10.0;
+      const s1 = evalStep1(state.t, state.s1.FN);
+      if (s1.sliding && !anim.lastStep1Sliding) anim.s1BreakFlash = 1.0;
+      anim.lastStep1Sliding = s1.sliding;
+      anim.s1BreakFlash = Math.max(0, anim.s1BreakFlash - subDt * 2.5);
+
+      if (state.s1.coasting && drag.mode !== 's1_pull') {
+        // Real coast-to-stop under kinetic friction (-f_slide / m)
+        const decel = s1.fSlide / m;
+        state.s1.v = Math.max(0, state.s1.v - decel * subDt);
+        if (state.s1.v <= 0.005) {
+          state.s1.v = 0;
+          state.s1.coasting = false;
+        }
+      } else if (s1.F > s1.fMax + 1e-6 && (state.playing || drag.mode === 's1_pull')) {
+        // Real breakaway acceleration: v += ((F - f_slide) / m) * subDt (cap visual 6.5 m/s)
+        state.s1.v = Math.min(6.5, state.s1.v + ((s1.F - s1.fSlide) / m) * subDt);
+      } else if (s1.F <= s1.fMax + 1e-6 && !state.s1.coasting) {
+        state.s1.v = 0;
+      }
+
+      if (state.s1.v > 0.005 && (state.playing || drag.mode === 's1_pull' || state.s1.coasting)) {
+        const visualSpeed = Math.min(240, 52 + state.s1.v * 38);
+        const stepPx = visualSpeed * subDt * (state.playing ? state.speed : 1);
+        anim.tableScrollS1 += stepPx;
+        state.s1.slipDistPx += stepPx; // single-pass cumulative distance (no modulo!)
+      }
+    } else if (state.step === 2) {
+      // pull_board inertia + clean damping (unidirectional scale!)
+      if (state.s2.scene === 'pull_board' && state.s2.manualActive) {
+        const stoppedHolding = (drag.mode === 's2_board' && (now - drag.lastMoveTime) > 45) || state.s2.boardReleasing;
+        const atLimit = (state.s2.manualBoardX <= 0.001 && state.s2.manualBoardV < 0) ||
+                        (state.s2.manualBoardX >= S2_BOARD_MAX_X - 0.001 && state.s2.manualBoardV > 0);
+        if (state.s2.boardReleasing && !atLimit) {
+          state.s2.manualBoardX = Math.max(0, Math.min(S2_BOARD_MAX_X, state.s2.manualBoardX + state.s2.manualBoardV * subDt));
+          state.s2.manualBoardV *= Math.exp(-6.5 * subDt);
+          state.t = (state.s2.manualBoardX / S2_BOARD_MAX_X) * 4.0;
+          if (Math.abs(state.s2.manualBoardV) < 0.04) { state.s2.manualBoardV = 0; state.s2.boardReleasing = false; }
+        } else if (stoppedHolding || atLimit) {
+          state.s2.manualBoardV *= Math.exp(-18 * subDt);
+          if (Math.abs(state.s2.manualBoardV) < 0.02) { state.s2.manualBoardV = 0; state.s2.boardReleasing = false; }
+        }
+      }
+
+      // Tiltable conveyor dynamics (m=1.0 kg, g=10 m/s^2, e≈0.22) - strictly gated by playing!
+      if (state.s2.scene === 'conveyor' && state.playing) {
+        const vBelt = getConvVBelt();
+        state.s2.convBeltX += vBelt * subDt;
+        anim.beltRollerAng += vBelt * 1.8 * subDt;
+        if (state.s2.convPhysicsActive) {
+          const pv = getConvPivot();
+          const rad = (state.s2.thetaDeg * Math.PI) / 180;
+          const ct = Math.cos(rad), st = Math.sin(rad);
+          const groundY = getConvGroundY();
+          const gVis = 1400; // px/s^2
+          const m = 1.0, g = 10.0;
+          state.s2.convHitFlash = Math.max(0, state.s2.convHitFlash - subDt * 4.0);
+
+          if (state.s2.convAirborne) {
+            state.s2.convVy += gVis * subDt;
+            state.s2.convX += state.s2.convVx * S2_CONV_PX_PER_M * subDt;
+            state.s2.convY += state.s2.convVy * subDt;
+
+            // Project block center onto rotated belt coordinates
+            const dx = state.s2.convX - pv.x;
+            const dy = state.s2.convY - pv.y;
+            const sProj = dx * ct - dy * st;
+            const nProj = -dx * st - dy * ct; // positive above belt
+            const targetN = S2_CONV_R + S2_CONV_BLOCK_H / 2;
+
+            if (sProj >= 0 && sProj <= S2_CONV_L && nProj <= targetN && nProj >= targetN - 42 && state.s2.convVy >= 0) {
+              const bw = getConvBlockWorld(sProj, state.s2.thetaDeg);
+              state.s2.convX = bw.cx;
+              state.s2.convY = bw.cy;
+              const vNormal = -(state.s2.convVx * S2_CONV_PX_PER_M) * st - state.s2.convVy * ct;
+              if (Math.abs(vNormal) > 35) {
+                state.s2.convVy = -state.s2.convVy * 0.22;
+                state.s2.convHitFlash = 1.0;
+                state.s2.convBounces++;
+              } else {
+                const vTang = state.s2.convVx * ct - (state.s2.convVy / S2_CONV_PX_PER_M) * st;
+                state.s2.convS = sProj;
+                state.s2.convVs = vTang;
+                state.s2.convVy = 0;
+                state.s2.convAirborne = false;
+                state.s2.convOnBelt = true;
+              }
+            } else if (state.s2.convY + S2_CONV_BLOCK_H / 2 >= groundY) {
+              state.s2.convY = groundY - S2_CONV_BLOCK_H / 2;
+              if (state.s2.convVy > 35) {
+                state.s2.convVy = -state.s2.convVy * 0.22;
+                state.s2.convHitFlash = 1.0;
+                state.s2.convBounces++;
+              } else {
+                state.s2.convVy = 0;
+                state.s2.convAirborne = false;
+                state.s2.convOnBelt = false;
+              }
+            }
+          } else if (state.s2.convOnBelt) {
+            const gS = -m * g * st;
+            const N = m * g * ct;
+            const fLim = state.s2.mu * N;
+            const vRel = state.s2.convVs - vBelt;
+            if (Math.abs(vRel) <= 0.04) {
+              const fReq = -gS;
+              if (Math.abs(fReq) <= fLim) {
+                state.s2.convVs = vBelt;
+                state.s2.convFs = fReq;
+                state.s2.convFStatic = true;
+              } else {
+                const fS = -Math.sign(gS) * fLim;
+                state.s2.convFs = fS;
+                state.s2.convFStatic = false;
+                state.s2.convVs += ((gS + fS) / m) * subDt;
+              }
+            } else {
+              const prevSign = Math.sign(vRel);
+              const fS = -prevSign * fLim;
+              state.s2.convFs = fS;
+              state.s2.convFStatic = false;
+              state.s2.convVs += ((gS + fS) / m) * subDt;
+              const newRel = state.s2.convVs - vBelt;
+              if (Math.sign(newRel) !== prevSign && Math.abs(gS) <= fLim) {
+                state.s2.convVs = vBelt;
+                state.s2.convFs = -gS;
+                state.s2.convFStatic = true;
+              }
+            }
+            state.s2.convS += state.s2.convVs * S2_CONV_PX_PER_M * subDt;
+            const bw = getConvBlockWorld(state.s2.convS, state.s2.thetaDeg);
+            state.s2.convX = bw.cx;
+            state.s2.convY = bw.cy;
+
+            // Off-end projectile fall
+            if (state.s2.convS < -10 || state.s2.convS > S2_CONV_L + 10) {
+              state.s2.convOnBelt = false;
+              state.s2.convAirborne = true;
+              state.s2.convVx = state.s2.convVs * ct;
+              state.s2.convVy = -state.s2.convVs * st * S2_CONV_PX_PER_M;
+              state.s2.convFs = 0;
+              state.s2.convFStatic = false;
+            }
+          } else {
+            // On floor: friction slide to stop
+            const floorMu = state.s2.mu;
+            if (Math.abs(state.s2.convVx) > 0.04) {
+              state.s2.convVx -= Math.sign(state.s2.convVx) * Math.min(Math.abs(state.s2.convVx), floorMu * g * subDt);
+            } else {
+              state.s2.convVx = 0;
+            }
+            state.s2.convX = Math.max(S2_CONV_BLOCK_W / 2 + 12, Math.min(stageW - S2_CONV_BLOCK_W / 2 - 12, state.s2.convX + state.s2.convVx * S2_CONV_PX_PER_M * subDt));
+          }
+        }
+      }
+
+      const s2 = evalStep2(state.t, state.s2.scene);
+      const omegaN = 14.0, zetaN = 0.55;
+      anim.needleVel += (omegaN * omegaN * (s2.targetNeedle - anim.needleVal) - 2 * zetaN * omegaN * anim.needleVel) * subDt;
+      anim.needleVal += anim.needleVel * subDt;
+
+      const isActiveMotion = state.s2.scene === 'pull_board'
+        ? (state.playing || state.s2.manualActive)
+        : (state.playing && state.s2.convPhysicsActive);
+      const relSlipSpeed = state.s2.scene === 'pull_board'
+        ? Math.max(0, s2.vBoard)
+        : (state.s2.scene === 'conveyor' && state.s2.convOnBelt && !state.s2.convFStatic
+            ? Math.abs(s2.vRel)
+            : (state.s2.scene === 'conveyor' && !state.s2.convOnBelt ? Math.abs(state.s2.convVx) : 0));
+      if (isActiveMotion && relSlipSpeed > 0.08) {
+        anim.s2SlipStreakPhase += Math.min(220, 45 + relSlipSpeed * 38) * subDt;
+      }
+    } else if (state.step === 3 && state.s3.springActive) {
+      // Real spring pulling block: load-up -> breakaway (1.08*f) -> drag -> release coast (zero ghost-pull!)
+      const mat = MATERIALS[state.s3.material];
+      const f = Math.round(mat.mu * state.s3.FN);
+      const m = state.s3.FN / 10.0;
+      const kSpring = 84.0; // N per unit progress (allows full stroke on sandpaper + 20 N)
+
+      if (state.s3.ringReleased) {
+        state.s3.ringProg = state.s3.blockProg;
+        state.s3.springTension = 0;
+        if (state.s3.blockV > 0.005) {
+          state.s3.blockV = Math.max(0, state.s3.blockV - (f / m) * subDt);
+          state.s3.blockProg = Math.min(1, state.s3.blockProg + state.s3.blockV * subDt * 0.25);
+          state.s3.dragProgress = state.s3.blockProg;
+          state.t = state.s3.blockProg * 2.0;
+        }
+      } else {
+        const stretch = Math.max(0, state.s3.ringProg - state.s3.blockProg);
+        const T = stretch * kSpring;
+        state.s3.springTension = T;
+
+        const breakThresh = 1.08 * f;
+        if (state.s3.blockV > 0.005 || T > breakThresh) {
+          const net = T - f;
+          state.s3.blockV += (net / m) * subDt;
+          if (state.s3.blockV < 0) state.s3.blockV = 0;
+          state.s3.blockProg = Math.min(1, state.s3.blockProg + state.s3.blockV * subDt * 0.25);
+          state.s3.dragProgress = state.s3.blockProg;
+          state.t = state.s3.blockProg * 2.0;
+        }
+      }
+    }
+  }
+
+  function stepSecondaryPhysics(rawDt, forceConvPlay = false) {
+    const baseDt = Math.min(0.05, Math.max(0, rawDt));
+    const dt = (state.step === 2 && state.s2.scene === 'conveyor') ? baseDt * state.speed : baseDt;
+    const subDt = 1 / 240;
+    const now = performance.now();
+    const prevPlay = state.playing;
+    if (forceConvPlay) state.playing = true;
+    let rem = dt;
+    while (rem > 1e-6) {
+      const h = Math.min(subDt, rem);
+      stepPhysicsSubstep(h, now);
+      rem -= h;
+    }
+    if (forceConvPlay) state.playing = prevPlay;
+    if ((state.step === 1 && (state.s1.rebounding || state.s1.coasting || state.s1.v > 0)) ||
+        (state.step === 2 && (state.s2.manualActive || state.s2.convPhysicsActive)) ||
+        (state.step === 3 && state.s3.springActive)) {
+      updateReadoutsAndTimeline();
+    }
+  }
+
+  let lastFrameMs = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastFrameMs) / 1000));
+    lastFrameMs = now;
+    if (state.playing) {
+      const tEnd = getTEnd();
+      state.t = Math.min(tEnd, state.t + dt * state.speed);
+      if (state.step === 3 && state.t >= tEnd - 1e-4) recordStep3Completion(0.50);
+      if (state.t >= tEnd - 1e-6) { state.playing = false; updatePlayButtons(); }
+      updateReadoutsAndTimeline();
+    }
+    stepSecondaryPhysics(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ==================== AUTOMATION API & SELF-TEST ====================
+  function setParams(obj = {}) {
+    if (state.step === 1) {
+      if (obj.FN !== undefined) applyStep1FN(Number(obj.FN));
+      if (obj.keepGhost !== undefined) { state.s1.keepGhost = Boolean(obj.keepGhost); if (!state.s1.keepGhost) state.s1.ghostCurve = null; }
+      if (obj.F !== undefined) { state.s1.rebounding = false; state.t = Math.max(0, Math.min(STEP1_TEND, Number(obj.F) / STEP1_RATE)); }
+    } else if (state.step === 2) {
+      if (obj.scene !== undefined) { state.s2.scene = obj.scene; resetStep2Transient(); }
+      if (obj.frame !== undefined) state.s2.frame = obj.frame;
+      if (obj.showReaction !== undefined) state.s2.showReaction = Boolean(obj.showReaction);
+    } else {
+      let changed = false;
+      if (obj.material !== undefined && obj.material !== state.s3.material) { state.s3.material = obj.material; changed = true; }
+      if (obj.FN !== undefined && Number(obj.FN) !== state.s3.FN) { state.s3.FN = Number(obj.FN); changed = true; }
+      if (obj.pose !== undefined && obj.pose !== state.s3.pose) { state.s3.pose = obj.pose; changed = true; }
+      if (changed) clearStep3TransientOnParamChange();
+    }
+    buildParamPanel();
+    updatePlayButtons();
+    render();
+  }
+
+  function setT(t) {
+    const tEnd = getTEnd();
+    state.playing = false; state.s1.rebounding = false;
+    if (state.step === 2) state.s2.manualActive = false;
+    state.t = Math.max(0, Math.min(tEnd, Number(t) || 0));
+    if (state.step === 2) {
+      const s2 = evalStep2(state.t, state.s2.scene);
+      anim.needleVal = s2.targetNeedle; anim.needleVel = 0;
+    }
+    if (state.step === 3) {
+      state.s3.dragProgress = null;
+      if (state.t >= tEnd - 1e-4) recordStep3Completion(0.50);
+      else state.s3.completedThisRun = false;
+    }
+    updatePlayButtons();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function dragS1Pull(F) {
+    if (state.step !== 1) setStep(1);
+    state.playing = false; state.s1.rebounding = false;
+    state.t = Math.max(0, Math.min(STEP1_TEND, Number(F) / STEP1_RATE));
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function dragS2Board(x, v) {
+    if (state.step !== 2) setStep(2);
+    state.s2.scene = 'pull_board';
+    state.s2.manualActive = true;
+    state.s2.manualBoardX = Math.max(0, Math.min(S2_BOARD_MAX_X, Number(x)));
+    state.s2.manualBoardV = Number(v);
+    state.t = (state.s2.manualBoardX / S2_BOARD_MAX_X) * 4.0;
+    const s2 = evalStep2(state.t, 'pull_board');
+    anim.needleVal = s2.targetNeedle; anim.needleVel = 0;
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function dragS3Run(speedFactor = 1.0) {
+    if (state.step !== 3) setStep(3);
+    state.s3.completedThisRun = false;
+    state.s3.dragProgress = 1.0;
+    state.t = 2.0;
+    recordStep3Completion(0.50 * Number(speedFactor));
+    render();
+  }
+
+  function dropConveyorBlock(x, y) {
+    if (state.step !== 2) setStep(2);
+    state.s2.scene = 'conveyor';
+    state.playing = false;
+    state.s2.convHolding = false;
+    state.s2.convPhysicsActive = true;
+    state.s2.convAirborne = true;
+    state.s2.convOnBelt = false;
+    state.s2.convX = Number(x);
+    state.s2.convY = Number(y);
+    state.s2.convVx = 0;
+    state.s2.convVy = 0;
+    state.s2.convBounces = 0;
+    state.s2.convBeltX = 0;
+    buildParamPanel();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function setConveyor(opts = {}) {
+    if (state.step !== 2) setStep(2);
+    state.s2.scene = 'conveyor';
+    if (opts.thetaDeg !== undefined) state.s2.thetaDeg = Math.max(0, Math.min(37, Math.round(Number(opts.thetaDeg))));
+    if (opts.beltMode !== undefined) state.s2.beltMode = opts.beltMode;
+    if (opts.mu !== undefined) state.s2.mu = Number(opts.mu);
+    buildParamPanel();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function placeConveyorBlock(sNorm, vs = 0) {
+    if (state.step !== 2) setStep(2);
+    state.s2.scene = 'conveyor';
+    state.playing = false;
+    state.s2.convHolding = false;
+    state.s2.convPhysicsActive = true;
+    state.s2.convAirborne = false;
+    state.s2.convOnBelt = true;
+    state.s2.convS = Math.max(0, Math.min(1, Number(sNorm))) * S2_CONV_L;
+    state.s2.convVs = Number(vs) || 0;
+    state.s2.convFs = 0;
+    state.s2.convFStatic = false;
+    state.s2.convBeltX = 0;
+    const bw = getConvBlockWorld(state.s2.convS, state.s2.thetaDeg);
+    state.s2.convX = bw.cx;
+    state.s2.convY = bw.cy;
+    buildParamPanel();
+    updateReadoutsAndTimeline();
+    render();
+  }
+
+  function stepPhysics(dt, forceConvPlay = false) {
+    stepSecondaryPhysics(Number(dt) || 0.016, Boolean(forceConvPlay));
+    render();
+  }
+
+  function getState() {
+    const tEnd = getTEnd();
+    return {
+      step: state.step, t: state.t, tEnd, playing: state.playing, focus: state.focus,
+      s1: { ...state.s1, hasGhost: Boolean(state.s1.ghostCurve), computed: evalStep1(state.t, state.s1.FN) },
+      s2: { ...state.s2, computed: evalStep2(state.t, state.s2.scene) },
+      s3: { ...state.s3, trackCount: state.s3.tracks.length, computed: evalStep3(state.t) },
+      geo: {
+        s1MarginRight: hit.lastS1SplitX - hit.lastS1ArrowEndX,
+        s2WallLeftX: hit.lastS2WallLeftX,
+        s2FBadgeBox: hit.lastS2FBadgeBox,
+        s2VBadgeBox: hit.lastS2VBadgeBox,
+        s2ConvTopEdgeY: hit.lastS2ConvTopEdgeY,
+        s2ScaleBadgeBox: hit.lastS2ScaleBadgeBox,
+        s3MarginRight: hit.lastS3SplitX - hit.lastS3ArrowEndX,
+        s3BadgeBox: hit.lastS3BadgeBox,
+        s3FitLinesCount: hit.lastS3FitLinesCount,
+        s3FitLineMeta: hit.lastS3FitLineMeta,
+      },
+    };
+  }
+
+  window.__friction = {
+    setStep, setParams, setT, clearStep3Tracks, focus: setFocus, getState,
+    dragS1Pull, dragS2Board, dragS3Run, dropConveyorBlock, setConveyor, placeConveyorBlock, stepPhysics,
+  };
+
+  window.__frictionTest = function () {
+    const snapshot = JSON.stringify(state);
+    const snapAnim = JSON.stringify(anim);
+    const checks = [];
+    const assert = (name, pass, detail) => checks.push({ name, pass: Boolean(pass), detail });
+
+    try {
+      // === Step 1 (6 checks) ===
+      setStep(1);
+      setParams({ FN: 20, F: 10.0 });
+      assert('S1_F10_ext_arrow_unclipped', getState().geo.s1MarginRight >= 14, `margin=${getState().geo.s1MarginRight.toFixed(1)}px`);
+      assert('S1_no_magnifier', typeof drawStep1Magnifier === 'undefined', 'magnifier removed');
+
+      setParams({ FN: 10, keepGhost: true, F: 3.0 });
+      setParams({ FN: 20 });
+      const st1 = getState();
+      assert('S1_switch_20N_ghost', Math.abs(st1.s1.computed.F - 3.0) < 1e-4 && st1.s1.hasGhost && st1.s1.computed.fMax === 8.0, `F=${st1.s1.computed.F}`);
+
+      setParams({ FN: 10, F: 8.5 });
+      state.playing = true;
+      for (let i = 0; i < 40; i++) stepSecondaryPhysics(0.05);
+      const slideDistBefore = state.s1.slipDistPx;
+      state.playing = false;
+      state.s1.rebounding = true; state.s1.reboundVel = 0; state.s1.coasting = true;
+      for (let i = 0; i < 80; i++) stepSecondaryPhysics(0.05);
+      assert('S1_release_coast_to_stop', Math.abs(state.s1.v) < 0.01 && Math.abs(evalStep1(state.t, state.s1.FN).F) < 0.1 && state.s1.slipDistPx > slideDistBefore, `v=${state.s1.v.toFixed(2)}`);
+      assert('S1_red_triangle_no_wrap', state.s1.slipDistPx > 300, `slipDist=${state.s1.slipDistPx.toFixed(0)}px`);
+
+      setParams({ FN: 10, F: 8.5 });
+      state.playing = true;
+      for (let i = 0; i < 10; i++) stepSecondaryPhysics(0.05);
+      state.playing = false;
+      state.s1.rebounding = true; state.s1.coasting = true; state.t = 1.0;
+      render();
+      assert('S1_coast_chart_no_backtrack', hit.lastS1CoastingClean === true, `clean=${hit.lastS1CoastingClean}`);
+
+      // === Step 2 (8 checks) ===
+      setStep(2);
+      assert('S2_no_stack_and_no_brush', !document.querySelector('[data-s2-scene="stack_accel"]') && !document.getElementById('s2-brush-btn'), 'removed');
+
+      setParams({ scene: 'pull_board', frame: 'board', showReaction: true });
+      dragS2Board(S2_BOARD_MAX_X, 1.5);
+      const stB = getState();
+      setParams({ frame: 'ground' });
+      const fG = getState().s2.computed.f;
+      assert('S2_pull_board_long_stroke_and_galilean', (S2_BOARD_MAX_X * S2_BOARD_PX_PER_M) >= 400 && stB.geo.s2WallLeftX >= 10 && Math.abs(stB.s2.computed.f - 3.0) < 1e-4 && Math.abs(fG - 3.0) < 1e-4, `stroke=${S2_BOARD_MAX_X*S2_BOARD_PX_PER_M}px, wallLeft=${stB.geo.s2WallLeftX.toFixed(1)}, f=${fG}`);
+
+      dragS2Board(2.0, -1.5);
+      for (let i = 0; i < 20; i++) stepSecondaryPhysics(0.05);
+      assert('S2_pull_board_reverse_resets_scale', getState().s2.computed.f === 0 && Math.abs(anim.needleVal) < 0.15, `f=${getState().s2.computed.f}, needle=${anim.needleVal.toFixed(2)}`);
+
+      setT(1.50);
+      const phase0 = anim.s2SlipStreakPhase;
+      for (let i = 0; i < 10; i++) stepSecondaryPhysics(0.05);
+      assert('S2_pause_freezes_streaks', Math.abs(anim.s2SlipStreakPhase - phase0) < 1e-6, `delta=${anim.s2SlipStreakPhase - phase0}`);
+
+      // R7 Conveyor mu slider zero & range
+      setConveyor({ thetaDeg: 0, beltMode: 'fwd', mu: 0.0 });
+      const muSl = document.getElementById('s2-mu-slider');
+      const muAttrsOk = muSl && Number(muSl.min) === 0 && Number(muSl.max) === 1 && Number(muSl.step) === 0.05;
+      placeConveyorBlock(0.3, 0);
+      state.playing = true;
+      for (let i = 0; i < 20; i++) stepSecondaryPhysics(0.05);
+      state.playing = false;
+      const zeroF = getState().s2.computed.f;
+      assert('S2_conv_mu_slider_zero_and_range', muAttrsOk && zeroF === 0 && Math.abs(state.s2.convVs) < 1e-4, `attrs=${muAttrsOk}, f=${zeroF}, vs=${state.s2.convVs.toFixed(4)}`);
+
+      // Conveyor tilt stopped: 20° lock (f静≈3.4 N), 37° breakaway slide down (v_s < -0.5, f≈4.0 N up)
+      setConveyor({ thetaDeg: 20, beltMode: 'stop', mu: 0.5 });
+      placeConveyorBlock(0.5, 0);
+      state.playing = true;
+      for (let i = 0; i < 10; i++) stepSecondaryPhysics(0.05);
+      state.playing = false;
+      const lockOk = state.s2.convFStatic && Math.abs(state.s2.convFs - 3.42) < 0.25 && Math.abs(state.s2.convVs) < 0.05;
+      setConveyor({ thetaDeg: 37, beltMode: 'stop', mu: 0.5 });
+      placeConveyorBlock(0.6, 0);
+      state.playing = true;
+      for (let i = 0; i < 15; i++) stepSecondaryPhysics(0.05);
+      state.playing = false;
+      const breakOk = !state.s2.convFStatic && state.s2.convVs < -0.5 && state.s2.convFs > 3.6;
+      assert('S2_conv_tilt_stop_lock_and_breakaway', lockOk && breakOk, `lock=${lockOk}, break=${breakOk}, vs=${state.s2.convVs.toFixed(2)}, fs=${state.s2.convFs.toFixed(2)}`);
+
+      // Conveyor incline up co-move static STRICTLY FROM v_s = 0 inside lengthened belt!
+      setConveyor({ thetaDeg: 37, beltMode: 'fwd', mu: 0.8 });
+      placeConveyorBlock(0.05, 0);
+      state.playing = true;
+      for (let i = 0; i < 170; i++) stepSecondaryPhysics(0.05);
+      state.playing = false;
+      assert('S2_conv_incline_up_zero_v0_comove', Math.abs(state.s2.convVs - 3.0) < 0.1 && state.s2.convFStatic && Math.abs(state.s2.convFs - 6.0) < 0.25 && state.s2.convOnBelt, `vs=${state.s2.convVs.toFixed(2)}, f静=${state.s2.convFs.toFixed(2)}, onBelt=${state.s2.convOnBelt}, sNorm=${(state.s2.convS/S2_CONV_L).toFixed(2)}`);
+
+      // Conveyor incline down reversal: -3.0, mu=0.5, 37° from sNorm=0.92
+      setConveyor({ thetaDeg: 37, beltMode: 'rev', mu: 0.5 });
+      placeConveyorBlock(0.92, 0);
+      state.playing = true;
+      stepSecondaryPhysics(0.05);
+      const initDir = Math.sign(state.s2.convFs);
+      for (let i = 0; i < 18; i++) stepSecondaryPhysics(0.05);
+      const lateDir = Math.sign(state.s2.convFs);
+      state.playing = false;
+      assert('S2_conv_incline_down_reversal', initDir === -1 && lateDir === 1, `initDir=${initDir}, lateDir=${lateDir}`);
+
+      // Pause freeze & speed multiplier ratio (0.25x vs 1x)
+      setConveyor({ thetaDeg: 0, beltMode: 'fwd', mu: 0.5 });
+      placeConveyorBlock(0.2, 0);
+      state.playing = false;
+      const pSnap = { s: state.s2.convS, y: state.s2.convY, b: state.s2.convBeltX, r: anim.beltRollerAng, ph: anim.s2SlipStreakPhase };
+      for (let i = 0; i < 10; i++) stepSecondaryPhysics(0.05);
+      const pausedFrozen = state.s2.convS === pSnap.s && state.s2.convY === pSnap.y && state.s2.convBeltX === pSnap.b && anim.beltRollerAng === pSnap.r && anim.s2SlipStreakPhase === pSnap.ph;
+      const prevSpd = state.speed;
+      state.speed = 1.0; state.playing = true;
+      const s1a = state.s2.convS;
+      for (let i = 0; i < 10; i++) stepSecondaryPhysics(0.05);
+      const d1 = state.s2.convS - s1a, v1 = state.s2.convVs;
+      placeConveyorBlock(0.2, 0);
+      state.speed = 0.25; state.playing = true;
+      const s2a = state.s2.convS;
+      for (let i = 0; i < 10; i++) stepSecondaryPhysics(0.05);
+      const d025 = state.s2.convS - s2a, v025 = state.s2.convVs;
+      state.playing = false; state.speed = prevSpd;
+      const vRatio = v1 > 0.1 ? v025 / v1 : 0;
+      const sRatio = d1 > 1 ? d025 / d1 : 0;
+      assert('S2_conv_pause_and_speed_control', pausedFrozen && Math.abs(vRatio - 0.25) <= 0.03 && Math.abs(sRatio - 0.0625) <= 0.02, `frozen=${pausedFrozen}, vRatio=${vRatio.toFixed(3)}, sRatio=${sRatio.toFixed(3)}`);
+
+      // 37° top clearance (>= 40px) & top-right badge avoidance
+      setConveyor({ thetaDeg: 37, beltMode: 'fwd', mu: 0.8 });
+      placeConveyorBlock(0.85, 3.0);
+      state.playing = true; stepSecondaryPhysics(0.02); state.playing = false;
+      render();
+      const topClear = hit.lastS2ConvTopEdgeY >= 40;
+      const trBox = { x: stageW - 340, y: 0, w: 340, h: 68 };
+      const fAvoidOk = !hit.lastS2FBadgeBox || !boxesOverlap(hit.lastS2FBadgeBox, trBox, 0);
+      assert('S2_conv_37_top_clearance_and_badge_avoid', topClear && fAvoidOk, `topY=${hit.lastS2ConvTopEdgeY.toFixed(1)}, fAvoid=${fAvoidOk}`);
+
+      // Conveyor drop bounce + reset convBeltX + flush floor
+      setConveyor({ thetaDeg: 0, beltMode: 'fwd', mu: 0.5 });
+      dropConveyorBlock(450, 180);
+      const airF = getState().s2.computed.f;
+      const b0 = state.s2.convBeltX;
+      state.playing = true;
+      for (let i = 0; i < 25; i++) stepSecondaryPhysics(0.05);
+      const beltMoved = state.s2.convBeltX > b0 && state.s2.convBounces >= 1;
+      dropConveyorBlock(75, 200);
+      state.playing = true;
+      for (let i = 0; i < 60; i++) stepSecondaryPhysics(0.05);
+      state.playing = false;
+      const floorErr = Math.abs((state.s2.convY + S2_CONV_BLOCK_H / 2) - getConvGroundY());
+      assert('S2_conv_drop_bounce_reset_and_floor_flush', airF === 0 && beltMoved && floorErr < 0.5, `airF=${airF}, bounces=${state.s2.convBounces}, errY=${floorErr.toFixed(2)}`);
+
+      // === Step 3 (10 checks) ===
+      setStep(3);
+      clearStep3Tracks();
+      setParams({ material: 'wood', FN: 5, pose: 'flat' }); dragS3Run(0.7);
+      setParams({ material: 'wood', FN: 10, pose: 'flat' }); dragS3Run(0.7);
+      setParams({ material: 'wood', FN: 15, pose: 'flat' }); dragS3Run(0.7);
+      assert('S3_3pts_no_fit_line', getState().geo.s3FitLinesCount === 0, `lines=${getState().geo.s3FitLinesCount}`);
+
+      setParams({ material: 'wood', FN: 20, pose: 'flat' }); dragS3Run(0.7);
+      const wMeta = getState().geo.s3FitLineMeta.wood;
+      assert('S3_4pts_solid_line_no_extrap', wMeta && wMeta.hasLine && !wMeta.hasExtrapolation && wMeta.maxFN === 20, JSON.stringify(wMeta));
+
+      // Smooth left-drag return via actual pointermove handler
+      state.s3.springActive = true; state.s3.ringReleased = false;
+      state.s3.blockProg = 0.70; state.s3.ringProg = 0.70; state.s3.blockV = 0.4; state.s3.springTension = 5.0;
+      render();
+      const targetCanvasX = hit.s3PullStartX + 0.30 * Math.max(1, hit.s3TravelMax);
+      const cRect = canvas.getBoundingClientRect();
+      drag.mode = 's3_pull'; drag.offsetX = 0; drag.lastX = hit.s3PullStartX + 0.70 * hit.s3TravelMax; drag.lastMoveTime = performance.now() - 16;
+      canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: cRect.left + targetCanvasX * (cRect.width / stageW), clientY: cRect.top + 100, pointerId: 1 }));
+      drag.mode = null;
+      assert('S3_left_drag_smooth_return', Math.abs(state.s3.blockProg - 0.30) < 0.02 && state.s3.blockV === 0 && state.s3.springTension === 0, `blockProg=${state.s3.blockProg.toFixed(3)}, v=${state.s3.blockV}, T=${state.s3.springTension}`);
+      state.s3.springActive = false;
+
+      clearStep3Tracks();
+      setParams({ material: 'sandpaper', FN: 20, pose: 'flat' });
+      state.s3.springActive = true; state.s3.ringReleased = false; state.s3.ringProg = 0.08; state.s3.blockProg = 0; state.s3.blockV = 0;
+      stepSecondaryPhysics(0.016); render();
+      const loadOk = state.s3.springTension > 0 && hit.lastS3RodExtPx > 0 && hit.lastS3NeedleVal > 0 && state.s3.blockProg === 0;
+      state.s3.ringProg = 0.65;
+      for (let i = 0; i < 30; i++) stepSecondaryPhysics(0.016);
+      state.s3.ringReleased = true; state.s3.ringProg = state.s3.blockProg; state.s3.springTension = 0;
+      for (let i = 0; i < 60; i++) stepSecondaryPhysics(0.05);
+      const releaseOk = state.s3.ringReleased && state.s3.springTension < 0.05 && state.s3.blockV < 0.01;
+      state.s3.ringReleased = false;
+      state.s3.ringProg = 1.0 + (1.15 * 12) / 84.0;
+      for (let i = 0; i < 120; i++) stepSecondaryPhysics(0.05);
+      assert('S3_spring_visual_loadup_and_release_coast', loadOk && releaseOk && state.s3.blockProg >= 0.99, `load=${loadOk}, release=${releaseOk}, prog=${state.s3.blockProg.toFixed(2)}`);
+      state.s3.springActive = false;
+
+      clearStep3Tracks();
+      MAT_ORDER.forEach((mk) => STEP3_FN_LIST.forEach((fn) => { setParams({ material: mk, FN: fn, pose: 'flat' }); dragS3Run(0.7); }));
+      setParams({ material: 'sandpaper', FN: 20, pose: 'side' }); dragS3Run(0.7);
+      const areaBadge = getState().s3.lastBadge ? getState().s3.lastBadge.text : '';
+      dragS3Run(2.2);
+      const spdBadge = getState().s3.lastBadge ? getState().s3.lastBadge.text : '';
+
+      let anyOverlap12 = false;
+      for (const lb of hit.lastS3LabelBoxes) {
+        for (const db of hit.lastS3AllDotBoxes) if (boxesOverlap(lb, db, 1)) anyOverlap12 = true;
+      }
+      for (let i = 0; i < hit.lastS3LabelBoxes.length; i++) {
+        for (let j = i + 1; j < hit.lastS3LabelBoxes.length; j++) {
+          if (boxesOverlap(hit.lastS3LabelBoxes[i], hit.lastS3LabelBoxes[j], 1)) anyOverlap12 = true;
+        }
+      }
+      let anyLineCross = false;
+      for (const lm of hit.lastS3LabelMeta) {
+        for (const [mk, seg] of Object.entries(hit.lastS3LineSegments)) {
+          if (mk !== lm.key && segIntersectsBox(seg.x1, seg.y1, seg.x2, seg.y2, lm.box, 2)) anyLineCross = true;
+        }
+      }
+      assert('S3_12dots_zero_overlap_and_line_clear', getState().s3.trackCount === 12 && !anyOverlap12 && !anyLineCross && getState().geo.s3FitLinesCount === 3, `dotOrLbl=${anyOverlap12}, lineCross=${anyLineCross}`);
+      assert('S3_badges_area_speed', areaBadge.includes('面积') && spdBadge.includes('速度'), `${areaBadge} | ${spdBadge}`);
+      assert('S3_f12_arrow_unclipped', getState().geo.s3MarginRight >= 10, `margin=${getState().geo.s3MarginRight.toFixed(1)}px`);
+
+      setFocus(true); render();
+      const bb = getState().geo.s3BadgeBox;
+      assert('S3_focus_badge_clearance', bb && (bb.y - 42) >= 10, `badgeTop=${bb ? bb.y : 'null'}`);
+      setFocus(false);
+
+      setParams({ pose: 'flat' });
+      assert('S3_param_clears_badge', getState().s3.lastBadge === null, 'cleared');
+
+      setStep(1);
+      const m1n = stageH - (getStep1ChartRect().gyBot + 42 + 12);
+      setFocus(true);
+      const m1f = 810 - (getStep1ChartRect().gyBot + 42 + 12);
+      setStep(3);
+      const m3f = 810 - (getStep3ChartRect().gyBot + 42 + 12);
+      setFocus(false);
+      assert('GEO_bottom_margin_20px', m1n >= 20 && m1f >= 20 && m3f >= 20, `s1N=${m1n}, s1F=${m1f}, s3F=${m3f}`);
+    } finally {
+      state = JSON.parse(snapshot);
+      Object.assign(anim, JSON.parse(snapAnim));
+      document.body.classList.toggle('focus-mode', state.focus);
+      btnDataPop.style.display = state.step === 3 ? 'inline-flex' : 'none';
+      popModel.classList.toggle('open', state.modelOpen);
+      popData.classList.toggle('open', state.dataOpen);
+      document.querySelectorAll('.step-tab').forEach((tab) => tab.classList.toggle('active', Number(tab.dataset.step) === state.step));
+      syncCanvasSize(); updateModelPopover(); renderDataTable(); buildParamPanel(); updatePlayButtons(); render();
+    }
+
+    return { pass: checks.every((c) => c.pass), checks };
+  };
+
+  // ==================== INIT ====================
+  resizeLayout();
+  updateModelPopover();
+  renderDataTable();
+  buildParamPanel();
+  updatePlayButtons();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
