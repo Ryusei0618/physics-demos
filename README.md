@@ -34,9 +34,9 @@ E:\DSH Data\物理课件网站\
 ```powershell
 Set-Location "E:\DSH Data\物理课件网站"
 & "C:\Users\PC\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" -B build_site.py
-& "E:\Zcode tools\Git\cmd\git.exe" add .
-& "E:\Zcode tools\Git\cmd\git.exe" commit -m "update: sync physics demos"
-& "E:\Zcode tools\Git\cmd\git.exe" push
+& "E:\AI tools\Git\cmd\git.exe" add .
+& "E:\AI tools\Git\cmd\git.exe" commit -m "update: sync physics demos"
+& "E:\AI tools\Git\cmd\git.exe" push
 ```
 
 > 若从本机直连 GitHub 推送，请在同一个 `pwsh` 会话中先设置代理环境变量：
