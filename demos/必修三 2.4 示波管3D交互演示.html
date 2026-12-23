@@ -121,7 +121,6 @@ sup{top:-.42em}
   border:1px solid rgba(131,173,225,.15);border-radius:9px;background:rgba(7,17,31,.55);
 }
 .chip .math{color:#d2e5fb;white-space:nowrap}
-.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green)}
 
 /* ── Main stage (two viewports) ──────────────────────────── */
 .stage{
@@ -170,9 +169,10 @@ sup{top:-.42em}
 }
 .legend-row{white-space:nowrap;font-size:clamp(12.5px,.95vw,16px);line-height:1.38;letter-spacing:.005em}
 .legend-colors{display:flex;align-items:center;gap:clamp(12px,1.2vw,22px);font-weight:600;color:#b9cce4}
-.lg-y{color:#87b1ff;text-shadow:0 0 12px rgba(96,142,255,.25)}
-.lg-x{color:#ffb178;text-shadow:0 0 12px rgba(255,145,72,.22)}
-.lg-s{color:#73edc0;text-shadow:0 0 12px rgba(100,240,190,.2)}
+.lg-pos{color:#ff9f92;text-shadow:0 0 12px rgba(255,113,99,.24)}
+.lg-neg{color:#8cc5ff;text-shadow:0 0 12px rgba(92,168,255,.22)}
+.lg-zero{color:#bdc8d8;text-shadow:0 0 10px rgba(170,186,207,.12)}
+.lg-e{color:#ffd58a;text-shadow:0 0 12px rgba(255,203,112,.22)}
 .legend-hint{color:#91a7c4;font-weight:400;font-size:clamp(11.5px,.86vw,14.5px);letter-spacing:.01em}
 
 /* ── 2D phosphorus screen ────────────────────────────────── */
@@ -201,7 +201,6 @@ sup{top:-.42em}
   box-shadow:0 0 22px rgba(255,87,82,.11),inset 0 0 12px rgba(255,87,82,.04);
   text-shadow:0 0 13px rgba(255,100,96,.38);
 }
-.screen-foot-meta{white-space:nowrap;font-family:var(--font-mono);font-size:clamp(9.8px,.66vw,11.5px);letter-spacing:.02em;color:#5e7898}
 
 /* ── Four readout cards ──────────────────────────────────── */
 .readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);min-width:0}
@@ -254,7 +253,7 @@ sup{top:-.42em}
 }
 .control-card.u0{--accent:#65eaf4;--accent-soft:rgba(101,234,244,.28);--accent-glow:rgba(101,234,244,.44)}
 .control-card.ux{--accent:#ff9e59;--accent-soft:rgba(255,158,89,.25);--accent-glow:rgba(255,158,89,.42)}
-.control-card.uy{--accent:#78a2ff;--accent-soft:rgba(120,162,255,.26);--accent-glow:rgba(120,162,255,.42)}
+.control-card.uy{--accent:#a78bfa;--accent-soft:rgba(167,139,250,.28);--accent-glow:rgba(167,139,250,.44)}
 .control-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
 .control-info{min-width:0}
 .control-title{
@@ -320,9 +319,8 @@ sup{top:-.42em}
         <h1>示波管 <span>电子束在电场中的偏转</span></h1>
       </div>
     </div>
-    <div class="top-meta" aria-label="模型常量与运行方式">
+    <div class="top-meta" aria-label="模型常量">
       <div class="chip chip-eqm"><span>电子比荷</span><span class="math">e/m<sub>e</sub> = 1.75882001076 ×10<sup>11</sup> C/kg</span></div>
-      <div class="chip"><span class="dot" aria-hidden="true"></span>离线单文件</div>
     </div>
   </header>
 
@@ -333,12 +331,13 @@ sup{top:-.42em}
         <div class="panel-meta"><span class="live-chip"><i aria-hidden="true"></i>实时偏转</span><span class="hint-chip">拖动环绕 · 双击复位</span></div>
       </div>
       <div class="canvas-wrap" id="wrap3d">
-        <canvas id="crt3d" class="view-3d-canvas" tabindex="0" role="img" aria-label="可旋转的三维示波管：左侧电子枪，前段蓝色 Y 偏转板，后段橙色 X 偏转板，右侧漏斗玻璃管与绿色荧光屏。"></canvas>
+        <canvas id="crt3d" class="view-3d-canvas" tabindex="0" role="img" aria-label="可旋转的三维示波管：左侧电子枪，前段 Y 偏转板，后段 X 偏转板，右侧漏斗玻璃管与绿色荧光屏。"></canvas>
         <div class="viewport-legend" id="legend3d" aria-label="图例与操作提示">
           <div class="legend-row legend-colors">
-            <span class="lg-y">■ Y 板（上下，蓝）</span>
-            <span class="lg-x">■ X 板（前后，橙）</span>
-            <span class="lg-s">— 荧光屏</span>
+            <span class="lg-pos">■ 正极板（+，红）</span>
+            <span class="lg-neg">■ 负极板（-，蓝）</span>
+            <span class="lg-zero">■ 零电压（灰）</span>
+            <span class="lg-e">→ 电场线 E（正→负）</span>
           </div>
           <div class="legend-row legend-hint">拖动 360° 旋转（左右转 / 上下俯仰）· 滚轮：缩放</div>
         </div>
@@ -357,7 +356,6 @@ sup{top:-.42em}
       </div>
       <div class="screen-footer">
         <div class="screen-alert" id="oobAlert" role="status" aria-live="polite">亮斑位于荧光屏内</div>
-        <div class="screen-foot-meta">暗绿荧光底 · 白芯青绿亮斑</div>
       </div>
     </section>
   </main>
@@ -451,6 +449,7 @@ const CAM_DIST = 48;
 const CAM_FOCAL = 44;
 const TRAIL_LIFE_MS = 1450;
 const TRAIL_MAX = 420;
+const TRAIL_BUCKETS = 10;
 const GEO = Object.freeze({
   gunBack: -15.35,
   gunShoulder: -11.75,
@@ -470,6 +469,13 @@ const GEO = Object.freeze({
   xHalf: 0.06,
   xY: 1.24
 });
+const FIELD_LINE = Object.freeze({
+  yInset: GEO.yCenter - GEO.yHalf - .06,
+  xInset: GEO.xCenter - GEO.xHalf - .08,
+  yZ: Object.freeze([-.78, 0, .78]),
+  xY: Object.freeze([-.72, 0, .72])
+});
+const FIELD_RGB = '255, 208, 127';
 const COLORS = Object.freeze({
   cyan: '#66e9f5',
   blue: '#6f9eff',
@@ -477,6 +483,35 @@ const COLORS = Object.freeze({
   green: '#6cf3bc',
   red: '#ff7375',
   amber: '#ffcf79'
+});
+const PLATE_PALETTES = Object.freeze({
+  positive: Object.freeze({
+    role: 'positive',
+    accent: '#ff9487',
+    text: '#ffe0da',
+    faces: Object.freeze({
+      plusY: '#ff8d7d', minusY: '#a33b37', plusZ: '#ee685e',
+      minusZ: '#82302f', plusX: '#f17e70', minusX: '#913632'
+    })
+  }),
+  negative: Object.freeze({
+    role: 'negative',
+    accent: '#7fc0ff',
+    text: '#daedff',
+    faces: Object.freeze({
+      plusY: '#70b6ff', minusY: '#1e4c80', plusZ: '#4b8fe2',
+      minusZ: '#1f4271', plusX: '#5aa0f0', minusX: '#234d85'
+    })
+  }),
+  zero: Object.freeze({
+    role: 'zero',
+    accent: '#bdc9d9',
+    text: '#e2eaf4',
+    faces: Object.freeze({
+      plusY: '#8b99ab', minusY: '#364352', plusZ: '#6f7d90',
+      minusZ: '#485667', plusX: '#7b899b', minusX: '#515f70'
+    })
+  })
 });
 const dom = {
   crt3d: document.getElementById('crt3d'),
@@ -520,6 +555,7 @@ const SIM = {
   labelBounds: null,
   legendTop: 0,
   screenMetrics: null,
+  sceneRebuilds: 0,
   testDepth: 0
 };
 let DPR = 1;
@@ -609,8 +645,17 @@ function pruneTrail(now){
   if (i > 0) SIM.trail.splice(0, i);
   if (SIM.trail.length > TRAIL_MAX) SIM.trail.splice(0, SIM.trail.length - TRAIL_MAX);
 }
+function markTrailBreak(){
+  if (!SIM.trail.length) return false;
+  const last = SIM.trail[SIM.trail.length - 1];
+  if (last.break) return false;
+  SIM.trail.push({ break: true, t: SIM.simTime });
+  pruneTrail(SIM.simTime);
+  return true;
+}
 function bridgeTrail(oldRo, newRo){
-  if (!oldRo || oldRo.oob || newRo.oob) return;
+  if (!oldRo || !newRo) return;
+  if (oldRo.oob || newRo.oob) { markTrailBreak(); return; }
   const now = SIM.simTime;
   const span = 180;
   const n = 7;
@@ -625,9 +670,10 @@ function bridgeTrail(oldRo, newRo){
 function pushTrailFrame(){
   if (SIM.paused) return;
   const ro = SIM.readout;
-  if (!ro || ro.oob) return;
+  if (!ro) return;
+  if (ro.oob) { markTrailBreak(); return; }
   const last = SIM.trail[SIM.trail.length - 1];
-  if (!last || !sameTrailPoint(last, ro)) {
+  if (!last || last.break || !sameTrailPoint(last, ro)) {
     SIM.trail.push({ x: ro.x, y: ro.y, t: SIM.simTime });
   }
   pruneTrail(SIM.simTime);
@@ -805,7 +851,8 @@ function applyParams(p, opts){
   if (!changed) return false;
   SIM.u0 = next.u0; SIM.ux = next.ux; SIM.uy = next.uy;
   SIM.readout = readoutFor(SIM.u0, SIM.ux, SIM.uy);
-  if (opts.bridge !== false) bridgeTrail(oldRo, SIM.readout);
+  if (SIM.readout.oob || (oldRo && oldRo.oob)) markTrailBreak();
+  else if (opts.bridge !== false) bridgeTrail(oldRo, SIM.readout);
   recomputeTrace();
   syncUI();
   return true;
@@ -822,6 +869,7 @@ function resetAll(){
   applyParams({ ...DEFAULTS }, { bridge: false });
   applyCamera({ ...CAM_DEFAULT }, { bridge: false });
   SIM.cam = { ...CAM_DEFAULT };
+  clearTrail();
   recomputeTrace();
   syncUI();
   return getState();
@@ -1230,85 +1278,173 @@ function addBox(items, view, bounds, colors, edgeColor, edgeGlow, edgeWidth){
   }
 }
 
+function plateSign(id){
+  const ys = Math.sign(SIM.uy), xs = Math.sign(SIM.ux);
+  if (id === 'Y') return ys;
+  if (id === 'Yp') return -ys;
+  if (id === 'X') return xs;
+  if (id === 'Xp') return -xs;
+  return 0;
+}
+function plateRole(sign){
+  return sign > 0 ? 'positive' : sign < 0 ? 'negative' : 'zero';
+}
+function plateLabel(id){
+  const sign = plateSign(id);
+  const base = id === 'Yp' ? "Y'" : id === 'Xp' ? "X'" : id;
+  return sign === 0 ? base : base + ' (' + (sign > 0 ? '+' : '-') + ')';
+}
+function plateInfo(id){
+  const sign = plateSign(id);
+  const role = plateRole(sign);
+  return { id, sign, role, label: plateLabel(id), palette: PLATE_PALETTES[role] };
+}
+function getPolarityState(){
+  const ys = Math.sign(SIM.uy), xs = Math.sign(SIM.ux);
+  const plates = {};
+  for (const id of ['Y', 'Yp', 'X', 'Xp']) {
+    const info = plateInfo(id);
+    plates[id] = { sign: info.sign, role: info.role, label: info.label, accent: info.palette.accent };
+  }
+  return {
+    ySign: ys, xSign: xs,
+    yPos: ys > 0, xPos: xs > 0,
+    yPositivePlate: ys > 0 ? 'Y' : ys < 0 ? 'Yp' : null,
+    xPositivePlate: xs > 0 ? 'X' : xs < 0 ? 'Xp' : null,
+    plates
+  };
+}
+function addPlateBox(items, view, bounds, id){
+  const info = plateInfo(id);
+  const pal = info.palette;
+  addBox(items, view, bounds, pal.faces, rgba(pal.accent, info.sign === 0 ? .72 : .93),
+    rgba(pal.accent, info.sign === 0 ? .16 : .5), 1.2);
+}
+
 function addPlates(items, view){
-  // 极板本体只依赖几何与视角，可进入静态场景缓存；通电后的极性微光由 drawPolarityGlow() 动态叠加
-  const yTopColor = 0.82;
-  const yBotColor = 0.78;
-  const yEdgeTop = 'rgba(136,180,255,' + (0.54 + 0.38 * yTopColor + 0.04).toFixed(3) + ')';
-  const yEdgeBot = 'rgba(126,168,247,' + (0.52 + 0.36 * yBotColor + 0.02).toFixed(3) + ')';
+  // 极板本体随极性符号进入 sceneCache.solids；同极性内拖动电压不重建静态场景
   const yTopBounds = [GEO.yX1, GEO.yX2, GEO.yCenter - GEO.yHalf, GEO.yCenter + GEO.yHalf, -GEO.yZ, GEO.yZ];
   const yBotBounds = [GEO.yX1, GEO.yX2, -GEO.yCenter - GEO.yHalf, -GEO.yCenter + GEO.yHalf, -GEO.yZ, GEO.yZ];
-  addBox(items, view, yTopBounds, {
-    plusY: '#4b80dd', minusY: '#192f60', plusZ: '#315db5', minusZ: '#25478d', plusX: '#3c6cc9', minusX: '#2a509a'
-  }, yEdgeTop, 'rgba(76,128,255,' + (0.28 + .3 * yTopColor).toFixed(3) + ')', 1.2);
-  addBox(items, view, yBotBounds, {
-    plusY: '#24478f', minusY: '#142954', plusZ: '#2a53a2', minusZ: '#1e3b7c', plusX: '#335eb8', minusX: '#254584'
-  }, yEdgeBot, 'rgba(72,117,240,' + (0.24 + .3 * yBotColor).toFixed(3) + ')', 1.2);
+  addPlateBox(items, view, yTopBounds, 'Y');
+  addPlateBox(items, view, yBotBounds, 'Yp');
 
-  const xNearBounds = [GEO.xX1, GEO.xX2, -GEO.xY, GEO.xY, GEO.xCenter - GEO.xHalf, GEO.xCenter + GEO.xHalf];
-  const xFarBounds = [GEO.xX1, GEO.xX2, -GEO.xY, GEO.xY, -GEO.xCenter - GEO.xHalf, -GEO.xCenter + GEO.xHalf];
-  const xNearLevel = .82;
-  const xFarLevel = .78;
-  addBox(items, view, xNearBounds, {
-    plusY: '#d9894e', minusY: '#864721', plusZ: '#ffb877', minusZ: '#915026', plusX: '#c67840', minusX: '#a75b2d'
-  }, 'rgba(255,177,112,' + (.52 + .38 * xNearLevel).toFixed(3) + ')', 'rgba(255,134,68,' + (.22 + .32 * xNearLevel).toFixed(3) + ')', 1.2);
-  addBox(items, view, xFarBounds, {
-    plusY: '#c87b43', minusY: '#7d411e', plusZ: '#8b4b24', minusZ: '#d78b52', plusX: '#b66b34', minusX: '#935026'
-  }, 'rgba(255,167,101,' + (.5 + .38 * xFarLevel).toFixed(3) + ')', 'rgba(255,129,65,' + (.2 + .32 * xFarLevel).toFixed(3) + ')', 1.2);
+  const xNegBounds = [GEO.xX1, GEO.xX2, -GEO.xY, GEO.xY, -GEO.xCenter - GEO.xHalf, -GEO.xCenter + GEO.xHalf];
+  const xPosBounds = [GEO.xX1, GEO.xX2, -GEO.xY, GEO.xY, GEO.xCenter - GEO.xHalf, GEO.xCenter + GEO.xHalf];
+  addPlateBox(items, view, xNegBounds, 'X');
+  addPlateBox(items, view, xPosBounds, 'Xp');
 }
 
 function drawPolarityGlow(c, view){
   const yStrength = Math.abs(SIM.uy) / 120;
   const xStrength = Math.abs(SIM.ux) / 120;
+  if (yStrength <= 0 && xStrength <= 0) return;
   c.save();
   c.globalCompositeOperation = 'lighter';
-  if (yStrength > .025) {
-    const y = SIM.uy > 0 ? GEO.yCenter + GEO.yHalf : -GEO.yCenter - GEO.yHalf;
-    const pts = [
-      { x: GEO.yX1, y, z: -GEO.yZ }, { x: GEO.yX2, y, z: -GEO.yZ },
-      { x: GEO.yX2, y, z: GEO.yZ }, { x: GEO.yX1, y, z: GEO.yZ }
-    ].map(p => view.project(p));
-    c.strokeStyle = 'rgba(124,176,255,' + (.20 + .42 * yStrength).toFixed(3) + ')';
-    c.lineWidth = 1.25 + .55 * yStrength;
-    c.shadowColor = 'rgba(78,135,255,.85)';
-    c.shadowBlur = 6 + 9 * yStrength;
+  const outline = (id, strength, pts3) => {
+    const info = plateInfo(id);
+    if (info.sign === 0 || strength <= 0) return;
+    const pts = pts3.map(p => view.project(p));
+    c.save();
+    c.strokeStyle = rgba(info.palette.accent, .16 + .5 * strength);
+    c.lineWidth = 1.2 + .8 * strength;
+    c.shadowColor = info.palette.accent;
+    c.shadowBlur = 6 + 10 * strength;
     c.beginPath();
     c.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
     c.closePath();
     c.stroke();
+    c.restore();
+  };
+  if (yStrength > 0) {
+    const yTop = GEO.yCenter + GEO.yHalf, yBot = -GEO.yCenter - GEO.yHalf;
+    outline('Y', yStrength, [
+      { x: GEO.yX1, y: yTop, z: -GEO.yZ }, { x: GEO.yX2, y: yTop, z: -GEO.yZ },
+      { x: GEO.yX2, y: yTop, z: GEO.yZ }, { x: GEO.yX1, y: yTop, z: GEO.yZ }
+    ]);
+    outline('Yp', yStrength, [
+      { x: GEO.yX1, y: yBot, z: -GEO.yZ }, { x: GEO.yX2, y: yBot, z: -GEO.yZ },
+      { x: GEO.yX2, y: yBot, z: GEO.yZ }, { x: GEO.yX1, y: yBot, z: GEO.yZ }
+    ]);
   }
-  if (xStrength > .025) {
-    const z = SIM.ux > 0 ? -GEO.xCenter - GEO.xHalf : GEO.xCenter + GEO.xHalf;
-    const pts = [
-      { x: GEO.xX1, y: -GEO.xY, z }, { x: GEO.xX2, y: -GEO.xY, z },
-      { x: GEO.xX2, y: GEO.xY, z }, { x: GEO.xX1, y: GEO.xY, z }
-    ].map(p => view.project(p));
-    c.strokeStyle = 'rgba(255,177,112,' + (.18 + .42 * xStrength).toFixed(3) + ')';
-    c.lineWidth = 1.25 + .55 * xStrength;
-    c.shadowColor = 'rgba(255,137,72,.85)';
-    c.shadowBlur = 6 + 9 * xStrength;
-    c.beginPath();
-    c.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
-    c.closePath();
-    c.stroke();
+  if (xStrength > 0) {
+    const zNeg = -GEO.xCenter - GEO.xHalf, zPos = GEO.xCenter + GEO.xHalf;
+    outline('X', xStrength, [
+      { x: GEO.xX1, y: -GEO.xY, z: zNeg }, { x: GEO.xX2, y: -GEO.xY, z: zNeg },
+      { x: GEO.xX2, y: GEO.xY, z: zNeg }, { x: GEO.xX1, y: GEO.xY, z: zNeg }
+    ]);
+    outline('Xp', xStrength, [
+      { x: GEO.xX1, y: -GEO.xY, z: zPos }, { x: GEO.xX2, y: -GEO.xY, z: zPos },
+      { x: GEO.xX2, y: GEO.xY, z: zPos }, { x: GEO.xX1, y: GEO.xY, z: zPos }
+    ]);
   }
   c.restore();
 }
 
-function addFieldLine(items, view, A3, B3, rgb, strength){
+function fieldLineSpecs(){
+  const specs = [];
+  const ys = Math.sign(SIM.uy), xs = Math.sign(SIM.ux);
+  const yStrength = Math.abs(SIM.uy) / 120;
+  const xStrength = Math.abs(SIM.ux) / 120;
+  if (ys !== 0) {
+    const yA = ys * FIELD_LINE.yInset, yB = -ys * FIELD_LINE.yInset;
+    for (const xi of [GEO.yX1 + .95, (GEO.yX1 + GEO.yX2) / 2, GEO.yX2 - .95]) {
+      for (const zi of FIELD_LINE.yZ) {
+        specs.push({ channel: 'Y', a: { x: xi, y: yA, z: zi }, b: { x: xi, y: yB, z: zi }, strength: yStrength });
+      }
+    }
+  }
+  if (xs !== 0) {
+    const zA = -xs * FIELD_LINE.xInset, zB = xs * FIELD_LINE.xInset;
+    for (const xi of [GEO.xX1 + .85, (GEO.xX1 + GEO.xX2) / 2, GEO.xX2 - .85]) {
+      for (const yi of FIELD_LINE.xY) {
+        specs.push({ channel: 'X', a: { x: xi, y: yi, z: zA }, b: { x: xi, y: yi, z: zB }, strength: xStrength });
+      }
+    }
+  }
+  return specs;
+}
+
+function fieldLineSummary(){
+  const specs = fieldLineSpecs();
+  const ySpecs = specs.filter(s => s.channel === 'Y');
+  const xSpecs = specs.filter(s => s.channel === 'X');
+  const y0 = ySpecs[0], x0 = xSpecs[0];
+  const yDir = y0 ? Math.sign(y0.b.y - y0.a.y) : 0;
+  const xDir = x0 ? Math.sign(x0.b.z - x0.a.z) : 0;
+  return {
+    yCount: ySpecs.length, xCount: xSpecs.length, yDir, xDir,
+    yStartY: y0 ? y0.a.y : null, yEndY: y0 ? y0.b.y : null,
+    xStartZ: x0 ? x0.a.z : null, xEndZ: x0 ? x0.b.z : null,
+    yVector: y0 ? { x: 0, y: yDir, z: 0 } : null,
+    xVector: x0 ? { x: 0, y: 0, z: xDir } : null
+  };
+}
+
+function addFieldLine(items, view, A3, B3, strength){
   const A = view.project(A3), B = view.project(B3);
-  const alpha = 0.075 + 0.27 * strength;
-  const dashOffset = -((SIM.simTime * .022 * (.5 + .6 * strength)) % 8);
+  const gu = clamp(W3 / 880, .85, 1.35);
+  const alpha = 0.34 + 0.50 * Math.pow(clamp(strength, 0, 1), .52);
+  const coreW = (1.85 + 1.15 * strength) * gu;
+  const glowW = coreW * 3.1;
+  const period = 13 * gu;
+  const dashOffset = -((SIM.simTime * .021 * (.55 + .65 * strength)) % period);
+  const arrowBase = (5.3 + 2.0 * strength) * gu;
   items.push({
     depth: (A.depth + B.depth) / 2,
     draw(c){
       c.save();
       c.globalCompositeOperation = 'lighter';
-      c.strokeStyle = rgb + ',' + alpha.toFixed(3) + ')';
-      c.lineWidth = 1;
-      c.setLineDash([2.5, 5.5]);
+      c.lineCap = 'round';
+      c.strokeStyle = 'rgba(' + FIELD_RGB + ',' + (alpha * .20).toFixed(3) + ')';
+      c.lineWidth = glowW;
+      c.beginPath();
+      c.moveTo(A.x, A.y);
+      c.lineTo(B.x, B.y);
+      c.stroke();
+      c.strokeStyle = 'rgba(' + FIELD_RGB + ',' + alpha.toFixed(3) + ')';
+      c.lineWidth = coreW;
+      c.setLineDash([7.5 * gu, 5.5 * gu]);
       c.lineDashOffset = dashOffset;
       c.beginPath();
       c.moveTo(A.x, A.y);
@@ -1316,46 +1452,28 @@ function addFieldLine(items, view, A3, B3, rgb, strength){
       c.stroke();
       c.setLineDash([]);
       const dx = B.x - A.x, dy = B.y - A.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const ux = dx / len, uy = dy / len;
-      c.fillStyle = rgb + ',' + (alpha * 1.25).toFixed(3) + ')';
-      for (const t of [0.36, 0.7]) {
-        const px = lerp(A.x, B.x, t), py = lerp(A.y, B.y, t);
-        const sz = 3.2;
-        c.beginPath();
-        c.moveTo(px + ux * sz, py + uy * sz);
-        c.lineTo(px - ux * sz * .5 + uy * sz * .6, py - uy * sz * .5 - ux * sz * .6);
-        c.lineTo(px - ux * sz * .5 - uy * sz * .6, py - uy * sz * .5 + ux * sz * .6);
-        c.closePath();
-        c.fill();
+      const len = Math.hypot(dx, dy);
+      if (len > 1) {
+        const ux = dx / len, uy = dy / len;
+        c.fillStyle = 'rgba(' + FIELD_RGB + ',' + Math.min(1, alpha + .16).toFixed(3) + ')';
+        for (const t of [0.34, 0.64]) {
+          const px = lerp(A.x, B.x, t), py = lerp(A.y, B.y, t);
+          const sz = Math.min(arrowBase, len * .16);
+          c.beginPath();
+          c.moveTo(px + ux * sz, py + uy * sz);
+          c.lineTo(px - ux * sz * .5 + uy * sz * .62, py - uy * sz * .5 - ux * sz * .62);
+          c.lineTo(px - ux * sz * .5 - uy * sz * .62, py - uy * sz * .5 + ux * sz * .62);
+          c.closePath();
+          c.fill();
+        }
       }
       c.restore();
     }
   });
 }
+
 function addFieldLines(items, view){
-  const sy = Math.abs(SIM.uy) / 120;
-  if (sy > .015) {
-    const sign = SIM.uy > 0 ? -1 : 1;
-    for (const xi of [GEO.yX1 + .95, (GEO.yX1 + GEO.yX2) / 2, GEO.yX2 - .95]) {
-      for (const zi of [-.78, 0, .78]) {
-        const A = { x: xi, y: sign * .74, z: zi };
-        const B = { x: xi, y: -sign * .74, z: zi };
-        addFieldLine(items, view, A, B, 'rgba(107,165,255', sy);
-      }
-    }
-  }
-  const sx = Math.abs(SIM.ux) / 120;
-  if (sx > .015) {
-    const sign = SIM.ux > 0 ? 1 : -1;
-    for (const xi of [GEO.xX1 + .85, (GEO.xX1 + GEO.xX2) / 2, GEO.xX2 - .85]) {
-      for (const yi of [-.72, 0, .72]) {
-        const A = { x: xi, y: yi, z: sign * -.8 };
-        const B = { x: xi, y: yi, z: sign * .8 };
-        addFieldLine(items, view, A, B, 'rgba(255,162,98', sx);
-      }
-    }
-  }
+  for (const spec of fieldLineSpecs()) addFieldLine(items, view, spec.a, spec.b, spec.strength);
 }
 const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -1524,10 +1642,11 @@ function computeLabels(view){
   }
   const ym = (GEO.yX1 + GEO.yX2) / 2;
   const xm = (GEO.xX1 + GEO.xX2) / 2;
-  addTag('Y', 'Y', { x: ym, y: GEO.yCenter + GEO.yHalf, z: 0 }, 0, '#72a5ff', '#dde8ff', Math.abs(SIM.uy) / 120);
-  addTag('Yp', "Y'", { x: ym, y: -(GEO.yCenter + GEO.yHalf), z: 0 }, 0, '#72a5ff', '#dde8ff', Math.abs(SIM.uy) / 120);
-  addTag('X', 'X', { x: xm, y: GEO.xY, z: -GEO.xCenter }, 1, '#ff9d59', '#ffe7d3', Math.abs(SIM.ux) / 120);
-  addTag('Xp', "X'", { x: xm, y: GEO.xY, z: GEO.xCenter }, -1, '#ff9d59', '#ffe7d3', Math.abs(SIM.ux) / 120);
+  const yi = plateInfo('Y'), ypi = plateInfo('Yp'), xi = plateInfo('X'), xpi = plateInfo('Xp');
+  addTag('Y', yi.label, { x: ym, y: GEO.yCenter + GEO.yHalf, z: 0 }, 0, yi.palette.accent, yi.palette.text, Math.abs(SIM.uy) / 120);
+  addTag('Yp', ypi.label, { x: ym, y: -(GEO.yCenter + GEO.yHalf), z: 0 }, 0, ypi.palette.accent, ypi.palette.text, Math.abs(SIM.uy) / 120);
+  addTag('X', xi.label, { x: xm, y: GEO.xY, z: -GEO.xCenter }, 1, xi.palette.accent, xi.palette.text, Math.abs(SIM.ux) / 120);
+  addTag('Xp', xpi.label, { x: xm, y: GEO.xY, z: GEO.xCenter }, -1, xpi.palette.accent, xpi.palette.text, Math.abs(SIM.ux) / 120);
 
   const legendEdge = SIM.legendTop > 0 ? SIM.legendTop : H - 58;
   const bounds = { left: 14, top: 10, right: W - 14, bottom: Math.max(80, legendEdge - 10) };
@@ -1637,10 +1756,11 @@ const sceneCache = { backdrop: null, solids: null, key: '' };
 const labelCache = { key: '', labels: null };
 
 function sceneCacheKey(){
-  return [dom.crt3d.width, dom.crt3d.height, W3, H3, DPR, SIM.cam.yaw, SIM.cam.pitch, SIM.cam.zoom, SIM.legendTop].join('|');
+  return [dom.crt3d.width, dom.crt3d.height, W3, H3, DPR, SIM.cam.yaw, SIM.cam.pitch, SIM.cam.zoom, SIM.legendTop,
+    Math.sign(SIM.uy), Math.sign(SIM.ux)].join('|');
 }
 function rebuildSceneCache(view, key){
-  // 背景与实体分两层缓存：电场线画在两层之间，仍会被极板等实体正确遮挡
+  // 背景与实体分两层缓存；电场线是动态层，绘制在 solids 之上、电子束之下
   let back = sceneCache.backdrop;
   let solids = sceneCache.solids;
   if (!back) {
@@ -1672,9 +1792,11 @@ function rebuildSceneCache(view, key){
   items.sort((a, b) => b.depth - a.depth);
   for (let i = 0; i < items.length; i++) items[i].draw(sc);
   sceneCache.key = key;
+  SIM.sceneRebuilds++;
 }
 function updateLabels(view){
-  const key = [W3, H3, SIM.cam.yaw, SIM.cam.pitch, SIM.cam.zoom, SIM.legendTop, SIM.u0].join('|');
+  const key = [W3, H3, SIM.cam.yaw, SIM.cam.pitch, SIM.cam.zoom, SIM.legendTop, SIM.u0,
+    Math.sign(SIM.uy), Math.sign(SIM.ux)].join('|');
   if (!labelCache.labels || labelCache.key !== key) {
     labelCache.labels = computeLabels(view);
     labelCache.key = key;
@@ -1701,14 +1823,14 @@ function draw3D(){
   c.clearRect(0, 0, dom.crt3d.width, dom.crt3d.height);
   c.drawImage(sceneCache.backdrop, 0, 0);
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const dyn = [];
-  addFieldLines(dyn, view);
-  dyn.sort((a, b) => b.depth - a.depth);
-  for (let i = 0; i < dyn.length; i++) dyn[i].draw(c);
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.drawImage(sceneCache.solids, 0, 0);
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawPolarityGlow(c, view);
+  const fieldItems = [];
+  addFieldLines(fieldItems, view);
+  fieldItems.sort((a, b) => b.depth - a.depth);
+  for (let i = 0; i < fieldItems.length; i++) fieldItems[i].draw(c);
   renderBeam3D(c, view);
   renderImpact3D(c, view);
   updateLabels(view);
@@ -1718,6 +1840,43 @@ function draw3D(){
    03 · 2D 荧光屏正视图：网格、刻度、亮斑与余晖
    ══════════════════════════════════════════════════════════════ */
 const screenCache = { canvas: null, ctx: null, key: '' };
+function trailBucketForWeight(w){
+  return Math.min(TRAIL_BUCKETS - 1, Math.max(0, Math.floor(clamp(w, 0, 1) * TRAIL_BUCKETS)));
+}
+function trailBucketStyle(b){
+  const w = (b + .5) / TRAIL_BUCKETS;
+  const coreWidth = 1.0 + 3.3 * Math.pow(w, 1.25);
+  return {
+    w,
+    coreWidth,
+    glowWidth: coreWidth * 2.5,
+    coreAlpha: .78 * Math.pow(w, 1.7),
+    glowAlpha: .24 * Math.pow(w, 1.5)
+  };
+}
+function buildTrailBatches(now, cx, cy, cell, collectSegments){
+  const buckets = Array.from({ length: TRAIL_BUCKETS }, () => []);
+  const segments = collectSegments ? [] : null;
+  let prev = null;
+  let breakCount = 0;
+  for (let i = 0; i < SIM.trail.length; i++) {
+    const p = SIM.trail[i];
+    if (p.break) { prev = null; breakCount++; continue; }
+    const age = now - p.t;
+    if (age < 0 || age > TRAIL_LIFE_MS) { prev = null; continue; }
+    const px = cx + p.x * cell, py = cy - p.y * cell;
+    if (prev) {
+      const w = clamp(1 - age / TRAIL_LIFE_MS, 0, 1);
+      if (w > .004) {
+        const b = trailBucketForWeight(w);
+        buckets[b].push(prev.x, prev.y, px, py);
+        if (segments) segments.push({ bucket: b, x1: prev.x, y1: prev.y, x2: px, y2: py });
+      }
+    }
+    prev = { x: px, y: py };
+  }
+  return { buckets, segments, breakCount };
+}
 function draw2D(){
   if (!ctx2 || W2 < 2 || H2 < 2) return;
   let c = ctx2;
@@ -1906,42 +2065,26 @@ function draw2D(){
   const now = SIM.simTime;
   if (SIM.trail.length > 1) {
     // 按剩余寿命分桶，每桶只描边一次（辉光层 + 亮芯层），替代逐段 shadowBlur
-    const B = 10;
-    const buckets = Array.from({ length: B }, () => []);
-    let prev = null;
-    for (let i = 0; i < SIM.trail.length; i++) {
-      const p = SIM.trail[i];
-      const age = now - p.t;
-      if (age < 0 || age > TRAIL_LIFE_MS) { prev = null; continue; }
-      const px = cx + p.x * cell, py = cy - p.y * cell;
-      if (prev) {
-        const w = clamp(1 - age / TRAIL_LIFE_MS, 0, 1);
-        if (w > .004) {
-          const b = Math.min(B - 1, Math.floor((1 - w) * B));
-          buckets[b].push(prev.x, prev.y, px, py);
-        }
-      }
-      prev = { x: px, y: py };
-    }
+    const batches = buildTrailBatches(now, cx, cy, cell, false);
+    const buckets = batches.buckets;
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    for (let b = 0; b < B; b++) {
+    for (let b = 0; b < TRAIL_BUCKETS; b++) {
       const segs = buckets[b];
       if (!segs.length) continue;
-      const w = (b + .5) / B;
-      const lw = 1.0 + 3.3 * Math.pow(w, 1.25);
+      const style = trailBucketStyle(b);
       c.beginPath();
       for (let i = 0; i < segs.length; i += 4) {
         c.moveTo(segs[i], segs[i + 1]);
         c.lineTo(segs[i + 2], segs[i + 3]);
       }
-      c.strokeStyle = 'rgba(68,244,183,' + (.24 * Math.pow(w, 1.5)).toFixed(3) + ')';
-      c.lineWidth = lw * 2.5;
+      c.strokeStyle = 'rgba(68,244,183,' + style.glowAlpha.toFixed(3) + ')';
+      c.lineWidth = style.glowWidth;
       c.stroke();
-      c.strokeStyle = 'rgba(88,249,196,' + (.78 * Math.pow(w, 1.7)).toFixed(3) + ')';
-      c.lineWidth = lw;
+      c.strokeStyle = 'rgba(88,249,196,' + style.coreAlpha.toFixed(3) + ')';
+      c.lineWidth = style.coreWidth;
       c.stroke();
     }
     c.restore();
@@ -2118,6 +2261,8 @@ function getState(){
       x: ro.x, y: ro.y, r: ro.r, oob: ro.oob, hit: ro.hit, coordText: ro.coordText
     },
     camera: { yaw: SIM.cam.yaw, pitch: SIM.cam.pitch, zoom: SIM.cam.zoom },
+    polarity: getPolarityState(),
+    fieldLines: fieldLineSummary(),
     trace: {
       collision: !!tr.collision,
       impact: tr.impact ? { x: tr.impact.x, y: tr.impact.y, z: tr.impact.z } : null,
@@ -2126,15 +2271,19 @@ function getState(){
       rTarget: tr.rTarget
     },
     trailCount: SIM.trail.length,
+    trailBreaks: SIM.trail.reduce((n, p) => n + (p.break ? 1 : 0), 0),
     paused: SIM.paused,
     simTime: SIM.simTime,
     labels: SIM.labels.map(l => ({
       id: l.id, x: l.x, y: l.y, w: l.w, h: l.h,
       right: l.right, bottom: l.bottom,
+      text: (l.parts || []).map(p => p.text).join(''),
+      accent: l.accent,
       anchorX: l.anchor2D ? l.anchor2D.x : null,
       anchorY: l.anchor2D ? l.anchor2D.y : null
     })),
     legendTop: SIM.legendTop,
+    sceneRebuilds: SIM.sceneRebuilds,
     canvas3d: { w: W3, h: H3, backW: dom.crt3d.width, backH: dom.crt3d.height, dpr: DPR },
     canvas2d: { w: W2, h: H2, backW: dom.screen2d.width, backH: dom.screen2d.height, dpr: DPR, wrapAspect: W2 / H2 },
     screen: SIM.screenMetrics ? { ...SIM.screenMetrics } : null,
@@ -2487,8 +2636,9 @@ function runSelfTest(){
 
     // 图例与读数文案结构
     const legendText = (dom.legend3d.innerText || dom.legend3d.textContent || '').replace(/\s+/g, ' ');
-    const legendOk = legendText.includes('■ Y 板（上下，蓝）') && legendText.includes('■ X 板（前后，橙）') &&
-      legendText.includes('— 荧光屏') && legendText.includes('拖动 360° 旋转（左右转 / 上下俯仰）· 滚轮：缩放');
+    const legendOk = legendText.includes('■ 正极板（+，红）') && legendText.includes('■ 负极板（-，蓝）') &&
+      legendText.includes('■ 零电压（灰）') && legendText.includes('→ 电场线 E（正→负）') &&
+      legendText.includes('拖动 360° 旋转（左右转 / 上下俯仰）· 滚轮：缩放');
     add('3D 图例与操作提示文案完整', legendOk, legendText.slice(0, 120));
 
     const statTitles = Array.from(document.querySelectorAll('.stat-title')).map(e => e.textContent.replace(/\s+/g, ' ').trim());
@@ -2503,6 +2653,121 @@ function runSelfTest(){
     add('全局接口 window.__crt（setParams / setCamera / reset / getState）',
       !!(window.__crt && ['setParams', 'setCamera', 'reset', 'getState'].every(k => typeof window.__crt[k] === 'function')),
       'window.__crtTest=' + typeof window.__crtTest + '；接口已暴露');
+
+    // ① 极板三态：红正、蓝负、灰零；标签随电压符号即时重算
+    const expectedAccent = { positive: '#ff9487', negative: '#7fc0ff', zero: '#bdc9d9' };
+    const polarityCases = [
+      { ux: 70, uy: 75, ySign: 1, xSign: 1 },
+      { ux: -70, uy: -75, ySign: -1, xSign: -1 },
+      { ux: 19, uy: 0, ySign: 0, xSign: 1 },
+      { ux: 0, uy: 0, ySign: 0, xSign: 0 }
+    ];
+    let polarityPassed = 0;
+    const polarityDetails = [];
+    for (const tc of polarityCases) {
+      applyTestParams({ u0: 1425, ux: tc.ux, uy: tc.uy });
+      const st = getState();
+      const p = st.polarity;
+      const labels = {};
+      for (const lab of SIM.labels) labels[lab.id] = (lab.parts || []).map(x => x.text).join('');
+      let ok = !!p && p.ySign === tc.ySign && p.xSign === tc.xSign &&
+        p.yPos === (tc.ySign > 0) && p.xPos === (tc.xSign > 0);
+      for (const id of ['Y', 'Yp', 'X', 'Xp']) {
+        const info = plateInfo(id);
+        ok = ok && info.palette === PLATE_PALETTES[info.role] &&
+          info.palette.accent === expectedAccent[info.role] &&
+          labels[id] === info.label &&
+          p.plates[id].label === info.label && p.plates[id].role === info.role &&
+          p.plates[id].accent === info.palette.accent;
+      }
+      const yRoles = tc.ySign > 0 ? ['positive', 'negative'] : tc.ySign < 0 ? ['negative', 'positive'] : ['zero', 'zero'];
+      const xRoles = tc.xSign > 0 ? ['positive', 'negative'] : tc.xSign < 0 ? ['negative', 'positive'] : ['zero', 'zero'];
+      ok = ok && plateInfo('Y').role === yRoles[0] && plateInfo('Yp').role === yRoles[1] &&
+        plateInfo('X').role === xRoles[0] && plateInfo('Xp').role === xRoles[1];
+      ok = ok && SIM.labels.length === 5 && SIM.labels.every(l =>
+        l.x >= 0 && l.y >= 0 && l.right <= W3 && l.bottom <= H3 && l.bottom <= SIM.legendTop - 9.5);
+      if (ok) polarityPassed++;
+      polarityDetails.push('(' + tc.ux + ',' + tc.uy + ') ' + ['Y', 'Yp', 'X', 'Xp'].map(id => labels[id]).join(' / '));
+    }
+    add('极板红正 / 蓝负 / 灰零与动态标签（含翻号重算）', polarityPassed === polarityCases.length,
+      polarityPassed + '/' + polarityCases.length + ' 组：' + polarityDetails.join('；'));
+
+    // ② 电场线严格由正极指向负极；零电压整组隐藏，端点留在极板内表面之间
+    const fieldCases = [
+      { ux: 0, uy: 75, yCount: 9, xCount: 0, yDir: -1, xDir: 0 },
+      { ux: 0, uy: -75, yCount: 9, xCount: 0, yDir: 1, xDir: 0 },
+      { ux: 70, uy: 0, yCount: 0, xCount: 9, yDir: 0, xDir: 1 },
+      { ux: -70, uy: 0, yCount: 0, xCount: 9, yDir: 0, xDir: -1 },
+      { ux: 0, uy: 0, yCount: 0, xCount: 0, yDir: 0, xDir: 0 },
+      { ux: 70, uy: 75, yCount: 9, xCount: 9, yDir: -1, xDir: 1 }
+    ];
+    let fieldPassed = 0;
+    const fieldDetails = [];
+    const yInner = GEO.yCenter - GEO.yHalf, xInner = GEO.xCenter - GEO.xHalf;
+    for (const tc of fieldCases) {
+      applyTestParams({ u0: 1425, ux: tc.ux, uy: tc.uy });
+      const fl = getState().fieldLines;
+      const specs = fieldLineSpecs();
+      let ok = fl.yCount === tc.yCount && fl.xCount === tc.xCount &&
+        fl.yDir === tc.yDir && fl.xDir === tc.xDir &&
+        specs.filter(s => s.channel === 'Y').length === tc.yCount &&
+        specs.filter(s => s.channel === 'X').length === tc.xCount;
+      if (tc.yCount) {
+        ok = ok && (fl.yEndY < fl.yStartY) === (tc.yDir < 0) &&
+          Math.abs(fl.yStartY) < yInner + 1e-9 && Math.abs(fl.yEndY) < yInner + 1e-9 &&
+          specs.filter(s => s.channel === 'Y').every(s => Math.sign(s.b.y - s.a.y) === tc.yDir);
+      } else {
+        ok = ok && fl.yStartY === null && fl.yEndY === null && fl.yDir === 0;
+      }
+      if (tc.xCount) {
+        ok = ok && (fl.xEndZ > fl.xStartZ) === (tc.xDir > 0) &&
+          Math.abs(fl.xStartZ) < xInner + 1e-9 && Math.abs(fl.xEndZ) < xInner + 1e-9 &&
+          specs.filter(s => s.channel === 'X').every(s => Math.sign(s.b.z - s.a.z) === tc.xDir);
+      } else {
+        ok = ok && fl.xStartZ === null && fl.xEndZ === null && fl.xDir === 0;
+      }
+      if (ok) fieldPassed++;
+      fieldDetails.push('(' + tc.ux + ',' + tc.uy + ') Y=' + fl.yDir + '×' + fl.yCount + ' X=' + fl.xDir + '×' + fl.xCount);
+    }
+    add('3D 匀强电场线 · 正→负方向、零压隐藏与内表面边界', fieldPassed === fieldCases.length,
+      fieldPassed + '/' + fieldCases.length + ' 组：' + fieldDetails.join('；'));
+
+    // ③ 2D 余晖分桶：桶号越大越新，线宽与透明度严格递增
+    const trailStyles = Array.from({ length: TRAIL_BUCKETS }, (_, b) => trailBucketStyle(b));
+    const monoCoreW = trailStyles.every((s, i) => i === 0 || s.coreWidth > trailStyles[i - 1].coreWidth);
+    const monoGlowW = trailStyles.every((s, i) => i === 0 || s.glowWidth > trailStyles[i - 1].glowWidth);
+    const monoCoreA = trailStyles.every((s, i) => i === 0 || s.coreAlpha > trailStyles[i - 1].coreAlpha);
+    const monoGlowA = trailStyles.every((s, i) => i === 0 || s.glowAlpha > trailStyles[i - 1].glowAlpha);
+    const bucketMapOk = trailBucketForWeight(.000001) === 0 && trailBucketForWeight(1) === TRAIL_BUCKETS - 1;
+    const oldestStyle = trailStyles[0], newestStyle = trailStyles[TRAIL_BUCKETS - 1];
+    add('2D 余晖分桶 · 新亮粗 / 老暗细严格单调',
+      monoCoreW && monoGlowW && monoCoreA && monoGlowA && bucketMapOk &&
+      newestStyle.coreWidth > oldestStyle.coreWidth && newestStyle.coreAlpha > oldestStyle.coreAlpha,
+      'w→0 映射桶0，w→1 映射桶' + (TRAIL_BUCKETS - 1) + '；桶0 线宽 ' + oldestStyle.coreWidth.toFixed(2) +
+      ' / α ' + oldestStyle.coreAlpha.toFixed(3) + ' → 桶' + (TRAIL_BUCKETS - 1) + ' 线宽 ' +
+      newestStyle.coreWidth.toFixed(2) + ' / α ' + newestStyle.coreAlpha.toFixed(3));
+
+    // ④ 屏内→越界撞壁→重入另一象限：必须留下断开标记，绝不跨屏连线
+    SIM.simTime = 5000;
+    SIM.trail = [];
+    applyTestParams({ u0: 1425, ux: 70, uy: 70 });
+    pushTrailFrame();
+    SIM.simTime = 5100;
+    applyTestParams({ u0: 700, ux: 66, uy: -63 });
+    pushTrailFrame();
+    SIM.simTime = 5300;
+    applyTestParams({ u0: 1425, ux: -89, uy: -89 });
+    pushTrailFrame();
+    const breakIndex = SIM.trail.findIndex(p => p.break);
+    const markerBetween = breakIndex > 0 && breakIndex < SIM.trail.length - 1 &&
+      SIM.trail.slice(0, breakIndex).some(p => !p.break) &&
+      SIM.trail.slice(breakIndex + 1).some(p => !p.break);
+    const batches = buildTrailBatches(SIM.simTime, 0, 0, 1, true);
+    const noCross = !!batches.segments && batches.segments.length === 0 && batches.breakCount >= 1;
+    const trailState = getState();
+    add('越界重入 · 余晖断线不跨屏连接', markerBetween && noCross && trailState.trailBreaks >= 1,
+      'trail=' + SIM.trail.map(p => p.break ? '|' : p.x.toFixed(2) + ',' + p.y.toFixed(2)).join(' ') +
+      '；跨断线段=' + (batches.segments ? batches.segments.length : -1));
   } catch (err) {
     add('自检执行未抛出异常', false, String(err && err.stack ? err.stack : err));
   } finally {
@@ -2547,24 +2812,29 @@ boot();
 </html>
 <!-- DSH_REPORT_START
 [修改落实]
-核心架构：单文件原生 HTML5 + CSS + ES6 + Canvas 2D，暗色示波器四区单屏布局；CSS 绘制界面与暗蓝渐变，双 canvas 按 devicePixelRatio 设置 backing store。
-物理与 2D：readoutFor() 计算 v0 = √(2(e/me)U0)、S = D/U0、x = S·Ux、y = S·Uy；traceBeam() 在 Y 板内求竖直抛物线、在 X 板内求水平抛物线，出板后沿切线到屏，collisionRadiusAt() 检测管壁并截断；draw2D() 绘制暗绿正圆屏、1 格正交网格、刻度、四象限、白芯青绿亮斑，TRAIL_LIFE_MS 为 1450 ms 的余晖，越界时屏缘亮红点并在左下显示红字告警。
-3D 缓存与动态层：buildView() 以 3×3 旋转矩阵（yaw、pitch）和透视投影求取视角；draw3D() 将背景缓存 sceneCache.backdrop、实体缓存 sceneCache.solids 分离，仅相机/尺寸变化时由 addTube()、addGun()、addPlates()、addScreenItem() 重建；addFieldLines()、drawPolarityGlow()、renderBeam3D()、renderImpact3D() 与 drawLabels() 每帧动态叠加，电场线仍会被极板正确遮挡。
-本轮性能优化：滑块 input 事件只更新状态与读数，绘制交由每帧 rAF 统一完成，applyCamera() 不再重算束流；draw2D() 的静态屏面缓存为 screenCache，余晖改为 10 档分桶描边；renderBeam3D() 去除逐帧 shadowBlur 并以多层半透明描边成辉光；updateLabels() 缓存标签布局，保留原视觉与物理计算链。
-联动与钩子：syncUI()、applyParams()、applyCamera() 统一滑块、真实拖拽、触控、滚轮、R 键与双击复位；runSelfTest() 暴露 window.__crtTest()，window.__crt 暴露 setParams()、setCamera()、reset()、getState()、setPaused()。 onPointerMove() 中拖拽旋转方向已对调：水平拖拽时 yaw 随 dx 取反，垂直拖拽时 pitch 随 dy 取反（滚轮缩放与 setCamera() 语义不变）。
+极板三态：新增 PLATE_PALETTES / plateInfo() / getPolarityState() / addPlateBox()；addPlates() 按 Y 上/Y' 下与 X(−Z)/X'(+Z) 的电压符号切换红/蓝/灰三套六面材质。
+缓存与微光：sceneCacheKey() 纳入 Math.sign(SIM.uy)、Math.sign(SIM.ux)，同极性拖动不重建 solids；drawPolarityGlow() 对正/负板分别叠暖红/冷蓝辉光，零压不亮，强度随 |U|/120 线性变化。
+电场线方向：fieldLineSpecs()/fieldLineSummary() 统一生成 3×3 阵列；Uy>0 时 y 从 +0.74→−0.74，Uy<0 反向；Ux>0 时 z 从 −0.80→+0.80，Ux<0 反向；零压通道 0 条。
+电场线层次：addFieldLine() 改暖金 rgb(255,208,127)、双层辉光+流动虚线+2 枚实心箭头；draw3D() 把动态电场线移到 solids 之上、renderBeam3D() 之前，端点均在内表面以内。
+标签与界面：computeLabels()/updateLabels() 用 plateInfo() 生成 Y (+)/Y' (-)/X (+)/X' (-) 三态标签并把两个 sign 纳入缓存键；图例改为正极板/负极板/零电压/电场线四色；.uy 滑块改 #a78bfa；移除“离线单文件”芯片与“暗绿荧光底 · 白芯青绿亮斑”文案。
+状态接口：getState() 新增 polarity、fieldLines、trailBreaks、sceneRebuilds，labels 增加 text/accent。
+余晖分桶：draw2D() 改用 buildTrailBatches()，w=1−age/1450ms，trailBucketForWeight(w)=floor(w×10)（1→桶9，0→桶0），trailBucketStyle() 使线宽与透明度严格递增。
+越界断线：markTrailBreak() 在 ro.oob 与越界/屏内切换时插入 {break:true,t}；bridgeTrail()/pushTrailFrame() 不再跨断点连线，buildTrailBatches() 遇到断点重置 prev。window.__crtTest() 改为 24 项，新增四项硬测试。
 [关键参数与边界]
-文件：E:\DSH Data\物理课件\示波管3D交互演示.html，UTF-8 无 BOM 单文件；最终实测 112649 字节（110.01 KB），与 Get-Item 复测一致。
-主视口占比：1440×810 下左 836.4 px、右 557.6 px，占比 60.00% : 40.00%，顶区 stage 1402.6×517.5 px（占视口高 63.89%）；1920×1080 下左 1116.4 px、右 744.3 px，占比 60.00% : 40.00%，stage 1872×715 px（占视口高 66.21%）。
-荧光屏正圆：1440×810 时 screen-wrap 为 435×435 px（宽高比 1.0000，绘制半径 187.05 px，1 格 = 37.41 px）；1920×1080 时 617×617 px（宽高比 1.0000，半径 265.31 px）；DPR=2 时 backing store：3D 1669×955、2D 870×870。
-视角与边界：定型初始 yaw=30°、pitch=14°、zoom=1.00；俯仰夹紧 [−62°, 68°]，缩放夹紧 [0.64, 1.85]；余晖时间常数 1450 ms、最多 420 点；截图 2 使用 yaw=44°、pitch=34°、zoom=1.13。
-极限工况：U0=400 V、Ux=+120 V、Uy=−120 V → 理论 (+12.00, −12.00) 格、r=16.97 格，3D 截断于 x=−3.33；U0=3000 V、Ux=+66 V、Uy=−63 V → 3.25 ×10⁷ m/s、0.013 格/V、(+0.88, −0.84) 格。
+文件：E:\DSH Data\物理课件\必修三 2.4 示波管3D交互演示.html，UTF-8 无 BOM 单文件；实测 123356 字节（120.46 KB）；无外部 URL。
+主视口：1440×810 左 836.4 px、右 557.6 px，占比 60.00% : 40.00%，stage 高 517.5 px（63.89%）；1920×1080 左 1116.4 px、右 744.3 px，占比 60.00% : 40.00%，stage 高 715 px（66.20%）。
+荧光屏：1440 时 screen-wrap 435×435 px（比例 1.0000，半径 187.05 px，1 格 37.41 px）；1920 时 617×617 px（比例 1.0000，半径 265.31 px，1 格 53.06 px）；双视口 document/body 零滚动、7 张卡片零溢出。
+边界与配色：极板内表面 Y ±0.80、X ±0.88，电场线端点 Y ±0.74、X ±0.80；每激活通道 9 条（两组共 18 条），金色 rgb(255,208,127)，19 V 核心透明度 0.539、120 V 时 0.840；极板强调色正 #ff9487、负 #7fc0ff、零 #bdc9d9。视角 yaw 30°、pitch 14°、zoom 1；俯仰夹紧 [−62°, 68°]，缩放 [0.64, 1.85]。
+性能 1×：真实鼠标拖动，1440×810 时 Ux 20→110 V 平均 16.67 ms（60.0 fps，p95 16.7 ms，同极性 sceneRebuilds 增量 0）；Ux 110→−100 V 与 Uy 75→−80 V 跨零翻转也均 60 fps（p95 16.7/16.8 ms，无 longtask）；1920×1080、Ux 20→110 V 为 60 fps（p95 16.8 ms）。
+性能 4×CPU：Ux 20→110 V 平均 21.60 ms（46.3 fps，p95 33.4 ms，longtask 0，sceneRebuilds 增量 0）。
 [自动化与剧本验收]
-window.__crtTest()：1440×810 为 20/20、pass:true；1920×1080 为 20/20；DPR=2 为 20/20；file:// 离线打开为 20/20。方向对调复测 14/14 项通过，全流程 console.error=0、未捕获异常=0、Log.error=0、网络失败=0。
-四组数值：① 1425 V / +19 V / 0 V → 2.24 ×10⁷ m/s、0.028 格/V、(+0.53, +0.00) 格、命中 +X 正半轴；② 1425 V / −71 V / −83 V → (−1.99, −2.33) 格、命中 III 左下 象限；③ 2000 V / +66 V / −63 V → 2.65 ×10⁷ m/s、0.020 格/V、(+1.32, −1.26) 格、命中 IV 右下 象限；④ 700 V / +66 V / −63 V → 1.57 ×10⁷ m/s、0.057 格/V、(+3.77, −3.60) 格、偏出荧光屏（r=5.21 格 > 5.0 格）。
-性能实测：真实鼠标拖动 Ux 滑块，优化前 1× 平均 79.44 ms（12.6 fps）；优化后 1× 平均 16.67 ms（60 fps，p95 16.7 ms），4× CPU 降速平均 21.60 ms（46.3 fps，p95 33.4 ms）；同帧无 long task，1× 空闲 60 fps（优化前 37.3 fps）。
-交互实测：真实鼠标拖拽（向右上 230/-125 px）yaw 30→−39、pitch 14→−16；反向拖拽（-150/+80 px）→ yaw 75、pitch 33.2；单指触控向右上 → yaw 6、pitch 6.32；滚轮 1→1.331（缩放语义不变）；R 键与双击均复位至 1425/19/0 与 30/14/1；真实拖动 Ux 滑块 19→100 V（1× 60 fps）；setCamera 极值夹紧通过；拖拽后与截图 2 视角下 5 个标签全部界内且不压图例。
-余晖实测：连续 rAF 驱动 (−71,+63) → (+66,−63)，trailCount=420，终态 (+1.85, −1.77) 格、命中 IV 右下 象限；恢复实时 1750 ms 后 trailCount=1，自然淡出。过偏截图 4 中 3D 截断点 x=6.13，命中卡与告警色值 rgb(255,129,123) 正常。
-零滚动与四图审图：1440×810、1920×1080 的 document/body scrollWidth、scrollHeight 均等于 client 尺寸，7 张卡片内容零溢出；四张实拍 read_image 审图结论：① 初始态四区层次清晰，暗色示波器观感成立，蓝色 Y 板在前、橙色 X 板在后可辨；② 44°/34°/1.13 大倾角斜侧视角下玻璃漏斗与双层极板遮挡正常，Y、Y'、X、X'、电子枪 U0 标签不压图例；③ 余晖态可见由左上到右下的清晰绿色衰减拖尾，读数与 IV 象限同步；④ 过偏态 3D 红橙撞击点、2D 左下红字“偏出屏幕 → 打到管壁”、红框命中卡与“偏出荧光屏”清晰无遮挡。
+window.__crtTest()：1440×810 为 24/24、1920×1080 为 24/24、file:// 离线为 24/24，pass:true；四组基准数值和原有 3D 管壁截断行为保持，测试后状态正常恢复。全流程重载+selftest+四组极性切换：console.error=0、未捕获异常=0、requestfailed=0。
+新断言①：4/4 组极性状态中 Y(+)/Y'(-)/X(+)/X'(-) 与全反转、零压回灰均正确，4 个极板标签、色板与 accent 一致。
+新断言②：6/6 组电场线中 Uy=+75 时 yDir=−1 且 0.74→−0.74，Uy=−75 时 yDir=+1，Ux=±70 时 xDir=±1 且端点均在 ±0.80 内，零压 0 条。
+新断言③：2D 余晖 10 桶中 w→0 映射桶 0、w→1 映射桶 9，桶 0 线宽 1.08/α0.005 → 桶 9 线宽 4.10/α0.715，线宽与透明度严格单调递增。
+新断言④：屏内(+1.96,+1.96)→越界 700/+66/−63→重入(−2.50,−2.50) 后 trail 为 1.96,1.96 | −2.50,−2.50，断开标记 1 个、跨断线段 0。另跑 4 组极性×5 组极限视角的 5 个标签布局压力用例 20/20 通过。
+四张 1440×810 实拍 read_image 审图：① 默认：Y/Y' 中性灰且无 Y 电场线，X(+)/X'(-) 红/蓝互换正确，19 V 金色 X 电场线和实心箭头清晰，左下图例与靛紫 Uy 滑块正确，顶栏/屏底两处旧文案消失；② 正压：上板红 Y(+)、下板蓝 Y'(-)，Y 箭头向下、电子束向上偏，X 红/蓝与 X 箭头方向正确，标签无叠压。
+③ 负压：两组色板/标签/箭头全反转，5 个标签仍在界内；④ 扫弧后越界 0.3 s 再回落到 (−2.50,−2.50)：旧弧左淡右亮、亮斑端更粗更亮，重入亮斑与旧弧之间无跨屏直线，告警恢复“亮斑位于荧光屏内”。
 [执行端洞察与优化建议]
-本轮卡顿根因是拖动时每帧重建整支 3D 场景、逐段 shadowBlur 余晖与输入事件同步画布重绘叠加；已用双层静态缓存、分桶余晖、去 shadowBlur 束流与 rAF 合帧消除。随后按反馈将左右、上下拖拽旋转方向同时取反，复测 14/14 项通过。当前未发现明显视觉或交互短板。
+本次实测未发现明显视觉或交互短板。同极性拖动 sceneRebuilds 增量 0，跨零只在过零/回灰时重建；4× CPU 降速仍 46.3 fps，给教室机留有余量。
 DSH_REPORT_END -->
