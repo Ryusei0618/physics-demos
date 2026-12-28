@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 8 题 · 水平横杆双环悬吊水瓶（共点力动态平衡）</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --font-sans: "Microsoft YaHei", "DengXian", "SimHei", sans-serif;
+    --font-mono: "Consolas", "Cambria Math", monospace;
+    --font-math: "Cambria Math", "Times New Roman", serif;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --glass-bg: rgba(255, 255, 255, 0.74);
+    --glass-border: rgba(255, 255, 255, 0.90);
+    --glass-shadow: 0 8px 28px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    --primary-grad: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+    --accent: #1d5fd6;
+    --accent-soft: #e6f0ff;
+    --ok: #0d8a5b;
+    --ok-soft: #e3f7ef;
+    --warn: #b45309;
+    --warn-soft: #fff4df;
+    --danger: #c9333f;
+    --danger-soft: #fff1f2;
+    --teal: #0e7a8f;
+    --teal-soft: #ecfeff;
+    --purple: #6b38c9;
+    --purple-soft: #f3e8ff;
+    --border-subtle: rgba(15, 23, 42, 0.12);
+    --radius-lg: 16px;
+    --radius-md: 11px;
+    --radius-sm: 8px;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #eef2ff;
+    background-image:
+      radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px),
+      linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+    background-size: 24px 24px, 100% 100%;
+    color: var(--text-main);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #viewport-wrap {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* 严格锁定 1440×810 逻辑画布，等比居中缩放 */
+  #app-frame {
+    width: 1440px;
+    height: 810px;
+    position: relative;
+    transform-origin: center center;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+    background:
+      radial-gradient(rgba(79, 70, 229, 0.06) 1px, transparent 1px),
+      linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
+    background-size: 24px 24px, 100% 100%;
+    border-radius: 18px;
+    box-shadow: 0 20px 56px rgba(30, 41, 90, 0.16);
+    overflow: hidden;
+  }
+
+  /* 顶部毛玻璃标题栏（高 46px） */
+  #top-bar {
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 14px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 14px rgba(31, 38, 135, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    position: relative;
+    z-index: 20;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .q-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--primary-grad);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+  }
+
+  .app-title {
+    font-size: 19.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0284c7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+  }
+
+  .app-subtitle {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .top-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .top-btn:hover {
+    background: #ffffff;
+    border-color: rgba(79, 70, 229, 0.45);
+    color: #3730a3;
+  }
+
+  .top-btn:focus-visible,
+  .view-btn:focus-visible,
+  .g-btn:focus-visible,
+  .quick-btn:focus-visible,
+  .reveal-btn:focus-visible,
+  .sub-action-btn:focus-visible,
+  #focus-restore-btn:focus-visible,
+  .opt-card:focus-visible,
+  .popover-close:focus-visible,
+  .explain-close-btn:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+
+  .top-btn.active {
+    background: var(--primary-grad);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+  }
+
+  /* 模型说明轻量折叠浮层（纯白实底，不使用 backdrop-filter） */
+  #model-popover {
+    position: absolute;
+    top: 58px;
+    right: 12px;
+    width: 416px;
+    background: #ffffff;
+    border: 1.5px solid rgba(79, 70, 229, 0.24);
+    border-radius: 13px;
+    padding: 13px 15px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+    z-index: 45;
+    display: none;
+    color: var(--text-main);
+  }
+
+  #model-popover.open { display: block; }
+
+  .popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .popover-close {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .popover-close:hover { background: #e2e8f0; color: #0f172a; }
+
+  .popover-list {
+    list-style: disc;
+    padding-left: 19px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334155;
+  }
+
+  .popover-list strong { color: #0f172a; }
+
+  /* 主体区域：主舞台 1102×740（69.91%），右侧参数栏 314×740 */
+  #main-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 740px;
+    display: flex;
+    gap: 8px;
+  }
+
+  /* 主舞台：严禁在 Canvas 上叠加 backdrop-filter */
+  #stage-card {
+    flex: 0 0 1102px;
+    width: 1102px;
+    height: 740px;
+    position: relative;
+    background: #fdfeff;
+    border: 1px solid rgba(30, 58, 108, 0.12);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+  }
+
+  #sim-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: default;
+  }
+
+  /* 主舞台大字逐项解析浮层（纯白实底，严禁 backdrop-filter） */
+  #explain-modal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 780px;
+    max-width: calc(100% - 40px);
+    max-height: calc(100% - 40px);
+    background: #ffffff;
+    border: 2px solid rgba(29, 95, 214, 0.28);
+    border-radius: 16px;
+    padding: 18px 22px 16px;
+    box-shadow: 0 22px 54px rgba(15, 23, 42, 0.24);
+    z-index: 35;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #explain-modal.open { display: flex; }
+
+  .explain-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .explain-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ans-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 11px;
+    border-radius: 999px;
+    background: var(--ok);
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .explain-close-btn {
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(15, 23, 42, 0.16);
+    background: #f1f5f9;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .explain-close-btn:hover { background: #e2e8f0; }
+
+  .explain-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .explain-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    font-size: 18.5px;
+    line-height: 1.42;
+    font-weight: 600;
+    color: #0f172a;
+    border: 1.5px solid transparent;
+  }
+
+  .explain-row.is-true {
+    background: #ecfdf5;
+    border-color: rgba(13, 138, 91, 0.36);
+  }
+
+  .explain-row.is-false {
+    background: #fff1f2;
+    border-color: rgba(201, 51, 63, 0.32);
+  }
+
+  .explain-badge {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 1px;
+  }
+
+  .explain-row.is-true .explain-badge { background: var(--ok); }
+  .explain-row.is-false .explain-badge { background: var(--danger); }
+
+  .explain-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    color: #475569;
+    font-weight: 600;
+    padding-top: 4px;
+  }
+
+  /* 专注模式退出按钮（半透明纯色，严禁 backdrop-filter 压 Canvas） */
+  #focus-restore-btn {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    display: none;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(29, 95, 214, 0.28);
+    background: rgba(255, 255, 255, 0.90);
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(20, 44, 92, 0.12);
+    cursor: pointer;
+    z-index: 15;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #focus-restore-btn:hover { background: #eef5ff; }
+
+  /* 专注模式：隐藏顶栏、侧栏和外框边距，主舞台占满 1440×810（100%） */
+  #app-frame.focus-mode {
+    padding: 0;
+    gap: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fdfeff;
+  }
+  #app-frame.focus-mode #top-bar,
+  #app-frame.focus-mode #param-panel {
+    display: none;
+  }
+  #app-frame.focus-mode #main-body {
+    width: 1440px;
+    height: 810px;
+    gap: 0;
+  }
+  #app-frame.focus-mode #stage-card {
+    flex: 0 0 1440px;
+    width: 1440px;
+    height: 810px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #app-frame.focus-mode #focus-restore-btn {
+    display: inline-flex;
+  }
+
+  /* 右侧参数与讲评面板（宽 314px，大字号 + 零高度增长选项区，严格零滚动条） */
+  #param-panel {
+    flex: 0 0 314px;
+    width: 314px;
+    height: 740px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px) saturate(165%);
+    -webkit-backdrop-filter: blur(16px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+  }
+
+  .panel-section {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(24, 52, 94, 0.09);
+    border-radius: var(--radius-md);
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .sec-hint {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* 视角切换 2x2 */
+  .view-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .view-btn {
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(24, 52, 94, 0.14);
+    background: #f4f7fd;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .view-btn:hover {
+    background: #e9f1fe;
+    border-color: rgba(79, 70, 229, 0.35);
+  }
+
+  .view-btn.active {
+    background: var(--primary-grad);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 3px 9px rgba(79, 70, 229, 0.24);
+  }
+
+  /* 滑块与参数区 */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    gap: 4px;
+  }
+
+  .slider-val {
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #dbe6f7;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(29, 95, 214, 0.42);
+    cursor: pointer;
+  }
+
+  .g-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .g-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .g-pills {
+    display: flex;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .g-btn {
+    flex: 1;
+    height: 31px;
+    border-radius: 7px;
+    border: 1px solid rgba(24, 52, 94, 0.14);
+    background: #f4f7fd;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .g-btn.active {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger);
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+  }
+
+  .quick-btn {
+    height: 31px;
+    padding: 0 2px;
+    border-radius: 7px;
+    border: 1px solid rgba(24, 52, 94, 0.15);
+    background: #ffffff;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .quick-btn:hover {
+    background: var(--accent-soft);
+    border-color: rgba(29, 95, 214, 0.35);
+    color: var(--accent);
+  }
+
+  .quick-btn.active {
+    background: #334155;
+    color: #ffffff;
+    border-color: #334155;
+  }
+
+  .quick-btn.crit {
+    border-color: rgba(180, 83, 9, 0.38);
+    color: var(--warn);
+    background: #fff9ee;
+  }
+
+  /* 读数区 */
+  .cmp-banner {
+    height: 33px;
+    border-radius: 8px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .cmp-banner.lt {
+    background: var(--accent-soft);
+    color: #1449ad;
+    border: 1px solid rgba(29, 95, 214, 0.25);
+  }
+
+  .cmp-banner.eq {
+    background: var(--warn-soft);
+    color: #9a4700;
+    border: 1px solid rgba(180, 83, 9, 0.38);
+  }
+
+  .cmp-banner.gt {
+    background: var(--danger-soft);
+    color: #a61e2a;
+    border: 1px solid rgba(201, 51, 63, 0.32);
+  }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .r-tile {
+    border-radius: 9px;
+    padding: 6px 8px;
+    background: #f6f9fe;
+    border: 1px solid rgba(24, 52, 94, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .r-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    white-space: nowrap;
+  }
+
+  .r-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.18;
+    white-space: nowrap;
+  }
+
+  .r-tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* 随堂讲评选项区（高度零增长，揭晓后弹出主舞台大字解析浮层） */
+  .options-sec {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+  }
+
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .opt-card {
+    border-radius: 9px;
+    border: 1.5px solid rgba(24, 52, 94, 0.13);
+    background: #f8fafd;
+    padding: 6px 9px;
+    cursor: pointer;
+    transition: background-color 0.13s ease, border-color 0.13s ease;
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-height: 36px;
+  }
+
+  .opt-card:hover {
+    border-color: rgba(29, 95, 214, 0.42);
+    background: #f0f5ff;
+  }
+
+  .opt-card.picked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .opt-card.revealed-true {
+    border-color: rgba(13, 138, 91, 0.55);
+    background: var(--ok-soft);
+  }
+
+  .opt-card.revealed-false {
+    border-color: rgba(201, 51, 63, 0.50);
+    background: var(--danger-soft);
+  }
+
+  .opt-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.24;
+  }
+
+  .opt-letter {
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1.5px solid rgba(24, 52, 94, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .opt-card.picked .opt-letter {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .opt-card.revealed-true .opt-letter {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+
+  .opt-card.revealed-false .opt-letter {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  .opt-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .opt-status {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .opt-card.picked .opt-status { font-size: 12.5px; color: var(--accent); }
+  .opt-card.revealed-true .opt-status { color: var(--ok); font-size: 17px; }
+  .opt-card.revealed-false .opt-status { color: var(--danger); font-size: 17px; }
+
+  .action-row {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .reveal-btn {
+    height: 36px;
+    flex: 1 1 auto;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #0d8a5b, #14a66e);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(13, 138, 91, 0.24);
+    transition: transform 0.12s ease, filter 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .reveal-btn:hover { filter: brightness(1.04); }
+  .reveal-btn:active { transform: scale(0.99); }
+  .reveal-btn.revealed {
+    background: #475569;
+    box-shadow: none;
+  }
+
+  .sub-action-btn {
+    display: none;
+    height: 36px;
+    flex: 0 0 112px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(29, 95, 214, 0.35);
+    background: #eef5ff;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .sub-action-btn:hover { background: #dceaff; }
+  .sub-action-btn.visible { display: inline-flex; align-items: center; justify-content: center; }
+
+  .sub { font-size: 0.72em; vertical-align: -0.22em; line-height: 0; }
+  i.sym { font-family: var(--font-math); font-style: italic; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="viewport-wrap">
+  <div id="app-frame">
+    <!-- 顶部毛玻璃标题栏 -->
+    <header id="top-bar">
+      <div class="title-group">
+        <span class="q-badge">高中物理 · 第 8 题</span>
+        <h1 class="app-title">粗糙水平横杆双环悬吊矿泉水瓶 · 共点力动态平衡</h1>
+        <span class="app-subtitle">拖动轻环 a 或 b 演示动态变化</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-model-info" class="top-btn" type="button" title="查看理想化物理模型假设">模型说明</button>
+        <button id="btn-formula" class="top-btn" type="button" title="在主舞台顶部切换定量关系公式">显示公式</button>
+        <button id="btn-focus" class="top-btn" type="button" title="隐藏顶栏与侧栏以满屏展示主舞台（快捷键 F）">专注模式</button>
+        <button id="btn-reset-top" class="top-btn" type="button" title="恢复初始状态 θ = 30°, G = 10 N">重置</button>
+      </div>
+    </header>
+
+    <!-- 轻量折叠模型说明浮层 -->
+    <div id="model-popover" role="dialog" aria-label="模型说明">
+      <div class="popover-head">
+        <span>理想化物理模型说明</span>
+        <button id="btn-model-close" class="popover-close" type="button" aria-label="关闭说明">×</button>
+      </div>
+      <ul class="popover-list">
+        <li><strong>粗糙水平横杆：</strong>假设横杆足够粗糙，在 <i class="sym">θ</i> = 10°–78° 范围内最大静摩擦力始终大于所需摩擦力，两环保持静止。</li>
+        <li><strong>轻环与轻绳：</strong>轻环 a、b 与不可伸长细绳的质量均忽略不计，细绳无摩擦地系于环底耳环中心。</li>
+        <li><strong>几何对称：</strong>两段细绳等长（设为 <i class="sym">L</i>），结节点 O 始终位于两环中垂线上，两绳与竖直方向夹角均为 <i class="sym">θ</i>。</li>
+        <li><strong>准静态平衡：</strong>拖动轻环时视为缓慢外移，任意位置水瓶与两轻环均满足共点力平衡条件。</li>
+      </ul>
+    </div>
+
+    <!-- 主体区 -->
+    <div id="main-body">
+      <div id="stage-card">
+        <canvas id="sim-canvas" width="1102" height="740"></canvas>
+        <button id="focus-restore-btn" type="button" title="退出专注模式（快捷键 F）">退出专注</button>
+
+        <!-- 主舞台大字逐项解析浮层（纯白实底，严禁 backdrop-filter） -->
+        <div id="explain-modal" role="dialog" aria-label="标准答案与逐项解析">
+          <div class="explain-head">
+            <div class="explain-title">
+              <span>随堂逐项解析</span>
+              <span class="ans-pill">标准答案：AD</span>
+            </div>
+            <button id="btn-explain-close" class="explain-close-btn" type="button">关闭解析</button>
+          </div>
+          <div class="explain-items">
+            <div class="explain-row is-true">
+              <span class="explain-badge">A</span>
+              <div><strong>正确：</strong>水瓶始终平衡，两细绳对水瓶拉力的合力 <i class="sym">F</i><span class="sub">合</span> = <i class="sym">G</i> 竖直向上，大小与方向均保持不变。</div>
+            </div>
+            <div class="explain-row is-false">
+              <span class="explain-badge">B</span>
+              <div><strong>错误：</strong>由 <i class="sym">T</i> = <i class="sym">G</i> / (2cos<i class="sym">θ</i>) 可知，<i class="sym">θ</i> &lt; 60° 时 <i class="sym">T</i> &lt; <i class="sym">G</i>，<i class="sym">θ</i> = 60° 时 <i class="sym">T</i> = <i class="sym">G</i>，仅 <i class="sym">θ</i> &gt; 60° 时 <i class="sym">T</i> &gt; <i class="sym">G</i>。</div>
+            </div>
+            <div class="explain-row is-false">
+              <span class="explain-badge">C</span>
+              <div><strong>错误：</strong>取整体（水瓶 + 双绳 + 双环），竖直方向 <i class="sym">N</i><span class="sub">a</span> + <i class="sym">N</i><span class="sub">b</span> = <i class="sym">G</i>，由对称性得 <i class="sym">N</i><span class="sub">a</span> = <i class="sym">N</i><span class="sub">b</span> = <i class="sym">G</i> / 2，保持不变。</div>
+            </div>
+            <div class="explain-row is-true">
+              <span class="explain-badge">D</span>
+              <div><strong>正确：</strong>对 b 环正交分解，<i class="sym">f</i><span class="sub">b</span> = <i class="sym">T</i>sin<i class="sym">θ</i> = (<i class="sym">G</i> / 2)tan<i class="sym">θ</i>；两环外移时 <i class="sym">θ</i> 增大，静摩擦力 <i class="sym">f</i><span class="sub">b</span> 随之变大。</div>
+            </div>
+          </div>
+          <div class="explain-foot">
+            <span>提示：关闭解析后仍保留已揭晓状态，可继续拖动轻环演示反例。</span>
+            <span>快捷键：Esc 关闭解析</span>
+          </div>
+        </div>
+      </div>
+
+      <aside id="param-panel">
+        <!-- 1. 受力视角切换 -->
+        <section class="panel-section">
+          <div class="sec-header">
+            <span>受力分析视角</span>
+            <span class="sec-hint">点击切换 FBD</span>
+          </div>
+          <div class="view-grid">
+            <button class="view-btn active" data-view="bottle" type="button">水瓶视角</button>
+            <button class="view-btn" data-view="rings" type="button">轻环 a / b</button>
+            <button class="view-btn" data-view="system" type="button">整体法视图</button>
+            <button class="view-btn" data-view="all" type="button">全图总览</button>
+          </div>
+        </section>
+
+        <!-- 2. 参数控制 -->
+        <section class="panel-section">
+          <div class="slider-row">
+            <span>夹角 <i class="sym">θ</i>（2<i class="sym">θ</i>）</span>
+            <span class="slider-val" id="val-theta-top">30.0° (60.0°)</span>
+          </div>
+          <input id="slider-theta" type="range" min="10" max="78" step="0.5" value="30" aria-label="绳与竖直方向夹角 θ">
+
+          <div class="g-row">
+            <span class="g-label">水瓶重力 <i class="sym">G</i></span>
+            <div class="g-pills">
+              <button class="g-btn" data-g="5" type="button">5 N</button>
+              <button class="g-btn active" data-g="10" type="button">10 N</button>
+              <button class="g-btn" data-g="15" type="button">15 N</button>
+            </div>
+          </div>
+
+          <div class="quick-row">
+            <button id="btn-init" class="quick-btn" type="button">初始 30°</button>
+            <button id="btn-crit" class="quick-btn crit" type="button">临界 60°</button>
+            <button id="btn-ghost" class="quick-btn" type="button">虚影对比</button>
+          </div>
+        </section>
+
+        <!-- 3. 实时读数（右侧统一 2 位小数） -->
+        <section class="panel-section">
+          <div class="sec-header">
+            <span>实时力学读数</span>
+            <span class="sec-hint" id="val-span">d / L = 1.00</span>
+          </div>
+          <div id="cmp-banner" class="cmp-banner lt">θ = 30.0° &lt; 60° · T &lt; G</div>
+          <div class="readout-grid">
+            <div class="r-tile">
+              <span class="r-name"><span>合力 <i class="sym">F</i><span class="sub">合</span></span><span class="r-tag" style="background:#e3f7ef;color:#0d8a5b;">恒定</span></span>
+              <span class="r-val" id="val-fnet" style="color:#0d8a5b;">10.00 N</span>
+            </div>
+            <div class="r-tile">
+              <span class="r-name"><span>单绳 <i class="sym">T</i></span><span class="r-tag" id="tag-t" style="background:#e6f0ff;color:#1449ad;">T &lt; G</span></span>
+              <span class="r-val" id="val-t" style="color:#1d5fd6;">5.77 N</span>
+            </div>
+            <div class="r-tile">
+              <span class="r-name"><span>支持 <i class="sym">N</i><span class="sub">a</span></span><span class="r-tag" style="background:#e3f7ef;color:#0d8a5b;">恒定</span></span>
+              <span class="r-val" id="val-n" style="color:#0e7a8f;">5.00 N</span>
+            </div>
+            <div class="r-tile">
+              <span class="r-name"><span>摩擦 <i class="sym">f</i><span class="sub">b</span></span><span class="r-tag" style="background:#f3e8ff;color:#6b38c9;">变大</span></span>
+              <span class="r-val" id="val-f" style="color:#6b38c9;">2.89 N</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 随堂讲评选项核对（高度零增长，解析在主舞台大字浮层展示） -->
+        <section class="panel-section options-sec">
+          <div class="sec-header">
+            <span>随堂讲评 · 选项核对</span>
+            <span class="sec-hint" id="ans-hint">答案已隐藏</span>
+          </div>
+          <div class="opt-list">
+            <div class="opt-card" data-opt="A" tabindex="0" role="checkbox" aria-checked="false">
+              <div class="opt-top">
+                <span class="opt-letter">A</span>
+                <span class="opt-text">两绳对水瓶合力保持不变</span>
+                <span class="opt-status"></span>
+              </div>
+            </div>
+            <div class="opt-card" data-opt="B" tabindex="0" role="checkbox" aria-checked="false">
+              <div class="opt-top">
+                <span class="opt-letter">B</span>
+                <span class="opt-text">每根绳拉力一定大于重力</span>
+                <span class="opt-status"></span>
+              </div>
+            </div>
+            <div class="opt-card" data-opt="C" tabindex="0" role="checkbox" aria-checked="false">
+              <div class="opt-top">
+                <span class="opt-letter">C</span>
+                <span class="opt-text">杆对 a 环的支持力变大</span>
+                <span class="opt-status"></span>
+              </div>
+            </div>
+            <div class="opt-card" data-opt="D" tabindex="0" role="checkbox" aria-checked="false">
+              <div class="opt-top">
+                <span class="opt-letter">D</span>
+                <span class="opt-text">杆对 b 环的摩擦力变大</span>
+                <span class="opt-status"></span>
+              </div>
+            </div>
+          </div>
+          <div class="action-row">
+            <button id="btn-show-explain" class="sub-action-btn" type="button">查看解析</button>
+            <button id="btn-reveal" class="reveal-btn" type="button">揭晓答案与逐项解析</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== 常量与状态 =====
+  const INIT_THETA = 30;
+  const MIN_THETA = 10;
+  const MAX_THETA = 78;
+  const CRIT_THETA = 60;
+  const ATTACH_DY = 15; // 轻环下方系绳耳环中心相对横杆中心 y 的偏移
+
+  const LOGICAL_W_NORMAL = 1102;
+  const LOGICAL_H_NORMAL = 740;
+  const LOGICAL_W_FOCUS = 1440;
+  const LOGICAL_H_FOCUS = 810;
+
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SNAP_FLASH_MS = 520;
+
+  const state = {
+    thetaDeg: INIT_THETA,
+    G: 10,
+    view: 'bottle',       // 'bottle' | 'rings' | 'system' | 'all'
+    showGhost: false,
+    showFormulas: false,
+    revealed: false,
+    explainOpen: false,
+    focusMode: false,
+    picked: new Set(),
+    dragging: null,       // null | 'a' | 'b'
+    hoverRing: null,      // null | 'a' | 'b'
+    grabOffsetX: 0,
+    snapFlash: 0,
+    snapFlashStart: 0
+  };
+
+  let currentFrameScale = 1;
+  let lastRenderMetrics = null;
+
+  // DOM 引用
+  const appFrame = document.getElementById('app-frame');
+  const stageCard = document.getElementById('stage-card');
+  const canvas = document.getElementById('sim-canvas');
+  const ctx = canvas.getContext('2d');
+  const paramPanel = document.getElementById('param-panel');
+
+  const sliderTheta = document.getElementById('slider-theta');
+  const valThetaTop = document.getElementById('val-theta-top');
+  const valSpan = document.getElementById('val-span');
+  const cmpBanner = document.getElementById('cmp-banner');
+  const valFnet = document.getElementById('val-fnet');
+  const valT = document.getElementById('val-t');
+  const tagT = document.getElementById('tag-t');
+  const valN = document.getElementById('val-n');
+  const valF = document.getElementById('val-f');
+  const ansHint = document.getElementById('ans-hint');
+  const btnReveal = document.getElementById('btn-reveal');
+  const btnShowExplain = document.getElementById('btn-show-explain');
+  const explainModal = document.getElementById('explain-modal');
+  const btnExplainClose = document.getElementById('btn-explain-close');
+  const btnGhost = document.getElementById('btn-ghost');
+  const btnFormula = document.getElementById('btn-formula');
+  const btnFocus = document.getElementById('btn-focus');
+  const focusRestoreBtn = document.getElementById('focus-restore-btn');
+  const btnModelInfo = document.getElementById('btn-model-info');
+  const btnModelClose = document.getElementById('btn-model-close');
+  const modelPopover = document.getElementById('model-popover');
+
+  // 配色规范（高对比度教室投影色板）
+  const COLORS = {
+    rodTop: '#8ea0b8',
+    rodMid: '#cbd6e6',
+    rodBot: '#64768f',
+    ringStroke: '#1e3a5f',
+    ringFill: '#f1f5fb',
+    rope: '#1e293b',
+    G: '#c9333f',
+    T: '#1d5fd6',
+    danger: '#c9333f',
+    dangerBg: '#fff1f2',
+    Fnet: '#0d8a5b',
+    N: '#0e7a8f',
+    f: '#6b38c9',
+    crit: '#b45309',
+    critBg: '#fff4df',
+    ghost: '#94a3b8',
+    ink: '#0f172a',
+    muted: '#475569'
+  };
+
+  // 后排大字号常量
+  const FONT_SANS = '"Microsoft YaHei", "DengXian", "SimHei", sans-serif';
+  const FONT_MATH = '"Cambria Math", "Times New Roman", serif';
+  const FS = {
+    title: 26,      // >= 25px
+    vec: 22,        // >= 22px 受力矢量标注与轻环字母 a/b
+    body: 19,       // >= 19px 标尺/刻度/横杆提示/比例尺/整体结论/放大卡文字
+    badge: 18       // >= 18px θ 标签/放大卡 θ 角标/顶部第 2 行状态浮囊
+  };
+
+  // ===== 物理求解 =====
+  function solvePhysics(thetaDeg, G) {
+    const rad = thetaDeg * Math.PI / 180;
+    const cosT = Math.cos(rad);
+    const sinT = Math.sin(rad);
+    const tanT = Math.tan(rad);
+    const T = G / (2 * cosT);
+    const Fnet = G;
+    const N = G / 2;
+    const f = (G / 2) * tanT;
+    const dOverL = 2 * sinT;
+    return { G, rad, cosT, sinT, tanT, T, Fnet, N, f, dOverL };
+  }
+
+  // ===== 视口等比缩放与高清 Backing Store =====
+  function fitAppFrame() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    currentFrameScale = Math.min(vw / 1440, vh / 810);
+    appFrame.style.transform = `scale(${currentFrameScale.toFixed(5)})`;
+  }
+
+  function resizeCanvas() {
+    const logicalW = state.focusMode ? LOGICAL_W_FOCUS : LOGICAL_W_NORMAL;
+    const logicalH = state.focusMode ? LOGICAL_H_FOCUS : LOGICAL_H_NORMAL;
+    const dpr = window.devicePixelRatio || 1;
+    const backingScale = Math.max(1, Math.min(dpr * currentFrameScale, 3));
+    canvas.width = Math.round(logicalW * backingScale);
+    canvas.height = Math.round(logicalH * backingScale);
+    canvas.style.width = logicalW + 'px';
+    canvas.style.height = logicalH + 'px';
+    ctx.setTransform(backingScale, 0, 0, backingScale, 0, 0);
+  }
+
+  // ===== Canvas 富文本（规范真下标）测量与绘制 =====
+  function measureRichText(parts, baseSize, weight = '700') {
+    let w = 0;
+    for (const p of parts) {
+      const isSub = !!p.sub;
+      const fontSize = isSub ? Math.round(baseSize * 0.68) : baseSize;
+      const style = p.italic ? 'italic ' : '';
+      const fam = p.italic ? FONT_MATH : FONT_SANS;
+      ctx.font = `${style}${weight} ${fontSize}px ${fam}`;
+      w += ctx.measureText(isSub ? p.sub : p.text).width;
+    }
+    return w;
+  }
+
+  function drawRichText(parts, x, y, baseSize, color, align = 'left', weight = '700') {
+    const totalW = measureRichText(parts, baseSize, weight);
+    let curX = x;
+    if (align === 'center') curX -= totalW / 2;
+    else if (align === 'right') curX -= totalW;
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    for (const p of parts) {
+      const isSub = !!p.sub;
+      const fontSize = isSub ? Math.round(baseSize * 0.68) : baseSize;
+      const style = p.italic ? 'italic ' : '';
+      const fam = p.italic ? FONT_MATH : FONT_SANS;
+      ctx.font = `${style}${weight} ${fontSize}px ${fam}`;
+      const str = isSub ? p.sub : p.text;
+      const dy = isSub ? baseSize * 0.24 : 0;
+      ctx.fillText(str, curX, y + dy);
+      curX += ctx.measureText(str).width;
+    }
+    ctx.restore();
+    return {
+      x: align === 'center' ? x - totalW / 2 : (align === 'right' ? x - totalW : x),
+      y: y - baseSize * 0.56,
+      w: totalW,
+      h: baseSize * 1.12
+    };
+  }
+
+  function measurePill(parts, baseSize, weight = '800', padX = 9) {
+    const textW = measureRichText(parts, baseSize, weight);
+    const h = Math.round(baseSize * 1.42);
+    return { w: textW + padX * 2, h, textW };
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function drawPillBadge(parts, cx, cy, baseSize, fg, bg, borderColor, weight = '800', padX = 9) {
+    const { w, h } = measurePill(parts, baseSize, weight, padX);
+    const rx = cx - w / 2;
+    const ry = cy - h / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, rx, ry, w, h, 8);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    if (borderColor) {
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawRichText(parts, cx, cy, baseSize, fg, 'center', weight);
+    return { x: rx, y: ry, w, h, cx, cy };
+  }
+
+  function drawLeaderLine(x1, y1, x2, y2, color) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ===== 预计算顶部状态浮囊并自动贪心折行（>= 18px） =====
+  function buildHeaderPills(phys) {
+    const pills = [];
+    if (state.showFormulas) {
+      pills.push({
+        id: 'formula',
+        parts: [
+          { italic: true, text: 'T' }, { text: ' = ' },
+          { italic: true, text: 'G' }, { text: '/(2cos' }, { italic: true, text: 'θ' }, { text: ')  ' },
+          { italic: true, text: 'N' }, { text: ' = ' }, { italic: true, text: 'G' }, { text: '/2  ' },
+          { italic: true, text: 'f' }, { text: ' = (' }, { italic: true, text: 'G' }, { text: '/2)tan' }, { italic: true, text: 'θ' }
+        ],
+        fg: '#1449ad', bg: '#eef5ff', border: 'rgba(29, 95, 214, 0.34)', size: FS.badge
+      });
+    }
+    if (state.showGhost) {
+      const p0 = solvePhysics(INIT_THETA, state.G);
+      const dT = phys.T - p0.T;
+      const dF = phys.f - p0.f;
+      const sT = dT > 0.01 ? '增大' : (dT < -0.01 ? '减小' : '不变');
+      const sF = dF > 0.01 ? '增大' : (dF < -0.01 ? '减小' : '不变');
+      pills.push({
+        id: 'ghost',
+        parts: [
+          { text: '对比 30°：' },
+          { italic: true, text: 'T' }, { text: ` ${sT} · ` },
+          { italic: true, text: 'N' }, { text: ' 不变 · ' },
+          { italic: true, text: 'f' }, { text: ` ${sF}` }
+        ],
+        fg: '#1e3a5f', bg: '#f1f5f9', border: 'rgba(51, 65, 85, 0.28)', size: FS.badge
+      });
+    }
+    if (Math.abs(state.thetaDeg - CRIT_THETA) < 0.25) {
+      pills.push({
+        id: 'critBadge',
+        parts: [{ text: `临界点：T = G = ${phys.G.toFixed(1)} N` }],
+        fg: COLORS.crit, bg: COLORS.critBg, border: COLORS.crit, size: FS.badge
+      });
+    }
+    if (state.view === 'system') {
+      pills.push({
+        id: 'systemBoxTitle',
+        parts: [{ text: '整体：瓶 + 双绳 + 双环' }],
+        fg: COLORS.N, bg: '#ecfeff', border: 'rgba(14, 122, 143, 0.40)', size: FS.badge
+      });
+    }
+    return pills;
+  }
+
+  function layoutHeaderPills(pills, W) {
+    if (pills.length === 0) return { rows: [], safeTopY: 54 };
+    const maxRowW = W - 36;
+    const gapX = 10;
+    const gapY = 6;
+    const rows = [];
+    let curRow = [];
+    let curW = 0;
+
+    for (const p of pills) {
+      const dim = measurePill(p.parts, p.size, '800', 10);
+      const item = { ...p, w: dim.w, h: dim.h };
+      if (curRow.length > 0 && curW + gapX + dim.w > maxRowW) {
+        rows.push({ items: curRow, totalW: curW });
+        curRow = [item];
+        curW = dim.w;
+      } else {
+        curW += (curRow.length > 0 ? gapX : 0) + dim.w;
+        curRow.push(item);
+      }
+    }
+    if (curRow.length > 0) rows.push({ items: curRow, totalW: curW });
+
+    let topY = 49;
+    const laidOutRows = [];
+    for (const r of rows) {
+      const rowH = Math.max(...r.items.map(it => it.h));
+      let x = (W - r.totalW) / 2;
+      if (x < 18) x = 18;
+      const items = [];
+      for (const it of r.items) {
+        items.push({ ...it, cx: x + it.w / 2, cy: topY + rowH / 2 });
+        x += it.w + gapX;
+      }
+      laidOutRows.push({ items, y: topY, h: rowH });
+      topY += rowH + gapY;
+    }
+    return { rows: laidOutRows, safeTopY: topY + 2 };
+  }
+
+  // ===== 几何布局（根据浮囊行数与视角动态预留安全净空） =====
+  function getLayout(pillLayout) {
+    const focus = state.focusMode;
+    const W = focus ? LOGICAL_W_FOCUS : LOGICAL_W_NORMAL;
+    const H = focus ? LOGICAL_H_FOCUS : LOGICAL_H_NORMAL;
+    const cx = W / 2;
+    const numRows = pillLayout ? pillLayout.rows.length : 0;
+    const safeTopY = pillLayout ? pillLayout.safeTopY : 54;
+    const isRings = state.view === 'rings';
+
+    let rodY, ropeL, bottleH;
+    if (focus) {
+      if (isRings) {
+        rodY = numRows >= 2 ? 202 : 178;
+        ropeL = numRows >= 2 ? 148 : 160;
+        bottleH = 78;
+      } else {
+        rodY = numRows >= 2 ? 228 : 196;
+        ropeL = 166;
+        bottleH = 78;
+      }
+    } else {
+      if (isRings) {
+        rodY = numRows >= 2 ? 196 : 166;
+        ropeL = numRows >= 2 ? 132 : 148;
+        bottleH = 74;
+      } else {
+        rodY = numRows >= 2 ? 224 : 186;
+        ropeL = 152;
+        bottleH = 74;
+      }
+    }
+
+    const rodHalfW = focus ? 548 : 444;
+    const rulerY = H - 38;
+    const rulerTopTextY = rulerY - 31; // 预留 19px 标尺文字顶缘
+    const cardW = focus ? 584 : 510;
+    const cardH = focus ? 246 : 230;
+    const cardGap = focus ? 36 : 24;
+    const cardY = focus ? 468 : 426;
+
+    return { W, H, cx, rodY, ropeL, bottleH, rodHalfW, rulerY, rulerTopTextY, safeTopY, numRows, cardW, cardH, cardGap, cardY };
+  }
+
+  function getPositions(thetaDeg, layout) {
+    const rad = thetaDeg * Math.PI / 180;
+    const dx = layout.ropeL * Math.sin(rad);
+    const dy = layout.ropeL * Math.cos(rad);
+    const yAttach = layout.rodY + ATTACH_DY;
+    return {
+      ax: layout.cx - dx,
+      ay: layout.rodY,
+      bx: layout.cx + dx,
+      by: layout.rodY,
+      attachAy: yAttach,
+      attachBy: yAttach,
+      ox: layout.cx,
+      oy: yAttach + dy,
+      dx,
+      dy,
+      rad
+    };
+  }
+
+  // ===== 严格等比例动态力比例尺（允许下探至 1.6 px/N，确保 22px f 标签 >= 12px 边距） =====
+  function getForceScale(phys, layout, pos, view) {
+    let s = phys.G <= 5 ? 17.5 : (phys.G <= 10 ? 10.6 : 8.2);
+    const marginX = 16;
+
+    if (view === 'rings' || view === 'system' || view === 'all') {
+      const fParts = [{ italic: true, text: 'f' }, { sub: 'a' }, { text: ` = ${phys.f.toFixed(1)} N` }];
+      const fBadgeW = measurePill(fParts, FS.vec, '800', 8).w;
+      const availLeft = pos.ax - marginX - 10 - fBadgeW;
+      const availRight = (layout.W - marginX) - pos.bx - 10 - fBadgeW;
+      const availF = Math.max(12, Math.min(availLeft, availRight));
+      if (phys.f > 0.01) {
+        s = Math.min(s, availF / phys.f);
+      }
+      // 支持力 N 向上不撞顶部安全线（预留 22px N 胶囊高）
+      const nH = measurePill([{ italic: true, text: 'N' }, { sub: 'a' }, { text: ` = ${phys.N.toFixed(1)} N` }], FS.vec, '800', 8).h;
+      const availN = Math.max(18, pos.ay - (layout.safeTopY + nH + 14));
+      if (phys.N > 0.01) {
+        s = Math.min(s, availN / phys.N);
+      }
+    }
+
+    if (view === 'bottle' || view === 'all') {
+      const availUp = Math.max(20, pos.oy - (layout.safeTopY + 10));
+      if (phys.Fnet > 0.01) {
+        s = Math.min(s, availUp / phys.Fnet);
+      }
+      const gH = measurePill([{ italic: true, text: 'G' }, { text: ` = ${phys.G.toFixed(1)} N` }], FS.vec, '800', 8).h;
+      const availDown = Math.max(36, (layout.rulerTopTextY - gH - 18) - pos.oy);
+      if (phys.G > 0.01) {
+        s = Math.min(s, availDown / phys.G);
+      }
+    }
+
+    if (view === 'system') {
+      const gStart = pos.oy + layout.bottleH * 0.5;
+      const gH = measurePill([{ italic: true, text: 'G' }, { text: ` = ${phys.G.toFixed(1)} N` }], FS.vec, '800', 8).h;
+      const eqH = Math.round(FS.body * 1.42);
+      const availDown = Math.max(36, (layout.rulerTopTextY - gH - eqH - 28) - gStart);
+      if (phys.G > 0.01) {
+        s = Math.min(s, availDown / phys.G);
+      }
+    }
+
+    return Math.max(1.6, s);
+  }
+
+  // ===== 高对比度矢量箭头（绝不篡改长度比例，极小力仅缩箭头头） =====
+  function drawArrow(x1, y1, x2, y2, color, lineWidth = 4, headLen = 14, dashed = false) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1.5) return;
+    const ang = Math.atan2(dy, dx);
+    const actualHead = Math.min(headLen, Math.max(4.5, len * 0.72));
+    const shaftEnd = Math.max(0, len - actualHead * 0.78);
+
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(ang);
+
+    if (shaftEnd > 0.5) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(shaftEnd, 0);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.stroke();
+    }
+
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(len, 0);
+    ctx.lineTo(len - actualHead, -actualHead * 0.44);
+    ctx.lineTo(len - actualHead * 0.80, 0);
+    ctx.lineTo(len - actualHead, actualHead * 0.44);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function rectsOverlap(a, b, pad = 1.5) {
+    return !(
+      a.x + a.w + pad <= b.x ||
+      b.x + b.w + pad <= a.x ||
+      a.y + a.h + pad <= b.y ||
+      b.y + b.h + pad <= a.y
+    );
+  }
+
+  function clampBoxToBounds(box, minX, minY, maxX, maxY) {
+    let x = box.x;
+    let y = box.y;
+    if (x < minX) x = minX;
+    if (x + box.w > maxX) x = maxX - box.w;
+    if (y < minY) y = minY;
+    if (y + box.h > maxY) y = maxY - box.h;
+    return { x, y, w: box.w, h: box.h, cx: x + box.w / 2, cy: y + box.h / 2 };
+  }
+
+  // ===== 主绘制函数 =====
+  function render() {
+    const phys = solvePhysics(state.thetaDeg, state.G);
+    const tempW = state.focusMode ? LOGICAL_W_FOCUS : LOGICAL_W_NORMAL;
+    const pills = buildHeaderPills(phys);
+    const pillLayout = layoutHeaderPills(pills, tempW);
+    const layout = getLayout(pillLayout);
+    const { W, H, cx, rodY, rodHalfW } = layout;
+    const pos = getPositions(state.thetaDeg, layout);
+    const scale = getForceScale(phys, layout, pos, state.view);
+
+    const rodRect = { x: cx - rodHalfW - 18, y: rodY - 12, w: (rodHalfW + 18) * 2, h: 24 };
+
+    const metrics = {
+      view: state.view,
+      thetaDeg: state.thetaDeg,
+      G: state.G,
+      focusMode: state.focusMode,
+      W, H, scale,
+      rodRect,
+      pillRows: pillLayout.rows.length,
+      labels: [],
+      cardLabels: [],      // 放大卡内所有文字框 [{ card, id, x, y, w, h }]
+      bottleBox: null,
+      ringCards: [],
+      thetaArcBox: null,
+      critBadgeBox: null,
+      gLabelBox: null,
+      naLabelBox: null,
+      nbLabelBox: null,
+      faLabelBox: null,
+      fbLabelBox: null,
+      ropeCheck: {
+        ax: pos.ax, attachAy: pos.attachAy,
+        bx: pos.bx, attachBy: pos.attachBy,
+        ox: pos.ox, oy: pos.oy,
+        ropeL: layout.ropeL
+      },
+      vectorLengths: {},
+      cardAngles: []
+    };
+
+    // 清屏：近纯白高对比舞台
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fdfeff';
+    ctx.fillRect(0, 0, W, H);
+
+    // 柔和物理实验网格底纹
+    ctx.save();
+    ctx.strokeStyle = 'rgba(79, 70, 229, 0.04)';
+    ctx.lineWidth = 1;
+    for (let x = 20; x < W; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 20; y < H; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 顶部主标题、比例尺与自适应折行状态浮囊
+    drawStageHeader(layout, scale, pillLayout, metrics);
+
+    // 初始 30° 位置虚影
+    if (state.showGhost && Math.abs(state.thetaDeg - INIT_THETA) > 0.3) {
+      drawGhostSystem(layout);
+    }
+
+    // 整体法虚线框
+    if (state.view === 'system') {
+      drawSystemBox(layout, pos);
+    }
+
+    // 中央竖直对称参考虚线
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.30)';
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(cx, rodY);
+    ctx.lineTo(cx, pos.oy + 24);
+    ctx.stroke();
+    ctx.restore();
+
+    // 粗糙水平横杆（含左右大字提示）
+    const rodHints = drawHorizontalRod(cx, rodY, rodHalfW);
+    metrics.labels.push(...rodHints);
+
+    // 细绳（严格从系绳耳环中心 yAttach = rodY + 15 出发）
+    const ropeAlpha = state.view === 'rings' ? 0.62 : 1;
+    drawRopes(pos, ropeAlpha);
+
+    // 矿泉水瓶
+    const bottleAlpha = state.view === 'rings' ? 0.28 : (state.view === 'system' ? 0.90 : 0.96);
+    metrics.bottleBox = drawWaterBottle(pos.ox, pos.oy, layout.bottleH, bottleAlpha);
+
+    // 轻环 a 与 b
+    const ringABox = drawRing(pos.ax, pos.ay, 'a', state.dragging === 'a' || state.hoverRing === 'a');
+    const ringBBox = drawRing(pos.bx, pos.by, 'b', state.dragging === 'b' || state.hoverRing === 'b');
+    metrics.labels.push({ id: 'ringA', ...ringABox }, { id: 'ringB', ...ringBBox });
+
+    // 结节点 O
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pos.ox, pos.oy, 5.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e3a5f';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.restore();
+
+    // 先绘制受力矢量与标签，收集已占矩形后再精准放置 θ 胶囊（杜绝与横杆、N_a/N_b、F_合 碰撞）
+    const baseObstacles = metrics.labels.slice();
+    if (state.view === 'bottle') {
+      drawBottleForces(layout, pos, phys, scale, true, metrics, baseObstacles);
+    } else if (state.view === 'rings') {
+      drawRingForcesOnRod(layout, pos, phys, scale, false, metrics, baseObstacles);
+      drawEnlargedRingCards(layout, phys, metrics);
+    } else if (state.view === 'system') {
+      drawSystemForces(layout, pos, phys, scale, metrics, baseObstacles);
+    } else if (state.view === 'all') {
+      const allUsed = drawRingForcesOnRod(layout, pos, phys, scale, true, metrics, baseObstacles);
+      drawBottleForces(layout, pos, phys, scale, false, metrics, baseObstacles.concat(allUsed));
+    }
+
+    // 夹角 θ 圆弧与标签（强制避开横杆矩形与现有标签）
+    const angleBox = drawAngleArc(pos, state.thetaDeg, layout, rodRect, metrics.labels);
+    metrics.thetaArcBox = angleBox;
+    metrics.labels.push({ id: 'thetaArc', ...angleBox });
+
+    // 60° 临界到达闪烁环
+    if (state.snapFlash > 0.01) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(180, 83, 9, ${state.snapFlash * 0.72})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(pos.ax, pos.ay, 20 + (1 - state.snapFlash) * 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(pos.bx, pos.by, 20 + (1 - state.snapFlash) * 18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 底部 θ = 60° 动态临界标尺
+    drawCriticalRuler(layout);
+
+    lastRenderMetrics = metrics;
+  }
+
+  // ===== 顶部标题与自适应折行状态浮囊 =====
+  function drawStageHeader(layout, scale, pillLayout, metrics) {
+    const viewTitles = {
+      bottle: '水瓶受力分析（动态平行四边形合成）',
+      rings: '轻环 a / b 受力分析（正交分解与放大对照）',
+      system: '整体法受力分析（水瓶 + 双绳 + 双环）',
+      all: '全图受力总览（内力 + 外力对照）'
+    };
+    drawRichText([{ text: viewTitles[state.view] }], 20, 25, FS.title, COLORS.ink, 'left', '800');
+
+    const scaleRightX = state.focusMode ? layout.W - 126 : layout.W - 20;
+    drawRichText([{ text: `比例：${scale.toFixed(1)} px/N` }], scaleRightX, 25, FS.body, COLORS.muted, 'right', '600');
+
+    for (const row of pillLayout.rows) {
+      for (const p of row.items) {
+        const box = drawPillBadge(p.parts, p.cx, p.cy, p.size, p.fg, p.bg, p.border, '800', 10);
+        if (p.id === 'critBadge') metrics.critBadgeBox = box;
+        metrics.labels.push({ id: p.id, ...box });
+      }
+    }
+  }
+
+  // ===== 水平粗糙横杆 =====
+  function drawHorizontalRod(cx, rodY, halfW) {
+    const x0 = cx - halfW;
+    const x1 = cx + halfW;
+    const rodH = 18;
+
+    ctx.save();
+    ctx.fillStyle = '#dbe4f0';
+    ctx.fillRect(x0 - 16, rodY - 30, 16, 60);
+    ctx.fillRect(x1, rodY - 30, 16, 60);
+    ctx.strokeStyle = '#94a6be';
+    ctx.lineWidth = 1.5;
+    for (let y = rodY - 26; y <= rodY + 28; y += 10) {
+      ctx.beginPath(); ctx.moveTo(x0 - 16, y); ctx.lineTo(x0 - 6, y - 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1 + 16, y); ctx.lineTo(x1 + 6, y + 8); ctx.stroke();
+    }
+
+    const grad = ctx.createLinearGradient(0, rodY - rodH / 2, 0, rodY + rodH / 2);
+    grad.addColorStop(0, '#a3b3c8');
+    grad.addColorStop(0.32, '#e4ebf4');
+    grad.addColorStop(0.75, '#95a6bd');
+    grad.addColorStop(1, '#5e7088');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x0, rodY - rodH / 2, x1 - x0, rodH);
+    ctx.strokeStyle = '#475a73';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(x0, rodY - rodH / 2, x1 - x0, rodH);
+
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.28)';
+    ctx.lineWidth = 1.2;
+    for (let x = x0 + 14; x < x1 - 10; x += 22) {
+      ctx.beginPath();
+      ctx.moveTo(x, rodY - rodH / 2 + 2);
+      ctx.lineTo(x - 5, rodY - rodH / 2 + 7);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 大字提示（19px）置于支架外侧上方，彻底避开顶部浮囊与箭头
+    const leftBox = drawRichText([{ text: '粗糙水平横杆' }], x0 + 6, rodY - 40, FS.body, '#475569', 'left', '600');
+    const rightBox = drawRichText([{ text: '拖动环 a / b' }], x1 - 6, rodY - 40, FS.body, '#475569', 'right', '600');
+    return [{ id: 'rodHintL', ...leftBox }, { id: 'rodHintR', ...rightBox }];
+  }
+
+  // ===== 细绳（起点严格等于耳环中心） =====
+  function drawRopes(pos, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(pos.ax, pos.attachAy);
+    ctx.lineTo(pos.ox, pos.oy);
+    ctx.lineTo(pos.bx, pos.attachBy);
+    ctx.strokeStyle = COLORS.rope;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ===== 夹角 θ 圆弧与标签（>= 18px，θ >= 66° 或碰横杆时强制移至横杆上方净空区） =====
+  function drawAngleArc(pos, thetaDeg, layout, rodRect, obstacles) {
+    const rad = thetaDeg * Math.PI / 180;
+    const isEq = Math.abs(thetaDeg - CRIT_THETA) < 0.25;
+    const arcColor = isEq ? COLORS.crit : (thetaDeg > CRIT_THETA ? COLORS.danger : COLORS.T);
+    const fillColor = isEq
+      ? 'rgba(180, 83, 9, 0.22)'
+      : (thetaDeg > CRIT_THETA ? 'rgba(201, 51, 63, 0.16)' : 'rgba(29, 95, 214, 0.14)');
+    const r = Math.max(40, Math.min(58, layout.ropeL * Math.cos(rad) * 0.62));
+
+    const angLeft = -Math.PI / 2 - rad;
+    const angRight = -Math.PI / 2 + rad;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pos.ox, pos.oy);
+    ctx.arc(pos.ox, pos.oy, r, -Math.PI / 2, angRight);
+    ctx.closePath();
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+
+    ctx.strokeStyle = arcColor;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(pos.ox, pos.oy, r, angLeft, -Math.PI / 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(pos.ox, pos.oy, r, -Math.PI / 2, angRight);
+    ctx.stroke();
+    ctx.restore();
+
+    const parts = [{ italic: true, text: 'θ' }, { text: ` = ${thetaDeg.toFixed(0)}°` }];
+    const size = FS.badge;
+    const { w, h } = measurePill(parts, size, '800', 8);
+
+    // 初始候选位置（右侧扇区外侧）
+    let lx, ly;
+    if (thetaDeg <= 22) {
+      lx = pos.ox + r * Math.sin(rad) + w / 2 + 16;
+      ly = pos.oy - r * 0.85;
+    } else if (thetaDeg >= 66) {
+      // 大角度强制放横杆上方净空区（底缘 <= rodY - 14）
+      lx = (state.view === 'rings' || state.view === 'system') ? pos.ox : pos.ox + w / 2 + 16;
+      ly = layout.rodY - 16 - h / 2;
+    } else {
+      const midAng = -Math.PI / 2 + rad * 0.5;
+      lx = pos.ox + Math.cos(midAng) * (r + 22) + w * 0.30;
+      ly = pos.oy + Math.sin(midAng) * (r + 14);
+    }
+
+    let box = { x: lx - w / 2, y: ly - h / 2, w, h };
+
+    // 强制规则：若与横杆矩形碰撞或 θ >= 66°，移至横杆上方净空区（底缘 <= rodY - 14）
+    const mustAboveRod = thetaDeg >= 66 || rectsOverlap(box, rodRect, 2);
+    if (mustAboveRod) {
+      const aboveY = layout.rodY - 18 - h;
+      const candidates = [
+        { x: (state.view === 'rings' || state.view === 'system') ? pos.ox - w / 2 : pos.ox + 16, y: aboveY },
+        { x: pos.ox - w - 16, y: aboveY },
+        { x: pos.ox - w / 2, y: aboveY },
+        { x: pos.ox + 16, y: aboveY - h - 6 },
+        { x: pos.ox - w - 16, y: aboveY - h - 6 },
+        { x: pos.ox - w / 2, y: aboveY - h - 6 }
+      ];
+      let picked = null;
+      for (const c of candidates) {
+        const test = clampBoxToBounds({ x: c.x, y: c.y, w, h }, 12, layout.safeTopY, layout.W - 12, layout.rodY - 14);
+        if (!rectsOverlap(test, rodRect, 2) && !obstacles.some(o => rectsOverlap(test, o, 2))) {
+          picked = test;
+          break;
+        }
+      }
+      box = picked || clampBoxToBounds({ x: pos.ox - w / 2, y: aboveY, w, h }, 12, layout.safeTopY, layout.W - 12, layout.rodY - 14);
+    } else {
+      // 确保不压到竖直 F_合 或已有标签
+      if (box.x < pos.ox + 12) box.x = pos.ox + 12;
+      box = clampBoxToBounds(box, 12, layout.safeTopY, layout.W - 12, pos.oy - 4);
+      if (obstacles.some(o => rectsOverlap(box, o, 2)) || rectsOverlap(box, rodRect, 2)) {
+        const aboveY = layout.rodY - 16 - h;
+        const cands = [
+          { x: pos.ox + 16, y: box.y + 18 },
+          { x: pos.ox + 16, y: aboveY },
+          { x: pos.ox - w - 16, y: aboveY },
+          { x: pos.ox - w / 2, y: aboveY }
+        ];
+        for (const c of cands) {
+          const test = clampBoxToBounds({ x: c.x, y: c.y, w, h }, 12, layout.safeTopY, layout.W - 12, pos.oy - 4);
+          if (!rectsOverlap(test, rodRect, 2) && !obstacles.some(o => rectsOverlap(test, o, 2))) {
+            box = test;
+            break;
+          }
+        }
+      }
+    }
+
+    const bg = isEq ? COLORS.critBg : (thetaDeg > CRIT_THETA ? COLORS.dangerBg : '#eef5ff');
+    return drawPillBadge(parts, box.x + box.w / 2, box.y + box.h / 2, size, arcColor, bg, arcColor, '800', 8);
+  }
+
+  // ===== 轻环 a / b（字母 22px） =====
+  function drawRing(x, y, label, active) {
+    ctx.save();
+    if (active) {
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(29, 95, 214, 0.16)';
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.ellipse(x, y, 10.5, 14.5, 0, 0, Math.PI * 2);
+    ctx.lineWidth = active ? 6 : 4.8;
+    ctx.strokeStyle = active ? COLORS.T : COLORS.ringStroke;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(x, y, 10.5, 14.5, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#9ec0f8';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x, y + ATTACH_DY, 4.0, 0, Math.PI * 2);
+    ctx.fillStyle = active ? COLORS.T : COLORS.ringStroke;
+    ctx.fill();
+    ctx.restore();
+
+    const lblX = label === 'a' ? x - 28 : x + 28;
+    const lblY = y + 34;
+    return drawRichText([{ italic: true, text: label }], lblX, lblY, FS.vec, COLORS.ink, 'center', '800');
+  }
+
+  // ===== 矿泉水瓶（浅透蓝腰带，不淹没红色 G 箭头） =====
+  function drawWaterBottle(ox, oy, bottleH, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(ox, oy);
+
+    ctx.beginPath();
+    ctx.moveTo(-10, 8);
+    ctx.lineTo(10, 8);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    const grad = ctx.createLinearGradient(-20, 0, 20, 0);
+    grad.addColorStop(0, '#c8e4fb');
+    grad.addColorStop(0.28, '#f0f8ff');
+    grad.addColorStop(0.72, '#bfe0fb');
+    grad.addColorStop(1, '#8ec2f0');
+
+    const w = 19;
+    ctx.beginPath();
+    ctx.moveTo(-9, 3);
+    ctx.lineTo(9, 3);
+    ctx.lineTo(9, 10);
+    ctx.quadraticCurveTo(w, 17, w, 26);
+    ctx.lineTo(w, bottleH - 8);
+    ctx.quadraticCurveTo(w, bottleH, 10, bottleH);
+    ctx.lineTo(-10, bottleH);
+    ctx.quadraticCurveTo(-w, bottleH, -w, bottleH - 8);
+    ctx.lineTo(-w, 26);
+    ctx.quadraticCurveTo(-w, 17, -9, 10);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = '#3d6b99';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.fillStyle = '#1d5fd6';
+    roundRectPath(ctx, -9, -1, 18, 7, 2.5);
+    ctx.fill();
+
+    const bandY = bottleH * 0.42;
+    const bandH = 19;
+    ctx.fillStyle = 'rgba(29, 95, 214, 0.14)';
+    ctx.fillRect(-w + 1, bandY, w * 2 - 2, bandH);
+    ctx.strokeStyle = 'rgba(29, 95, 214, 0.30)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-w + 1, bandY); ctx.lineTo(w - 1, bandY);
+    ctx.moveTo(-w + 1, bandY + bandH); ctx.lineTo(w - 1, bandY + bandH);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-12, 22);
+    ctx.lineTo(-12, bottleH - 12);
+    ctx.stroke();
+
+    ctx.restore();
+    return { x: ox - w, y: oy - 1, w: w * 2, h: bottleH + 1 };
+  }
+
+  // ===== 初始 30° 位置虚影 =====
+  function drawGhostSystem(layout) {
+    const pos0 = getPositions(INIT_THETA, layout);
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = COLORS.ghost;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(pos0.ax, pos0.attachAy);
+    ctx.lineTo(pos0.ox, pos0.oy);
+    ctx.lineTo(pos0.bx, pos0.attachBy);
+    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(pos0.ax, pos0.ay, 9.5, 13.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(pos0.bx, pos0.by, 9.5, 13.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+    roundRectPath(ctx, pos0.ox - 17, pos0.oy + 12, 34, layout.bottleH - 14, 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // ===== 整体法虚线框 =====
+  function drawSystemBox(layout, pos) {
+    const left = pos.ax - 42;
+    const right = pos.bx + 42;
+    const top = pos.ay - 28;
+    const bot = pos.oy + layout.bottleH + 14;
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, left, top, right - left, bot - top, 16);
+    ctx.fillStyle = 'rgba(14, 122, 143, 0.045)';
+    ctx.fill();
+    ctx.setLineDash([10, 7]);
+    ctx.strokeStyle = 'rgba(14, 122, 143, 0.62)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // ===== 水瓶视角受力图（主舞台统一 1 位小数，标注 22px） =====
+  function drawBottleForces(layout, pos, phys, scale, showDetail, metrics, obstacles) {
+    const tLen = phys.T * scale;
+    const gLen = phys.G * scale;
+    const fnetLen = phys.Fnet * scale;
+    const ux = pos.dx / layout.ropeL;
+    const uy = pos.dy / layout.ropeL;
+
+    const t1x = pos.ox - ux * tLen;
+    const t1y = pos.oy - uy * tLen;
+    const t2x = pos.ox + ux * tLen;
+    const t2y = pos.oy - uy * tLen;
+    const fnetY = pos.oy - fnetLen;
+    const gEndY = pos.oy + gLen;
+
+    metrics.vectorLengths.T = tLen;
+    metrics.vectorLengths.G = gLen;
+    metrics.vectorLengths.Fnet = fnetLen;
+
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = 'rgba(13, 138, 91, 0.60)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(t1x, t1y);
+    ctx.lineTo(pos.ox, fnetY);
+    ctx.lineTo(t2x, t2y);
+    ctx.stroke();
+    ctx.restore();
+
+    const isEq = Math.abs(state.thetaDeg - CRIT_THETA) < 0.25;
+    const isGt = state.thetaDeg > CRIT_THETA && !isEq;
+    const tColor = isEq ? COLORS.crit : (isGt ? COLORS.danger : COLORS.T);
+    const tBg = isEq ? COLORS.critBg : (isGt ? COLORS.dangerBg : '#eef5ff');
+
+    drawArrow(pos.ox, pos.oy, t1x, t1y, tColor, 4.2, 13);
+    drawArrow(pos.ox, pos.oy, t2x, t2y, tColor, 4.2, 13);
+    drawArrow(pos.ox, pos.oy, pos.ox, fnetY, COLORS.Fnet, 4.6, 14);
+    drawArrow(pos.ox, pos.oy, pos.ox, gEndY, COLORS.G, 4.6, 14);
+
+    const used = obstacles.slice();
+    const t1Parts = showDetail
+      ? [{ italic: true, text: 'T' }, { sub: '1' }, { text: ` = ${phys.T.toFixed(1)} N` }]
+      : [{ italic: true, text: 'T' }, { sub: '1' }];
+    const t2Parts = showDetail
+      ? [{ italic: true, text: 'T' }, { sub: '2' }, { text: ` = ${phys.T.toFixed(1)} N` }]
+      : [{ italic: true, text: 'T' }, { sub: '2' }];
+    const fnetParts = showDetail
+      ? [{ italic: true, text: 'F' }, { sub: '合' }, { text: ` = ${phys.Fnet.toFixed(1)} N` }]
+      : [{ italic: true, text: 'F' }, { sub: '合' }];
+    const gParts = showDetail
+      ? [{ italic: true, text: 'G' }, { text: ` = ${phys.G.toFixed(1)} N` }]
+      : [{ italic: true, text: 'G' }];
+
+    const t1Dim = measurePill(t1Parts, FS.vec, '800', 8);
+    const t2Dim = measurePill(t2Parts, FS.vec, '800', 8);
+    const mid1x = (pos.ox + t1x) * 0.5;
+    const mid1y = (pos.oy + t1y) * 0.5;
+    const mid2x = (pos.ox + t2x) * 0.5;
+    const mid2y = (pos.oy + t2y) * 0.5;
+    const nOff1 = Math.abs(uy) * t1Dim.w * 0.5 + Math.abs(ux) * t1Dim.h * 0.5 + 16;
+    const nOff2 = Math.abs(uy) * t2Dim.w * 0.5 + Math.abs(ux) * t2Dim.h * 0.5 + 16;
+    const tMinY = state.view === 'all' ? pos.attachAy + 56 : layout.safeTopY;
+    let b1 = clampBoxToBounds(
+      { x: mid1x - uy * nOff1 - t1Dim.w / 2, y: mid1y + ux * nOff1 - t1Dim.h / 2, w: t1Dim.w, h: t1Dim.h },
+      14, tMinY, layout.W - 14, layout.rulerTopTextY - 6
+    );
+    let b2 = clampBoxToBounds(
+      { x: mid2x + uy * nOff2 - t2Dim.w / 2, y: mid2y + ux * nOff2 - t2Dim.h / 2, w: t2Dim.w, h: t2Dim.h },
+      14, tMinY, layout.W - 14, layout.rulerTopTextY - 6
+    );
+    for (let k = 0; k < 12 && used.some(o => rectsOverlap(b1, o, 4)); k++) {
+      b1 = clampBoxToBounds({ ...b1, y: b1.y + 18, x: Math.max(14, b1.x - 10) }, 14, layout.safeTopY, layout.W - 14, layout.rulerTopTextY - 6);
+    }
+    used.push(b1);
+    for (let k = 0; k < 12 && used.some(o => rectsOverlap(b2, o, 4)); k++) {
+      b2 = clampBoxToBounds({ ...b2, y: b2.y + 18, x: Math.min(layout.W - 14 - b2.w, b2.x + 10) }, 14, layout.safeTopY, layout.W - 14, layout.rulerTopTextY - 6);
+    }
+    used.push(b2);
+    const t1Box = drawPillBadge(t1Parts, b1.cx, b1.cy, FS.vec, tColor, tBg, tColor, '800', 8);
+    const t2Box = drawPillBadge(t2Parts, b2.cx, b2.cy, FS.vec, tColor, tBg, tColor, '800', 8);
+    metrics.labels.push({ id: 'T1', ...t1Box }, { id: 'T2', ...t2Box });
+
+    // F_合 标签：靠近或越过横杆时自动侧移到箭杆左侧避开横杆
+    const fnDim = measurePill(fnetParts, FS.vec, '800', 8);
+    const rodBand = { x: layout.cx - layout.rodHalfW - 20, y: layout.rodY - 14, w: (layout.rodHalfW + 20) * 2, h: 28 };
+    let fnBox = { x: pos.ox - fnDim.w / 2, y: fnetY - fnDim.h - 10, w: fnDim.w, h: fnDim.h };
+    if (fnetY < layout.rodY + 56 || rectsOverlap(fnBox, rodBand, 4) || fnBox.y < layout.safeTopY) {
+      const sideY = Math.max(layout.safeTopY, Math.min(fnetY + 4, layout.rodY - fnDim.h - 18));
+      fnBox = { x: pos.ox - fnDim.w - 16, y: sideY, w: fnDim.w, h: fnDim.h };
+    }
+    fnBox = clampBoxToBounds(fnBox, 14, layout.safeTopY, layout.W - 14, layout.rulerTopTextY - 6);
+    for (let k = 0; k < 10 && (used.some(o => rectsOverlap(fnBox, o, 4)) || rectsOverlap(fnBox, rodBand, 2)); k++) {
+      fnBox = clampBoxToBounds({ ...fnBox, x: fnBox.x - 22 }, 14, layout.safeTopY, layout.W - 14, layout.rulerTopTextY - 6);
+    }
+    const fnetLabelBox = drawPillBadge(fnetParts, fnBox.x + fnBox.w / 2, fnBox.y + fnBox.h / 2, FS.vec, COLORS.Fnet, '#e3f7ef', 'rgba(13,138,91,0.58)', '800', 8);
+    metrics.labels.push({ id: 'Fnet', ...fnetLabelBox });
+    used.push(fnetLabelBox);
+
+    // G 标签
+    const gDim = measurePill(gParts, FS.vec, '800', 8);
+    const gAnchorY = Math.max(gEndY, pos.oy + layout.bottleH) + 12 + gDim.h / 2;
+    const gClamped = clampBoxToBounds({ x: pos.ox - gDim.w / 2, y: gAnchorY - gDim.h / 2, w: gDim.w, h: gDim.h }, 14, layout.safeTopY, layout.W - 14, layout.rulerTopTextY - 6);
+    const gLabelBox = drawPillBadge(gParts, gClamped.cx, gClamped.cy, FS.vec, COLORS.G, COLORS.dangerBg, 'rgba(201,51,63,0.58)', '800', 8);
+    metrics.gLabelBox = gLabelBox;
+    metrics.labels.push({ id: 'G', ...gLabelBox });
+  }
+
+  // ===== 轻环 N_a / N_b 与 f_a / f_b 统一绘制（严格等比例、1 位小数、22px） =====
+  function drawRingForcePair(layout, pos, phys, scale, metrics) {
+    const nLen = phys.N * scale;
+    const fLen = phys.f * scale;
+    metrics.vectorLengths.Na = nLen;
+    metrics.vectorLengths.Nb = nLen;
+    metrics.vectorLengths.fa = fLen;
+    metrics.vectorLengths.fb = fLen;
+
+    drawArrow(pos.ax, pos.ay, pos.ax, pos.ay - nLen, COLORS.N, 4.2, 13);
+    drawArrow(pos.bx, pos.by, pos.bx, pos.by - nLen, COLORS.N, 4.2, 13);
+    drawArrow(pos.ax, pos.ay, pos.ax - fLen, pos.ay, COLORS.f, 4.2, 13);
+    drawArrow(pos.bx, pos.by, pos.bx + fLen, pos.by, COLORS.f, 4.2, 13);
+
+    const nStr = phys.N.toFixed(1);
+    const fStr = phys.f.toFixed(1);
+    const naParts = [{ italic: true, text: 'N' }, { sub: 'a' }, { text: ` = ${nStr} N` }];
+    const nbParts = [{ italic: true, text: 'N' }, { sub: 'b' }, { text: ` = ${nStr} N` }];
+    const faParts = [{ italic: true, text: 'f' }, { sub: 'a' }, { text: ` = ${fStr} N` }];
+    const fbParts = [{ italic: true, text: 'f' }, { sub: 'b' }, { text: ` = ${fStr} N` }];
+
+    const naDim = measurePill(naParts, FS.vec, '800', 8);
+    const nbDim = measurePill(nbParts, FS.vec, '800', 8);
+    const faDim = measurePill(faParts, FS.vec, '800', 8);
+    const fbDim = measurePill(fbParts, FS.vec, '800', 8);
+
+    const nBaseY = Math.max(layout.safeTopY, pos.ay - Math.max(nLen, 20) - 10 - naDim.h);
+    let naCx = pos.ax;
+    let nbCx = pos.bx;
+    const minCenterDist = (naDim.w + nbDim.w) * 0.5 + 14;
+    if (nbCx - naCx < minCenterDist) {
+      const push = (minCenterDist - (nbCx - naCx)) * 0.5;
+      naCx -= push;
+      nbCx += push;
+      drawLeaderLine(pos.ax, pos.ay - nLen, naCx, nBaseY + naDim.h, COLORS.N);
+      drawLeaderLine(pos.bx, pos.by - nLen, nbCx, nBaseY + nbDim.h, COLORS.N);
+    }
+
+    const naClamped = clampBoxToBounds({ x: naCx - naDim.w / 2, y: nBaseY, w: naDim.w, h: naDim.h }, 12, layout.safeTopY, layout.W - 12, layout.rulerTopTextY - 6);
+    const nbClamped = clampBoxToBounds({ x: nbCx - nbDim.w / 2, y: nBaseY, w: nbDim.w, h: nbDim.h }, 12, layout.safeTopY, layout.W - 12, layout.rulerTopTextY - 6);
+
+    const naBox = drawPillBadge(naParts, naClamped.cx, naClamped.cy, FS.vec, COLORS.N, '#ecfeff', 'rgba(14,122,143,0.52)', '800', 8);
+    const nbBox = drawPillBadge(nbParts, nbClamped.cx, nbClamped.cy, FS.vec, COLORS.N, '#ecfeff', 'rgba(14,122,143,0.52)', '800', 8);
+
+    const faArrowTip = pos.ax - Math.max(fLen, 14);
+    const fbArrowTip = pos.bx + Math.max(fLen, 14);
+    const faClamped = clampBoxToBounds({ x: faArrowTip - 10 - faDim.w, y: pos.ay - faDim.h / 2, w: faDim.w, h: faDim.h }, 12, layout.safeTopY, layout.W - 12, layout.rulerTopTextY - 6);
+    const fbClamped = clampBoxToBounds({ x: fbArrowTip + 10, y: pos.by - fbDim.h / 2, w: fbDim.w, h: fbDim.h }, 12, layout.safeTopY, layout.W - 12, layout.rulerTopTextY - 6);
+
+    const faBox = drawPillBadge(faParts, faClamped.cx, faClamped.cy, FS.vec, COLORS.f, COLORS.purpleSoft, 'rgba(107,56,201,0.52)', '800', 8);
+    const fbBox = drawPillBadge(fbParts, fbClamped.cx, fbClamped.cy, FS.vec, COLORS.f, COLORS.purpleSoft, 'rgba(107,56,201,0.52)', '800', 8);
+
+    metrics.naLabelBox = naBox;
+    metrics.nbLabelBox = nbBox;
+    metrics.faLabelBox = faBox;
+    metrics.fbLabelBox = fbBox;
+    metrics.labels.push(
+      { id: 'Na', ...naBox },
+      { id: 'Nb', ...nbBox },
+      { id: 'fa', ...faBox },
+      { id: 'fb', ...fbBox }
+    );
+    return [naBox, nbBox, faBox, fbBox];
+  }
+
+  // ===== 横杆上轻环 a / b 的直接受力图 =====
+  function drawRingForcesOnRod(layout, pos, phys, scale, compact, metrics) {
+    const used = drawRingForcePair(layout, pos, phys, scale, metrics);
+
+    if (!compact) {
+      const tLen = phys.T * scale;
+      const ux = pos.dx / layout.ropeL;
+      const uy = pos.dy / layout.ropeL;
+      const tax = pos.ax + ux * tLen;
+      const tay = pos.attachAy + uy * tLen;
+      const tbx = pos.bx - ux * tLen;
+      const tby = pos.attachBy + uy * tLen;
+
+      // 降低大角度下左右 T' 分解辅助虚线透明度，避免中央杂乱
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(29, 95, 214, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(tax, tay); ctx.lineTo(tax, pos.attachAy); ctx.lineTo(pos.ax, pos.attachAy);
+      ctx.moveTo(tbx, tby); ctx.lineTo(tbx, pos.attachBy); ctx.lineTo(pos.bx, pos.attachBy);
+      ctx.stroke();
+      ctx.restore();
+
+      const tColor = Math.abs(state.thetaDeg - CRIT_THETA) < 0.25 ? COLORS.crit : (state.thetaDeg > CRIT_THETA ? COLORS.danger : COLORS.T);
+      drawArrow(pos.ax, pos.attachAy, tax, tay, tColor, 3.8, 12);
+      drawArrow(pos.bx, pos.attachBy, tbx, tby, tColor, 3.8, 12);
+    }
+
+    return used;
+  }
+
+  // ===== 整体法外力图（严格 N_a + N_b === G，统一 1 位小数） =====
+  function drawSystemForces(layout, pos, phys, scale, metrics) {
+    drawRingForcePair(layout, pos, phys, scale, metrics);
+
+    const gLen = phys.G * scale;
+    const gStartY = pos.oy + layout.bottleH * 0.5;
+    const gEndY = gStartY + gLen;
+    metrics.vectorLengths.G = gLen;
+
+    drawArrow(pos.ox, gStartY, pos.ox, gEndY, COLORS.G, 4.6, 14);
+
+    const gParts = [{ italic: true, text: 'G' }, { text: ` = ${phys.G.toFixed(1)} N` }];
+    const gDim = measurePill(gParts, FS.vec, '800', 8);
+    const gY = Math.max(gEndY, pos.oy + layout.bottleH + 14) + 10 + gDim.h / 2;
+    const gClamped = clampBoxToBounds({ x: pos.ox - gDim.w / 2, y: gY - gDim.h / 2, w: gDim.w, h: gDim.h }, 14, layout.safeTopY, layout.W - 14, layout.rulerTopTextY - 48);
+    const gLabelBox = drawPillBadge(gParts, gClamped.cx, gClamped.cy, FS.vec, COLORS.G, COLORS.dangerBg, 'rgba(201,51,63,0.55)', '800', 8);
+    metrics.gLabelBox = gLabelBox;
+    metrics.labels.push({ id: 'G', ...gLabelBox });
+
+    const eqParts = [
+      { text: '竖直：' }, { italic: true, text: 'N' }, { sub: 'a' }, { text: ' + ' }, { italic: true, text: 'N' }, { sub: 'b' },
+      { text: ' = ' }, { italic: true, text: 'G' }, { text: '（各为 ' }, { italic: true, text: 'G' }, { text: ' / 2） | 水平：' },
+      { italic: true, text: 'f' }, { sub: 'a' }, { text: ' = ' }, { italic: true, text: 'f' }, { sub: 'b' }
+    ];
+    const eqDim = measurePill(eqParts, FS.body, '700', 10);
+    const eqY = Math.min(gLabelBox.y + gLabelBox.h + 10 + eqDim.h / 2, layout.rulerTopTextY - 6 - eqDim.h / 2);
+    const eqBox = drawPillBadge(eqParts, pos.ox, eqY, FS.body, COLORS.ink, '#f1f5f9', 'rgba(15,23,42,0.18)', '700', 10);
+    metrics.labels.push({ id: 'sysEq', ...eqBox });
+  }
+
+  // ===== 轻环 a / b 下方放大正交分解对照卡（全部文字 >= 18/19px，零碰撞，严格等比例） =====
+  function drawEnlargedRingCards(layout, phys, metrics) {
+    const { cardW, cardH, cardGap, cardY, cx } = layout;
+    const startX = cx - cardW - cardGap / 2;
+    const c1 = drawSingleRingCard(startX, cardY, cardW, cardH, 'a', phys, metrics);
+    const c2 = drawSingleRingCard(startX + cardW + cardGap, cardY, cardW, cardH, 'b', phys, metrics);
+    metrics.ringCards.push(c1, c2);
+  }
+
+  function drawSingleRingCard(x, y, w, h, label, phys, metrics) {
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, x, y, w, h, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(24, 52, 94, 0.16)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const record = (id, box) => {
+      metrics.cardLabels.push({ card: label, id, x: box.x, y: box.y, w: box.w, h: box.h });
+    };
+
+    // 标题（19px）
+    const titleBox = drawRichText([{ text: '轻环 ' }, { italic: true, text: label }, { text: ' 放大正交分解' }], x + 14, y + 23, FS.body, COLORS.ink, 'left', '800');
+    record('title', titleBox);
+
+    // 原点与严格等比缩放（确保两侧至少留 140px 给 19px 带单位标签）
+    const ox = x + w / 2;
+    const oy = y + Math.round(h * 0.49);
+    const maxNLen = Math.min(56, h * 0.25);
+    const maxFLen = w / 2 - 144;
+    const cardScale = Math.min(maxNLen / Math.max(phys.N, 0.01), maxFLen / Math.max(phys.f, 0.01));
+    const nLen = phys.N * cardScale;
+    const fLen = phys.f * cardScale;
+    const dir = label === 'a' ? 1 : -1;
+    const tx = ox + dir * fLen;
+    const ty = oy + nLen;
+
+    const measuredAngle = Math.atan2(Math.abs(tx - ox), Math.abs(ty - oy)) * 180 / Math.PI;
+    metrics.cardAngles.push({ label, expected: state.thetaDeg, actual: measuredAngle, nLen, fLen });
+
+    // 坐标轴虚线
+    ctx.strokeStyle = 'rgba(100, 116, 139, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x + 18, oy); ctx.lineTo(x + w - 18, oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, y + 40); ctx.lineTo(ox, y + h - 36); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 分解矩形虚线
+    ctx.strokeStyle = 'rgba(29, 95, 214, 0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(ox, ty); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const isEq = Math.abs(state.thetaDeg - CRIT_THETA) < 0.25;
+    const tColor = isEq ? COLORS.crit : (state.thetaDeg > CRIT_THETA ? COLORS.danger : COLORS.T);
+
+    // 矢量箭头
+    drawArrow(ox, oy, ox, oy - nLen, COLORS.N, 3.8, 11);
+    drawArrow(ox, oy, ox - dir * fLen, oy, COLORS.f, 3.8, 11);
+    drawArrow(ox, oy, tx, ty, tColor, 3.8, 11);
+    drawArrow(ox, oy, tx, oy, 'rgba(29, 95, 214, 0.68)', 2.4, 9, true);
+    drawArrow(ox, oy, ox, ty, 'rgba(29, 95, 214, 0.68)', 2.4, 9, true);
+
+    // 卡片内真实 θ 夹角弧
+    const arcR = Math.max(16, Math.min(26, Math.hypot(tx - ox, ty - oy) * 0.62));
+    const downAng = Math.PI / 2;
+    const ropeAng = Math.atan2(ty - oy, tx - ox);
+    const startA = dir === 1 ? ropeAng : downAng;
+    const endA = dir === 1 ? downAng : ropeAng;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.arc(ox, oy, arcR, startA, endA);
+    ctx.closePath();
+    ctx.fillStyle = isEq ? 'rgba(180, 83, 9, 0.18)' : (state.thetaDeg > CRIT_THETA ? 'rgba(201, 51, 63, 0.16)' : 'rgba(29, 95, 214, 0.14)');
+    ctx.fill();
+    ctx.strokeStyle = tColor;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(ox, oy, arcR, startA, endA);
+    ctx.stroke();
+    ctx.restore();
+
+    // 中心轻环
+    ctx.beginPath();
+    ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = COLORS.ringStroke;
+    ctx.stroke();
+
+    // 底部结论公式（19px）
+    const foot = [
+      { italic: true, text: 'N' }, { sub: label }, { text: ' = ' }, { italic: true, text: 'T' }, { text: 'cos' }, { italic: true, text: 'θ' }, { text: ' · ' },
+      { italic: true, text: 'f' }, { sub: label }, { text: ' = ' }, { italic: true, text: 'T' }, { text: 'sin' }, { italic: true, text: 'θ' }
+    ];
+    const footBox = drawRichText(foot, ox, y + h - 20, FS.body, '#334155', 'center', '700');
+    record('foot', footBox);
+
+    const innerMinX = x + 10;
+    const innerMaxX = x + w - 10;
+    const innerMinY = titleBox.y + titleBox.h + 4;
+    const innerMaxY = footBox.y - 6;
+
+    // 卡片内 N / f / T'（19px）与 θ（18px）精确放置并钳位在卡片内
+    const nParts = [{ italic: true, text: 'N' }, { sub: label }, { text: ` = ${phys.N.toFixed(1)} N` }];
+    const fParts = [{ italic: true, text: 'f' }, { sub: label }, { text: ` = ${phys.f.toFixed(1)} N` }];
+    const tParts = [{ italic: true, text: 'T' }, { text: `' = ${phys.T.toFixed(1)} N` }];
+    const thParts = [{ italic: true, text: 'θ' }, { text: ` = ${state.thetaDeg.toFixed(0)}°` }];
+
+    const nW = measureRichText(nParts, FS.body, '800');
+    const fW = measureRichText(fParts, FS.body, '800');
+    const tW = measureRichText(tParts, FS.body, '800');
+    const thW = measureRichText(thParts, FS.badge, '800');
+    const vH = FS.body * 1.12;
+    const thH = FS.badge * 1.12;
+
+    // N 标签：放在竖直轴另一侧（避免与 f 撞）
+    let nRect = clampBoxToBounds(
+      { x: dir === 1 ? ox + 12 : ox - 12 - nW, y: Math.min(oy - vH - 8, oy - nLen * 0.55 - vH * 0.5), w: nW, h: vH },
+      innerMinX, innerMinY, innerMaxX, oy - 6
+    );
+    const nBox = drawRichText(nParts, nRect.x, nRect.y + nRect.h / 2, FS.body, COLORS.N, 'left', '800');
+    record('N', nBox);
+
+    // f 标签：放在 f 箭头外侧上方（避开水平轴虚线与 N 标签）
+    const fBaseX = dir === 1 ? ox - Math.max(fLen, 12) - 8 - fW : ox + Math.max(fLen, 12) + 8;
+    let fRect = clampBoxToBounds(
+      { x: fBaseX, y: oy - vH - 8, w: fW, h: vH },
+      innerMinX, innerMinY, innerMaxX, innerMaxY
+    );
+    if (rectsOverlap(fRect, nBox, 4)) {
+      fRect = clampBoxToBounds({ ...fRect, y: oy + 10 }, innerMinX, innerMinY, innerMaxX, innerMaxY);
+    }
+    const fBox = drawRichText(fParts, fRect.x, fRect.y + fRect.h / 2, FS.body, COLORS.f, 'left', '800');
+    record('f', fBox);
+
+    // T' 标签：放在 T' 箭尖外侧，大角度时自动下沉到分解矩形下方防止压轴
+    const tBaseX = dir === 1 ? Math.max(ox + 10, tx + 8) : Math.min(ox - 10 - tW, tx - 8 - tW);
+    let tRect = clampBoxToBounds(
+      { x: tBaseX, y: ty - vH * 0.35, w: tW, h: vH },
+      innerMinX, oy + 8, innerMaxX, innerMaxY
+    );
+    if (rectsOverlap(tRect, fBox, 4)) {
+      tRect = clampBoxToBounds({ ...tRect, y: fBox.y + fBox.h + 6 }, innerMinX, oy + 8, innerMaxX, innerMaxY);
+    }
+    const tBox = drawRichText(tParts, tRect.x, tRect.y + tRect.h / 2, FS.body, tColor, 'left', '800');
+    record('T', tBox);
+
+    // θ 标签：放在竖直轴另一侧下方空白，确保永不与 N/f/T'/标题/底部公式重叠
+    const thBaseX = dir === 1 ? ox - 12 - thW : ox + 12;
+    let thRect = clampBoxToBounds(
+      { x: thBaseX, y: oy + Math.max(12, Math.min(26, nLen * 0.45)), w: thW, h: thH },
+      innerMinX, oy + 8, innerMaxX, innerMaxY
+    );
+    const thCands = [
+      thRect,
+      { x: thBaseX, y: innerMaxY - thH },
+      { x: dir === 1 ? ox + 10 : ox - 10 - thW, y: innerMaxY - thH },
+      { x: ox - thW / 2, y: innerMaxY - thH }
+    ];
+    for (const c of thCands) {
+      const test = clampBoxToBounds({ x: c.x, y: c.y, w: thW, h: thH }, innerMinX, oy + 6, innerMaxX, innerMaxY);
+      if (!rectsOverlap(test, fBox, 3) && !rectsOverlap(test, tBox, 3) && !rectsOverlap(test, nBox, 3)) {
+        thRect = test;
+        break;
+      }
+    }
+    const thBox = drawRichText(thParts, thRect.x, thRect.y + thRect.h / 2, FS.badge, tColor, 'left', '800');
+    record('theta', thBox);
+
+    ctx.restore();
+    return { x, y, w, h, label };
+  }
+
+  // ===== 底部 θ = 60° 临界标尺（全部文字 19px，揭晓前零剧透） =====
+  function drawCriticalRuler(layout) {
+    const barW = Math.min(860, layout.W - 140);
+    const barH = 12;
+    const x0 = layout.cx - barW / 2;
+    const y0 = layout.rulerY;
+    const frac = (v) => (v - MIN_THETA) / (MAX_THETA - MIN_THETA);
+
+    ctx.save();
+    const xCrit = x0 + frac(CRIT_THETA) * barW;
+    ctx.beginPath();
+    roundRectPath(ctx, x0, y0, xCrit - x0, barH, 6);
+    ctx.fillStyle = 'rgba(29, 95, 214, 0.24)';
+    ctx.fill();
+
+    ctx.beginPath();
+    roundRectPath(ctx, xCrit, y0, x0 + barW - xCrit, barH, 6);
+    ctx.fillStyle = 'rgba(201, 51, 63, 0.28)';
+    ctx.fill();
+
+    ctx.strokeStyle = COLORS.crit;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xCrit, y0 - 7);
+    ctx.lineTo(xCrit, y0 + barH + 7);
+    ctx.stroke();
+
+    const leftLabel = state.revealed ? 'T < G（B 反例区）' : 'T < G';
+    drawRichText([{ text: leftLabel }], (x0 + xCrit) / 2, y0 - 19, FS.body, '#1449ad', 'center', '700');
+    drawRichText([{ text: 'T > G' }], (xCrit + x0 + barW) / 2, y0 - 19, FS.body, '#a61e2a', 'center', '700');
+    drawRichText([{ text: 'θ = 60°（T = G）' }], xCrit, y0 + 26, FS.body, COLORS.crit, 'center', '800');
+
+    drawRichText([{ text: '10°' }], x0, y0 + 26, FS.body, COLORS.muted, 'center', '600');
+    drawRichText([{ text: '78°' }], x0 + barW, y0 + 26, FS.body, COLORS.muted, 'center', '600');
+
+    const xCur = x0 + frac(state.thetaDeg) * barW;
+    const isEq = Math.abs(state.thetaDeg - CRIT_THETA) < 0.25;
+    const curColor = isEq ? COLORS.crit : (state.thetaDeg > CRIT_THETA ? COLORS.danger : COLORS.T);
+    ctx.beginPath();
+    ctx.arc(xCur, y0 + barH / 2, 10, 0, Math.PI * 2);
+    ctx.fillStyle = curColor;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ===== 局部 DOM 同步（右栏统一 2 位小数，选项高度零增长） =====
+  function syncUI() {
+    const phys = solvePhysics(state.thetaDeg, state.G);
+    sliderTheta.value = state.thetaDeg;
+    valThetaTop.textContent = `${state.thetaDeg.toFixed(1)}° (${(state.thetaDeg * 2).toFixed(1)}°)`;
+    valSpan.textContent = `d / L = ${phys.dOverL.toFixed(2)}`;
+
+    valFnet.textContent = `${phys.Fnet.toFixed(2)} N`;
+    valT.textContent = `${phys.T.toFixed(2)} N`;
+    valN.textContent = `${phys.N.toFixed(2)} N`;
+    valF.textContent = `${phys.f.toFixed(2)} N`;
+
+    const isEq = Math.abs(state.thetaDeg - CRIT_THETA) < 0.25;
+    if (isEq) {
+      cmpBanner.className = 'cmp-banner eq';
+      cmpBanner.textContent = state.revealed
+        ? `60.0° · T = G = ${state.G} N（B 反例）`
+        : `θ = 60.0° · T = G = ${state.G} N`;
+      tagT.textContent = 'T = G';
+      tagT.style.background = COLORS.critBg;
+      tagT.style.color = COLORS.crit;
+      valT.style.color = COLORS.crit;
+    } else if (state.thetaDeg < CRIT_THETA) {
+      cmpBanner.className = 'cmp-banner lt';
+      cmpBanner.textContent = state.revealed
+        ? `${state.thetaDeg.toFixed(1)}° < 60° · T < G（B 反例）`
+        : `θ = ${state.thetaDeg.toFixed(1)}° < 60° · T < G`;
+      tagT.textContent = 'T < G';
+      tagT.style.background = '#e6f0ff';
+      tagT.style.color = '#1449ad';
+      valT.style.color = COLORS.T;
+    } else {
+      cmpBanner.className = 'cmp-banner gt';
+      cmpBanner.textContent = `θ = ${state.thetaDeg.toFixed(1)}° > 60° · T > G`;
+      tagT.textContent = 'T > G';
+      tagT.style.background = COLORS.dangerBg;
+      tagT.style.color = COLORS.danger;
+      valT.style.color = COLORS.danger;
+    }
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === state.view);
+    });
+    document.querySelectorAll('.g-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.g) === state.G);
+    });
+
+    btnGhost.classList.toggle('active', state.showGhost);
+    btnFormula.classList.toggle('active', state.showFormulas);
+    btnFocus.classList.toggle('active', state.focusMode);
+    btnFocus.textContent = state.focusMode ? '退出专注' : '专注模式';
+    appFrame.classList.toggle('focus-mode', state.focusMode);
+
+    // 选项卡片（高度零增长，揭晓后仅原位高亮与显示醒目 ✓ / ✗）
+    const truthMap = { A: true, B: false, C: false, D: true };
+    document.querySelectorAll('.opt-card').forEach(card => {
+      const opt = card.dataset.opt;
+      card.classList.remove('picked', 'revealed-true', 'revealed-false');
+      const statusEl = card.querySelector('.opt-status');
+      const isPicked = state.picked.has(opt);
+      card.setAttribute('aria-checked', String(isPicked));
+      if (state.revealed) {
+        card.classList.add(truthMap[opt] ? 'revealed-true' : 'revealed-false');
+        statusEl.textContent = truthMap[opt] ? '✓' : '✗';
+      } else {
+        statusEl.textContent = isPicked ? '已选' : '';
+        if (isPicked) card.classList.add('picked');
+      }
+    });
+
+    ansHint.textContent = state.revealed ? '答案：AD' : '答案已隐藏';
+    btnReveal.classList.toggle('revealed', state.revealed);
+    btnReveal.textContent = state.revealed ? '隐藏答案' : '揭晓答案与逐项解析';
+    btnShowExplain.classList.toggle('visible', state.revealed);
+    btnShowExplain.textContent = state.explainOpen ? '关闭解析' : '查看解析';
+    explainModal.classList.toggle('open', state.revealed && state.explainOpen);
+  }
+
+  function triggerSnapFlash() {
+    if (REDUCED_MOTION) return;
+    state.snapFlash = 1;
+    state.snapFlashStart = performance.now();
+    requestAnim();
+  }
+
+  function setTheta(newDeg, allowSnap = false) {
+    let clamped = Math.max(MIN_THETA, Math.min(MAX_THETA, newDeg));
+    if (allowSnap && Math.abs(clamped - CRIT_THETA) < 0.7) {
+      if (Math.abs(state.thetaDeg - CRIT_THETA) >= 0.25) {
+        triggerSnapFlash();
+      }
+      clamped = CRIT_THETA;
+    }
+    state.thetaDeg = Math.round(clamped * 2) / 2;
+    syncUI();
+    render();
+  }
+
+  let animRunning = false;
+  function requestAnim() {
+    if (animRunning) return;
+    animRunning = true;
+    const step = (now) => {
+      const elapsed = now - state.snapFlashStart;
+      if (elapsed < SNAP_FLASH_MS) {
+        const t = Math.max(0, Math.min(1, elapsed / SNAP_FLASH_MS));
+        state.snapFlash = 1 - t * t;
+        render();
+        requestAnimationFrame(step);
+      } else {
+        state.snapFlash = 0;
+        animRunning = false;
+        render();
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ===== Canvas 指针拖拽（保留 grabOffsetX 防瞬跳） =====
+  function getCanvasLogicalPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    const logicalW = state.focusMode ? LOGICAL_W_FOCUS : LOGICAL_W_NORMAL;
+    const logicalH = state.focusMode ? LOGICAL_H_FOCUS : LOGICAL_H_NORMAL;
+    return {
+      x: (e.clientX - rect.left) * (logicalW / rect.width),
+      y: (e.clientY - rect.top) * (logicalH / rect.height)
+    };
+  }
+
+  function currentLayout() {
+    const phys = solvePhysics(state.thetaDeg, state.G);
+    const tempW = state.focusMode ? LOGICAL_W_FOCUS : LOGICAL_W_NORMAL;
+    const pills = buildHeaderPills(phys);
+    return getLayout(layoutHeaderPills(pills, tempW));
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = getCanvasLogicalPoint(e);
+    const layout = currentLayout();
+    const pos = getPositions(state.thetaDeg, layout);
+    const dA = Math.hypot(pt.x - pos.ax, pt.y - pos.ay);
+    const dB = Math.hypot(pt.x - pos.bx, pt.y - pos.by);
+
+    if (dA < 34 || dB < 34) {
+      state.dragging = dA <= dB ? 'a' : 'b';
+      state.grabOffsetX = pt.x - (state.dragging === 'a' ? pos.ax : pos.bx);
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      canvas.style.cursor = 'ew-resize';
+      render();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pt = getCanvasLogicalPoint(e);
+    const layout = currentLayout();
+    if (state.dragging) {
+      const targetX = pt.x - state.grabOffsetX;
+      const halfSpan = state.dragging === 'a' ? (layout.cx - targetX) : (targetX - layout.cx);
+      const ratio = Math.max(
+        Math.sin(MIN_THETA * Math.PI / 180),
+        Math.min(Math.sin(MAX_THETA * Math.PI / 180), halfSpan / layout.ropeL)
+      );
+      const newDeg = Math.asin(ratio) * 180 / Math.PI;
+      setTheta(newDeg, true);
+      return;
+    }
+
+    const pos = getPositions(state.thetaDeg, layout);
+    const dA = Math.hypot(pt.x - pos.ax, pt.y - pos.ay);
+    const dB = Math.hypot(pt.x - pos.bx, pt.y - pos.by);
+    const newHover = dA < 32 ? 'a' : (dB < 32 ? 'b' : null);
+    if (newHover !== state.hoverRing) {
+      state.hoverRing = newHover;
+      canvas.style.cursor = newHover ? 'ew-resize' : 'default';
+      render();
+    }
+  });
+
+  function endDrag(e) {
+    if (state.dragging) {
+      state.dragging = null;
+      canvas.style.cursor = state.hoverRing ? 'ew-resize' : 'default';
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      render();
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // ===== 控件事件绑定 =====
+  sliderTheta.addEventListener('input', (e) => setTheta(parseFloat(e.target.value), false));
+
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.view = btn.dataset.view;
+      syncUI();
+      render();
+    });
+  });
+
+  document.querySelectorAll('.g-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.G = Number(btn.dataset.g);
+      syncUI();
+      render();
+    });
+  });
+
+  document.getElementById('btn-init').addEventListener('click', () => setTheta(INIT_THETA, false));
+  document.getElementById('btn-crit').addEventListener('click', () => {
+    triggerSnapFlash();
+    setTheta(CRIT_THETA, false);
+  });
+
+  btnGhost.addEventListener('click', () => {
+    state.showGhost = !state.showGhost;
+    syncUI();
+    render();
+  });
+
+  btnFormula.addEventListener('click', () => {
+    state.showFormulas = !state.showFormulas;
+    syncUI();
+    render();
+  });
+
+  function setModelPopoverOpen(open) {
+    modelPopover.classList.toggle('open', open);
+    btnModelInfo.classList.toggle('active', open);
+  }
+  btnModelInfo.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setModelPopoverOpen(!modelPopover.classList.contains('open'));
+  });
+  btnModelClose.addEventListener('click', () => setModelPopoverOpen(false));
+  document.addEventListener('click', (e) => {
+    if (modelPopover.classList.contains('open') && !modelPopover.contains(e.target) && e.target !== btnModelInfo) {
+      setModelPopoverOpen(false);
+    }
+  });
+
+  function setFocusMode(flag) {
+    state.focusMode = !!flag;
+    setModelPopoverOpen(false);
+    if (state.focusMode) state.explainOpen = false;
+    syncUI();
+    resizeCanvas();
+    render();
+  }
+  btnFocus.addEventListener('click', () => setFocusMode(!state.focusMode));
+  focusRestoreBtn.addEventListener('click', () => setFocusMode(false));
+
+  function resetAll() {
+    state.thetaDeg = INIT_THETA;
+    state.G = 10;
+    state.view = 'bottle';
+    state.showGhost = false;
+    state.showFormulas = false;
+    state.revealed = false;
+    state.explainOpen = false;
+    state.focusMode = false;
+    state.picked.clear();
+    setModelPopoverOpen(false);
+    syncUI();
+    resizeCanvas();
+    render();
+  }
+  document.getElementById('btn-reset-top').addEventListener('click', resetAll);
+
+  document.querySelectorAll('.opt-card').forEach(card => {
+    const toggleOpt = () => {
+      if (state.revealed) return;
+      const opt = card.dataset.opt;
+      if (state.picked.has(opt)) state.picked.delete(opt);
+      else state.picked.add(opt);
+      syncUI();
+    };
+    card.addEventListener('click', toggleOpt);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleOpt();
+      }
+    });
+  });
+
+  btnReveal.addEventListener('click', () => {
+    if (!state.revealed) {
+      state.revealed = true;
+      state.explainOpen = true;
+    } else {
+      state.revealed = false;
+      state.explainOpen = false;
+    }
+    syncUI();
+    render();
+  });
+
+  btnShowExplain.addEventListener('click', () => {
+    if (!state.revealed) return;
+    state.explainOpen = !state.explainOpen;
+    syncUI();
+  });
+
+  btnExplainClose.addEventListener('click', () => {
+    state.explainOpen = false;
+    syncUI();
+  });
+
+  // 键盘快捷键
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (explainModal.classList.contains('open')) {
+        state.explainOpen = false;
+        syncUI();
+        return;
+      }
+      if (modelPopover.classList.contains('open')) {
+        setModelPopoverOpen(false);
+        return;
+      }
+    }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      setFocusMode(!state.focusMode);
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setTheta(state.thetaDeg - (e.shiftKey ? 0.5 : 1), false);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setTheta(state.thetaDeg + (e.shiftKey ? 0.5 : 1), false);
+    } else if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      setTheta(INIT_THETA, false);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    fitAppFrame();
+    resizeCanvas();
+    render();
+  });
+
+  // ===== 对外调试/验收钩子 =====
+  function getPublicState() {
+    const phys = solvePhysics(state.thetaDeg, state.G);
+    return {
+      thetaDeg: state.thetaDeg,
+      G: state.G,
+      view: state.view,
+      showGhost: state.showGhost,
+      showFormulas: state.showFormulas,
+      revealed: state.revealed,
+      explainOpen: state.explainOpen,
+      focusMode: state.focusMode,
+      picked: Array.from(state.picked),
+      physics: { T: phys.T, Fnet: phys.Fnet, N: phys.N, f: phys.f, dOverL: phys.dOverL }
+    };
+  }
+
+  function setPublicState(partial = {}) {
+    if (typeof partial.thetaDeg === 'number') {
+      state.thetaDeg = Math.max(MIN_THETA, Math.min(MAX_THETA, partial.thetaDeg));
+    }
+    if (typeof partial.G === 'number' && [5, 10, 15].includes(partial.G)) {
+      state.G = partial.G;
+    }
+    if (typeof partial.view === 'string' && ['bottle', 'rings', 'system', 'all'].includes(partial.view)) {
+      state.view = partial.view;
+    }
+    if (typeof partial.showGhost === 'boolean') state.showGhost = partial.showGhost;
+    if (typeof partial.showFormulas === 'boolean') state.showFormulas = partial.showFormulas;
+    if (typeof partial.revealed === 'boolean') state.revealed = partial.revealed;
+    if (typeof partial.explainOpen === 'boolean') state.explainOpen = partial.explainOpen;
+    if (typeof partial.focusMode === 'boolean') state.focusMode = partial.focusMode;
+    syncUI();
+    resizeCanvas();
+    render();
+    return getPublicState();
+  }
+
+  window.__doubleRingBottle = {
+    setState: setPublicState,
+    getState: getPublicState,
+    reset: () => { resetAll(); return getPublicState(); },
+    focus: (flag) => { setFocusMode(flag); return getPublicState(); },
+    getMetrics: () => lastRenderMetrics
+  };
+
+  // ===== 强化内置自动化自检 =====
+  window.__doubleRingBottleTest = function () {
+    const saved = getPublicState();
+    const failures = [];
+    const checks = [];
+    const metrics = {
+      normalStage: null,
+      focusStage: null,
+      fontSizes: {
+        canvas: { ...FS },
+        panelSecHeader: getComputedStyle(document.querySelector('.sec-header')).fontSize,
+        readoutVal: getComputedStyle(valT).fontSize,
+        optTop: getComputedStyle(document.querySelector('.opt-top')).fontSize,
+        cmpBanner: getComputedStyle(cmpBanner).fontSize,
+        explainRow: null
+      },
+      panel60_15Reveal: null,
+      minBottleToCardGap: Infinity,
+      minFaLeftMargin78: Infinity,
+      minThetaAboveRod78: Infinity,
+      minNaNbGap10: Infinity,
+      maxAngleErr: 0,
+      totalCases: 0
+    };
+
+    const assert = (ok, label, detail) => {
+      checks.push({ label, ok, detail: detail || '' });
+      if (!ok) failures.push(`${label}${detail ? ': ' + detail : ''}`);
+    };
+
+    assert(typeof COLORS.danger === 'string' && COLORS.danger.toLowerCase() === '#c9333f', 'COLORS.danger defined', COLORS.danger);
+
+    // 常规模式占比与零滚动
+    setPublicState({ thetaDeg: 30, G: 10, view: 'bottle', showFormulas: false, revealed: false, explainOpen: false, focusMode: false });
+    const frameRect = appFrame.getBoundingClientRect();
+    const stageRect = stageCard.getBoundingClientRect();
+    const normalRatio = (stageRect.width * stageRect.height) / (frameRect.width * frameRect.height);
+    metrics.normalStage = {
+      logicalW: stageCard.offsetWidth,
+      logicalH: stageCard.offsetHeight,
+      frameW: appFrame.offsetWidth,
+      frameH: appFrame.offsetHeight,
+      ratioPct: Number((normalRatio * 100).toFixed(2))
+    };
+    assert(normalRatio >= 0.685, 'normal stage ratio >= 68.5%', `${(normalRatio * 100).toFixed(2)}%`);
+    assert(document.documentElement.scrollHeight <= window.innerHeight + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1, 'page no scrollbars');
+
+    // 揭晓前零剧透
+    const beforeRevealText = cmpBanner.textContent + ' ' + btnReveal.textContent;
+    assert(!beforeRevealText.includes('AD') && !beforeRevealText.includes('反例'), 'no spoiler before reveal', beforeRevealText);
+
+    // 新增硬断言 1：侧栏零溢出与横幅单行不折行（θ∈{30,60,78} × G∈{5,15} × showFormulas/revealed）
+    for (const th of [30, 60, 78]) {
+      for (const g of [5, 15]) {
+        for (const sf of [false, true]) {
+          for (const rv of [false, true]) {
+            setPublicState({ thetaDeg: th, G: g, showFormulas: sf, revealed: rv, explainOpen: false, focusMode: false });
+            const sh = paramPanel.scrollHeight;
+            const ch = paramPanel.clientHeight;
+            const sw = paramPanel.scrollWidth;
+            const cw = paramPanel.clientWidth;
+            const bH = cmpBanner.getBoundingClientRect().height;
+            const bOverflow = cmpBanner.scrollWidth > cmpBanner.clientWidth + 1;
+            if (th === 60 && g === 15 && sf === true && rv === true) {
+              metrics.panel60_15Reveal = { scrollH: sh, clientH: ch, scrollW: sw, clientW: cw, bannerH: Number(bH.toFixed(1)), bannerText: cmpBanner.textContent };
+            }
+            assert(sh <= ch && sw <= cw, `panel no overflow (${th},${g},f=${sf},r=${rv})`, `${sh}/${ch},${sw}/${cw}`);
+            assert(bH <= 36 && !bOverflow, `cmp-banner single line (${th},${g},f=${sf},r=${rv})`, `h=${bH.toFixed(1)}, ov=${bOverflow}`);
+          }
+        }
+      }
+    }
+
+    // 大字解析浮层完整在视口内零裁切
+    setPublicState({ thetaDeg: 60, G: 15, view: 'bottle', revealed: true, explainOpen: true, focusMode: false });
+    const er = explainModal.getBoundingClientRect();
+    metrics.fontSizes.explainRow = getComputedStyle(document.querySelector('.explain-row')).fontSize;
+    assert(er.width > 0 && er.left >= 0 && er.top >= 0 && er.right <= window.innerWidth && er.bottom <= window.innerHeight, 'explain modal inside viewport', `${er.left.toFixed(0)},${er.top.toFixed(0)},${er.right.toFixed(0)},${er.bottom.toFixed(0)}`);
+    assert(getComputedStyle(explainModal).backdropFilter === 'none', 'explain modal no backdrop-filter');
+
+    // 专注模式 100% 且 78° θ 胶囊不压横杆
+    setPublicState({ thetaDeg: 78, G: 15, view: 'bottle', showFormulas: false, showGhost: false, revealed: false, explainOpen: false, focusMode: true });
+    const fFrame = appFrame.getBoundingClientRect();
+    const fStage = stageCard.getBoundingClientRect();
+    const focusRatio = (fStage.width * fStage.height) / (fFrame.width * fFrame.height);
+    metrics.focusStage = {
+      logicalW: stageCard.offsetWidth,
+      logicalH: stageCard.offsetHeight,
+      frameW: appFrame.offsetWidth,
+      frameH: appFrame.offsetHeight,
+      ratioPct: Number((focusRatio * 100).toFixed(2))
+    };
+    assert(Math.abs(focusRatio - 1) < 0.001, 'focus mode 100% stage', `${(focusRatio * 100).toFixed(2)}%`);
+    {
+      const mf = lastRenderMetrics;
+      const rodTop = mf.rodRect.y;
+      const gap = rodTop - (mf.thetaArcBox.y + mf.thetaArcBox.h);
+      metrics.minThetaAboveRod78 = Math.min(metrics.minThetaAboveRod78, gap);
+      assert(!rectsOverlap(mf.thetaArcBox, mf.rodRect, 1), 'focus 78° thetaArc clear of rod', `gap=${gap.toFixed(1)}`);
+    }
+
+    // 48 种常规 (θ, G, view) 工况遍历
+    setPublicState({ focusMode: false, showFormulas: false, showGhost: false, revealed: false, explainOpen: false });
+    const thetas = [10, 30, 60, 78];
+    const gs = [5, 10, 15];
+    const views = ['bottle', 'rings', 'system', 'all'];
+    for (const th of thetas) {
+      for (const g of gs) {
+        const p = solvePhysics(th, g);
+        assert(Math.abs(2 * p.T * p.cosT - g) < 1e-9, `eq 2Tcosθ=G (${th},${g})`);
+        assert(Math.abs(p.N - g / 2) < 1e-9, `eq N=G/2 (${th},${g})`);
+        assert(Math.abs(p.f - p.T * p.sinT) < 1e-9, `eq f=Tsinθ (${th},${g})`);
+        if (th === 60) assert(Math.abs(p.T - g) < 1e-9, `crit T=G (${g})`);
+
+        for (const v of views) {
+          metrics.totalCases++;
+          setPublicState({ thetaDeg: th, G: g, view: v });
+          const m = lastRenderMetrics;
+
+          if (th > 60) {
+            const c = getComputedStyle(valT).color;
+            assert(c === 'rgb(201, 51, 63)', `valT red at θ=${th}`, c);
+          }
+
+          // 挂点共线校验
+          const lenA = Math.hypot(m.ropeCheck.ox - m.ropeCheck.ax, m.ropeCheck.oy - m.ropeCheck.attachAy);
+          const lenB = Math.hypot(m.ropeCheck.bx - m.ropeCheck.ox, m.ropeCheck.oy - m.ropeCheck.attachBy);
+          if (Math.abs(lenA - m.ropeCheck.ropeL) > 0.05 || Math.abs(lenB - m.ropeCheck.ropeL) > 0.05) {
+            failures.push(`rope length mismatch (${th},${g},${v})`);
+          }
+
+          // 新增硬断言 2：thetaArc 与横杆矩形零重叠
+          if (rectsOverlap(m.thetaArcBox, m.rodRect, 0.5)) {
+            failures.push(`thetaArc overlaps rod (${th},${g},${v})`);
+          }
+          if (th === 78) {
+            const gap = m.rodRect.y - (m.thetaArcBox.y + m.thetaArcBox.h);
+            metrics.minThetaAboveRod78 = Math.min(metrics.minThetaAboveRod78, gap);
+          }
+
+          // 主舞台标签在画布内且两两无碰撞
+          for (let i = 0; i < m.labels.length; i++) {
+            const a = m.labels[i];
+            if (a.x < 0 || a.y < 0 || a.x + a.w > m.W || a.y + a.h > m.H) {
+              failures.push(`label OOB (${th},${g},${v}) ${a.id}`);
+            }
+            for (let j = i + 1; j < m.labels.length; j++) {
+              const b = m.labels[j];
+              if (rectsOverlap(a, b, 0.5)) {
+                failures.push(`label overlap (${th},${g},${v}) ${a.id} vs ${b.id}`);
+              }
+            }
+          }
+
+          // 整体法严格比例
+          if (v === 'system') {
+            const diff = Math.abs((m.vectorLengths.Na + m.vectorLengths.Nb) - m.vectorLengths.G);
+            if (diff > 0.1) failures.push(`system Na+Nb != G (${th},${g}): ${diff.toFixed(3)}`);
+          }
+
+          // 新增硬断言 3：rings 放大卡内 6 个文字框在卡片内且两两无碰撞
+          if (v === 'rings') {
+            const bottleBot = m.bottleBox.y + m.bottleBox.h;
+            const gap = m.ringCards[0].y - bottleBot;
+            if (th === 10) metrics.minBottleToCardGap = Math.min(metrics.minBottleToCardGap, gap);
+            if (gap < 16) failures.push(`rings bottle-card gap < 16 (${th},${g}): ${gap.toFixed(1)}px`);
+
+            for (const ca of m.cardAngles) {
+              const err = Math.abs(ca.actual - ca.expected);
+              metrics.maxAngleErr = Math.max(metrics.maxAngleErr, err);
+              if (err > 0.25) failures.push(`card angle err (${th},${g}) ${ca.label}: ${err.toFixed(3)}°`);
+            }
+
+            for (const card of m.ringCards) {
+              const cItems = m.cardLabels.filter(it => it.card === card.label);
+              for (let i = 0; i < cItems.length; i++) {
+                const a = cItems[i];
+                if (a.x < card.x + 2 || a.y < card.y + 2 || a.x + a.w > card.x + card.w - 2 || a.y + a.h > card.y + card.h - 2) {
+                  failures.push(`card label OOB (${th},${g}) ${card.label}.${a.id}`);
+                }
+                for (let j = i + 1; j < cItems.length; j++) {
+                  const b = cItems[j];
+                  if (rectsOverlap(a, b, 0.5)) {
+                    failures.push(`card label overlap (${th},${g}) ${card.label}.${a.id} vs ${b.id}`);
+                  }
+                }
+              }
+            }
+          }
+
+          if (th === 78 && m.faLabelBox && m.fbLabelBox) {
+            const leftM = m.faLabelBox.x;
+            const rightM = m.W - (m.fbLabelBox.x + m.fbLabelBox.w);
+            metrics.minFaLeftMargin78 = Math.min(metrics.minFaLeftMargin78, leftM, rightM);
+            if (leftM < 12 || rightM < 12) failures.push(`f badge margin < 12 (${th},${g},${v}): L=${leftM.toFixed(1)}, R=${rightM.toFixed(1)}`);
+          }
+
+          if (th === 10 && m.naLabelBox && m.nbLabelBox) {
+            const naGap = m.nbLabelBox.x - (m.naLabelBox.x + m.naLabelBox.w);
+            metrics.minNaNbGap10 = Math.min(metrics.minNaNbGap10, naGap);
+            if (naGap < 8) failures.push(`Na-Nb gap < 8 (${th},${g},${v}): ${naGap.toFixed(1)}px`);
+          }
+        }
+      }
+    }
+
+    // 额外校验 60° / 15 N / system + 4 浮囊（公式 + 虚影 + 临界 + 整体）折行零重叠
+    setPublicState({ thetaDeg: 60, G: 15, view: 'system', showFormulas: true, showGhost: true, revealed: false, explainOpen: false, focusMode: false });
+    {
+      const mp = lastRenderMetrics;
+      for (let i = 0; i < mp.labels.length; i++) {
+        const a = mp.labels[i];
+        if (a.x < 0 || a.y < 0 || a.x + a.w > mp.W || a.y + a.h > mp.H) {
+          failures.push(`allPills label OOB: ${a.id}`);
+        }
+        for (let j = i + 1; j < mp.labels.length; j++) {
+          if (rectsOverlap(a, mp.labels[j], 0.5)) {
+            failures.push(`allPills overlap: ${a.id} vs ${mp.labels[j].id}`);
+          }
+        }
+      }
+    }
+
+    // 恢复原状态
+    setPublicState(saved);
+    state.picked = new Set(saved.picked || []);
+    syncUI();
+    render();
+
+    return {
+      passed: failures.length === 0,
+      checks: checks.length,
+      failures,
+      metrics: {
+        ...metrics,
+        minBottleToCardGap: Number(metrics.minBottleToCardGap.toFixed(1)),
+        minFaLeftMargin78: Number(metrics.minFaLeftMargin78.toFixed(1)),
+        minThetaAboveRod78: Number(metrics.minThetaAboveRod78.toFixed(1)),
+        minNaNbGap10: Number(metrics.minNaNbGap10.toFixed(1)),
+        maxAngleErr: Number(metrics.maxAngleErr.toFixed(4))
+      }
+    };
+  };
+
+  // ===== 初始化 =====
+  fitAppFrame();
+  resizeCanvas();
+  syncUI();
+  render();
+})();
+</script>
+</body>
+</html>

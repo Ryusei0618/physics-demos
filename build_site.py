@@ -20,7 +20,7 @@ AUTHOR_GITHUB_URL = "https://github.com/Ryusei0618"
 COPYRIGHT_NOTE = "© 2026 Ryusei 原创制作 · 仅供教学交流与学习使用"
 
 REPORT_COMMENT_RE = re.compile(
-    r"\s*<!--\s*(?:(?:DSH|AGY)-REPORT:START\b.*?(?:DSH|AGY)-REPORT:END|CLOUD_AGENT_REPORT_START\b.*?CLOUD_AGENT_REPORT_END)\s*-->\s*",
+    r"\s*<!--\s*(?:(?:DSH|AGY)-REPORT:START\b.*?(?:DSH|AGY)-REPORT:END|CLOUD_AGENT_REPORT_START\b.*?CLOUD_AGENT_REPORT_END|ANTIGRAVITY_REPORT\b.*?)\s*-->\s*",
     re.IGNORECASE | re.DOTALL,
 )
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
@@ -200,6 +200,18 @@ CURRICULUM_RULES: list[dict[str, object]] = [
         "title": "共点力的平衡条件",
         "summary": "支持斜面、悬绳、滑轮等多场景受力分析与动态平衡矢量三角形",
         "tags": ["受力分析", "动态平衡", "矢量三角形"],
+        "icon": "balance",
+        "theme": "mechanics",
+    },
+    {
+        "keywords": ["水平横杆双环", "双环悬吊水瓶"],
+        "module": "必修一",
+        "chapter_group": "第4章 力与平衡",
+        "chapter": "第4章 力与平衡 · 第3节 共点力的平衡",
+        "sort_key": 405,
+        "title": "水平横杆双环悬吊水瓶 · 动态平衡",
+        "summary": "双轻环拖拽动态演示，支持水瓶/轻环/整体法三视角切换、60° 临界对比与大字解析",
+        "tags": ["双环悬吊", "三视角受力", "60° 临界点"],
         "icon": "balance",
         "theme": "mechanics",
     },
