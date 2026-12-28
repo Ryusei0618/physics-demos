@@ -99,7 +99,7 @@ body{background:#0B1220;overflow:hidden;font-family:var(--font-cn);-webkit-font-
 .card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:12px 18px;box-shadow:var(--shadow-card)}
 .card p{margin:0;font-size:28px;line-height:1.5;color:var(--c-secondary)}
 .card p b{color:var(--c-primary);font-weight:700}
-#s8-eq-text,#s9-eq-text,#s9b-eq-text{white-space:pre-line}
+#s9b-eq-text{white-space:pre-line}
 .card.key{background:var(--c-accent-soft);border-color:var(--c-accent-line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .card.key .klabel{font-size:24px;font-weight:700;color:var(--c-accent);border:2px solid var(--c-accent-line);background:#fff;border-radius:var(--r-sm);padding:5px 12px}
 .card.key .ktext{font-size:27px;color:var(--c-primary);font-weight:600}
@@ -285,7 +285,7 @@ input[type=range]:focus-visible{outline:3px solid var(--c-accent);outline-offset
     <span class="sep" aria-hidden="true"></span>
     <h1 id="topTitle">共点力的平衡</h1>
     <span class="spacer"></span>
-    <span class="step" id="topStep">1 / 14</span>
+    <span class="step" id="topStep">1 / 11</span>
   </header>
 
   <main class="slides" id="slides">
@@ -436,45 +436,6 @@ input[type=range]:focus-visible{outline:3px solid var(--c-accent);outline-offset
       </div>
     </section>
 
-    <!-- ============ 6 三力平衡 ============ -->
-    <section class="slide" id="s6" data-title="三力平衡">
-      <div class="col-text">
-        <div class="card">
-          <p>三力平衡时，<b>任意两个力的合力</b>与<b>第三个力</b>大小相等、方向相反。</p>
-        </div>
-        <div class="card key">
-          <span class="klabel">关系</span>
-          <span class="formula"><i>F</i><sub>12</sub> = −<i>F</i><sub>3</sub></span>
-        </div>
-        <div class="ctl-pair">
-          <div class="ctl">
-            <div class="ctl-head"><label for="s6-f3"><span class="q">F</span><sub>3</sub> 的大小</label><output id="s6-outf">6.0 N</output></div>
-            <input type="range" id="s6-f3" min="0" max="10" step="0.1" value="6">
-          </div>
-          <div class="ctl">
-            <div class="ctl-head"><label for="s6-th3"><span class="q">F</span><sub>3</sub> 的方向</label><output id="s6-outt">270°</output></div>
-            <input type="range" id="s6-th3" min="180" max="360" step="1" value="270">
-          </div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="s6-balance">平衡</button>
-          <button type="button" class="btn ghost" id="s6-break">不平衡</button>
-        </div>
-        <div class="readouts three">
-          <div class="readout"><span class="label"><span class="q">F</span><sub>12</sub> 大小</span><span class="value" id="s6-v12">6.00</span><span class="unit">N</span></div>
-          <div class="readout"><span class="label"><span class="q">F</span><sub>3</sub> 大小</span><span class="value" id="s6-v3">6.00</span><span class="unit">N</span></div>
-          <div class="readout"><span class="label">两者夹角</span><span class="value" id="s6-ang">180°</span></div>
-        </div>
-        <div class="status">
-          <span class="badge ok" id="s6-badge"></span>
-          <span class="status-text" id="s6-note"></span>
-        </div>
-      </div>
-      <div class="col-fig">
-        <svg id="fig6" viewBox="0 0 660 626" role="img" aria-label="F1 与 F2 的平行四边形对角线 F12 与 F3 的关系"></svg>
-      </div>
-    </section>
-
     <!-- ============ 7 正交分解 ============ -->
     <section class="slide" id="s7" data-title="正交分解法">
       <div class="col-text">
@@ -503,70 +464,6 @@ input[type=range]:focus-visible{outline:3px solid var(--c-accent);outline-offset
       </div>
       <div class="col-fig">
         <svg id="fig7" viewBox="0 0 660 626" role="img" aria-label="斜面上的物块，重力按沿斜面和垂直斜面方向正交分解"></svg>
-      </div>
-    </section>
-
-    <!-- ============ 8 例题 ============ -->
-    <section class="slide" id="s8" data-title="例题：悬挂的鸟笼">
-      <div class="col-text">
-        <div class="card">
-          <p>用绳子把鸟笼挂在一根横梁上。鸟笼重 <b>19.6 N</b>，求绳子 <span class="q">OA</span>、<span class="q">OB</span> 对结点 <span class="q">O</span> 的拉力。</p>
-        </div>
-        <ol class="steps" id="s8-steps">
-          <li><span class="n">1</span><span class="txt">研究对象：结点 <span class="q">O</span></span></li>
-          <li><span class="n">2</span><span class="txt">受力分析：<span class="q">T</span>、<span class="q">F</span><sub>1</sub>、<span class="q">F</span><sub>2</sub></span></li>
-          <li><span class="n">3</span><span class="txt">列平衡方程</span></li>
-          <li><span class="n">4</span><span class="txt">求解并讨论</span></li>
-        </ol>
-        <div class="card" id="s8-eq"><p id="s8-eq-text"></p></div>
-        <div class="ctl">
-          <div class="ctl-head"><label for="s8-al"><span class="q">OA</span> 与横梁的夹角 <span class="q">α</span></label><output id="s8-out">60°</output></div>
-          <input type="range" id="s8-al" min="20" max="80" step="1" value="60">
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="s8-next">下一步</button>
-          <button type="button" class="btn ghost" id="s8-prev">上一步</button>
-          <button type="button" class="btn ghost" id="s8-all">全部显示</button>
-        </div>
-        <div class="readouts">
-          <div class="readout"><span class="label"><span class="q">OA</span> 的拉力 <span class="q">F</span><sub>1</sub></span><span class="value" id="s8-f1">17.0</span><span class="unit">N</span></div>
-          <div class="readout"><span class="label"><span class="q">OB</span> 的拉力 <span class="q">F</span><sub>2</sub></span><span class="value" id="s8-f2">9.8</span><span class="unit">N</span></div>
-        </div>
-      </div>
-      <div class="col-fig">
-        <svg id="fig8" viewBox="0 0 660 626" role="img" aria-label="鸟笼挂在横梁上，结点 O 受三个力"></svg>
-      </div>
-    </section>
-
-    <!-- ============ 9 解题策略 ============ -->
-    <section class="slide" id="s9" data-title="解题策略">
-      <div class="col-text">
-        <div class="card">
-          <p>灯笼用轻绳悬挂在 <span class="q">O</span> 点，受恒定水平风力倾斜，悬绳与竖直夹角 <b>30°</b>，质量 0.2 kg，求绳的拉力。</p>
-        </div>
-        <ol class="steps" id="s9-steps">
-          <li><span class="n">1</span><span class="txt">研究对象：灯笼</span></li>
-          <li><span class="n">2</span><span class="txt">受力分析：三个力</span></li>
-          <li><span class="n">3</span><span class="txt">列平衡方程</span></li>
-          <li><span class="n">4</span><span class="txt">求解</span></li>
-        </ol>
-        <div class="card" id="s9-eq"><p id="s9-eq-text"></p></div>
-        <div class="ctl">
-          <div class="ctl-head"><label for="s9-th">悬绳与竖直方向的夹角 <span class="q">θ</span></label><output id="s9-out">30°</output></div>
-          <input type="range" id="s9-th" min="0" max="60" step="1" value="30">
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="s9-next">下一步</button>
-          <button type="button" class="btn ghost" id="s9-prev">上一步</button>
-          <button type="button" class="btn ghost" id="s9-all">全部显示</button>
-        </div>
-        <div class="readouts">
-          <div class="readout"><span class="label">绳的拉力 <span class="q">T</span></span><span class="value" id="s9-t">2.26</span><span class="unit">N</span></div>
-          <div class="readout"><span class="label">风力 <span class="q">F</span></span><span class="value" id="s9-f">1.13</span><span class="unit">N</span></div>
-        </div>
-      </div>
-      <div class="col-fig">
-        <svg id="fig9" viewBox="0 0 660 626" role="img" aria-label="灯笼在水平风力作用下倾斜，悬绳拉力与竖直方向夹角为 θ"></svg>
       </div>
     </section>
 
@@ -918,7 +815,7 @@ function makeFig(id, clipId) {
   FIGS[id] = fig;
   return fig;
 }
-function addHandle(fig, getPos, onDrag, onReset) {
+function addHandle(fig, getPos, onDrag, onReset, onEnd) {
   const h = el('circle', { r: 24, class: 'handle' }, fig.layer);
   const ring = el('circle', { r: 36, class: 'snap-ring' }, fig.layer);
   h.addEventListener('pointerdown', e => {
@@ -933,7 +830,13 @@ function addHandle(fig, getPos, onDrag, onReset) {
     setSnap(on) { ring.classList.toggle('on', !!on); },
     endSnap() { ring.classList.remove('on'); }
   };
-  const end = e => { h.__drag = false; api.endSnap(); try { h.releasePointerCapture(e.pointerId); } catch (_) {} };
+  const end = e => {
+    const wasDrag = h.__drag;
+    h.__drag = false;
+    api.endSnap();
+    try { h.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (wasDrag && onEnd) onEnd();
+  };
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
   fig.handles.push({ node: h, ring, getPos });
@@ -1336,90 +1239,6 @@ $('#s5-reset').addEventListener('click', () => {
   tweenObj(STATE.s5, { th3: 216.9 }, 560, () => { s5Ctl.set(STATE.s5.th3); drawS5(false); });
 });
 
-/* ================= 屏 6：三力平衡 ================= */
-const F6 = makeFig('fig6');
-STATE.s6 = { f3: 6, th3: 270 };
-const O6 = [330, 372], K6 = 26;
-function s6Vecs() {
-  const f1 = pol(6, 150), f2 = pol(6, 30), f3 = pol(STATE.s6.f3, STATE.s6.th3);
-  const f12 = { x: f1.x + f2.x, y: f1.y + f2.y };
-  const fr = { x: f12.x + f3.x, y: f12.y + f3.y };
-  let ang = Math.abs(STATE.s6.th3 - 90);
-  if (ang > 180) ang = 360 - ang;
-  return { f1, f2, f3, f12, fr, m12: Math.hypot(f12.x, f12.y), m3: STATE.s6.f3, ang };
-}
-function s6End() { const v = s6Vecs(); return [O6[0] + v.f3.x * K6, O6[1] + v.f3.y * K6]; }
-function drawS6(enter) {
-  const g = F6.scene, v = s6Vecs();
-  begin(F6, enter);
-  // pol() 已给出 SVG 坐标（y 向下为正）
-  const P = p => [O6[0] + p.x * K6, O6[1] + p.y * K6];
-  const a1 = P(v.f1), a2 = P(v.f2), a12 = P(v.f12), a3 = P(v.f3);
-  const ok = Math.abs(v.m12 - v.m3) < 0.05 && Math.abs(v.ang - 180) < 0.5;
-  LVL = 2;
-  dashed(g, a1[0], a1[1], a12[0], a12[1], C.mute, 'thin');
-  dashed(g, a2[0], a2[1], a12[0], a12[1], C.mute, 'thin');
-  if (ok) {
-    dashed(g, a12[0], a12[1], O6[0], O6[1], C.fr, 'thin');
-    cn(g, O6[0] + 38, O6[1] - 132, '等大反向', C.fr, 'start', 28);
-  }
-  arrow(g, O6[0], O6[1], a12[0], a12[1], C.fr, { d: 2 });
-  labEnd(g, O6[0], O6[1], a12[0], a12[1], 'F', '12', C.fr, 26, 32);
-  arrow(g, O6[0], O6[1], a1[0], a1[1], C.f1, { d: 1 });
-  labOn(g, O6[0], O6[1], a1[0], a1[1], 'F', '1', C.f1, 1, 32, 32);
-  arrow(g, O6[0], O6[1], a2[0], a2[1], C.f2, { d: 1 });
-  labOn(g, O6[0], O6[1], a2[0], a2[1], 'F', '2', C.f2, -1, 32, 32);
-  if (v.m3 > 0.05) {
-    arrow(g, O6[0], O6[1], a3[0], a3[1], C.f3, { d: 3 });
-    labOn(g, O6[0], O6[1], a3[0], a3[1], 'F', '3', C.f3, -1, 34, 32);
-  }
-  if (!ok) {
-    const ar = P(v.fr);
-    arrow(g, O6[0], O6[1], ar[0], ar[1], C.err, { dash: true, head: 20, headW: 14, d: 4 });
-    labEnd(g, O6[0], O6[1], ar[0], ar[1], 'F', '合', C.err, 26, 30);
-  }
-  circle(g, O6[0], O6[1], 7, 'node');
-  lab(g, O6[0] - 28, O6[1] + 36, 'O', '', C.ink, 'end', 32);
-  // 夹角弧（F12 与 F3 之间，取不超过 180° 的那一侧）
-  if (v.m3 > 0.05) {
-    let lo = 90, hi = STATE.s6.th3;
-    if (hi - lo > 180) { lo = hi; hi = 450; }
-    path(g, arcPath(O6[0], O6[1], 54, lo, hi), 'arc');
-    const d = pol(104, (lo + hi) / 2);
-    cn(g, O6[0] + d.x, O6[1] + d.y, fx(hi - lo, 0) + '°', C.sec, 'middle', 27, 'num');
-  }
-  dragRing(g, ...s6End());
-  syncHandles(F6);
-  $('#s6-v12').textContent = fx(v.m12, 2);
-  $('#s6-v3').textContent = fx(v.m3, 2);
-  $('#s6-ang').textContent = fx(v.ang, 0) + '°';
-  setBadge($('#s6-badge'), ok, ok ? '平衡' : '不平衡');
-  $('#s6-note').textContent = ok ? 'F12 与 F3 等大反向' : (Math.abs(v.ang - 180) < 0.5 ? '大小不相等' : '方向不相反');
-}
-let s6Snap = false, s6First = true;
-const s6Handle = addHandle(F6, s6End, p => {
-  const dx = p.x - O6[0], dy = -(p.y - O6[1]);
-  let rawA = Math.atan2(dy, dx) / DEG; if (rawA < 0) rawA += 360;
-  rawA = Math.max(180, Math.min(360, Math.round(rawA)));
-  let rawM = Math.max(0, Math.min(10, Math.round(Math.hypot(dx, dy) / K6 * 10) / 10));
-  const dA = Math.abs(rawA - 270), dM = Math.abs(rawM - 6);
-  if (s6First) { s6First = false; s6Snap = false; }
-  else if (!s6Snap && dA <= 2.5 && dM <= 0.25) s6Snap = true;
-  else if (s6Snap && (dA > 4 || dM > 0.5)) s6Snap = false;
-  if (s6Snap) { rawA = 270; rawM = 6; }
-  s6CtlT.set(rawA); s6CtlF.set(rawM);
-  drawS6(false);
-  s6Handle.setSnap(s6Snap);
-}, () => { s6Snap = false; s6First = true; });
-const s6CtlF = bindRange('s6-f3', 's6.f3', 's6-outf', v => fx(v, 1) + ' N');
-const s6CtlT = bindRange('s6-th3', 's6.th3', 's6-outt', v => fx(v, 0) + '°');
-$('#s6-balance').addEventListener('click', () => {
-  tweenObj(STATE.s6, { f3: 6, th3: 270 }, 600, () => { s6CtlF.set(STATE.s6.f3); s6CtlT.set(STATE.s6.th3); drawS6(false); });
-});
-$('#s6-break').addEventListener('click', () => {
-  tweenObj(STATE.s6, { f3: 5, th3: 270 }, 600, () => { s6CtlF.set(STATE.s6.f3); s6CtlT.set(STATE.s6.th3); drawS6(false); });
-});
-
 /* ================= 屏 7：正交分解 ================= */
 const F7 = makeFig('fig7');
 STATE.s7 = { theta: 20, tau: 0 };
@@ -1504,205 +1323,6 @@ function drawS7(enter) {
     : 'G sinθ = f；N = G cosθ';
 }
 const s7Ctl = bindRange('s7-th', 's7.theta', 's7-out', v => fx(v, 1) + '°');
-
-/* ================= 屏 8：例题 ================= */
-const F8 = makeFig('fig8');
-STATE.s8 = { alpha: 60, step: 0, prev: 0, peek: false };
-const A8 = [150, 110], B8 = [550, 110], BE8 = 30, G8 = 19.6, K8 = 6.4;
-function s8Data() {
-  const al = STATE.s8.alpha, be = BE8;
-  const AB = B8[0] - A8[0];
-  const OA = AB * Math.sin(be * DEG) / Math.sin((al + be) * DEG);
-  const O = [A8[0] + OA * Math.cos(al * DEG), A8[1] + OA * Math.sin(al * DEG)];
-  const f1 = G8 * Math.cos(be * DEG) / Math.sin((al + be) * DEG);
-  const f2 = G8 * Math.cos(al * DEG) / Math.sin((al + be) * DEG);
-  return { al, be, O, f1, f2 };
-}
-function drawS8(enter) {
-  const g = F8.scene, d = s8Data(), st = STATE.s8.step;
-  begin(F8, enter);
-  const prev = STATE.s8.prev, fresh = st > prev;
-  const isNew = (layer) => { FRESH = fresh && layer > prev && layer <= st; };
-  const O = d.O;
-  line(g, A8[0] - 40, A8[1], B8[0] + 40, B8[1], 'beam');
-  line(g, A8[0], A8[1], O[0], O[1], 'rope');
-  line(g, B8[0], B8[1], O[0], O[1], 'rope');
-  lab(g, A8[0] - 26, A8[1] - 34, 'A', '', C.ink, 'middle', 32);
-  lab(g, B8[0] + 26, B8[1] - 34, 'B', '', C.ink, 'middle', 32);
-  // 鸟笼
-  const cy = O[1] + 130;
-  line(g, O[0], O[1], O[0], cy, 'rope');
-  path(g, `M${O[0] - 22},${cy} L${O[0] + 22},${cy} L${O[0] + 55},${cy + 30} L${O[0] - 55},${cy + 30} Z`, 'block soft');
-  rect(g, O[0] - 55, cy + 30, 110, 100, 'block soft', { rx: 4 });
-  line(g, O[0], cy + 30, O[0], cy + 130, 'axis', { style: 'stroke-width:2' });
-  cn(g, O[0], cy + 160, 'G = 19.6 N', C.mute, 'middle', 27, 'num');
-  // 角度
-  path(g, arcPath(A8[0], A8[1], 74, -d.al, 0), 'arc');
-  cn(g, A8[0] + 102, A8[1] + 26, fx(d.al, 0) + '°', C.sec, 'middle', 27, 'num');
-  path(g, arcPath(B8[0], B8[1], 74, 180, 180 + d.be), 'arc');
-  cn(g, B8[0] - 102, B8[1] + 26, fx(d.be, 0) + '°', C.sec, 'middle', 27, 'num');
-  // 结点 O（题图上本来就有；第 1 步时高亮）
-  isNew(1);
-  if (st === 1) circle(g, O[0], O[1], 18, 'hot');
-  circle(g, O[0], O[1], 7, 'node');
-  lab(g, O[0] - 30, O[1] + 34, 'O', '', C.ink, 'end', 32);
-  const u1 = [(A8[0] - O[0]), (A8[1] - O[1])], l1 = Math.hypot(u1[0], u1[1]);
-  const u2 = [(B8[0] - O[0]), (B8[1] - O[1])], l2 = Math.hypot(u2[0], u2[1]);
-  const e1 = [O[0] + u1[0] / l1 * d.f1 * K8, O[1] + u1[1] / l1 * d.f1 * K8];
-  const e2 = [O[0] + u2[0] / l2 * d.f2 * K8, O[1] + u2[1] / l2 * d.f2 * K8];
-  const eT = [O[0], O[1] + G8 * K8];
-  isNew(3);
-  if (st >= 3) {
-    dashed(g, e1[0], e1[1], O[0], O[1] - G8 * K8, C.mute, 'thin');
-    dashed(g, e2[0], e2[1], O[0], O[1] - G8 * K8, C.mute, 'thin');
-    arrow(g, O[0], O[1], O[0], O[1] - G8 * K8, C.fr, { dash: true });
-    lab(g, O[0] + 26, O[1] - G8 * K8 + 16, 'F', '', C.fr, 'start', 30);
-  }
-  isNew(2);
-  if (st >= 2) {
-    arrow(g, O[0], O[1], eT[0], eT[1], C.ink, { d: 1 });
-    lab(g, eT[0] + 24, eT[1] - 18, 'T', '', C.ink, 'start', 32);
-    arrow(g, O[0], O[1], e1[0], e1[1], C.f1, { d: 2 });
-    labOn(g, O[0], O[1], e1[0], e1[1], 'F', '1', C.f1, -1, 32, 32);
-    arrow(g, O[0], O[1], e2[0], e2[1], C.f2, { d: 3 });
-    labOn(g, O[0], O[1], e2[0], e2[1], 'F', '2', C.f2, 1, 32, 32);
-  }
-  FRESH = false;
-  // 步骤与方程
-  $$('#s8-steps li').forEach((li, i) => {
-    li.classList.toggle('on', i === st - 1);
-    li.classList.toggle('done', i < st - 1);
-  });
-  const eq = $('#s8-eq-text');
-  const al = fx(d.al, 0), be = fx(d.be, 0);
-  const eqs = [
-    `读题：鸟笼重 19.6 N，OA 与横梁夹角 ${al}°，OB 与横梁夹角 ${be}°。`,
-    '以结点 O 为研究对象：它受鸟笼向下的拉力 T，和两段绳的拉力 F₁、F₂。',
-    `水平：F₁ cos ${al}° = F₂ cos ${be}°\n竖直：F₁ sin ${al}° + F₂ sin ${be}° = T = G`,
-    `F₁ = G cos ${be}° / sin(${al}° + ${be}°) = ${fx(d.f1, 1)} N\nF₂ = G cos ${al}° / sin(${al}° + ${be}°) = ${fx(d.f2, 1)} N`
-  ];
-  eq.textContent = eqs[Math.max(0, st - 1)];
-  const show = st >= 4 || STATE.s8.peek;
-  $('#s8-f1').textContent = show ? fx(d.f1, 1) : '？';
-  $('#s8-f2').textContent = show ? fx(d.f2, 1) : '？';
-  STATE.s8.prev = st;
-}
-const s8Ctl = bindRange('s8-al', 's8.alpha', 's8-out', v => fx(v, 0) + '°');
-$('#s8-al').addEventListener('input', () => { STATE.s8.peek = true; drawS8(false); });
-$('#s8-next').addEventListener('click', () => { STATE.s8.step = Math.min(4, STATE.s8.step + 1); drawS8(false); });
-$('#s8-prev').addEventListener('click', () => { STATE.s8.step = Math.max(0, STATE.s8.step - 1); drawS8(false); });
-$('#s8-all').addEventListener('click', () => { STATE.s8.step = 4; drawS8(false); });
-
-/* ================= 屏 9：解题策略 ================= */
-const F9 = makeFig('fig9');
-STATE.s9 = { theta: 30, step: 0, prev: 0, peek: false };
-const O9 = [400, 110], L9 = 240, M9 = 0.2, G9 = 9.8, K9 = 48;
-function s9Data() {
-  const th = STATE.s9.theta;
-  const mg = M9 * G9;
-  return { th, mg, T: mg / Math.cos(th * DEG), F: mg * Math.tan(th * DEG) };
-}
-function s9Center() {
-  const th = STATE.s9.theta;
-  return [O9[0] - L9 * Math.sin(th * DEG), O9[1] + L9 * Math.cos(th * DEG)];
-}
-function drawS9(enter) {
-  const g = F9.scene, d = s9Data(), st = STATE.s9.step;
-  begin(F9, enter);
-  const prev = STATE.s9.prev, fresh = st > prev;
-  const isNew = (layer) => { FRESH = fresh && layer > prev && layer <= st; };
-  const Cc = s9Center();
-  line(g, O9[0] - 90, O9[1], O9[0] + 90, O9[1], 'beam');
-  line(g, O9[0], O9[1], Cc[0], Cc[1], 'rope');
-  circle(g, O9[0], O9[1], 7, 'node');
-  lab(g, O9[0] + 26, O9[1] - 26, 'O', '', C.ink, 'start', 32);
-  // 竖直参考线与夹角
-  dashed(g, O9[0], O9[1], O9[0], O9[1] + L9 + 40, C.mute, 'thin');
-  if (d.th > 0.5) {
-    path(g, arcPath(O9[0], O9[1], 74, 270 - d.th, 270), 'arc');
-    cn(g, O9[0] + 14, O9[1] + 106, 'θ = ' + fx(d.th, 0) + '°', C.sec, 'start', 27, 'num');
-  }
-  // 灯笼
-  isNew(1);
-  if (st === 1) circle(g, Cc[0], Cc[1], 74, 'hot');
-  circle(g, Cc[0], Cc[1], 48, 'block soft');
-  line(g, Cc[0] - 32, Cc[1] - 16, Cc[0] + 32, Cc[1] - 16, 'axis', { style: 'stroke-width:2' });
-  line(g, Cc[0] - 36, Cc[1] + 12, Cc[0] + 36, Cc[1] + 12, 'axis', { style: 'stroke-width:2' });
-  line(g, Cc[0], Cc[1] + 48, Cc[0], Cc[1] + 74, 'rope');
-  if (st === 0) cn(g, 330, 548, '灯笼静止：它受几个力？', C.mute, 'middle', 28);
-  // 力
-  const ux = (O9[0] - Cc[0]) / L9, uy = (O9[1] - Cc[1]) / L9;
-  isNew(2);
-  if (st >= 2) {
-    const eG = [Cc[0], Cc[1] + d.mg * K9];
-    const eF = [Cc[0] - d.F * K9, Cc[1]];
-    const eT = [Cc[0] + ux * d.T * K9, Cc[1] + uy * d.T * K9];
-    arrow(g, Cc[0], Cc[1], eG[0], eG[1], C.ink, { d: 1 });
-    lab(g, eG[0] + 26, eG[1] - 10, 'mg', '', C.ink, 'start', 30);
-    if (d.F > 0.05) {
-      arrow(g, Cc[0], Cc[1], eF[0], eF[1], C.f3, { d: 2 });
-      lab(g, eF[0] - 10, eF[1] - 28, 'F', '', C.f3, 'middle', 30);
-    }
-    arrow(g, Cc[0], Cc[1], eT[0], eT[1], C.f2, { d: 3 });
-    labOn(g, Cc[0], Cc[1], eT[0], eT[1], 'T', '', C.f2, -1, 66, 32);
-    isNew(3);
-    if (st >= 3) {
-      // T 的正交分解：两条分力用实线矢量箭头画出，与 T 构成完整平行四边形（矩形）。
-      // Ty = T cosθ（竖直向上，大小等于 mg），Tx = T sinθ（水平向右，大小等于 F）。
-      const vy = [Cc[0], eT[1]], hx = [eT[0], Cc[1]];
-      arrow(g, Cc[0], Cc[1], vy[0], vy[1], C.fr, { thin: true, head: 16, headW: 10, d: 3 });
-      if (d.F > 0.05) arrow(g, Cc[0], Cc[1], hx[0], hx[1], C.fr, { thin: true, head: 16, headW: 10, d: 3 });
-      // 补齐平行四边形的另外两条边
-      dashed(g, vy[0], vy[1], eT[0], eT[1], C.mute, 'thin');
-      dashed(g, hx[0], hx[1], eT[0], eT[1], C.mute, 'thin');
-      path(g, `M${vy[0] + 10},${vy[1]} L${vy[0] + 10},${vy[1] + 10} L${vy[0]},${vy[1] + 10}`, 'arc');
-      // 分力符号
-      lab(g, Cc[0] - 16, eT[1] - 22, 'T', 'y', C.fr, 'end', 28);
-      lab(g, hx[0] + 6, Cc[1] + 30, 'T', 'x', C.fr, 'start', 28);
-    }
-  }
-  isNew(3);
-  if (st >= 3) {
-    cn(g, 36, 566, 'T cosθ = mg', C.fr, 'start', 30, 'num');
-    cn(g, 36, 606, 'T sinθ = F', C.fr, 'start', 30, 'num');
-  }
-  FRESH = false;
-  dragRing(g, Cc[0], Cc[1], 62);
-  syncHandles(F9);
-  // 步骤与方程
-  $$('#s9-steps li').forEach((li, i) => {
-    li.classList.toggle('on', i === st - 1);
-    li.classList.toggle('done', i < st - 1);
-  });
-  const eqs = [
-    `读题：灯笼质量 0.2 kg，悬绳与竖直方向夹角 ${fx(d.th, 0)}°，处于静止。`,
-    '灯笼受三个力：重力 mg（竖直向下）、风力 F（水平向左）、绳的拉力 T（沿绳指向 O）。',
-    '水平方向：T sinθ = F\n竖直方向：T cosθ = mg',
-    `T = mg / cosθ = ${fx(d.mg, 2)} / cos${fx(d.th, 0)}° = ${fx(d.T, 2)} N\nF = mg tanθ = ${fx(d.F, 2)} N`
-  ];
-  $('#s9-eq-text').textContent = eqs[Math.max(0, st - 1)];
-  const show = st >= 4 || STATE.s9.peek;
-  $('#s9-t').textContent = show ? fx(d.T, 2) : '？';
-  $('#s9-f').textContent = show ? fx(d.F, 2) : '？';
-  STATE.s9.prev = st;
-}
-let s9Snap = false, s9First = true;
-const s9Handle = addHandle(F9, s9Center, p => {
-  const dx = O9[0] - p.x, dy = p.y - O9[1];
-  let raw = Math.atan2(dx, dy) / DEG;
-  raw = Math.max(0, Math.min(60, Math.round(raw)));
-  if (s9First) { s9First = false; s9Snap = false; }
-  else if (!s9Snap && Math.abs(raw - 30) <= 2) s9Snap = true;
-  else if (s9Snap && Math.abs(raw - 30) > 3) s9Snap = false;
-  s9Ctl.set(s9Snap ? 30 : raw);
-  drawS9(false);
-  s9Handle.setSnap(s9Snap);
-}, () => { s9Snap = false; s9First = true; });
-const s9Ctl = bindRange('s9-th', 's9.theta', 's9-out', v => fx(v, 0) + '°');
-$('#s9-th').addEventListener('input', () => { STATE.s9.peek = true; drawS9(false); });
-$('#s9-next').addEventListener('click', () => { STATE.s9.step = Math.min(4, STATE.s9.step + 1); drawS9(false); });
-$('#s9-prev').addEventListener('click', () => { STATE.s9.step = Math.max(0, STATE.s9.step - 1); drawS9(false); });
-$('#s9-all').addEventListener('click', () => { STATE.s9.step = 4; drawS9(false); });
 
 /* ================= 屏 9a：动态平衡（图解法） ================= */
 const F9A = makeFig('fig9a');
@@ -2304,8 +1924,108 @@ async function s9bPlay() {
 
 /* ================= 屏 9c：活结死结与动杆定杆 ================= */
 const F9C = makeFig('fig9c');
-STATE.s9c = { k: 'live', px: 346, py: 288, rodA: 0, cy: 160 };
+STATE.s9c = {
+  k: 'live', px: 346, py: 288, rodA: 0, cy: 160,
+  dx: 286, dy: 320, dvx: 0, dvy: 0, deadDrag: false, deadSim: false, dT1: null, dT2: null
+};
 const S9C = { G: 20, K: 5 };
+const DEAD = { A: [140, 96], B: [600, 96], O0: [286, 320], minY: 112, Kd: 7, gLen: 140 };
+DEAD.L1 = Math.hypot(DEAD.O0[0] - DEAD.A[0], DEAD.O0[1] - DEAD.A[1]);
+DEAD.L2 = Math.hypot(DEAD.B[0] - DEAD.O0[0], DEAD.O0[1] - DEAD.B[1]);
+
+function s9cDeadClamp(px, py) {
+  const { A, B, L1, L2, minY, O0 } = DEAD;
+  const d1 = Math.hypot(px - A[0], py - A[1]);
+  const d2 = Math.hypot(px - B[0], py - B[1]);
+  if (py >= minY && d1 <= L1 && d2 <= L2) return [px, py];
+  const cands = [O0];
+  if (d1 > 1e-6) {
+    const q1 = [A[0] + (px - A[0]) * (L1 / d1), A[1] + (py - A[1]) * (L1 / d1)];
+    if (Math.hypot(q1[0] - B[0], q1[1] - B[1]) <= L2 + 1e-5 && q1[1] >= minY) cands.push(q1);
+  }
+  if (d2 > 1e-6) {
+    const q2 = [B[0] + (px - B[0]) * (L2 / d2), B[1] + (py - B[1]) * (L2 / d2)];
+    if (Math.hypot(q2[0] - A[0], q2[1] - A[1]) <= L1 + 1e-5 && q2[1] >= minY) cands.push(q2);
+  }
+  const dyTop = minY - A[1];
+  const xMin = B[0] - Math.sqrt(Math.max(0, L2 * L2 - (minY - B[1]) ** 2));
+  const xMax = A[0] + Math.sqrt(Math.max(0, L1 * L1 - dyTop * dyTop));
+  if (xMin <= xMax) cands.push([Math.max(xMin, Math.min(xMax, px)), minY]);
+  let best = cands[0], bestD = Infinity;
+  for (const c of cands) {
+    const dd = (c[0] - px) ** 2 + (c[1] - py) ** 2;
+    if (dd < bestD) { bestD = dd; best = c; }
+  }
+  return best;
+}
+
+function drawSlackRope(g, p1, p2, L) {
+  const d = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+  if (d >= L - 0.8) {
+    line(g, p1[0], p1[1], p2[0], p2[1], 'rope');
+    return true;
+  }
+  const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+  const quadLen = (h) => {
+    const cy = my + h, N = 40;
+    let sum = 0, px = p1[0], py = p1[1];
+    for (let i = 1; i <= N; i++) {
+      const t = i / N, u = 1 - t;
+      const x = u * u * p1[0] + 2 * u * t * mx + t * t * p2[0];
+      const y = u * u * p1[1] + 2 * u * t * cy + t * t * p2[1];
+      sum += Math.hypot(x - px, y - py);
+      px = x; py = y;
+    }
+    return sum;
+  };
+  let lo = 0, hi = L;
+  while (quadLen(hi) < L && hi < L * 4) hi *= 1.5;
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) * 0.5;
+    if (quadLen(mid) < L) lo = mid; else hi = mid;
+  }
+  const cy = my + (lo + hi) * 0.5;
+  path(g, `M${p1[0].toFixed(1)},${p1[1].toFixed(1)} Q${mx.toFixed(1)},${cy.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`, 'rope', { style: 'fill:none' });
+  return false;
+}
+
+function s9cDeadReset() {
+  const s = STATE.s9c;
+  s.dx = DEAD.O0[0]; s.dy = DEAD.O0[1];
+  s.dvx = 0; s.dvy = 0;
+  s.deadDrag = false; s.deadSim = false;
+  s.dT1 = null; s.dT2 = null;
+}
+
+function stepS9cDead(dt) {
+  const s = STATE.s9c, { A, B, L1, L2, minY, O0 } = DEAD, G = S9C.G;
+  const sub = 6, h = dt / sub, grav = 1400, damp = Math.exp(-2.8 * h);
+  let x = s.dx, y = s.dy, vx = s.dvx, vy = s.dvy;
+  for (let i = 0; i < sub; i++) {
+    vy += grav * h;
+    vx *= damp; vy *= damp;
+    const x0 = x, y0 = y;
+    x += vx * h; y += vy * h;
+    for (let it = 0; it < 4; it++) {
+      const d1 = Math.hypot(x - A[0], y - A[1]);
+      if (d1 > L1) { x = A[0] + (x - A[0]) * (L1 / d1); y = A[1] + (y - A[1]) * (L1 / d1); }
+      const d2 = Math.hypot(x - B[0], y - B[1]);
+      if (d2 > L2) { x = B[0] + (x - B[0]) * (L2 / d2); y = B[1] + (y - B[1]) * (L2 / d2); }
+      if (y < minY) y = minY;
+    }
+    vx = (x - x0) / h; vy = (y - y0) / h;
+  }
+  const taut1 = Math.hypot(x - A[0], y - A[1]) >= L1 - 1.2;
+  const taut2 = Math.hypot(x - B[0], y - B[1]) >= L2 - 1.2;
+  const v2 = vx * vx + vy * vy;
+  if (taut1 && taut2) { s.dT1 = null; s.dT2 = null; }
+  else if (taut1) { s.dT1 = Math.max(0, G * ((y - A[1]) / L1) + (G / grav) * v2 / L1); s.dT2 = 0; }
+  else if (taut2) { s.dT1 = 0; s.dT2 = Math.max(0, G * ((y - B[1]) / L2) + (G / grav) * v2 / L2); }
+  else { s.dT1 = 0; s.dT2 = 0; }
+  s.dx = x; s.dy = y; s.dvx = vx; s.dvy = vy;
+  if (Math.hypot(x - O0[0], y - O0[1]) < 0.8 && Math.hypot(vx, vy) < 12) s9cDeadReset();
+  drawS9c(false);
+}
 const S9C_TEXT = {
   live: {
     note: '一根绳跨过光滑滑轮，或者绳上挂一个光滑挂钩。绳虽然弯成了两段，但始终是同一根绳。',
@@ -2367,6 +2087,22 @@ const h9cFix = addHandle(F9C, () => [S9C_WALLX, STATE.s9c.cy], p => {
   STATE.s9c.cy = Math.max(104, Math.min(310, p.y));   // 再低绳就贴住杆，受力箭头会与杆重叠
   drawS9c(false);
 });
+// 死结：拖结点移动，两根定长绳可弯曲或绷直，松手后自然摆回平衡点
+const h9cDead = addHandle(F9C, () => [STATE.s9c.dx, STATE.s9c.dy], p => {
+  const q = s9cDeadClamp(p.x, p.y);
+  STATE.s9c.dx = q[0]; STATE.s9c.dy = q[1];
+  STATE.s9c.dvx = 0; STATE.s9c.dvy = 0;
+  STATE.s9c.deadDrag = true; STATE.s9c.deadSim = false;
+  drawS9c(false);
+}, () => {
+  STATE.s9c.deadDrag = true; STATE.s9c.deadSim = false;
+  STATE.s9c.dvx = 0; STATE.s9c.dvy = 0;
+}, () => {
+  STATE.s9c.deadDrag = false;
+  const distEq = Math.hypot(STATE.s9c.dx - DEAD.O0[0], STATE.s9c.dy - DEAD.O0[1]);
+  if (rm() || distEq < 1.2) { s9cDeadReset(); drawS9c(false); }
+  else { STATE.s9c.deadSim = true; }
+});
 function drawS9c(enter) {
   const g = F9C.scene;
   begin(F9C, enter);
@@ -2411,32 +2147,78 @@ function drawS9c(enter) {
     v1 = G; v2 = G;
   } else if (k === 'dead') {
     s9cCeil(g);
-    const A = [140, 96], B = [600, 96], On = [286, 320];
-    const aL = Math.hypot(On[0] - A[0], On[1] - A[1]);
-    const bL = Math.hypot(B[0] - On[0], B[1] - On[1]);
-    const sa = (On[0] - A[0]) / aL, ca = (On[1] - A[1]) / aL;
-    const sb = (B[0] - On[0]) / bL, cb = (On[1] - B[1]) / bL;
-    v1 = G / (ca + sa * cb / sb);
-    v2 = v1 * sa / sb;
-    v3 = v1 / v2; l3 = '张力比 T₁ / T₂'; u3 = '倍';
-    line(g, A[0], A[1], On[0], On[1], 'rope');
-    line(g, B[0], B[1], On[0], On[1], 'rope');
-    line(g, On[0], On[1], On[0], 420, 'rope');
+    const { A, B, Kd, gLen, L1, L2 } = DEAD;
+    const On = [STATE.s9c.dx, STATE.s9c.dy], by = On[1] + gLen;
+    const aL = Math.max(1e-3, Math.hypot(On[0] - A[0], On[1] - A[1]));
+    const bL = Math.max(1e-3, Math.hypot(B[0] - On[0], On[1] - B[1]));
+    const taut1 = drawSlackRope(g, A, On, L1);
+    const taut2 = drawSlackRope(g, B, On, L2);
+    line(g, On[0], On[1], On[0], by, 'rope');
     circle(g, A[0], A[1], 8, 'node');
     circle(g, B[0], B[1], 8, 'node');
-    rect(g, On[0] - 40, 420, 80, 62, 'block soft');
-    cn(g, On[0], 451, 'G', C.ink, 'middle', 30, 'num');
+    rect(g, On[0] - 40, by, 80, 62, 'block soft');
+    cn(g, On[0], by + 31, 'G', C.ink, 'middle', 30, 'num');
     const uA = [(A[0] - On[0]) / aL, (A[1] - On[1]) / aL];
     const uB = [(B[0] - On[0]) / bL, (B[1] - On[1]) / bL];
-    arrow(g, On[0], On[1], On[0] + uA[0] * v1 * K, On[1] + uA[1] * v1 * K, C.f2, { d: 1 });
-    labOn(g, On[0], On[1], On[0] + uA[0] * v1 * K, On[1] + uA[1] * v1 * K, 'T', '1', C.f2, -1, 24, 27);
-    arrow(g, On[0], On[1], On[0] + uB[0] * v2 * K, On[1] + uB[1] * v2 * K, C.f2, { d: 2 });
-    labOn(g, On[0], On[1], On[0] + uB[0] * v2 * K, On[1] + uB[1] * v2 * K, 'T', '2', C.f2, 1, 24, 27);
-    arrow(g, On[0], On[1], On[0], On[1] + G * K, C.ink, { d: 3 });
-    lab(g, On[0] + 22, On[1] + G * K - 22, 'G', '', C.ink, 'start', 30);
+    const ao = { head: 24, headW: 16 };
+    l3 = '张力比 T₁ / T₂'; u3 = '倍';
+    let hintText = '', hintColor = C.err;
+    if (taut1 && taut2) {
+      const sa = (On[0] - A[0]) / aL, ca = (On[1] - A[1]) / aL;
+      const sb = (B[0] - On[0]) / bL, cb = (On[1] - B[1]) / bL;
+      const denom = ca + sa * cb / Math.max(1e-3, sb);
+      v1 = G / Math.max(1e-3, denom);
+      v2 = v1 * sa / Math.max(1e-3, sb);
+      v3 = v1 / Math.max(1e-3, v2);
+      arrow(g, On[0], On[1], On[0] + uA[0] * v1 * Kd, On[1] + uA[1] * v1 * Kd, C.f2, { ...ao, d: 1 });
+      labOn(g, On[0], On[1], On[0] + uA[0] * v1 * Kd, On[1] + uA[1] * v1 * Kd, 'T', '1', C.f2, -1, 28, 30);
+      arrow(g, On[0], On[1], On[0] + uB[0] * v2 * Kd, On[1] + uB[1] * v2 * Kd, C.f2, { ...ao, d: 2 });
+      labOn(g, On[0], On[1], On[0] + uB[0] * v2 * Kd, On[1] + uB[1] * v2 * Kd, 'T', '2', C.f2, 1, 28, 30);
+      hintText = '拖动结点试试：绳长固定，松手总会回到平衡点';
+    } else if (taut1) {
+      v2 = 0; v3 = null; hintColor = C.accent;
+      if (STATE.s9c.deadSim) {
+        const t1 = STATE.s9c.dT1 || 0;
+        v1 = t1;
+        if (t1 > 0.3) {
+          const len = Math.min(t1, 24) * Kd;
+          arrow(g, On[0], On[1], On[0] + uA[0] * len, On[1] + uA[1] * len, C.f2, { ...ao, d: 1 });
+          labOn(g, On[0], On[1], On[0] + uA[0] * len, On[1] + uA[1] * len, 'T', '1', C.f2, -1, 28, 30);
+        }
+      } else {
+        v1 = null;
+        const len = Math.max(7, G * Math.max(0, (On[1] - A[1]) / aL)) * Kd;
+        arrow(g, On[0], On[1], On[0] + uA[0] * len, On[1] + uA[1] * len, C.f2, { ...ao, d: 1 });
+        labOn(g, On[0], On[1], On[0] + uA[0] * len, On[1] + uA[1] * len, 'T', '1', C.f2, -1, 28, 30);
+      }
+      hintText = 'AO 绷直、BO 松弛（T₂ = 0），松手摆回平衡点';
+    } else if (taut2) {
+      v1 = 0; v3 = null; hintColor = C.accent;
+      if (STATE.s9c.deadSim) {
+        const t2 = STATE.s9c.dT2 || 0;
+        v2 = t2;
+        if (t2 > 0.3) {
+          const len = Math.min(t2, 24) * Kd;
+          arrow(g, On[0], On[1], On[0] + uB[0] * len, On[1] + uB[1] * len, C.f2, { ...ao, d: 2 });
+          labOn(g, On[0], On[1], On[0] + uB[0] * len, On[1] + uB[1] * len, 'T', '2', C.f2, 1, 28, 30);
+        }
+      } else {
+        v2 = null;
+        const len = Math.max(7, G * Math.max(0, (On[1] - B[1]) / bL)) * Kd;
+        arrow(g, On[0], On[1], On[0] + uB[0] * len, On[1] + uB[1] * len, C.f2, { ...ao, d: 2 });
+        labOn(g, On[0], On[1], On[0] + uB[0] * len, On[1] + uB[1] * len, 'T', '2', C.f2, 1, 28, 30);
+      }
+      hintText = 'BO 绷直、AO 松弛（T₁ = 0），松手摆回平衡点';
+    } else {
+      v1 = 0; v2 = 0; v3 = null; hintColor = C.accent;
+      hintText = '两绳松弛弯曲（T₁ = T₂ = 0），松手摆回平衡点';
+    }
+    arrow(g, On[0], On[1], On[0], by, C.ink, { ...ao, d: 3 });
+    lab(g, On[0] + 24, by - 28, 'G', '', C.ink, 'start', 32);
     circle(g, On[0], On[1], 9, 'node');
+    dragRing(g, On[0], On[1], 18);
     cn(g, On[0] - 26, On[1] + 30, '打结', C.err, 'end', 24);
-    cn(g, 330, 578, '两根独立的绳 ⇒ 张力不必相等', C.err, 'middle', 26);
+    cn(g, 330, 578, hintText, hintColor, 'middle', 23);
   } else if (k === 'move') {
     rect(g, 96, 100, 22, 470, 'wall');
     const O = ROD.O, A = ROD.A, Km = 3;
@@ -2506,7 +2288,7 @@ function drawS9c(enter) {
   }
   FRESH = false;
   F9C.handles.forEach((h, i) => {
-    const on = (i === 0 && k === 'live') || (i === 1 && k === 'move') || (i === 2 && k === 'fix');
+    const on = (i === 0 && k === 'live') || (i === 1 && k === 'move') || (i === 2 && k === 'fix') || (i === 3 && k === 'dead');
     h.node.style.display = on ? '' : 'none';
     if (h.ring) h.ring.style.display = on ? '' : 'none';
     if (!on) h.node.__drag = false;
@@ -2519,15 +2301,16 @@ function drawS9c(enter) {
   $('#s9c-l1').textContent = TX.l1;
   $('#s9c-l2').textContent = TX.l2;
   $('#s9c-l3').textContent = l3;
-  $('#s9c-v1').textContent = fx(v1, 1);
-  $('#s9c-v2').textContent = fx(v2, 1);
-  $('#s9c-v3').textContent = fx(v3, 1);
+  $('#s9c-v1').textContent = v1 === null ? '—' : fx(v1, 1);
+  $('#s9c-v2').textContent = v2 === null ? '—' : fx(v2, 1);
+  $('#s9c-v3').textContent = v3 === null ? '—' : fx(v3, 1);
   $('#s9c-u3').textContent = u3;
   $('#s9c-tip').textContent = TX.tip;
   setBadge($('#s9c-badge'), true, TX.bad);
 }
 $$('#s9c-seg button').forEach(b => b.addEventListener('click', () => {
   STATE.s9c.k = b.dataset.k;
+  s9cDeadReset();
   $$('#s9c-seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
   drawS9c(true);
 }));
@@ -2743,10 +2526,7 @@ const SCREENS = {
   s3: { draw: drawS3, reset() { s3Ctl.set(135); } },
   s4: { draw: drawS4, reset() { s4Ctl2.set(90); s4Ctl3.set(200); } },
   s5: { draw: drawS5, reset() { STATE.s5.p = 0; STATE.s5.playing = false; s5Ctl.set(216.9); } },
-  s6: { draw: drawS6, reset() { s6CtlF.set(6); s6CtlT.set(270); } },
   s7: { draw: drawS7, reset() { STATE.s7.tau = 0; s7Ctl.set(20); } },
-  s8: { draw: drawS8, reset() { STATE.s8.step = 0; STATE.s8.prev = 0; STATE.s8.peek = false; s8Ctl.set(60); } },
-  s9: { draw: drawS9, reset() { STATE.s9.step = 0; STATE.s9.prev = 0; STATE.s9.peek = false; s9Ctl.set(30); } },
   s9a: { draw: drawS9a, reset() {
     s9aTok++; s9aFlyTok++; STATE.s9a.th = 30; STATE.s9a.p = 0; s9aCtl.set(30);
     $('#s9a-play').textContent = '缓慢转动';
@@ -2756,6 +2536,7 @@ const SCREENS = {
   s9c: { draw: drawS9c, reset() {
     STATE.s9c.k = 'live';
     STATE.s9c.px = 346; STATE.s9c.py = 288; STATE.s9c.rodA = 0; STATE.s9c.cy = 160;
+    s9cDeadReset();
     $$('#s9c-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === 'live' ? 'true' : 'false'));
   } },
 };
@@ -2776,6 +2557,7 @@ function tick() {
       drawS5(false);
     }
     else if (id === 's7' && s7Data().slide) { STATE.s7.tau += dt; drawS7(false); }
+    else if (id === 's9c' && STATE.s9c.k === 'dead' && STATE.s9c.deadSim) { stepS9cDead(dt); }
   }
   setTimeout(tick, 16);
 }
