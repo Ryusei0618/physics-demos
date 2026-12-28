@@ -21,9 +21,9 @@ E:\DSH Data\物理课件网站\
 ## 构建与清洗逻辑说明
 
 1. **只读源目录**：`/E:/DSH%20Data/物理课件`（`build_site.py` 仅读取其中的 `*.html`，不改动任何源文件）。
-2. **调试注释双兼容剥离**：同步至 `demos/` 时，自动移除以下单/双标签形式的验收注释块并统一写入 UTF-8 无 BOM：
-   - `<!-- DSH-REPORT:START ... DSH-REPORT:END -->` 与 `<!-- DSH-REPORT:START -->...<!-- DSH-REPORT:END -->`
-   - `<!-- AGY-REPORT:START ... AGY-REPORT:END -->` 与 `<!-- AGY-REPORT:START -->...<!-- AGY-REPORT:END -->`
+2. **调试注释多格式剥离**：同步至 `demos/` 时，自动移除以下验收注释块并统一写入 UTF-8 无 BOM：
+   - `<!-- DSH-REPORT:START ... DSH-REPORT:END -->`、`<!-- AGY-REPORT:START ... AGY-REPORT:END -->`
+   - `<!-- CLOUD_AGENT_REPORT_START ... CLOUD_AGENT_REPORT_END -->`、`<!-- ANTIGRAVITY_REPORT ... -->`
 3. **教材归类与展示特性**：依据**鲁科版（2019 版，廖伯琴主编）**高中物理教材目录映射「必修一 / 必修二 / 必修三 / 选择性必修 / 通用专题」（例如《平抛运动》归入「必修二 · 第2章 抛体运动」），并提供课型主题配色、一句话演示亮点、教材模块与二级章节联动筛选，以及顶栏/页脚原创署名与 GitHub 主页入口。
 4. **增量清理**：若源目录删除了旧课件，`build_site.py` 会自动清理 `demos/` 下对应的过期副本。
 
@@ -39,5 +39,5 @@ Set-Location "E:\DSH Data\物理课件网站"
 & "E:\AI tools\Git\cmd\git.exe" push
 ```
 
-> 若从本机直连 GitHub 推送，请在同一个 `pwsh` 会话中先设置代理环境变量：
-> `$env:HTTP_PROXY="http://127.0.0.1:7890"; $env:HTTPS_PROXY="http://127.0.0.1:7890"`
+> 若从本机直连 GitHub 推送，请在同一个 `pwsh` 会话中先设置代理环境变量（端口以本机实测为准，当前为 `7891`）：
+> `$env:HTTP_PROXY="http://127.0.0.1:7891"; $env:HTTPS_PROXY="http://127.0.0.1:7891"`
