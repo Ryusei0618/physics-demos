@@ -20,7 +20,7 @@ AUTHOR_GITHUB_URL = "https://github.com/Ryusei0618"
 COPYRIGHT_NOTE = "© 2026 Ryusei 原创制作 · 仅供教学交流与学习使用"
 
 REPORT_COMMENT_RE = re.compile(
-    r"\s*<!--\s*(?:(?:DSH|AGY)-REPORT:START\b.*?(?:DSH|AGY)-REPORT:END|CLOUD_AGENT_REPORT_START\b.*?CLOUD_AGENT_REPORT_END|ANTIGRAVITY_REPORT\b.*?)\s*-->\s*",
+    r"\s*<!--\s*(?:(?:DSH|AGY)-REPORT:START\b.*?(?:DSH|AGY)-REPORT:END|CLOUD_AGENT_REPORT_START\b.*?CLOUD_AGENT_REPORT_END|ANTIGRAVITY_REPORT\b.*?|\[DSH-SELF-REPORT\].*?)\s*-->\s*",
     re.IGNORECASE | re.DOTALL,
 )
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
@@ -71,6 +71,18 @@ MODULES: dict[str, dict[str, object]] = {
 # Ordered curriculum mapping rules aligned with LuKe (2019, Liao Boqin).
 CURRICULUM_RULES: list[dict[str, object]] = [
     # 必修一
+    {
+        "keywords": ["必修一概念辨析"],
+        "module": "必修一",
+        "chapter_group": "必修一 · 全册综合复习",
+        "chapter": "必修第一册 · 全册综合复习专题（第1–5章）",
+        "sort_key": 100,
+        "title": "必修一概念辨析 · 4选2",
+        "summary": "鲁科版 2019 全 5 章 35 考点 350 论断，漳州期末高频权重驱动；教室大屏与手机双端自适应，支持在线练习与离线单文件下载",
+        "tags": ["35 考点 · 350 论断", "高频权重驱动", "双端自适应"],
+        "icon": "balance",
+        "theme": "mechanics",
+    },
     {
         "keywords": ["打点计时器", "瞬时速度"],
         "module": "必修一",
