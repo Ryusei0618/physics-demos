@@ -1303,7 +1303,7 @@
         st_rest_and_cross: function () {
           var s = svgAxes({ yLabel: 's', xLabel: 't', oy: 54, yBottom: 99 });
           s += '<polyline points="38,32 72,32 126,84" fill="none" stroke="' + SVG_CURVE_MAIN + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
-          s += '<circle cx="99.1" cy="54" r="3.2" fill="' + SVG_CURVE_MAIN + '"/>';
+          s += '<circle cx="94.85" cy="54" r="3.2" fill="' + SVG_CURVE_MAIN + '"/>';
           s += svgText(35, 46, 'A', 13.5, true) + svgText(69, 25, 'B', 13.5, true) + svgText(86, 71, 'C', 13.5, true);
           return svgWrap(s);
         },
@@ -1384,7 +1384,7 @@
         af_bend_down: function () {
           var s = svgAxes({ yLabel: 'a', xLabel: 'mg', ox: 30, xLabelX: 121, xLabelY: 84 });
           s += '<line x1="30" y1="92" x2="110" y2="21" stroke="' + SVG_DASH + '" stroke-width="1.4" stroke-dasharray="4 3"/>';
-          s += '<path d="M30 92 L52 72.5 C68 58, 92 52, 128 54" fill="none" stroke="' + SVG_CURVE_MAIN + '" stroke-width="2.6" stroke-linecap="round"/>';
+          s += '<path d="M30 92 L52 72.5 C68 58, 92 50, 128 48" fill="none" stroke="' + SVG_CURVE_MAIN + '" stroke-width="2.6" stroke-linecap="round"/>';
           return svgWrap(s);
         }
       };
